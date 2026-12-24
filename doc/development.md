@@ -156,7 +156,7 @@ Two workflows live in `.github/workflows`.
 
 - The workflows install `just` and call the recipes, so GitHub runs the same commands as a development machine.
 - A failed check stops the release workflow. Nothing is deployed and no tag is created.
-- The Pages job runs `just site` and deploys the `dist` folder to <https://ailequal.github.io/seat-planner/>.
+- The site job runs `just site` and uploads the `dist` folder. The Pages job deploys it to <https://ailequal.github.io/seat-planner/>.
 - The release job runs `just release`. It does nothing unless `package.json` holds a version without a release.
 - When an end-to-end test fails, its traces are kept for seven days as an artifact of the run.
 - A workflow runs only when someone pushes. There is no schedule and no bot.

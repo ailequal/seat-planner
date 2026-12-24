@@ -129,10 +129,10 @@ Saving, recovery, backup and restore are a gate. A change to `src/storage` or `s
 
 GitHub Actions runs two workflows from `.github/workflows`. Both install `just` and call the recipes.
 
-| Workflow      | Trigger                            | Jobs                                                                                |
-| ------------- | ---------------------------------- | ----------------------------------------------------------------------------------- |
-| `ci.yml`      | A push to any branch except `main` | `check`: `just check` on `ubuntu-24.04` and on `ubuntu-24.04-arm`                   |
-| `release.yml` | A push to `main`                   | `check` as above, then `pages` with `just site`, then `release` with `just release` |
+| Workflow      | Trigger                            | Jobs                                                                                             |
+| ------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `ci.yml`      | A push to any branch except `main` | `check`: `just check` on `ubuntu-24.04` and on `ubuntu-24.04-arm`                                |
+| `release.yml` | A push to `main`                   | `check` as above, then `site` with `just site`, then `pages`, then `release` with `just release` |
 
 - Actions are pinned to a full commit hash with the version in a comment. Update them by hand, as the development guide describes.
 - Do not add a schedule, a bot or a workflow that opens pull requests.
