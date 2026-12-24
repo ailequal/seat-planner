@@ -1,17 +1,43 @@
 import { expect, test } from "@playwright/test";
 
+import {
+  asReturningUser,
+  createProject,
+  expectSaved,
+  openProjectList,
+  openProjectName,
+  renameOpenProject,
+} from "./support/app.ts";
+
 // The build must work at the root of a server and under the path it has on
 // GitHub Pages.
 const BASE_PATHS = ["/", "/seat-planner/"];
 
 for (const basePath of BASE_PATHS) {
   test.describe(`served at ${basePath}`, () => {
-    test("loads the application", async ({ page }) => {
-      await page.goto(basePath);
+    test.beforeEach(async ({ context }) => {
+      await asReturningUser(context);
+    });
 
+    test("loads the application", async ({ page }) => {
+      await openProjectList(page, basePath);
+
+      await expect(page).toHaveTitle("Seat planner");
       await expect(
-        page.getByRole("heading", { level: 1, name: "Seat planner" }),
+        page.getByRole("link", { name: "Seat planner" }),
       ).toBeVisible();
+    });
+
+    test("loads and saves a project", async ({ page }) => {
+      await openProjectList(page, basePath);
+      await createProject(page, "Garden party");
+      await renameOpenProject(page, "Garden wedding");
+      await expectSaved(page);
+
+      await page.reload();
+
+      await expect(openProjectName(page)).toHaveText("Garden wedding");
+      expect(new URL(page.url()).pathname).toBe(basePath);
     });
 
     test("sends no request outside its own origin", async ({
@@ -29,7 +55,12 @@ for (const basePath of BASE_PATHS) {
         }
       });
 
-      await page.goto(basePath);
+      await openProjectList(page, basePath);
+      await createProject(page, "Garden party");
+      await page.getByRole("link", { name: "Help" }).click();
+      await expect(
+        page.getByRole("heading", { level: 1, name: "Help" }),
+      ).toBeVisible();
       await page.waitForLoadState("networkidle");
 
       expect(foreignRequests).toEqual([]);
@@ -42,10 +73,29 @@ for (const basePath of BASE_PATHS) {
         if (message.type() === "error") errors.push(message.text());
       });
 
-      await page.goto(basePath);
+      await openProjectList(page, basePath);
+      await createProject(page, "Garden party");
+      await renameOpenProject(page, "Garden wedding");
+      await expectSaved(page);
+      await page.getByRole("link", { name: "Help" }).click();
       await page.waitForLoadState("networkidle");
 
       expect(errors).toEqual([]);
     });
   });
 }
+
+test("the page carries a content security policy that allows only its own origin", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  const policy = await page
+    .locator('meta[http-equiv="Content-Security-Policy"]')
+    .getAttribute("content");
+
+  expect(policy).toContain("default-src 'self'");
+  expect(policy).toContain("connect-src 'self'");
+  expect(policy).not.toContain("http:");
+  expect(policy).not.toContain("https:");
+});

@@ -1,5 +1,5 @@
 import { SettingsIcon } from "lucide-react";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
@@ -66,12 +66,14 @@ function ProjectSettingsForm({
   const [units, setUnits] = useState<Units>(project.units);
   const [eventDate, setEventDate] = useState(project.eventDate ?? "");
   const [nameMissing, setNameMissing] = useState(false);
+  const nameInput = useRef<HTMLInputElement>(null);
 
   function submit(event: FormEvent) {
     event.preventDefault();
     const trimmedName = name.trim();
     if (!trimmedName) {
       setNameMissing(true);
+      nameInput.current?.focus();
       return;
     }
 
@@ -103,6 +105,7 @@ function ProjectSettingsForm({
             {t("settings.nameLabel")}
           </Label>
           <Input
+            ref={nameInput}
             id="project-settings-name"
             value={name}
             onChange={(event) => {

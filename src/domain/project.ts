@@ -112,7 +112,8 @@ export const ProjectSchema = z.object({
    * two copies is newer, which a clock cannot do reliably.
    */
   revision: z.number().int().min(0),
-  name: z.string().min(1),
+  /** Must contain at least one visible character, not only spaces. */
+  name: z.string().regex(/\S/),
   units: UnitsSchema,
   /** Calendar date of the event as YYYY-MM-DD, when the user has set one. */
   eventDate: z.iso.date().optional(),

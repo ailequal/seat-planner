@@ -1,0 +1,169 @@
+/**
+ * English and Italian, and the units a new project starts with.
+ */
+import { expect, test } from "@playwright/test";
+
+import { WELCOME_SEEN_KEY } from "./support/app.ts";
+
+/** Skips the welcome dialog without choosing a language. */
+test.beforeEach(async ({ context }) => {
+  await context.addInitScript((key) => {
+    localStorage.setItem(key, "yes");
+  }, WELCOME_SEEN_KEY);
+});
+
+test.describe("a browser set to English", () => {
+  test.use({ locale: "en-GB" });
+
+  test("starts in English", async ({ page }) => {
+    await page.goto("/");
+
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Projects" }),
+    ).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  });
+
+  test("switches to Italian and remembers it", async ({ page }) => {
+    await page.goto("/");
+
+    await page.getByRole("button", { name: "Language" }).click();
+    await page.getByRole("menuitemradio", { name: "Italiano" }).click();
+
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Progetti" }),
+    ).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", "it");
+
+    await page.reload();
+
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Progetti" }),
+    ).toBeVisible();
+  });
+
+  test("a new project starts with metric units", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "New project" }).click();
+
+    await expect(page.getByLabel("Units")).toHaveText("Metric (cm, m)");
+  });
+});
+
+test.describe("a browser set to United States English", () => {
+  test.use({ locale: "en-US" });
+
+  test("a new project starts with US units", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "New project" }).click();
+
+    await expect(page.getByLabel("Units")).toHaveText("US (in, ft)");
+  });
+});
+
+test.describe("a browser set to Italian", () => {
+  test.use({ locale: "it-IT" });
+
+  test("starts in Italian", async ({ page }) => {
+    await page.goto("/");
+
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Progetti" }),
+    ).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", "it");
+  });
+
+  test("a new project starts with metric units", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Nuovo progetto" }).click();
+
+    await expect(page.getByLabel("Unità di misura")).toHaveText(
+      "Metriche (cm, m)",
+    );
+  });
+
+  test("the whole flow works in Italian", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Nuovo progetto" }).click();
+    await page.getByLabel("Nome del progetto").fill("Anna e Marco");
+    await page.getByRole("button", { name: "Crea" }).click();
+
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Invitati" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("navigation", { name: "Passaggi" }).getByRole("link"),
+    ).toHaveText(["1. Invitati", "2. Location", "3. Posti", "4. Esporta"]);
+    await expect(page.getByTestId("save-state")).toHaveText("Salvato");
+
+    await page.getByRole("link", { name: "Aiuto" }).click();
+
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Aiuto" }),
+    ).toBeVisible();
+    await expect(page.getByTestId("app-version")).toContainText("Versione");
+  });
+
+  test("dates and plurals follow the language", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Nuovo progetto" }).click();
+    await page.getByLabel("Nome del progetto").fill("Anna e Marco");
+    await page.getByRole("button", { name: "Crea" }).click();
+    await expect(page.getByTestId("save-state")).toHaveText("Salvato");
+    await page.getByRole("link", { name: "Seat planner" }).click();
+
+    const card = page.getByTestId("project-card");
+    await expect(card).toContainText("0 invitati");
+    await expect(card).toContainText("0 tavoli");
+    await expect(card).toContainText("Modificato il");
+  });
+
+  test("switches to English", async ({ page }) => {
+    await page.goto("/");
+
+    await page.getByRole("button", { name: "Lingua" }).click();
+    await page.getByRole("menuitemradio", { name: "English" }).click();
+
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Projects" }),
+    ).toBeVisible();
+  });
+});
+
+test.describe("the Help page", () => {
+  test.use({ locale: "en-GB" });
+
+  test("answers the questions about data, language and units", async ({
+    page,
+  }) => {
+    await page.goto("/#/help");
+
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Help" }),
+    ).toBeVisible();
+    for (const section of [
+      "Getting started",
+      "Your data",
+      "Questions and answers",
+    ]) {
+      await expect(
+        page.getByRole("heading", { level: 2, name: section }),
+      ).toBeVisible();
+    }
+
+    const question = page.getByRole("button", {
+      name: "Where is my data stored?",
+    });
+    await question.click();
+    await expect(page.getByText("It is not uploaded anywhere.")).toBeVisible();
+    await expect(page.getByRole("button", { name: /\?$/ })).toHaveCount(8);
+  });
+
+  test("shows the version", async ({ page }) => {
+    await page.goto("/#/help");
+
+    await expect(page.getByTestId("app-version")).toHaveText(
+      /^Version \d+\.\d+\.\d+$/,
+    );
+  });
+});

@@ -1,10 +1,12 @@
 /**
  * The journal: a second, synchronous copy of unsaved work.
  *
- * Writing to IndexedDB is asynchronous. When the user closes the tab, the
- * browser may tear the page down before such a write finishes. `localStorage`
- * is synchronous: a write that returns has happened. So when the page is
- * about to go away with unsaved changes, the project is first written here.
+ * Writing to IndexedDB is asynchronous. When the user closes the tab or the
+ * browser, the page may be torn down before such a write finishes, and
+ * sometimes before the page is told it is going away. `localStorage` is
+ * synchronous: a write that returns has happened. So every change to the
+ * open project is written here first, and removed again once IndexedDB holds
+ * it.
  *
  * On the next start, `recovery.ts` compares the journal with IndexedDB and
  * keeps whichever copy has the higher revision.

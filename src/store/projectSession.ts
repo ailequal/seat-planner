@@ -8,11 +8,19 @@
  *
  * 1. A screen calls an action of the project store, which replaces the
  *    project with a revised copy.
- * 2. The subscription below hands the new project to the save queue.
- * 3. The queue writes it to IndexedDB at most 300 ms later, in order.
- * 4. If the tab is hidden or closed first, `saveBeforePageGoesAway` writes
- *    the project to the journal at once and starts the write to IndexedDB.
- * 5. On the next start, recovery keeps whichever copy is newer.
+ * 2. The subscription below writes the new project to the journal at once.
+ *    The journal is synchronous, so from this moment the change survives a
+ *    closed tab and a closed browser.
+ * 3. The same subscription hands the project to the save queue, which writes
+ *    it to IndexedDB at most 300 ms later, in order.
+ * 4. When that write succeeds, the journal copy is removed.
+ * 5. If the tab is hidden or closed first, `saveBeforePageGoesAway` starts
+ *    the IndexedDB write without waiting for the delay.
+ * 6. On the next start, recovery keeps whichever copy is newer.
+ *
+ * IndexedDB is the lasting home of a project. The journal is a safety net
+ * that holds a change only for the fraction of a second before IndexedDB
+ * has it.
  */
 import { migrateProject } from "@/domain/migrations.ts";
 import type { Project } from "@/domain/project.ts";
@@ -195,6 +203,11 @@ async function readAndEdit(opened: OpenSession): Promise<void> {
   opened.queue = queue;
   opened.stopWatchingStore = useProjectStore.subscribe((state, previous) => {
     if (state.project && state.project !== previous.project) {
+      // The journal first: it is synchronous, so the change is on record
+      // before this line returns, whatever happens to the tab next.
+      if (writeJournal(state.project)) {
+        opened.journalRevision = state.project.revision;
+      }
       queue.schedule(state.project);
     }
   });

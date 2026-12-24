@@ -189,6 +189,47 @@ describe("saving", () => {
   });
 });
 
+describe("the journal", () => {
+  test("holds every change as soon as it is made", async () => {
+    const project = await seed();
+    configureProjectSession({ saveDelayMs: 60_000 });
+    await openProject(project.id);
+
+    changeProject({ name: "Typed just now" });
+
+    // Synchronous: no await between the change and this check.
+    expect(readJournal(project.id)).toMatchObject({
+      name: "Typed just now",
+      revision: 1,
+    });
+    expect((await stored(project.id)).name).toBe("Garden party");
+  });
+
+  test("always holds the latest of several changes", async () => {
+    const project = await seed();
+    configureProjectSession({ saveDelayMs: 60_000 });
+    await openProject(project.id);
+
+    changeProject({ name: "One" });
+    changeProject({ name: "Two" });
+    undo();
+
+    expect(readJournal(project.id)).toMatchObject({ name: "One", revision: 3 });
+  });
+
+  test("is removed once IndexedDB holds the same change", async () => {
+    const project = await seed();
+    await openProject(project.id);
+
+    changeProject({ name: "Garden wedding" });
+
+    await vi.waitFor(() => {
+      expect(readJournal(project.id)).toBeUndefined();
+    });
+    expect((await stored(project.id)).name).toBe("Garden wedding");
+  });
+});
+
 describe("when the page goes away", () => {
   test("unsaved work is in the journal before the function returns", async () => {
     const project = await seed();

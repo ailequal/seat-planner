@@ -13,6 +13,11 @@ import { project as anyProject } from "./testing/arbitraries.ts";
 const NOW = new Date("2026-12-24T10:00:00.000Z");
 const LATER = new Date("2026-12-24T11:00:00.000Z");
 
+/** A name with at least one visible character, as the format requires. */
+const visibleName = fc
+  .string({ minLength: 1 })
+  .filter((value) => /\S/.test(value));
+
 describe("createProject", () => {
   test("creates an empty, valid project", () => {
     const project = createProject({
@@ -79,7 +84,7 @@ describe("reviseProject", () => {
 
   test("always produces a valid project with a higher revision", async () => {
     await fc.assert(
-      fc.property(anyProject, fc.string({ minLength: 1 }), (project, name) => {
+      fc.property(anyProject, visibleName, (project, name) => {
         const revised = reviseProject(project, { name }, LATER);
 
         expect(ProjectSchema.safeParse(revised).success).toBe(true);
@@ -126,6 +131,7 @@ describe("the project format", () => {
 
   test.each([
     ["an empty name", { name: "" }],
+    ["a name made only of spaces", { name: "   " }],
     ["unknown units", { units: "cubits" }],
     ["a negative revision", { revision: -1 }],
     ["an event date that is not a calendar date", { eventDate: "next June" }],

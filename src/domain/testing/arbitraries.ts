@@ -119,7 +119,10 @@ export const project: fc.Arbitrary<Project> = fc
   .record({
     id,
     revision: fc.nat({ max: 100_000 }),
-    name: fc.string({ minLength: 1, maxLength: 40 }),
+    // A project name needs a visible character.
+    name: fc
+      .string({ minLength: 1, maxLength: 40 })
+      .filter((value) => /\S/.test(value)),
     units: fc.constantFrom("metric", "us"),
     eventDate: fc.option(eventDate, { nil: undefined }),
     createdAt: timestamp,

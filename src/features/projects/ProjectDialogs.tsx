@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -64,12 +64,15 @@ function NewProjectForm({
     defaultUnitsForLocale(navigator.language),
   );
   const [nameMissing, setNameMissing] = useState(false);
+  const nameInput = useRef<HTMLInputElement>(null);
 
   function submit(event: FormEvent) {
     event.preventDefault();
     const trimmedName = name.trim();
     if (!trimmedName) {
       setNameMissing(true);
+      // Put the cursor where the correction is needed.
+      nameInput.current?.focus();
       return;
     }
     onCreate({ name: trimmedName, units });
@@ -86,6 +89,7 @@ function NewProjectForm({
         <div className="grid gap-2">
           <Label htmlFor="new-project-name">{t("newDialog.nameLabel")}</Label>
           <Input
+            ref={nameInput}
             id="new-project-name"
             value={name}
             onChange={(event) => {
@@ -163,12 +167,14 @@ function RenameProjectForm({
   const { t: tCommon } = useTranslation();
   const [name, setName] = useState(currentName);
   const [nameMissing, setNameMissing] = useState(false);
+  const nameInput = useRef<HTMLInputElement>(null);
 
   function submit(event: FormEvent) {
     event.preventDefault();
     const trimmedName = name.trim();
     if (!trimmedName) {
       setNameMissing(true);
+      nameInput.current?.focus();
       return;
     }
     if (trimmedName === currentName) {
@@ -191,6 +197,7 @@ function RenameProjectForm({
             {t("newDialog.nameLabel")}
           </Label>
           <Input
+            ref={nameInput}
             id="rename-project-name"
             value={name}
             onChange={(event) => {
