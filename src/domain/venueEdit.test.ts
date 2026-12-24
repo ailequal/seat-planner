@@ -1,0 +1,473 @@
+import { describe, expect, test } from "vitest";
+
+import { createProject, type Project, ProjectSchema } from "./project.ts";
+import { TABLE_PRESETS } from "./tablePresets.ts";
+import {
+  addArea,
+  addFixture,
+  addTable,
+  duplicateItems,
+  kindOfItem,
+  moveItems,
+  nextLabel,
+  normalizeRotation,
+  removeItems,
+  rotateItems,
+  seatedAt,
+  updateArea,
+  updateFixture,
+  updateTable,
+} from "./venueEdit.ts";
+
+const empty = createProject({ name: "Garden party", units: "metric" });
+
+/** A venue with one area, two tables, one fixture and three seated guests. */
+function venue(): Project {
+  return {
+    ...empty,
+    guests: [
+      { id: "g1", firstName: "Anna", lastName: "Example" },
+      { id: "g2", firstName: "Bruno", lastName: "Sample" },
+      { id: "g3", firstName: "Carla", lastName: "Demo" },
+    ],
+    areas: [
+      {
+        id: "hall",
+        name: "Hall",
+        kind: "indoor",
+        x: 0,
+        y: 0,
+        width: 1000,
+        depth: 800,
+      },
+    ],
+    tables: [
+      {
+        id: "t1",
+        label: "Table 1",
+        capacity: 8,
+        x: 200,
+        y: 200,
+        rotation: 0,
+        shape: "round",
+        diameter: 150,
+      },
+      {
+        id: "t2",
+        label: "Table 2",
+        capacity: 6,
+        x: 600,
+        y: 200,
+        rotation: 0,
+        shape: "rectangular",
+        width: 180,
+        depth: 80,
+        seatedSides: "both",
+        endSeats: false,
+      },
+    ],
+    fixtures: [
+      {
+        id: "floor",
+        label: "Dance floor",
+        x: 500,
+        y: 600,
+        width: 400,
+        depth: 300,
+        rotation: 0,
+      },
+    ],
+    assignments: [
+      { guestId: "g1", tableId: "t1", seatIndex: 0 },
+      { guestId: "g2", tableId: "t1", seatIndex: 6 },
+      { guestId: "g3", tableId: "t2" },
+    ],
+  };
+}
+
+function apply(project: Project, change: object | null): Project {
+  const next = { ...project, ...change };
+  expect(ProjectSchema.safeParse(next).success).toBe(true);
+  return next;
+}
+
+describe("normalizeRotation", () => {
+  test.each([
+    [0, 0],
+    [90, 90],
+    [360, 0],
+    [375, 15],
+    [-15, 345],
+    [-720, 0],
+  ])("%d degrees is %d", (input, expected) => {
+    expect(normalizeRotation(input)).toBe(expected);
+  });
+});
+
+describe("nextLabel", () => {
+  test("starts at 1", () => {
+    expect(nextLabel([], "Table")).toBe("Table 1");
+  });
+
+  test("takes the first free number", () => {
+    expect(nextLabel(["Table 1", "Table 2", "Table 4"], "Table")).toBe(
+      "Table 3",
+    );
+  });
+
+  test("ignores case and labels of another form", () => {
+    expect(nextLabel(["table 1", "Head table", "Tavolo 2"], "Table")).toBe(
+      "Table 2",
+    );
+  });
+});
+
+describe("adding", () => {
+  test("an area is added with its size", () => {
+    const { change, id } = addArea(empty, {
+      name: "Garden",
+      kind: "outdoor",
+      x: 100,
+      y: 50,
+      width: 1200,
+      depth: 900,
+    });
+
+    const project = apply(empty, change);
+    expect(project.areas).toEqual([
+      {
+        id,
+        name: "Garden",
+        kind: "outdoor",
+        x: 100,
+        y: 50,
+        width: 1200,
+        depth: 900,
+      },
+    ]);
+  });
+
+  test("an area cannot be smaller than one meter a side", () => {
+    const { change } = addArea(empty, {
+      name: "Closet",
+      kind: "indoor",
+      x: 0,
+      y: 0,
+      width: 20,
+      depth: 5000,
+    });
+
+    expect(change.areas?.[0]).toMatchObject({ width: 100, depth: 5000 });
+  });
+
+  test.each(["metric", "us"] as const)(
+    "every %s preset gives a valid table",
+    (units) => {
+      let project = empty;
+      for (const preset of TABLE_PRESETS[units]) {
+        const { change } = addTable(project, {
+          label: preset.id,
+          shape: preset.table,
+          x: 0,
+          y: 0,
+        });
+        project = apply(project, change);
+      }
+
+      expect(project.tables).toHaveLength(TABLE_PRESETS[units].length);
+      expect(project.tables.every((table) => table.rotation === 0)).toBe(true);
+    },
+  );
+
+  test("a fixture is added at its center", () => {
+    const { change, id } = addFixture(empty, {
+      label: "Bar",
+      x: 300,
+      y: 100,
+      width: 300,
+      depth: 80,
+    });
+
+    expect(apply(empty, change).fixtures).toEqual([
+      { id, label: "Bar", x: 300, y: 100, width: 300, depth: 80, rotation: 0 },
+    ]);
+  });
+});
+
+describe("kindOfItem", () => {
+  test("tells what an id belongs to", () => {
+    const project = venue();
+
+    expect(kindOfItem(project, "hall")).toBe("area");
+    expect(kindOfItem(project, "t1")).toBe("table");
+    expect(kindOfItem(project, "floor")).toBe("fixture");
+    expect(kindOfItem(project, "g1")).toBeNull();
+  });
+});
+
+describe("updating an area", () => {
+  test("changes its kind and size", () => {
+    const project = apply(
+      venue(),
+      updateArea(venue(), "hall", { kind: "covered", width: 1500 }),
+    );
+
+    expect(project.areas[0]).toMatchObject({
+      kind: "covered",
+      width: 1500,
+      depth: 800,
+    });
+  });
+
+  test("keeps the size within the limits", () => {
+    const change = updateArea(venue(), "hall", { width: 1, depth: 9_999_999 });
+
+    expect(change?.areas?.[0]).toMatchObject({ width: 100, depth: 20_000 });
+  });
+
+  test("returns null for an unknown id", () => {
+    expect(updateArea(venue(), "missing", { name: "X" })).toBeNull();
+  });
+});
+
+describe("updating a fixture", () => {
+  test("changes its label, size and rotation", () => {
+    const change = updateFixture(venue(), "floor", {
+      label: "Stage",
+      width: 500,
+      rotation: 375,
+    });
+
+    expect(apply(venue(), change).fixtures[0]).toMatchObject({
+      label: "Stage",
+      width: 500,
+      rotation: 15,
+    });
+  });
+});
+
+describe("updating a table", () => {
+  test("changes the label, the size and the seats", () => {
+    const result = updateTable(venue(), "t1", {
+      label: "Family",
+      diameter: 180,
+      capacity: 10,
+    });
+
+    expect(result.ok).toBe(true);
+    expect(
+      apply(venue(), result.ok ? result.change : null).tables[0],
+    ).toMatchObject({
+      label: "Family",
+      diameter: 180,
+      capacity: 10,
+    });
+  });
+
+  test("changes the seating options of a rectangular table", () => {
+    const result = updateTable(venue(), "t2", {
+      seatedSides: "one",
+      endSeats: true,
+      width: 300,
+    });
+
+    expect(result.ok && result.change.tables?.[1]).toMatchObject({
+      seatedSides: "one",
+      endSeats: true,
+      width: 300,
+    });
+  });
+
+  test("keeps sizes and seats within the limits", () => {
+    const result = updateTable(venue(), "t2", {
+      width: 5,
+      depth: 99_999,
+      capacity: 500,
+    });
+
+    expect(result.ok && result.change.tables?.[1]).toMatchObject({
+      width: 40,
+      depth: 1000,
+      capacity: 30,
+    });
+  });
+
+  test("rounds the seat count to a whole number", () => {
+    const result = updateTable(venue(), "t2", { capacity: 7.6 });
+
+    expect(result.ok && result.change.tables?.[1]?.capacity).toBe(8);
+  });
+
+  test("keeps the rotation between 0 and 360", () => {
+    const result = updateTable(venue(), "t1", { rotation: -30 });
+
+    expect(result.ok && result.change.tables?.[0]?.rotation).toBe(330);
+  });
+
+  test("refuses fewer seats than guests at the table", () => {
+    expect(updateTable(venue(), "t1", { capacity: 1 })).toEqual({
+      ok: false,
+      reason: "guests-seated",
+      seated: 2,
+    });
+  });
+
+  test("allows exactly as many seats as guests at the table", () => {
+    const result = updateTable(venue(), "t1", { capacity: 2 });
+
+    expect(result.ok).toBe(true);
+  });
+
+  test("a guest whose seat disappears stays at the table without a seat", () => {
+    const result = updateTable(venue(), "t1", { capacity: 4 });
+
+    const project = apply(venue(), result.ok ? result.change : null);
+    expect(project.assignments).toEqual([
+      { guestId: "g1", tableId: "t1", seatIndex: 0 },
+      { guestId: "g2", tableId: "t1" },
+      { guestId: "g3", tableId: "t2" },
+    ]);
+  });
+
+  test("leaves the guests alone when seats are added", () => {
+    const result = updateTable(venue(), "t1", { capacity: 12 });
+
+    expect(result.ok && result.change).not.toHaveProperty("assignments");
+  });
+
+  test("reports an unknown table", () => {
+    expect(updateTable(venue(), "missing", { label: "X" })).toEqual({
+      ok: false,
+      reason: "not-found",
+    });
+  });
+});
+
+describe("moving", () => {
+  test("moves every selected item by the same distance", () => {
+    const project = apply(
+      venue(),
+      moveItems(venue(), ["hall", "t1", "floor"], { x: 50, y: -20 }),
+    );
+
+    expect(project.areas[0]).toMatchObject({ x: 50, y: -20 });
+    expect(project.tables[0]).toMatchObject({ x: 250, y: 180 });
+    expect(project.tables[1]).toMatchObject({ x: 600, y: 200 });
+    expect(project.fixtures[0]).toMatchObject({ x: 550, y: 580 });
+  });
+
+  test("returns null when nothing would move", () => {
+    expect(moveItems(venue(), ["t1"], { x: 0, y: 0 })).toBeNull();
+    expect(moveItems(venue(), ["missing"], { x: 5, y: 5 })).toBeNull();
+  });
+
+  test("keeps the guests at a moved table", () => {
+    const change = moveItems(venue(), ["t1"], { x: 100, y: 0 });
+
+    expect(change).not.toHaveProperty("assignments");
+  });
+});
+
+describe("rotating", () => {
+  test("turns tables and fixtures around their own center", () => {
+    const project = apply(venue(), rotateItems(venue(), ["t1", "floor"], 15));
+
+    expect(project.tables[0]).toMatchObject({ rotation: 15, x: 200, y: 200 });
+    expect(project.fixtures[0]).toMatchObject({ rotation: 15 });
+  });
+
+  test("wraps past a full turn", () => {
+    let project = venue();
+    for (let step = 0; step < 25; step += 1) {
+      project = apply(project, rotateItems(project, ["t1"], 15));
+    }
+
+    expect(project.tables[0]?.rotation).toBe(15);
+  });
+
+  test("never rotates an area", () => {
+    expect(rotateItems(venue(), ["hall"], 15)).toBeNull();
+  });
+});
+
+describe("duplicating", () => {
+  test("copies the items next to the originals", () => {
+    const result = duplicateItems(
+      venue(),
+      ["t1", "floor", "hall"],
+      { x: 50, y: 50 },
+      "Table",
+    );
+
+    const project = apply(venue(), result?.change ?? null);
+    expect(result?.ids).toHaveLength(3);
+    expect(project.tables).toHaveLength(3);
+    expect(project.fixtures).toHaveLength(2);
+    expect(project.areas).toHaveLength(2);
+    expect(project.tables[2]).toMatchObject({
+      x: 250,
+      y: 250,
+      capacity: 8,
+      diameter: 150,
+    });
+  });
+
+  test("gives a copied table the next free label", () => {
+    const result = duplicateItems(
+      venue(),
+      ["t1", "t2"],
+      { x: 50, y: 50 },
+      "Table",
+    );
+
+    expect(result?.change.tables?.slice(2).map((table) => table.label)).toEqual(
+      ["Table 3", "Table 4"],
+    );
+  });
+
+  test("gives every copy a new id and no guests", () => {
+    const result = duplicateItems(venue(), ["t1"], { x: 50, y: 50 }, "Table");
+
+    const project = apply(venue(), result?.change ?? null);
+    const copyId = result?.ids[0] ?? "";
+    expect(copyId).not.toBe("t1");
+    expect(seatedAt(project, [copyId])).toBe(0);
+    expect(seatedAt(project, ["t1"])).toBe(2);
+  });
+
+  test("returns null for an empty selection", () => {
+    expect(duplicateItems(venue(), [], { x: 50, y: 50 }, "Table")).toBeNull();
+  });
+});
+
+describe("removing", () => {
+  test("removes the selected items of every kind", () => {
+    const project = apply(
+      venue(),
+      removeItems(venue(), ["hall", "t2", "floor"]),
+    );
+
+    expect(project.areas).toEqual([]);
+    expect(project.fixtures).toEqual([]);
+    expect(project.tables.map((table) => table.id)).toEqual(["t1"]);
+  });
+
+  test("unseats the guests of a removed table and keeps them in the list", () => {
+    const project = apply(venue(), removeItems(venue(), ["t1"]));
+
+    expect(project.guests).toHaveLength(3);
+    expect(project.assignments).toEqual([{ guestId: "g3", tableId: "t2" }]);
+  });
+
+  test("returns null when no id belongs to an item", () => {
+    expect(removeItems(venue(), ["missing"])).toBeNull();
+  });
+});
+
+describe("seatedAt", () => {
+  test("counts the guests at the given tables", () => {
+    expect(seatedAt(venue(), ["t1"])).toBe(2);
+    expect(seatedAt(venue(), ["t1", "t2"])).toBe(3);
+    expect(seatedAt(venue(), ["floor"])).toBe(0);
+  });
+});
