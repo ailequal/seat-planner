@@ -6,6 +6,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-24
+
+### Added
+
+- Export in step 4, with a checklist of what is still unfinished and a link to the step that fixes each point.
+- Layout as a PNG image at print resolution, with a preview on the screen.
+- Layout as a PDF on A4, A3, Letter or Tabloid paper, with the name of the plan, the date, a legend and the totals.
+- Guest list as a PDF, sorted by last name, with area, table and seat.
+- Tables as a PDF, one block for each table with its seats, grouped by area.
+- Seating as a CSV file that opens in a spreadsheet and imports again as a guest list.
+- PDF text in English or Italian, in a bundled font that prints accented, Greek and Cyrillic letters.
+- Reminder to download a backup of a project that went a week without one.
+- Check mark on the Export step once a file was downloaded.
+- Four answers about sharing and printing in the Help page.
+
+### Changed
+
+- The name of a guest is written on the outer side of the seat, above every table, so a table no longer covers it.
+
 ## [0.4.0] - 2026-12-24
 
 ### Added
@@ -76,7 +95,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 - Help page with a guide, a section about your data and answers to common questions.
 - Docker setup to run the application on your own computer.
 
-[Unreleased]: https://github.com/ailequal/seat-planner/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/ailequal/seat-planner/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/ailequal/seat-planner/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/ailequal/seat-planner/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/ailequal/seat-planner/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ailequal/seat-planner/compare/v0.1.0...v0.2.0
