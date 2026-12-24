@@ -1,0 +1,85 @@
+{
+  "tip": {
+    "title": "Share the plan as files",
+    "body": "Download the layout and the lists, then send them to the venue, the caterer or your guests. The files are made in this browser. Nothing is uploaded.",
+    "dismiss": "Hide this tip"
+  },
+  "checklist": {
+    "title": "Before you export",
+    "intro": "Nothing here blocks a download. Fix what matters to you, or export the plan as it is.",
+    "complete": "The plan is complete. Every guest has a seat.",
+    "noGuests": "There are no guests yet.",
+    "noTables": "There are no tables yet.",
+    "unseated_one": "{{count}} guest has no table.",
+    "unseated_other": "{{count}} guests have no table.",
+    "withoutSeat_one": "{{count}} guest is at a table without a seat.",
+    "withoutSeat_other": "{{count}} guests are at a table without a seat.",
+    "missingSeats_one": "{{count}} seat is missing for every guest to fit.",
+    "missingSeats_other": "{{count}} seats are missing for every guest to fit.",
+    "outsideAreas_one": "{{count}} table is outside every area.",
+    "outsideAreas_other": "{{count}} tables are outside every area.",
+    "overlapping_one": "{{count}} table or fixture overlaps another.",
+    "overlapping_other": "{{count}} tables or fixtures overlap.",
+    "tightSeating_one": "{{count}} table has tight seating.",
+    "tightSeating_other": "{{count}} tables have tight seating.",
+    "goToGuests": "Go to Guests",
+    "goToVenue": "Go to Venue",
+    "goToSeating": "Go to Seating"
+  },
+  "paper": {
+    "label": "Paper size of the PDF files",
+    "hint": "The layout prints on this size. The lists print on A4 or Letter.",
+    "a4": "A4",
+    "a3": "A3",
+    "letter": "Letter",
+    "tabloid": "Tabloid"
+  },
+  "layout": {
+    "title": "Layout",
+    "body": "The venue with every table, and the name of each guest next to their seat.",
+    "preview": "Preview of the exported layout",
+    "empty": "The venue is empty, so there is no layout to export yet.",
+    "image": "Download the image (PNG)",
+    "pdf": "Download the layout (PDF)"
+  },
+  "guestList": {
+    "title": "Guest list",
+    "body": "Every guest by last name, with area, table and seat. Guests without a table come last.",
+    "action": "Download the guest list (PDF)"
+  },
+  "tableList": {
+    "title": "Tables",
+    "body": "One block for each table, grouped by area, with the seat numbers and the names.",
+    "action": "Download the tables (PDF)"
+  },
+  "spreadsheet": {
+    "title": "Spreadsheet",
+    "body": "One row for each guest with area, table and seat. It opens in any spreadsheet and imports again as a guest list.",
+    "action": "Download the seating (CSV)"
+  },
+  "status": {
+    "preparing": "Preparing the file",
+    "done": "{{file}} was downloaded.",
+    "failed": "The file could not be created. Try again."
+  },
+  "pdf": {
+    "layoutTitle": "Layout",
+    "guestsTitle": "Guest list",
+    "tablesTitle": "Tables",
+    "exportedOn": "Exported on {{date}}",
+    "page": "Page {{page}} of {{pages}}",
+    "lastName": "Last name",
+    "firstName": "First name",
+    "area": "Area",
+    "table": "Table",
+    "seat": "Seat",
+    "unseated": "No table",
+    "noArea": "Outside every area",
+    "free": "Free",
+    "withoutSeat": "Without a seat",
+    "tableHeading": "{{label}}: {{seated}} of {{capacity}}",
+    "totals": "Guests: {{guests}}   Seated: {{seated}}   Tables: {{tables}}   Seats: {{seats}}",
+    "noGuests": "There are no guests.",
+    "noTables": "There are no tables."
+  }
+}

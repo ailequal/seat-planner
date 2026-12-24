@@ -1,0 +1,322 @@
+import {
+  DownloadIcon,
+  FileSpreadsheetIcon,
+  FileTextIcon,
+  ImageIcon,
+  LoaderCircleIcon,
+} from "lucide-react";
+import { type ReactNode, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import {
+  exportChecklist,
+  type ExportFile,
+  exportFileName,
+  layoutBounds,
+} from "@/domain/planExport.ts";
+import { occupancyByTable } from "@/domain/seating.ts";
+import { type PaperSize, UNIT_SETTINGS } from "@/domain/units.ts";
+import { Tip } from "@/features/guidance/Tip.tsx";
+import { StepScreen } from "@/features/project/StepScreen.tsx";
+import { currentLanguage } from "@/i18n/index.ts";
+import { downloadBlob } from "@/storage/download.ts";
+import { markOpenProjectExported } from "@/store/projectSession.ts";
+import { useProject } from "@/store/projectStore.ts";
+
+import { ExportChecklist } from "./ExportChecklist.tsx";
+import {
+  type ExportContext,
+  guestListDocument,
+  layoutDocument,
+  layoutImage,
+  seatingSpreadsheet,
+  tableListDocument,
+} from "./exportFiles.ts";
+import { LayoutPreview, type LayoutPreviewHandle } from "./LayoutPreview.tsx";
+
+/**
+ * Step 4: export. A checklist says what is still unfinished, then each file
+ * has its own download: the layout as an image and as a PDF, the guest list
+ * and the tables as PDF, and the seating as a spreadsheet.
+ *
+ * Every file is made in the browser. A read-only tab can export too, since
+ * exporting changes nothing in the plan.
+ */
+export function ExportStep({ projectId }: { projectId: string }) {
+  const { t } = useTranslation("export");
+  const { t: tVenue } = useTranslation("venue");
+  const project = useProject();
+  const preview = useRef<LayoutPreviewHandle>(null);
+  const [chosenPaper, setChosenPaper] = useState<PaperSize | null>(null);
+  /** The file that is being made, which can take a moment for a PDF. */
+  const [busy, setBusy] = useState<ExportFile | null>(null);
+
+  const occupancy = useMemo(
+    () => (project ? occupancyByTable(project) : new Map()),
+    [project],
+  );
+  const bounds = useMemo(
+    () => (project ? layoutBounds(project) : null),
+    [project],
+  );
+
+  if (!project) {
+    return null;
+  }
+  const settings = UNIT_SETTINGS[project.units];
+  const paper = chosenPaper ?? settings.paperSizes[0] ?? "a4";
+  const checklist = exportChecklist(project, settings.tightSeatingCm);
+  const language = currentLanguage();
+  const context: ExportContext = {
+    t,
+    language,
+    // The region of the browser, when it matches the language of the
+    // interface: British English writes "12 June", American "June 12".
+    locale:
+      navigator.languages.find((tag) =>
+        tag.toLowerCase().startsWith(language),
+      ) ?? language,
+    areaKinds: {
+      indoor: tVenue("areaKinds.indoor"),
+      outdoor: tVenue("areaKinds.outdoor"),
+      covered: tVenue("areaKinds.covered"),
+    },
+  };
+
+  /** Makes a file, hands it to the browser and reports how it went. */
+  async function download(
+    file: ExportFile,
+    build: () => Blob | Promise<Blob>,
+  ): Promise<void> {
+    if (!project) {
+      return;
+    }
+    setBusy(file);
+    try {
+      const name = exportFileName(project.name, file);
+      downloadBlob(name, await build());
+      markOpenProjectExported();
+      toast.success(t("status.done", { file: name }));
+    } catch (error) {
+      console.error(error);
+      toast.error(t("status.failed"));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  /** The layout at print resolution. Fails when there is nothing to draw. */
+  function drawing(): HTMLCanvasElement {
+    const canvas = preview.current?.toCanvas();
+    if (!canvas) {
+      throw new Error("The layout is not drawn yet.");
+    }
+    return canvas;
+  }
+
+  return (
+    <StepScreen step="export" projectId={projectId}>
+      <Tip
+        name="export-files"
+        title={t("tip.title")}
+        dismissLabel={t("tip.dismiss")}
+      >
+        <p>{t("tip.body")}</p>
+      </Tip>
+
+      <ExportChecklist checklist={checklist} projectId={projectId} />
+
+      <div className="grid gap-1.5">
+        <Label htmlFor="paper-size">{t("paper.label")}</Label>
+        <select
+          id="paper-size"
+          value={paper}
+          aria-describedby="paper-size-hint"
+          onChange={(event) => setChosenPaper(event.target.value as PaperSize)}
+          className="h-9 w-48 rounded-md border border-input bg-transparent px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          {settings.paperSizes.map((size) => (
+            <option key={size} value={size}>
+              {t(`paper.${size}`)}
+            </option>
+          ))}
+        </select>
+        <p id="paper-size-hint" className="text-sm text-muted-foreground">
+          {t("paper.hint")}
+        </p>
+      </div>
+
+      <ExportCard
+        icon={<ImageIcon />}
+        title={t("layout.title")}
+        body={t("layout.body")}
+        actions={
+          <>
+            <DownloadButton
+              label={t("layout.pdf")}
+              working={busy === "layoutPdf"}
+              blocked={busy !== null}
+              disabled={bounds === null}
+              onClick={() =>
+                void download("layoutPdf", () => {
+                  if (!bounds) {
+                    throw new Error("The venue is empty.");
+                  }
+                  return layoutDocument(
+                    project,
+                    drawing(),
+                    bounds,
+                    paper,
+                    context,
+                  );
+                })
+              }
+            />
+            <DownloadButton
+              label={t("layout.image")}
+              working={busy === "layoutImage"}
+              blocked={busy !== null}
+              disabled={bounds === null}
+              onClick={() =>
+                void download("layoutImage", () => layoutImage(drawing()))
+              }
+            />
+          </>
+        }
+      >
+        {bounds ? (
+          <LayoutPreview
+            ref={preview}
+            project={project}
+            occupancy={occupancy}
+            bounds={bounds}
+            label={t("layout.preview")}
+          />
+        ) : (
+          <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
+            {t("layout.empty")}
+          </p>
+        )}
+      </ExportCard>
+
+      <div className="grid gap-6 md:grid-cols-3">
+        <ExportCard
+          icon={<FileTextIcon />}
+          title={t("guestList.title")}
+          body={t("guestList.body")}
+          actions={
+            <DownloadButton
+              label={t("guestList.action")}
+              working={busy === "guestsPdf"}
+              blocked={busy !== null}
+              onClick={() =>
+                void download("guestsPdf", () =>
+                  guestListDocument(project, paper, context),
+                )
+              }
+            />
+          }
+        />
+        <ExportCard
+          icon={<FileTextIcon />}
+          title={t("tableList.title")}
+          body={t("tableList.body")}
+          actions={
+            <DownloadButton
+              label={t("tableList.action")}
+              working={busy === "tablesPdf"}
+              blocked={busy !== null}
+              onClick={() =>
+                void download("tablesPdf", () =>
+                  tableListDocument(project, paper, context),
+                )
+              }
+            />
+          }
+        />
+        <ExportCard
+          icon={<FileSpreadsheetIcon />}
+          title={t("spreadsheet.title")}
+          body={t("spreadsheet.body")}
+          actions={
+            <DownloadButton
+              label={t("spreadsheet.action")}
+              working={busy === "seatingCsv"}
+              blocked={busy !== null}
+              onClick={() =>
+                void download("seatingCsv", () => seatingSpreadsheet(project))
+              }
+            />
+          }
+        />
+      </div>
+
+      <p role="status" className="sr-only">
+        {busy !== null ? t("status.preparing") : ""}
+      </p>
+    </StepScreen>
+  );
+}
+
+/** A button that makes one file. It spins while that file is being made. */
+function DownloadButton({
+  label,
+  working,
+  blocked,
+  disabled = false,
+  onClick,
+}: {
+  label: string;
+  /** This file is being made. */
+  working: boolean;
+  /** Some file is being made, so no other can start. */
+  blocked: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <Button
+      variant="outline"
+      disabled={disabled || blocked}
+      aria-busy={working}
+      onClick={onClick}
+    >
+      {working ? (
+        <LoaderCircleIcon className="animate-spin" />
+      ) : (
+        <DownloadIcon />
+      )}
+      {label}
+    </Button>
+  );
+}
+
+/** One kind of file: what it holds, an optional preview and its downloads. */
+function ExportCard({
+  icon,
+  title,
+  body,
+  actions,
+  children,
+}: {
+  icon: ReactNode;
+  title: string;
+  body: string;
+  actions: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <section className="flex flex-col gap-3 rounded-lg border p-4">
+      <div className="flex items-center gap-2 [&>svg]:size-5 [&>svg]:text-muted-foreground">
+        {icon}
+        <h2 className="font-heading text-lg font-semibold">{title}</h2>
+      </div>
+      <p className="text-sm text-muted-foreground">{body}</p>
+      {children}
+      <div className="mt-auto flex flex-wrap gap-2">{actions}</div>
+    </section>
+  );
+}

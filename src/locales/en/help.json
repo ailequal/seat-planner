@@ -26,7 +26,7 @@
     "seatingBody": "Assign each guest to a table and a seat. A guest can sit at a table first and get a seat later.",
     "exportTitle": "4. Export",
     "exportBody": "Check what is still unfinished, then download the plan as a PDF or an image.",
-    "availability": "In this version you can manage projects, build the guest list, draw the venue and seat the guests. The export step arrives in the next version."
+    "availability": "All four steps are available in this version."
   },
   "yourData": {
     "title": "Your data",
@@ -108,6 +108,22 @@
     "fullTable": {
       "question": "Why can I not add a guest to a table?",
       "answer": "The table is full: every place is taken, counting the guests who sit there without a seat. Unseat a guest, or go to the Venue step and add a seat to the table."
+    },
+    "sharePlan": {
+      "question": "How do I share the plan with the venue or the caterer?",
+      "answer": "Open the Export step and download the files you need: the layout as a PDF or an image, the guest list, the tables and the spreadsheet. Then send them by email or message. The files are made in your browser and nothing is uploaded."
+    },
+    "printLarge": {
+      "question": "How do I print the layout on a large sheet?",
+      "answer": "Choose the paper size on the Export step before you download the layout PDF. A3 and Tabloid give a poster of the room. The page turns by itself to fit a wide or a deep venue. For any other size, download the image and print it from a photo application."
+    },
+    "pdfLetters": {
+      "question": "Why are some letters empty boxes in a PDF?",
+      "answer": "The PDF files use a font that holds Latin, Greek and Cyrillic letters. A name in another script, such as Chinese or Arabic, cannot be printed with it. The layout image is not affected, so use the image for those plans."
+    },
+    "spreadsheet": {
+      "question": "Can I open the seating in a spreadsheet?",
+      "answer": "Yes. Download the seating as CSV from the Export step and open it in Excel, Numbers, LibreOffice or Google Sheets. It has one row for each guest with area, table and seat. The same file imports again as a guest list."
     }
   },
   "csvFormat": {

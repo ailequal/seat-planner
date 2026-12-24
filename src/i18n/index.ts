@@ -17,6 +17,7 @@ import LanguageDetector from "i18next-browser-languagedetector";
 import { initReactI18next } from "react-i18next";
 
 import enCommon from "@/locales/en/common.json";
+import enExport from "@/locales/en/export.json";
 import enGuests from "@/locales/en/guests.json";
 import enHelp from "@/locales/en/help.json";
 import enProject from "@/locales/en/project.json";
@@ -24,6 +25,7 @@ import enProjects from "@/locales/en/projects.json";
 import enSeating from "@/locales/en/seating.json";
 import enVenue from "@/locales/en/venue.json";
 import itCommon from "@/locales/it/common.json";
+import itExport from "@/locales/it/export.json";
 import itGuests from "@/locales/it/guests.json";
 import itHelp from "@/locales/it/help.json";
 import itProject from "@/locales/it/project.json";
@@ -40,6 +42,7 @@ export const DEFAULT_NAMESPACE = "common";
 export const resources = {
   en: {
     common: enCommon,
+    export: enExport,
     guests: enGuests,
     help: enHelp,
     project: enProject,
@@ -49,6 +52,7 @@ export const resources = {
   },
   it: {
     common: itCommon,
+    export: itExport,
     guests: itGuests,
     help: itHelp,
     project: itProject,

@@ -28,6 +28,12 @@
     "body": "The browser refused to save, usually because the disk is full. Your changes are still here and saving is tried again every few seconds. Download a backup now to be safe.",
     "download": "Download a backup"
   },
+  "backupReminder": {
+    "title": "Download a backup of this project",
+    "body": "This project is stored only in this browser, and it has changed since its last backup. A backup file keeps it safe if the browser data is cleared.",
+    "download": "Download a backup",
+    "later": "Not now"
+  },
   "next": "Next: {{step}}",
   "comingLater": "This step is not built yet. It arrives in a later version.",
   "guests": {

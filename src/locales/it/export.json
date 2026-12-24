@@ -1,0 +1,91 @@
+{
+  "tip": {
+    "title": "Condividi il piano come file",
+    "body": "Scarica la disposizione e gli elenchi, poi inviali alla location, al catering o agli invitati. I file vengono creati in questo browser. Non viene caricato nulla.",
+    "dismiss": "Nascondi questo suggerimento"
+  },
+  "checklist": {
+    "title": "Prima di esportare",
+    "intro": "Nulla qui blocca un download. Sistema ciò che ti interessa, oppure esporta il piano così com'è.",
+    "complete": "Il piano è completo. Ogni invitato ha un posto.",
+    "noGuests": "Non ci sono ancora invitati.",
+    "noTables": "Non ci sono ancora tavoli.",
+    "unseated_one": "{{count}} invitato non ha un tavolo.",
+    "unseated_many": "{{count}} invitati non hanno un tavolo.",
+    "unseated_other": "{{count}} invitati non hanno un tavolo.",
+    "withoutSeat_one": "{{count}} invitato è a un tavolo senza posto.",
+    "withoutSeat_many": "{{count}} invitati sono a un tavolo senza posto.",
+    "withoutSeat_other": "{{count}} invitati sono a un tavolo senza posto.",
+    "missingSeats_one": "Manca {{count}} posto perché ci stiano tutti gli invitati.",
+    "missingSeats_many": "Mancano {{count}} posti perché ci stiano tutti gli invitati.",
+    "missingSeats_other": "Mancano {{count}} posti perché ci stiano tutti gli invitati.",
+    "outsideAreas_one": "{{count}} tavolo è fuori da ogni area.",
+    "outsideAreas_many": "{{count}} tavoli sono fuori da ogni area.",
+    "outsideAreas_other": "{{count}} tavoli sono fuori da ogni area.",
+    "overlapping_one": "{{count}} tavolo o elemento si sovrappone a un altro.",
+    "overlapping_many": "{{count}} tavoli o elementi si sovrappongono.",
+    "overlapping_other": "{{count}} tavoli o elementi si sovrappongono.",
+    "tightSeating_one": "{{count}} tavolo ha i posti stretti.",
+    "tightSeating_many": "{{count}} tavoli hanno i posti stretti.",
+    "tightSeating_other": "{{count}} tavoli hanno i posti stretti.",
+    "goToGuests": "Vai a Invitati",
+    "goToVenue": "Vai a Location",
+    "goToSeating": "Vai a Posti"
+  },
+  "paper": {
+    "label": "Formato carta dei file PDF",
+    "hint": "La disposizione viene stampata in questo formato. Gli elenchi in A4 o Letter.",
+    "a4": "A4",
+    "a3": "A3",
+    "letter": "Letter",
+    "tabloid": "Tabloid"
+  },
+  "layout": {
+    "title": "Disposizione",
+    "body": "La location con tutti i tavoli, e il nome di ogni invitato accanto al suo posto.",
+    "preview": "Anteprima della disposizione esportata",
+    "empty": "La location è vuota, quindi non c'è ancora una disposizione da esportare.",
+    "image": "Scarica l'immagine (PNG)",
+    "pdf": "Scarica la disposizione (PDF)"
+  },
+  "guestList": {
+    "title": "Elenco degli invitati",
+    "body": "Tutti gli invitati per cognome, con area, tavolo e posto. Gli invitati senza tavolo sono in fondo.",
+    "action": "Scarica l'elenco degli invitati (PDF)"
+  },
+  "tableList": {
+    "title": "Tavoli",
+    "body": "Un riquadro per ogni tavolo, raggruppati per area, con i numeri dei posti e i nomi.",
+    "action": "Scarica i tavoli (PDF)"
+  },
+  "spreadsheet": {
+    "title": "Foglio di calcolo",
+    "body": "Una riga per ogni invitato con area, tavolo e posto. Si apre in qualsiasi foglio di calcolo e si può importare di nuovo come elenco degli invitati.",
+    "action": "Scarica i posti (CSV)"
+  },
+  "status": {
+    "preparing": "Preparazione del file",
+    "done": "{{file}} è stato scaricato.",
+    "failed": "Non è stato possibile creare il file. Riprova."
+  },
+  "pdf": {
+    "layoutTitle": "Disposizione",
+    "guestsTitle": "Elenco degli invitati",
+    "tablesTitle": "Tavoli",
+    "exportedOn": "Esportato il {{date}}",
+    "page": "Pagina {{page}} di {{pages}}",
+    "lastName": "Cognome",
+    "firstName": "Nome",
+    "area": "Area",
+    "table": "Tavolo",
+    "seat": "Posto",
+    "unseated": "Nessun tavolo",
+    "noArea": "Fuori da ogni area",
+    "free": "Libero",
+    "withoutSeat": "Senza posto",
+    "tableHeading": "{{label}}: {{seated}} su {{capacity}}",
+    "totals": "Invitati: {{guests}}   Con posto: {{seated}}   Tavoli: {{tables}}   Posti: {{seats}}",
+    "noGuests": "Non ci sono invitati.",
+    "noTables": "Non ci sono tavoli."
+  }
+}

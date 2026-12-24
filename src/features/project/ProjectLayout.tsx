@@ -1,6 +1,6 @@
 import { Link, Outlet } from "@tanstack/react-router";
 import { DownloadIcon, EyeIcon, TriangleAlertIcon } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -12,12 +12,17 @@ import {
 import { Button } from "@/components/ui/button";
 import {
   createBackup,
+  needsBackupReminder,
   projectBackupFileName,
   serializeBackup,
 } from "@/domain/backup.ts";
 import { APP_VERSION } from "@/lib/appVersion.ts";
 import { downloadTextFile } from "@/storage/download.ts";
-import { closeProject, openProject } from "@/store/projectSession.ts";
+import {
+  closeProject,
+  markOpenProjectBackedUp,
+  openProject,
+} from "@/store/projectSession.ts";
 import { useProject } from "@/store/projectStore.ts";
 import { useSessionStore } from "@/store/sessionStore.ts";
 
@@ -102,14 +107,65 @@ export function ProjectLayout({ projectId }: { projectId: string }) {
 function ProjectNotices() {
   const readOnly = useSessionStore((state) => state.readOnly);
   const failed = useSessionStore((state) => state.saveState === "error");
-  if (!readOnly && !failed) {
+  const project = useProject();
+  // The time is read once, when the project opens, so the notice does not
+  // appear in the middle of the work.
+  const [openedAt] = useState(() => new Date());
+  const [postponed, setPostponed] = useState(false);
+  const remind =
+    !readOnly &&
+    !failed &&
+    !postponed &&
+    project !== null &&
+    needsBackupReminder(project, openedAt);
+  if (!readOnly && !failed && !remind) {
     return null;
   }
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-6 pt-4">
       <ReadOnlyNotice />
       <SaveErrorNotice />
+      {remind && <BackupReminder onPostpone={() => setPostponed(true)} />}
     </div>
+  );
+}
+
+/**
+ * Offers a backup of a project that has gone a week without one. The
+ * project lives in this browser only, so the backup file is its only copy.
+ */
+function BackupReminder({ onPostpone }: { onPostpone: () => void }) {
+  const { t } = useTranslation("project");
+  const project = useProject();
+  if (!project) {
+    return null;
+  }
+  return (
+    <Alert data-testid="backup-reminder">
+      <DownloadIcon />
+      <AlertTitle>{t("backupReminder.title")}</AlertTitle>
+      <AlertDescription>{t("backupReminder.body")}</AlertDescription>
+      <AlertAction className="flex gap-2">
+        <Button variant="ghost" size="sm" onClick={onPostpone}>
+          {t("backupReminder.later")}
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            downloadTextFile(
+              projectBackupFileName(project),
+              serializeBackup(createBackup([project], APP_VERSION)),
+              "application/json",
+            );
+            markOpenProjectBackedUp();
+          }}
+        >
+          <DownloadIcon />
+          {t("backupReminder.download")}
+        </Button>
+      </AlertAction>
+    </Alert>
   );
 }
 

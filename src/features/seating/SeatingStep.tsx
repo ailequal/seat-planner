@@ -13,10 +13,8 @@ import { Tip } from "@/features/guidance/Tip.tsx";
 import { STEP_ROUTES } from "@/features/shell/stepRoutes.ts";
 import { SHORTCUTS } from "@/features/venue/shortcuts.ts";
 import { useRememberedView } from "@/features/venue/useRememberedView.ts";
-import {
-  type SeatingLayer,
-  VenueCanvas,
-} from "@/features/venue/VenueCanvas.tsx";
+import { VenueCanvas } from "@/features/venue/VenueCanvas.tsx";
+import type { SeatingLayer } from "@/features/venue/VenueShapes.tsx";
 import { fitToView, zoomAtCenter } from "@/features/venue/venueView.ts";
 import { ZOOM_STEP, ZoomControls } from "@/features/venue/ZoomControls.tsx";
 import { useProject } from "@/store/projectStore.ts";

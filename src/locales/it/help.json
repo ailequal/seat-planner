@@ -26,7 +26,7 @@
     "seatingBody": "Assegna a ogni invitato un tavolo e un posto. Un invitato può essere prima messo a un tavolo e ricevere il posto in seguito.",
     "exportTitle": "4. Esporta",
     "exportBody": "Controlla che cosa manca ancora, poi scarica il piano come PDF o come immagine.",
-    "availability": "In questa versione puoi gestire i progetti, costruire l'elenco degli invitati, disegnare la location e assegnare i posti. Il passaggio per l'esportazione arriverà nella prossima versione."
+    "availability": "In questa versione sono disponibili tutti e quattro i passaggi."
   },
   "yourData": {
     "title": "I tuoi dati",
@@ -108,6 +108,22 @@
     "fullTable": {
       "question": "Perché non riesco ad aggiungere un invitato a un tavolo?",
       "answer": "Il tavolo è completo: tutti i posti sono occupati, contando anche gli invitati che vi siedono senza un posto. Togli il posto a un invitato, oppure vai al passaggio Location e aggiungi un posto al tavolo."
+    },
+    "sharePlan": {
+      "question": "Come condivido il piano con la location o il catering?",
+      "answer": "Apri il passaggio Esporta e scarica i file che ti servono: la disposizione come PDF o immagine, l'elenco degli invitati, i tavoli e il foglio di calcolo. Poi inviali per email o messaggio. I file vengono creati nel tuo browser e non viene caricato nulla."
+    },
+    "printLarge": {
+      "question": "Come stampo la disposizione su un foglio grande?",
+      "answer": "Scegli il formato carta nel passaggio Esporta prima di scaricare il PDF della disposizione. A3 e Tabloid danno un poster della sala. La pagina si orienta da sola per una location larga o profonda. Per qualsiasi altro formato, scarica l'immagine e stampala da un'applicazione per le foto."
+    },
+    "pdfLetters": {
+      "question": "Perché alcune lettere sono riquadri vuoti in un PDF?",
+      "answer": "I file PDF usano un carattere che contiene lettere latine, greche e cirilliche. Un nome in un'altra scrittura, come il cinese o l'arabo, non può essere stampato con questo carattere. L'immagine della disposizione non ha questo limite, quindi usa l'immagine per questi piani."
+    },
+    "spreadsheet": {
+      "question": "Posso aprire i posti in un foglio di calcolo?",
+      "answer": "Sì. Scarica i posti come CSV dal passaggio Esporta e aprilo in Excel, Numbers, LibreOffice o Fogli Google. Contiene una riga per ogni invitato con area, tavolo e posto. Lo stesso file si può importare di nuovo come elenco degli invitati."
     }
   },
   "csvFormat": {

@@ -32,6 +32,10 @@ const QUESTIONS = [
   "seatLater",
   "swapGuests",
   "fullTable",
+  "sharePlan",
+  "printLarge",
+  "pdfLetters",
+  "spreadsheet",
 ] as const;
 
 /** The sections of the page, in order. Their ids are the link targets. */

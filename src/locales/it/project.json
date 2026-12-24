@@ -28,6 +28,12 @@
     "body": "Il browser ha rifiutato il salvataggio, di solito perché il disco è pieno. Le modifiche sono ancora qui e il salvataggio viene ritentato ogni pochi secondi. Scarica subito un backup per sicurezza.",
     "download": "Scarica un backup"
   },
+  "backupReminder": {
+    "title": "Scarica un backup di questo progetto",
+    "body": "Questo progetto è salvato solo in questo browser, ed è cambiato dopo l'ultimo backup. Un file di backup lo tiene al sicuro se i dati del browser vengono cancellati.",
+    "download": "Scarica un backup",
+    "later": "Non ora"
+  },
   "next": "Avanti: {{step}}",
   "comingLater": "Questo passaggio non è ancora stato realizzato. Arriverà in una versione successiva.",
   "guests": {

@@ -1,15 +1,11 @@
 /**
- * Hands a text file to the browser as a download.
+ * Hands a file to the browser as a download.
  *
  * The file is built in memory and offered through a temporary link, so
  * nothing is sent to a server.
  */
-export function downloadTextFile(
-  fileName: string,
-  text: string,
-  mimeType: string,
-): void {
-  const url = URL.createObjectURL(new Blob([text], { type: mimeType }));
+export function downloadBlob(fileName: string, blob: Blob): void {
+  const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
   link.download = fileName;
@@ -19,4 +15,13 @@ export function downloadTextFile(
   link.remove();
   // Give the browser time to start the download before the data is freed.
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+/** Hands a text file to the browser as a download. */
+export function downloadTextFile(
+  fileName: string,
+  text: string,
+  mimeType: string,
+): void {
+  downloadBlob(fileName, new Blob([text], { type: mimeType }));
 }

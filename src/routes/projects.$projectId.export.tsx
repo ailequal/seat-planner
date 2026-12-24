@@ -1,12 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { StepScreen } from "@/features/project/StepScreen.tsx";
+import { ExportStep } from "@/features/export/ExportStep.tsx";
 
 export const Route = createFileRoute("/projects/$projectId/export")({
-  component: ExportStep,
+  component: ExportRoute,
 });
 
-function ExportStep() {
+function ExportRoute() {
   const { projectId } = Route.useParams();
-  return <StepScreen step="export" projectId={projectId} />;
+  return <ExportStep projectId={projectId} />;
 }

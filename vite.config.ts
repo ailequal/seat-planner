@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import tailwindcss from "@tailwindcss/vite";
@@ -48,6 +49,32 @@ function contentSecurityPolicy(): Plugin {
   };
 }
 
+/**
+ * Noto Sans is shipped inside the build for the PDF export. Its license,
+ * the SIL Open Font License, asks that the license text travels with the
+ * font, so the build places it next to the files.
+ */
+function fontLicense(): Plugin {
+  return {
+    name: "seat-planner:font-license",
+    apply: "build",
+    generateBundle() {
+      this.emitFile({
+        type: "asset",
+        fileName: "licenses/noto-sans-OFL.txt",
+        source: readFileSync(
+          fileURLToPath(
+            new URL(
+              "./node_modules/@expo-google-fonts/noto-sans/LICENSE_FONT",
+              import.meta.url,
+            ),
+          ),
+        ),
+      });
+    },
+  };
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   // Relative asset paths, so one build works at any address: the root of a
@@ -60,6 +87,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     contentSecurityPolicy(),
+    fontLicense(),
   ],
   define: {
     // The version from package.json, shown on the Help page and written into
@@ -69,6 +97,15 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
+    },
+  },
+  build: {
+    rolldownOptions: {
+      // jsPDF loads these only for features this application does not use:
+      // rendering HTML and SVG into a PDF. Leaving them out keeps them from
+      // being built into the site.
+      // https://github.com/parallax/jsPDF#optional-dependencies
+      external: ["canvg", "html2canvas", "dompurify"],
     },
   },
   server: {
