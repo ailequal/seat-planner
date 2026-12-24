@@ -76,6 +76,10 @@ Saving, recovery, backup and restore are the part of the application that must n
 
 A change to `src/storage` or `src/store` needs a test that fails without it.
 
+### Tests of exported files
+
+`e2e/export.spec.ts` downloads each file and reads it back. `e2e/support/files.ts` extracts the text a PDF prints by applying the glyph table of its embedded font, so a test can ask whether an accented name is in the file. The downloaded files are also copied to `test-results/`, where they can be opened and looked at.
+
 ### End-to-end tests run on localhost
 
 The end-to-end container shares the network of the production container, so the tests reach the application on `http://localhost:8080`. Browsers treat `localhost` as a secure origin. The Web Locks API and persistent storage exist only on secure origins.

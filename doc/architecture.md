@@ -39,6 +39,7 @@ src/
     guests/        guest table, add form and import dialog
     venue/         canvas, toolbar, item list, properties panel, shortcuts
     seating/       guest panel, table panel, status line, guest dragging
+    export/        checklist, layout preview, PDF builders, downloads
     project/       frame around the steps, project settings, notices
     guidance/      welcome dialog and tips
     help/          Help page
@@ -134,7 +135,7 @@ The editing session therefore runs open and close calls strictly one after anoth
 
 The project store keeps the last 100 versions of the project. Undo brings back the content of an earlier version.
 
-Undo never brings back an earlier `revision`. The restored content is stamped with a new, higher revision, because storage orders two copies of a project by revision. The time of the last backup is also kept through undo, since it is a fact about the past and not an edit.
+Undo never brings back an earlier `revision`. The restored content is stamped with a new, higher revision, because storage orders two copies of a project by revision. The times of the last backup and of the last export are also kept through undo, since they are facts about the past and not edits.
 
 ## Stored data that cannot be opened
 
@@ -169,6 +170,14 @@ The rules are in `src/domain/seating.ts`. A table never holds more guests than i
 A guest is dragged from the list, which is made of page elements, onto the canvas, or from a seat on the canvas to another place. `seatingView.ts` tracks that drag with pointer events on the window and asks the domain layer which seat or table lies under the pointer. The reasons are in [ADR 9](adr/0009-pointer-events-and-geometry-for-dragging-guests.md).
 
 Every guest also has a list of tables and a list of seats. They do everything a drag does, and they are how seating works with the keyboard.
+
+## Export
+
+The Export step builds every file in the browser. `src/domain/planExport.ts` decides what the files contain: the rows of the guest list, the blocks of the tables, the text of the CSV and the checklist of what is unfinished. `src/features/export` adds the words of the current language and produces the files.
+
+The layout on the Export screen is drawn with the same shapes as the venue editor, on white and without the grid. The image and the layout PDF are that drawing rendered at a higher resolution, so the preview is what the file shows.
+
+The PDF files are built with jsPDF and set in Noto Sans, which ships inside the application. The library and the font are fetched on the first export. The reasons are in [ADR 10](adr/0010-pdf-files-built-in-the-browser-with-a-bundled-font.md).
 
 ## Translations
 

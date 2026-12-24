@@ -3,7 +3,7 @@
 Seat planner is a web application for planning the tables and seats of a wedding. It runs in the browser, needs no account and keeps your data on your own device.
 
 > [!NOTE]
-> Seat planner is under construction. You can already manage projects, back them up, restore them, build the guest list, draw the venue to scale and seat the guests. The export step arrives in the next version. See the [changelog](CHANGELOG.md).
+> Seat planner is under construction. All four steps work: guests, venue, seating and export. The remaining work before version 1.0 is polish and automated checks. See the [changelog](CHANGELOG.md).
 
 ## What it does
 
@@ -12,7 +12,7 @@ A project is the plan of one wedding. You build it in four steps:
 1. **Guests.** Import the guest list from a CSV file, or type the names.
 2. **Venue.** Draw the areas of the venue to scale, indoor, outdoor or covered, and place the tables.
 3. **Seating.** Give every guest a table and a seat.
-4. **Export.** Download the plan as a PDF or an image to share.
+4. **Export.** Download the layout as a PDF or an image, the guest list and the tables as PDF, and the seating as a spreadsheet.
 
 The interface is available in English and Italian. Each project works in metric or US units.
 
@@ -61,3 +61,5 @@ Seat planner is built for desktop computers and tested in Google Chrome. Other r
 ## License
 
 [MIT](LICENSE)
+
+The exported PDF files embed the Noto Sans font, which the application ships under the [SIL Open Font License](https://openfontlicense.org/). The build places the license text next to the font files.

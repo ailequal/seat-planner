@@ -17,6 +17,7 @@ A project is one JSON document. All lengths and positions are in centimeters, wh
 | `createdAt`     | text                 | Time of creation, ISO 8601 in UTC                             |
 | `updatedAt`     | text                 | Time of the last change, ISO 8601 in UTC                      |
 | `lastBackupAt`  | text, optional       | Time of the last downloaded backup that contains the project  |
+| `lastExportAt`  | text, optional       | Time of the last downloaded export of the project             |
 | `guests`        | list                 | The people to seat                                            |
 | `areas`         | list                 | The rectangular parts of the venue                            |
 | `tables`        | list                 | The tables                                                    |
@@ -106,6 +107,24 @@ Guests are imported from CSV or from pasted text. The rules are implemented and 
 | Limit         | 2000 data rows per import                                                                        |
 
 Column names are compared in lower case, with `_` read as a space. Other columns are ignored and listed in the preview.
+
+## Exported files
+
+The Export step downloads these files. They are made in the browser from the open project and are not stored.
+
+| File           | Name                    | Content                                                                 |
+| -------------- | ----------------------- | ----------------------------------------------------------------------- |
+| Layout image   | `<project>-layout.png`  | The whole venue with a margin, at up to three pixels per centimeter     |
+| Layout PDF     | `<project>-layout.pdf`  | The same drawing on one page, with the name, date, legend and totals    |
+| Guest list PDF | `<project>-guests.pdf`  | Guests by last name with area, table and seat. Unseated guests are last |
+| Tables PDF     | `<project>-tables.pdf`  | One block per table, grouped by area, with seat numbers and names       |
+| Seating CSV    | `<project>-seating.csv` | One row per guest, in the order of the guest list                       |
+
+`<project>` is the name of the project in lowercase letters, digits and hyphens, without accents.
+
+The seating CSV has the columns `first_name`, `last_name`, `area`, `table` and `seat`, whatever the language of the interface. Seats are counted from 1. The text is UTF-8 with a byte order mark and lines end with a carriage return and a line feed, which is what spreadsheets expect. A cell that starts with `=`, `+`, `-` or `@` gets a leading apostrophe, so a spreadsheet shows it as text and does not run it as a formula.
+
+The file imports again as a guest list. The import reads the two name columns and ignores the others, so it brings back the guests and not their seats. A backup file is the way to move a whole plan.
 
 ## The revision
 
