@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-25
+
 ### Added
 
 - Groups of guests, each with a name and a color, made in the guest list.
@@ -35,6 +37,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 - The sample CSV file has columns for the group, the meal and the notes.
 - A project from before this version gets no groups and no rules when it is opened, and keeps everything else.
 - A copy of the application from before this version refuses a project saved by this one, and leaves it untouched.
+
+### Fixed
+
+- A name or a note that starts with `=`, `+`, `-` or `@` comes back unchanged when the seating spreadsheet is imported again.
 
 ## [0.6.0] - 2026-12-24
 
@@ -176,7 +182,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 - Help page with a guide, a section about your data and answers to common questions.
 - Docker setup to run the application on your own computer.
 
-[Unreleased]: https://github.com/ailequal/seat-planner/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/ailequal/seat-planner/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/ailequal/seat-planner/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/ailequal/seat-planner/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/ailequal/seat-planner/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/ailequal/seat-planner/compare/v0.3.0...v0.4.0
