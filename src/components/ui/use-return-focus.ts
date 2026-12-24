@@ -41,7 +41,8 @@ if (typeof document !== "undefined") {
  * - A dialog opened from another dialog returns into that dialog.
  *
  * They do nothing when the caller's own handler already decided where the
- * focus goes.
+ * focus goes, or when the user has moved the focus elsewhere by the time
+ * the dialog is gone.
  */
 export function useReturnFocus<
   OpenEvent extends Event,
@@ -68,6 +69,18 @@ export function useReturnFocus<
     onCloseAutoFocus: (event: CloseEvent) => {
       handlers.onCloseAutoFocus?.(event);
       if (event.defaultPrevented) {
+        return;
+      }
+      // The dialog closes a moment after the user leaves it. If they have
+      // already put the focus somewhere else, it stays there.
+      const active = document.activeElement;
+      const dialog = event.currentTarget;
+      const focusIsLost =
+        !(active instanceof HTMLElement) ||
+        active === document.body ||
+        (dialog instanceof Node && dialog.contains(active));
+      if (!focusIsLost) {
+        event.preventDefault();
         return;
       }
       const target = [opener.current, lastOnPage].find(

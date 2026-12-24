@@ -277,6 +277,31 @@ test.describe("dialogs and menus", () => {
   });
 });
 
+test.describe("a dialog that closes", () => {
+  test("does not take the focus back from a field the user has moved to", async ({
+    page,
+  }) => {
+    await openProjectList(page);
+    await createProject(page, "Garden party");
+    await use(
+      page,
+      page.getByRole("button", { name: "Import guests" }).first(),
+    );
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+
+    // The dialog closes and, in the same instant, the user is in a field.
+    await page.keyboard.press("Escape");
+    const firstName = page.getByLabel("First name", { exact: true });
+    await firstName.focus();
+
+    await expect(dialog).toBeHidden();
+    // Long enough for the closed dialog to have handed the focus back.
+    await page.waitForTimeout(600);
+    await expect(firstName).toBeFocused();
+  });
+});
+
 test.describe("confirmations", () => {
   test("a refused deletion returns to where the user was", async ({ page }) => {
     await openProjectList(page);
