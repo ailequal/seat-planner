@@ -3,7 +3,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Circle, Group, Layer, Rect, Shape, Stage, Text } from "react-konva";
 
-import type { Area, Fixture, Project, Table } from "@/domain/project.ts";
+import type { Area, Fixture, Guest, Project, Table } from "@/domain/project.ts";
+import {
+  type DropTarget,
+  initials,
+  type TableOccupancy,
+} from "@/domain/seating.ts";
 import { formatLength, UNIT_SETTINGS } from "@/domain/units.ts";
 import { moveItems } from "@/domain/venueEdit.ts";
 import {
@@ -42,6 +47,23 @@ const COLOR = {
   },
 } as const;
 
+/**
+ * What the canvas needs to show and change seating. When it is given, the
+ * layout is locked: nothing can be moved, and the pointer works on guests
+ * and tables instead.
+ */
+export interface SeatingLayer {
+  /** Who sits at each table, by table id. */
+  occupancy: Map<string, TableOccupancy>;
+  selectedGuestId: string | null;
+  selectedTableId: string | null;
+  /** Where the guest being dragged would land, to highlight it. */
+  dropTarget: DropTarget;
+  onSelectTable: (tableId: string | null) => void;
+  /** A seated guest was pressed: select them and start dragging them. */
+  onGuestPointerDown: (guest: Guest, pointer: Point) => void;
+}
+
 /** How much one notch of the mouse wheel zooms. */
 const WHEEL_ZOOM_FACTOR = 1.1;
 
@@ -60,12 +82,17 @@ export function VenueCanvas({
   project,
   warnings,
   readOnly,
+  label,
+  seating,
 }: {
   project: Project;
   warnings: VenueWarnings;
   readOnly: boolean;
+  /** Describes the canvas to screen readers. */
+  label: string;
+  /** Present on the Seating step, where the layout is locked. */
+  seating?: SeatingLayer;
 }) {
-  const { t } = useTranslation("venue");
   const container = useRef<HTMLDivElement>(null);
   const scale = useVenueView((view) => view.scale);
   const offset = useVenueView((view) => view.offset);
@@ -110,7 +137,11 @@ export function VenueCanvas({
   }
 
   /** The drag handlers shared by areas, tables and fixtures. */
-  function dragHandlers(item: { id: string } & Point) {
+  function dragHandlers(item: { id: string } & Point): DragProps {
+    if (seating) {
+      // The layout is locked on the Seating step.
+      return { draggable: false };
+    }
     return {
       draggable: !readOnly,
       onMouseDown: (event: Konva.KonvaEventObject<MouseEvent>) => {
@@ -170,7 +201,7 @@ export function VenueCanvas({
     <div
       ref={container}
       role="img"
-      aria-label={t("canvas.label")}
+      aria-label={label}
       data-testid="venue-canvas"
       data-scale={scale}
       data-offset-x={offset.x}
@@ -189,7 +220,11 @@ export function VenueCanvas({
           onWheel={onWheel}
           onMouseDown={(event) => {
             if (event.target === event.target.getStage()) {
-              select([]);
+              if (seating) {
+                seating.onSelectTable(null);
+              } else {
+                select([]);
+              }
             }
           }}
           onDragEnd={(event) => {
@@ -239,10 +274,16 @@ export function VenueCanvas({
                     (assignment) => assignment.tableId === table.id,
                   ).length
                 }
-                selected={selected.has(table.id)}
+                selected={
+                  seating
+                    ? seating.selectedTableId === table.id
+                    : selected.has(table.id)
+                }
                 overlapping={warnings.overlapping.has(table.id)}
                 outside={warnings.outsideAreas.has(table.id)}
                 tight={warnings.tightSeating.has(table.id)}
+                seating={seating}
+                showNames={scale >= 1}
                 {...dragHandlers(table)}
               />
             ))}
@@ -256,10 +297,10 @@ export function VenueCanvas({
 /** The pointer handlers that make an item selectable and draggable. */
 interface DragProps {
   draggable: boolean;
-  onMouseDown: (event: Konva.KonvaEventObject<MouseEvent>) => void;
-  onDragStart: () => void;
-  onDragMove: (event: Konva.KonvaEventObject<DragEvent>) => void;
-  onDragEnd: (event: Konva.KonvaEventObject<DragEvent>) => void;
+  onMouseDown?: (event: Konva.KonvaEventObject<MouseEvent>) => void;
+  onDragStart?: () => void;
+  onDragMove?: (event: Konva.KonvaEventObject<DragEvent>) => void;
+  onDragEnd?: (event: Konva.KonvaEventObject<DragEvent>) => void;
 }
 
 /**
@@ -456,9 +497,21 @@ function FixtureShape({
   );
 }
 
+/** Colors that only the Seating step uses. */
+const SEATING_COLOR = {
+  occupied: "#dbeafe",
+  full: "#ecfdf5",
+  target: "#bbf7d0",
+  targetStroke: "#16a34a",
+} as const;
+
 /**
  * A table with its numbered seats. The label and the numbers are turned
  * back by the rotation of the table, so they always read upright.
+ *
+ * On the Seating step an occupied seat shows the initials of its guest, a
+ * full table is tinted, and the place where a dragged guest would land is
+ * highlighted.
  */
 function TableShape({
   table,
@@ -468,6 +521,8 @@ function TableShape({
   overlapping,
   outside,
   tight,
+  seating,
+  showNames,
   ...drag
 }: {
   table: Table;
@@ -477,6 +532,9 @@ function TableShape({
   overlapping: boolean;
   outside: boolean;
   tight: boolean;
+  seating?: SeatingLayer;
+  /** Whether the zoom is large enough to write names next to the seats. */
+  showNames: boolean;
 } & DragProps) {
   const { t } = useTranslation("venue");
   // Seats relative to the center, before rotation. The group rotates them.
@@ -484,14 +542,29 @@ function TableShape({
     () => seatsOfTable({ ...table, x: 0, y: 0, rotation: 0 }),
     [table],
   );
-  const stroke = selected
-    ? COLOR.selected
-    : overlapping
-      ? COLOR.overlap
-      : outside
-        ? COLOR.outside
-        : COLOR.tableStroke;
-  const strokeWidth = selected || overlapping || outside ? 3 : 1.5;
+  const occupancy = seating?.occupancy.get(table.id);
+  const target =
+    seating?.dropTarget?.tableId === table.id ? seating.dropTarget : null;
+  const isTableTarget = target !== null && !("seatIndex" in target);
+  const isFull = seating !== undefined && seated >= table.capacity;
+
+  const stroke = isTableTarget
+    ? SEATING_COLOR.targetStroke
+    : selected
+      ? COLOR.selected
+      : overlapping
+        ? COLOR.overlap
+        : outside
+          ? COLOR.outside
+          : COLOR.tableStroke;
+  const strokeWidth =
+    isTableTarget || selected || overlapping || outside ? 3 : 1.5;
+  const fill = isTableTarget
+    ? SEATING_COLOR.target
+    : isFull
+      ? SEATING_COLOR.full
+      : COLOR.table;
+  const dashed = outside && !selected && !overlapping && !isTableTarget;
   const labelWidth =
     table.shape === "round" ? table.diameter : Math.max(table.width, 120);
 
@@ -501,45 +574,96 @@ function TableShape({
       y={position.y}
       rotation={table.rotation}
       id={table.id}
+      onClick={seating ? () => seating.onSelectTable(table.id) : undefined}
       {...drag}
     >
-      {seats.map((seat) => (
-        <Group
-          key={seat.index}
-          x={seat.x}
-          y={seat.y}
-          // Turned back, so the number reads upright.
-          rotation={-table.rotation}
-          listening={false}
-        >
-          <Circle
-            radius={SEAT_RADIUS_CM}
-            fill={tight ? COLOR.seatTight : COLOR.seat}
-            stroke={COLOR.seatStroke}
-            strokeWidth={1}
-            strokeScaleEnabled={false}
-          />
-          <Text
-            x={-SEAT_RADIUS_CM}
-            y={-SEAT_RADIUS_CM}
-            width={SEAT_RADIUS_CM * 2}
-            height={SEAT_RADIUS_CM * 2}
-            align="center"
-            verticalAlign="middle"
-            text={String(seat.index + 1)}
-            fontSize={18}
-            fill={COLOR.textMuted}
-          />
-        </Group>
-      ))}
+      {seats.map((seat) => {
+        const guest = occupancy?.bySeat.get(seat.index);
+        const isSeatTarget =
+          target !== null &&
+          "seatIndex" in target &&
+          target.seatIndex === seat.index;
+        const isSelectedGuest =
+          guest !== undefined && guest.id === seating?.selectedGuestId;
+        return (
+          <Group
+            key={seat.index}
+            x={seat.x}
+            y={seat.y}
+            // Turned back, so the text reads upright.
+            rotation={-table.rotation}
+            listening={seating !== undefined}
+            onMouseDown={
+              seating && guest
+                ? (event) => {
+                    // The press drags the guest, so it must not pan the view.
+                    event.cancelBubble = true;
+                    seating.onSelectTable(table.id);
+                    seating.onGuestPointerDown(guest, {
+                      x: event.evt.clientX,
+                      y: event.evt.clientY,
+                    });
+                  }
+                : undefined
+            }
+          >
+            <Circle
+              radius={SEAT_RADIUS_CM}
+              fill={
+                isSeatTarget
+                  ? SEATING_COLOR.target
+                  : guest
+                    ? SEATING_COLOR.occupied
+                    : tight
+                      ? COLOR.seatTight
+                      : COLOR.seat
+              }
+              stroke={
+                isSeatTarget
+                  ? SEATING_COLOR.targetStroke
+                  : isSelectedGuest
+                    ? COLOR.selected
+                    : COLOR.seatStroke
+              }
+              strokeWidth={isSeatTarget || isSelectedGuest ? 3 : 1}
+              strokeScaleEnabled={false}
+            />
+            <Text
+              x={-SEAT_RADIUS_CM}
+              y={-SEAT_RADIUS_CM}
+              width={SEAT_RADIUS_CM * 2}
+              height={SEAT_RADIUS_CM * 2}
+              align="center"
+              verticalAlign="middle"
+              text={guest ? initials(guest) : String(seat.index + 1)}
+              fontSize={guest ? 16 : 18}
+              fontStyle={guest ? "bold" : "normal"}
+              fill={guest ? COLOR.text : COLOR.textMuted}
+              listening={false}
+            />
+            {guest && showNames && (
+              <Text
+                x={-70}
+                y={SEAT_RADIUS_CM + 2}
+                width={140}
+                align="center"
+                text={seatName(guest)}
+                fontSize={13}
+                fill={COLOR.text}
+                listening={false}
+              />
+            )}
+          </Group>
+        );
+      })}
       {table.shape === "round" ? (
         <Circle
           radius={table.diameter / 2}
-          fill={COLOR.table}
+          fill={fill}
           stroke={stroke}
           strokeWidth={strokeWidth}
           strokeScaleEnabled={false}
-          dash={outside && !selected && !overlapping ? [8, 5] : undefined}
+          dash={dashed ? [8, 5] : undefined}
         />
       ) : (
         <Rect
@@ -547,12 +671,12 @@ function TableShape({
           y={-table.depth / 2}
           width={table.width}
           height={table.depth}
-          fill={COLOR.table}
+          fill={fill}
           stroke={stroke}
           strokeWidth={strokeWidth}
           strokeScaleEnabled={false}
           cornerRadius={4}
-          dash={outside && !selected && !overlapping ? [8, 5] : undefined}
+          dash={dashed ? [8, 5] : undefined}
         />
       )}
       <Text
@@ -572,4 +696,10 @@ function TableShape({
       />
     </Group>
   );
+}
+
+/** The name written next to a seat: the first name and the initial of the last. */
+function seatName(guest: Guest): string {
+  const last = [...guest.lastName.trim()][0];
+  return last ? `${guest.firstName} ${last}.`.trim() : guest.firstName;
 }

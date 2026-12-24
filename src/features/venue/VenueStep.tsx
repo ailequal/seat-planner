@@ -1,6 +1,6 @@
 import { useHotkeys } from "@tanstack/react-hotkeys";
 import { SquareDashedIcon } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -33,17 +33,12 @@ import {
   rotateSelection,
   selectAllTables,
 } from "./venueActions.ts";
+import { useRememberedView } from "./useRememberedView.ts";
 import { VenueCanvas } from "./VenueCanvas.tsx";
 import { VenueStatusBar } from "./VenueStatusBar.tsx";
-import { VenueToolbar, ZOOM_STEP } from "./VenueToolbar.tsx";
-import {
-  fitToView,
-  restoreView,
-  saveView,
-  select,
-  useVenueView,
-  zoomAtCenter,
-} from "./venueView.ts";
+import { VenueToolbar } from "./VenueToolbar.tsx";
+import { fitToView, select, useVenueView, zoomAtCenter } from "./venueView.ts";
+import { ZOOM_STEP } from "./ZoomControls.tsx";
 
 /**
  * Step 2: the venue. Areas, tables and fixtures are drawn to scale on a
@@ -57,13 +52,9 @@ export function VenueStep({ projectId }: { projectId: string }) {
   const project = useProject();
   const readOnly = useSessionStore((state) => state.readOnly);
   const selection = useVenueView((view) => view.selection);
-  const size = useVenueView((view) => view.size);
-  const scale = useVenueView((view) => view.scale);
-  const offset = useVenueView((view) => view.offset);
   const [showShortcuts, setShowShortcuts] = useState(false);
   /** Number of guests that a pending delete would unseat. */
   const [confirmDelete, setConfirmDelete] = useState<number | null>(null);
-  const viewReady = useVenueView((view) => view.readyFor === projectId);
 
   const warnings = useMemo(
     () =>
@@ -77,32 +68,7 @@ export function VenueStep({ projectId }: { projectId: string }) {
     [project],
   );
 
-  // Show the part of the venue that was shown last time, or all of it on
-  // the first visit. This needs the size of the canvas, known after layout.
-  const hasSize = size.width > 0 && size.height > 0;
-  useEffect(() => {
-    if (!hasSize || viewReady || !project) {
-      return;
-    }
-    if (!restoreView(projectId)) {
-      fitToView(venueBounds(project));
-    }
-    useVenueView.setState({ readyFor: projectId });
-  }, [hasSize, viewReady, project, projectId]);
-
-  // Remember the view whenever it changes.
-  useEffect(() => {
-    if (viewReady) {
-      saveView(projectId);
-    }
-  }, [viewReady, projectId, scale, offset]);
-
-  // Forget the selection when the step is left, and apply the remembered
-  // view again on the next visit.
-  useEffect(
-    () => () => useVenueView.setState({ selection: [], readyFor: null }),
-    [],
-  );
+  useRememberedView(projectId, project);
 
   function requestDelete() {
     if (readOnly || useVenueView.getState().selection.length === 0) {
@@ -248,6 +214,7 @@ export function VenueStep({ projectId }: { projectId: string }) {
             project={project}
             warnings={warnings}
             readOnly={readOnly}
+            label={t("canvas.label")}
           />
           {isEmpty && (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">

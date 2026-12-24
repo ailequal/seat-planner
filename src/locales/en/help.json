@@ -26,7 +26,7 @@
     "seatingBody": "Assign each guest to a table and a seat. A guest can sit at a table first and get a seat later.",
     "exportTitle": "4. Export",
     "exportBody": "Check what is still unfinished, then download the plan as a PDF or an image.",
-    "availability": "In this version you can manage projects, build the guest list and draw the venue. The seating and export steps arrive in the next versions."
+    "availability": "In this version you can manage projects, build the guest list, draw the venue and seat the guests. The export step arrives in the next version."
   },
   "yourData": {
     "title": "Your data",
@@ -92,6 +92,22 @@
     "tableWarning": {
       "question": "Why is a table marked with a warning?",
       "answer": "A red outline means the table, with its chairs, overlaps another table or a fixture. A dashed orange outline means it stands outside every area. Yellow seats mean the seating is tight for the size of the table. The properties panel and the line under the layout say which one applies. A warning never blocks you."
+    },
+    "seatGuest": {
+      "question": "How do I seat a guest?",
+      "answer": "Open the Seating step. Drag the guest by the handle next to the name onto a table or onto a seat. Or choose the table from the first list under the name, then the seat from the second. The lists also work with the keyboard."
+    },
+    "seatLater": {
+      "question": "Can a guest sit at a table without a seat?",
+      "answer": "Yes. Drop the guest on the table top, or choose only the table from the list. The status line says how many guests are at a table without a seat. Select the table and choose \"Fill seats in order\" to give each of them the next free seat."
+    },
+    "swapGuests": {
+      "question": "How do I swap two guests?",
+      "answer": "Drag one guest onto the seat of the other. The two change places. If the guest you drag had no place yet, the other guest becomes unseated."
+    },
+    "fullTable": {
+      "question": "Why can I not add a guest to a table?",
+      "answer": "The table is full: every place is taken, counting the guests who sit there without a seat. Unseat a guest, or go to the Venue step and add a seat to the table."
     }
   },
   "csvFormat": {

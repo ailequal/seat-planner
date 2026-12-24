@@ -26,7 +26,7 @@
     "seatingBody": "Assegna a ogni invitato un tavolo e un posto. Un invitato può essere prima messo a un tavolo e ricevere il posto in seguito.",
     "exportTitle": "4. Esporta",
     "exportBody": "Controlla che cosa manca ancora, poi scarica il piano come PDF o come immagine.",
-    "availability": "In questa versione puoi gestire i progetti, costruire l'elenco degli invitati e disegnare la location. I passaggi per i posti e l'esportazione arriveranno nelle prossime versioni."
+    "availability": "In questa versione puoi gestire i progetti, costruire l'elenco degli invitati, disegnare la location e assegnare i posti. Il passaggio per l'esportazione arriverà nella prossima versione."
   },
   "yourData": {
     "title": "I tuoi dati",
@@ -92,6 +92,22 @@
     "tableWarning": {
       "question": "Perché un tavolo è segnalato con un avviso?",
       "answer": "Un bordo rosso indica che il tavolo, con le sue sedie, si sovrappone a un altro tavolo o a un elemento. Un bordo arancione tratteggiato indica che si trova fuori da ogni area. I posti gialli indicano che i posti sono stretti per le dimensioni del tavolo. Il pannello delle proprietà e la riga sotto la disposizione dicono quale caso si applica. Un avviso non ti blocca mai."
+    },
+    "seatGuest": {
+      "question": "Come assegno un posto a un invitato?",
+      "answer": "Apri il passaggio Posti. Trascina l'invitato dalla maniglia accanto al nome su un tavolo o su un posto. Oppure scegli il tavolo dal primo elenco sotto il nome, poi il posto dal secondo. Gli elenchi funzionano anche con la tastiera."
+    },
+    "seatLater": {
+      "question": "Un invitato può stare a un tavolo senza un posto?",
+      "answer": "Sì. Rilascia l'invitato sul piano del tavolo, oppure scegli solo il tavolo dall'elenco. La riga di stato indica quanti invitati sono a un tavolo senza posto. Seleziona il tavolo e scegli \"Assegna i posti in ordine\" per dare a ciascuno il primo posto libero."
+    },
+    "swapGuests": {
+      "question": "Come scambio due invitati?",
+      "answer": "Trascina un invitato sul posto dell'altro. I due si scambiano di posto. Se l'invitato che trascini non aveva ancora un posto, l'altro resta senza posto."
+    },
+    "fullTable": {
+      "question": "Perché non riesco ad aggiungere un invitato a un tavolo?",
+      "answer": "Il tavolo è completo: tutti i posti sono occupati, contando anche gli invitati che vi siedono senza un posto. Togli il posto a un invitato, oppure vai al passaggio Location e aggiungi un posto al tavolo."
     }
   },
   "csvFormat": {

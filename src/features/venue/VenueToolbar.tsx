@@ -2,11 +2,8 @@ import {
   ArmchairIcon,
   KeyboardIcon,
   MagnetIcon,
-  MaximizeIcon,
   SquareDashedIcon,
   SquarePlusIcon,
-  ZoomInIcon,
-  ZoomOutIcon,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -17,11 +14,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import type { Project } from "@/domain/project.ts";
 import {
   FIXTURE_PRESETS,
@@ -29,7 +21,6 @@ import {
   type TablePreset,
 } from "@/domain/tablePresets.ts";
 import { formatLength } from "@/domain/units.ts";
-import { venueBounds } from "@/domain/venueGeometry.ts";
 import { currentLanguage } from "@/i18n/index.ts";
 
 import {
@@ -37,10 +28,8 @@ import {
   addFixtureOfSize,
   addTableFromPreset,
 } from "./venueActions.ts";
-import { fitToView, useVenueView, zoomAtCenter } from "./venueView.ts";
-
-/** How much the zoom buttons change the zoom. */
-export const ZOOM_STEP = 1.25;
+import { useVenueView } from "./venueView.ts";
+import { ToolButton, ZoomControls } from "./ZoomControls.tsx";
 
 /**
  * The tools above the canvas: add an area, a table or a fixture, switch
@@ -57,7 +46,6 @@ export function VenueToolbar({
 }) {
   const { t } = useTranslation("venue");
   const language = currentLanguage();
-  const scale = useVenueView((view) => view.scale);
   const snap = useVenueView((view) => view.snap);
   const length = (cm: number) =>
     formatLength(cm, project.units, "table", language);
@@ -166,61 +154,11 @@ export function VenueToolbar({
           {t("toolbar.snap")}
         </Button>
 
-        <ToolButton
-          label={t("toolbar.zoomOut")}
-          onClick={() => zoomAtCenter(1 / ZOOM_STEP)}
-        >
-          <ZoomOutIcon />
-        </ToolButton>
-        <span
-          className="w-12 text-center text-sm tabular-nums text-muted-foreground"
-          data-testid="zoom-level"
-        >
-          {t("toolbar.zoomLevel", { percent: Math.round(scale * 100) })}
-        </span>
-        <ToolButton
-          label={t("toolbar.zoomIn")}
-          onClick={() => zoomAtCenter(ZOOM_STEP)}
-        >
-          <ZoomInIcon />
-        </ToolButton>
-        <ToolButton
-          label={t("toolbar.fit")}
-          onClick={() => fitToView(venueBounds(project))}
-        >
-          <MaximizeIcon />
-        </ToolButton>
+        <ZoomControls project={project} />
         <ToolButton label={t("toolbar.shortcuts")} onClick={onShowShortcuts}>
           <KeyboardIcon />
         </ToolButton>
       </div>
     </div>
-  );
-}
-
-/** An icon button with a tooltip that names it. */
-function ToolButton({
-  label,
-  onClick,
-  children,
-}: {
-  label: string;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={label}
-          onClick={onClick}
-        >
-          {children}
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent>{label}</TooltipContent>
-    </Tooltip>
   );
 }

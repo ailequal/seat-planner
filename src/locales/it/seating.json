@@ -1,0 +1,87 @@
+{
+  "guestPanel": {
+    "title": "Invitati",
+    "search": "Cerca invitati",
+    "searchPlaceholder": "Cerca per nome",
+    "filter": "Mostra",
+    "all": "Tutti ({{count}})",
+    "unseated": "Senza posto ({{count}})",
+    "seated": "Con posto ({{count}})",
+    "none": "Nessun invitato corrisponde.",
+    "allSeated": "Ogni invitato ha un posto.",
+    "table": "Tavolo di {{name}}",
+    "seat": "Posto di {{name}}",
+    "unseatedOption": "Senza posto",
+    "tableOption_one": "{{label}} ({{count}} libero)",
+    "tableOption_many": "{{label}} ({{count}} liberi)",
+    "tableOption_other": "{{label}} ({{count}} liberi)",
+    "tableOptionFull": "{{label}} (completo)",
+    "noSeatOption": "Nessun posto",
+    "seatOption": "Posto {{number}}",
+    "placeUnseated": "Senza posto",
+    "placeTable": "{{label}}",
+    "placeSeat": "{{label}}, posto {{number}}",
+    "drag": "Trascina {{name}} su un tavolo o su un posto",
+    "select": "Mostra {{name}} nella disposizione"
+  },
+  "tablePanel": {
+    "title": "Tavolo",
+    "nothingSelected": "Seleziona un tavolo nella disposizione per vedere chi vi siede.",
+    "choose": "Tavolo mostrato",
+    "chooseNone": "Scegli un tavolo",
+    "occupancy": "Posti occupati: {{seated}} su {{capacity}}",
+    "full": "Completo",
+    "inArea": "In {{name}}",
+    "noArea": "Fuori da ogni area",
+    "seats": "Posti",
+    "seatNumber": "{{number}}",
+    "emptySeat": "Libero",
+    "withoutSeat": "Al tavolo, senza posto",
+    "fill": "Assegna i posti in ordine",
+    "fillHint": "Dà un posto a ogni invitato di questo tavolo che non ne ha.",
+    "unseat": "Togli il posto a {{name}}",
+    "noGuests": "Qui non siede ancora nessuno."
+  },
+  "canvas": {
+    "label": "Disposizione dei posti. Usa gli elenchi di tavoli e posti su ogni invitato per assegnarli con la tastiera."
+  },
+  "status": {
+    "guests_one": "{{count}} invitato",
+    "guests_many": "{{count}} invitati",
+    "guests_other": "{{count}} invitati",
+    "seated": "{{count}} con posto",
+    "unseated": "{{count}} senza posto",
+    "freeSeats_one": "{{count}} posto libero",
+    "freeSeats_many": "{{count}} posti liberi",
+    "freeSeats_other": "{{count}} posti liberi",
+    "withoutSeat_one": "{{count}} invitato a un tavolo senza posto",
+    "withoutSeat_many": "{{count}} invitati a un tavolo senza posto",
+    "withoutSeat_other": "{{count}} invitati a un tavolo senza posto",
+    "allSeated": "Tutti hanno un posto",
+    "area": "{{name}}: {{seated}} su {{seats}}",
+    "noArea": "Nessuna area: {{seated}} su {{seats}}"
+  },
+  "drag": {
+    "unseat": "Rilascia qui per togliere il posto"
+  },
+  "messages": {
+    "tableFull": "{{label}} è completo. Togli un invitato o aggiungi un posto.",
+    "filled_one": "{{count}} invitato ha ricevuto un posto.",
+    "filled_many": "{{count}} invitati hanno ricevuto un posto.",
+    "filled_other": "{{count}} invitati hanno ricevuto un posto."
+  },
+  "empty": {
+    "noGuestsTitle": "Non ci sono ancora invitati",
+    "noGuestsBody": "Aggiungi prima gli invitati. Poi torna qui per assegnare i posti.",
+    "noGuestsAction": "Vai a Invitati",
+    "noTablesTitle": "Non ci sono ancora tavoli",
+    "noTablesBody": "Disegna prima la location e disponi i tavoli. Poi torna qui per assegnare i posti agli invitati.",
+    "noTablesAction": "Vai a Location"
+  },
+  "tip": {
+    "title": "Due modi per assegnare un posto",
+    "body": "Trascina un invitato dall'elenco su un tavolo o su un posto. Oppure scegli il tavolo e il posto dagli elenchi sull'invitato. Rilasciare un invitato su un posto occupato scambia i due. Qui la disposizione è bloccata: modificala nel passaggio Location.",
+    "dismiss": "Nascondi questo suggerimento"
+  },
+  "readOnly": "I posti non possono essere modificati in questa scheda."
+}

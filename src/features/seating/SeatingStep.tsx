@@ -1,0 +1,247 @@
+import { useHotkeys } from "@tanstack/react-hotkeys";
+import { Link } from "@tanstack/react-router";
+import { ArmchairIcon, UsersIcon } from "lucide-react";
+import { type ReactNode, useEffect, useMemo } from "react";
+import { useTranslation } from "react-i18next";
+
+import { Button } from "@/components/ui/button";
+import { fullName } from "@/domain/guests.ts";
+import { occupancyByTable, seatingSummary } from "@/domain/seating.ts";
+import { UNIT_SETTINGS } from "@/domain/units.ts";
+import { venueBounds, venueWarnings } from "@/domain/venueGeometry.ts";
+import { Tip } from "@/features/guidance/Tip.tsx";
+import { STEP_ROUTES } from "@/features/shell/stepRoutes.ts";
+import { SHORTCUTS } from "@/features/venue/shortcuts.ts";
+import { useRememberedView } from "@/features/venue/useRememberedView.ts";
+import {
+  type SeatingLayer,
+  VenueCanvas,
+} from "@/features/venue/VenueCanvas.tsx";
+import { fitToView, zoomAtCenter } from "@/features/venue/venueView.ts";
+import { ZOOM_STEP, ZoomControls } from "@/features/venue/ZoomControls.tsx";
+import { useProject } from "@/store/projectStore.ts";
+import { useSessionStore } from "@/store/sessionStore.ts";
+
+import { GuestPanel } from "./GuestPanel.tsx";
+import { SeatingStatusBar } from "./SeatingStatusBar.tsx";
+import {
+  DROP_ZONE_ATTRIBUTE,
+  resetSeatingView,
+  selectGuest,
+  selectTable,
+  startGuestDrag,
+  useSeatingView,
+} from "./seatingView.ts";
+import { TablePanel } from "./TablePanel.tsx";
+
+/**
+ * Step 3: seating. The guest list is on the left, the venue in the middle
+ * and the guests of the selected table on the right.
+ *
+ * The layout is locked here. A guest is seated by dragging them onto a
+ * table or a seat, or by choosing the table and the seat from the lists on
+ * the guest, which needs no pointer.
+ */
+export function SeatingStep({ projectId }: { projectId: string }) {
+  const { t } = useTranslation("seating");
+  const { t: tProject } = useTranslation("project");
+  const project = useProject();
+  const readOnly = useSessionStore((state) => state.readOnly);
+  const selectedGuestId = useSeatingView((state) => state.selectedGuestId);
+  const selectedTableId = useSeatingView((state) => state.selectedTableId);
+  const refusedTableId = useSeatingView((state) => state.refusedTableId);
+  const drag = useSeatingView((state) => state.drag);
+
+  const occupancy = useMemo(
+    () => (project ? occupancyByTable(project) : new Map()),
+    [project],
+  );
+  const summary = useMemo(
+    () => (project ? seatingSummary(project) : null),
+    [project],
+  );
+  const warnings = useMemo(
+    () =>
+      project
+        ? venueWarnings(project, UNIT_SETTINGS[project.units].tightSeatingCm)
+        : {
+            overlapping: new Set<string>(),
+            outsideAreas: new Set<string>(),
+            tightSeating: new Set<string>(),
+          },
+    [project],
+  );
+
+  useRememberedView(projectId, project);
+  useEffect(() => resetSeatingView, []);
+
+  useHotkeys([
+    { hotkey: SHORTCUTS.zoomIn, callback: () => zoomAtCenter(ZOOM_STEP) },
+    { hotkey: SHORTCUTS.zoomOut, callback: () => zoomAtCenter(1 / ZOOM_STEP) },
+    {
+      hotkey: SHORTCUTS.fit,
+      callback: () => project && fitToView(venueBounds(project)),
+    },
+    {
+      hotkey: SHORTCUTS.deselect,
+      callback: () => {
+        selectGuest(null);
+        selectTable(null);
+      },
+      options: { ignoreInputs: true },
+    },
+  ]);
+
+  if (!project || !summary) {
+    return null;
+  }
+
+  const header = (
+    <header className="flex flex-col gap-2 border-b px-4 py-3">
+      <div className="flex flex-wrap items-baseline gap-x-3">
+        <h1 id="step-title" className="font-heading text-xl font-semibold">
+          {tProject("seating.title")}
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          {tProject("seating.purpose")}
+        </p>
+      </div>
+    </header>
+  );
+
+  if (project.guests.length === 0 || project.tables.length === 0) {
+    const missing = project.guests.length === 0 ? "noGuests" : "noTables";
+    return (
+      <section
+        aria-labelledby="step-title"
+        className="flex min-h-0 flex-1 flex-col"
+        data-testid="seating-step"
+      >
+        {header}
+        <EmptyState
+          icon={missing === "noGuests" ? <UsersIcon /> : <ArmchairIcon />}
+          title={t(`empty.${missing}Title`)}
+          body={t(`empty.${missing}Body`)}
+        >
+          <Button asChild>
+            <Link
+              to={
+                missing === "noGuests" ? STEP_ROUTES.guests : STEP_ROUTES.venue
+              }
+              params={{ projectId }}
+            >
+              {t(`empty.${missing}Action`)}
+            </Link>
+          </Button>
+        </EmptyState>
+      </section>
+    );
+  }
+
+  const layer: SeatingLayer = {
+    occupancy,
+    selectedGuestId,
+    selectedTableId,
+    dropTarget: drag?.active && drag.target !== "unseat" ? drag.target : null,
+    onSelectTable: selectTable,
+    onGuestPointerDown: (guest, pointer) => {
+      selectGuest(guest.id);
+      if (!readOnly) {
+        startGuestDrag(guest.id, pointer);
+      }
+    },
+  };
+  const dragged = drag?.active
+    ? project.guests.find((guest) => guest.id === drag.guestId)
+    : undefined;
+  const refusedTable =
+    project.tables.find((table) => table.id === refusedTableId)?.label ?? null;
+
+  return (
+    <section
+      aria-labelledby="step-title"
+      className={`flex min-h-0 flex-1 flex-col ${dragged ? "cursor-grabbing select-none" : ""}`}
+      data-testid="seating-step"
+    >
+      {header}
+      <div className="flex items-center gap-2 border-b px-4 py-2">
+        <div className="min-w-0 flex-1">
+          <Tip
+            name="seating-two-ways"
+            title={t("tip.title")}
+            dismissLabel={t("tip.dismiss")}
+          >
+            <p>{t("tip.body")}</p>
+          </Tip>
+        </div>
+        <div className="flex shrink-0 items-center gap-1 self-start">
+          <ZoomControls project={project} />
+        </div>
+      </div>
+
+      <div className="flex min-h-0 flex-1">
+        <GuestPanel
+          project={project}
+          occupancy={occupancy}
+          readOnly={readOnly}
+        />
+        <div
+          className="relative min-w-0 flex-1"
+          {...{ [DROP_ZONE_ATTRIBUTE]: "layout" }}
+        >
+          <VenueCanvas
+            project={project}
+            warnings={warnings}
+            readOnly={readOnly}
+            label={t("canvas.label")}
+            seating={layer}
+          />
+        </div>
+        <TablePanel
+          project={project}
+          occupancy={
+            selectedTableId ? occupancy.get(selectedTableId) : undefined
+          }
+          selectedGuestId={selectedGuestId}
+          readOnly={readOnly}
+        />
+      </div>
+
+      <SeatingStatusBar summary={summary} refusedTable={refusedTable} />
+
+      {dragged && drag && (
+        <div
+          aria-hidden
+          data-testid="drag-ghost"
+          className="pointer-events-none fixed z-50 rounded-md border bg-background px-2 py-1 text-sm font-medium shadow-md"
+          style={{ left: drag.pointer.x + 12, top: drag.pointer.y + 12 }}
+        >
+          {fullName(dragged)}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function EmptyState({
+  icon,
+  title,
+  body,
+  children,
+}: {
+  icon: ReactNode;
+  title: string;
+  body: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex flex-1 items-center justify-center p-6">
+      <div className="flex max-w-sm flex-col items-center gap-3 rounded-lg border p-6 text-center [&>svg]:size-8 [&>svg]:text-muted-foreground">
+        {icon}
+        <h2 className="font-heading text-lg font-semibold">{title}</h2>
+        <p className="text-sm text-muted-foreground">{body}</p>
+        {children}
+      </div>
+    </div>
+  );
+}

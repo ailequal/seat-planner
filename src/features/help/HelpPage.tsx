@@ -28,6 +28,10 @@ const QUESTIONS = [
   "lShapedRoom",
   "seatCount",
   "tableWarning",
+  "seatGuest",
+  "seatLater",
+  "swapGuests",
+  "fullTable",
 ] as const;
 
 /** The sections of the page, in order. Their ids are the link targets. */
