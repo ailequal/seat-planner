@@ -292,6 +292,10 @@ test.describe("the sample project", () => {
     });
     await page.goto("/");
     const welcome = page.getByTestId("welcome-dialog");
+    // The keyboard starts on the main action.
+    await expect(
+      welcome.getByRole("button", { name: "Start a new project" }),
+    ).toBeFocused();
 
     await welcome
       .getByRole("button", { name: "Open a sample project" })

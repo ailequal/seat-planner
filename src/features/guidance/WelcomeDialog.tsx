@@ -1,5 +1,5 @@
 import { ShieldCheckIcon } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
@@ -33,6 +33,7 @@ export function WelcomeDialog({
   const { t: tProjects } = useTranslation("projects");
   const { t: tCommon } = useTranslation();
   const [open, setOpen] = useState(() => !hasSeenWelcome());
+  const startButton = useRef<HTMLButtonElement>(null);
 
   function close() {
     markWelcomeSeen();
@@ -41,7 +42,14 @@ export function WelcomeDialog({
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && close()}>
-      <DialogContent data-testid="welcome-dialog">
+      <DialogContent
+        data-testid="welcome-dialog"
+        // The keyboard starts on the main action, not on the first link.
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          startButton.current?.focus();
+        }}
+      >
         <DialogHeader>
           <DialogTitle>{t("welcome.title")}</DialogTitle>
           <DialogDescription>{t("welcome.intro")}</DialogDescription>
@@ -79,6 +87,7 @@ export function WelcomeDialog({
               {tCommon("actions.close")}
             </Button>
             <Button
+              ref={startButton}
               onClick={() => {
                 close();
                 onStart();
