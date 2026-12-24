@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Public address at <https://ailequal.github.io/seat-planner/>, updated with every change.
+- Notice when the window is narrower than 1280 pixels.
+
+### Changed
+
+- Dragging a guest stays smooth with a long guest list.
+
 ## [0.5.0] - 2026-12-24
 
 ### Added

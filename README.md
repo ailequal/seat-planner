@@ -23,6 +23,12 @@ The interface is available in English and Italian. Each project works in metric 
 - **Backups are files.** Download a backup of one project or all of them, and restore it in any browser.
 - **Clearing the browser's site data deletes your projects.** Keep a backup file somewhere safe.
 
+## Use it online
+
+Open <https://ailequal.github.io/seat-planner/>. There is nothing to install and no account.
+
+The online copy and a copy on your computer are the same application. Each address keeps its own projects in the browser, so a project made at one address moves to the other with a backup file.
+
 ## Run it on your computer
 
 You need [Docker](https://docs.docker.com/get-docker/), [just](https://just.systems/man/en/) and Git.

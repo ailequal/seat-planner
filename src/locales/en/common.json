@@ -40,5 +40,10 @@
   "errors": {
     "pageNotFoundTitle": "This page does not exist",
     "pageNotFoundBody": "The address may be mistyped, or the page was moved."
+  },
+  "narrowWindow": {
+    "title": "This window is narrow.",
+    "body": "Seat planner is made for windows at least {{width}} pixels wide, so parts of the venue and seating screens may be cut off. Widen the window, or zoom out in the browser.",
+    "hide": "Hide this notice"
   }
 }
