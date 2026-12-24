@@ -38,6 +38,7 @@ import { setLastProjectId } from "@/storage/settings.ts";
 import {
   loadProject,
   markProjectBackedUp,
+  markProjectExported,
   unloadProject,
   useProjectStore,
 } from "./projectStore.ts";
@@ -350,5 +351,15 @@ export function installPageLifecycle(): () => void {
 export function markOpenProjectBackedUp(at: Date = new Date()): void {
   if (session?.queue) {
     markProjectBackedUp(at);
+  }
+}
+
+/**
+ * Records that a file of the open project was just exported. Does nothing
+ * in a read-only tab, which must not write.
+ */
+export function markOpenProjectExported(at: Date = new Date()): void {
+  if (session?.queue) {
+    markProjectExported(at);
   }
 }

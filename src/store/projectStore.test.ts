@@ -6,6 +6,7 @@ import {
   changeProject,
   loadProject,
   markProjectBackedUp,
+  markProjectExported,
   redo,
   undo,
   unloadProject,
@@ -213,5 +214,53 @@ describe("recording a backup", () => {
       name: "One",
       lastBackupAt: "2026-12-24T10:00:00.000Z",
     });
+  });
+});
+
+describe("recording an export", () => {
+  const exportTime = new Date("2026-12-24T12:00:00.000Z");
+
+  test("stores the time and raises the revision", () => {
+    const before = current();
+
+    markProjectExported(exportTime);
+
+    expect(current().lastExportAt).toBe("2026-12-24T12:00:00.000Z");
+    expect(current().revision).toBe(before.revision + 1);
+  });
+
+  test("is not an undo step, and survives the undo of an earlier edit", () => {
+    changeProject({ name: "One" });
+    markProjectExported(exportTime);
+
+    undo();
+
+    expect(current().name).toBe("Garden party");
+    expect(current().lastExportAt).toBe("2026-12-24T12:00:00.000Z");
+  });
+
+  test("survives a redo", () => {
+    changeProject({ name: "One" });
+    undo();
+    markProjectExported(exportTime);
+
+    redo();
+
+    expect(current()).toMatchObject({
+      name: "One",
+      lastExportAt: "2026-12-24T12:00:00.000Z",
+    });
+  });
+
+  test("the revision keeps going up through undo and redo", () => {
+    changeProject({ name: "One" });
+    markProjectExported(exportTime);
+    const afterExport = current().revision;
+
+    undo();
+    expect(current().revision).toBeGreaterThan(afterExport);
+    const afterUndo = current().revision;
+    redo();
+    expect(current().revision).toBeGreaterThan(afterUndo);
   });
 });

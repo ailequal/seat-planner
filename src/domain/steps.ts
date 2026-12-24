@@ -16,8 +16,7 @@ export type Step = (typeof STEPS)[number];
  * - Guests: the project has at least one guest.
  * - Venue: there is a table, and the seats are at least as many as the guests.
  * - Seating: there is a guest, and every guest is at a table.
- * - Export: becomes complete when a file was downloaded. Exports are not
- *   built yet, so it is always incomplete for now.
+ * - Export: a file was downloaded.
  */
 export function completedSteps(project: Project): Record<Step, boolean> {
   const guestCount = project.guests.length;
@@ -36,6 +35,6 @@ export function completedSteps(project: Project): Record<Step, boolean> {
     guests: guestCount > 0,
     venue: project.tables.length > 0 && seatCount >= guestCount,
     seating: guestCount > 0 && everyGuestSeated,
-    export: false,
+    export: project.lastExportAt !== undefined,
   };
 }

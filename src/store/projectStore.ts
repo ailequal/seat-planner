@@ -110,6 +110,24 @@ export function markProjectBackedUp(at: Date = new Date()): void {
   }
 }
 
+/**
+ * Records that an exported file of the open project was downloaded.
+ *
+ * Like a backup, this is a fact about the past and not an edit, so it is
+ * kept out of the undo history. The Export step uses it to show itself as
+ * complete.
+ */
+export function markProjectExported(at: Date = new Date()): void {
+  const { project } = useProjectStore.getState();
+  if (project) {
+    history().pause();
+    useProjectStore.setState({
+      project: reviseProject(project, { lastExportAt: at.toISOString() }, at),
+    });
+    history().resume();
+  }
+}
+
 /** Undoes the last edit, if there is one. */
 export function undo(): void {
   stepThroughHistory("undo");
@@ -143,6 +161,9 @@ function stepThroughHistory(direction: "undo" | "redo"): void {
       ...(before.lastBackupAt === undefined
         ? {}
         : { lastBackupAt: before.lastBackupAt }),
+      ...(before.lastExportAt === undefined
+        ? {}
+        : { lastExportAt: before.lastExportAt }),
     },
   });
   history().resume();

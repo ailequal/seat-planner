@@ -121,6 +121,8 @@ export const ProjectSchema = z.object({
   updatedAt: TimestampSchema,
   /** When the user last downloaded a backup that contains this project. */
   lastBackupAt: TimestampSchema.optional(),
+  /** When the user last downloaded an exported file of this project. */
+  lastExportAt: TimestampSchema.optional(),
   guests: z.array(GuestSchema),
   areas: z.array(AreaSchema),
   tables: z.array(TableSchema),
@@ -189,7 +191,9 @@ export function copyProject(
     revision: 0,
     updatedAt: now.toISOString(),
   };
-  // The copy is a new project that no backup file contains yet.
+  // The copy is a new project that no backup file contains yet, and that
+  // was never exported.
   delete copy.lastBackupAt;
+  delete copy.lastExportAt;
   return copy;
 }

@@ -1,0 +1,355 @@
+import * as fc from "fast-check";
+import { describe, expect, test } from "vitest";
+
+import { previewGuestImport } from "./guestImport.ts";
+import { addGuests, cleanName, guestKey } from "./guests.ts";
+import {
+  exportChecklist,
+  exportFileName,
+  guestListRows,
+  guestPlaces,
+  isPlanComplete,
+  layoutBounds,
+  layoutOrientation,
+  seatingCsv,
+  tablesByArea,
+} from "./planExport.ts";
+import { createProject, type Project, type Table } from "./project.ts";
+import { trickyName } from "./testing/arbitraries.ts";
+import { venueBounds } from "./venueGeometry.ts";
+
+function round(id: string, capacity: number, x: number, y: number): Table {
+  return {
+    id,
+    label: id,
+    capacity,
+    x,
+    y,
+    rotation: 0,
+    shape: "round",
+    diameter: 150,
+  };
+}
+
+/**
+ * Five guests, a hall with a table for four and a garden with a table for
+ * two, and a third table that stands outside both areas.
+ */
+function party(): Project {
+  return {
+    ...createProject({ name: "Garden party", units: "metric" }),
+    guests: [
+      { id: "zoe", firstName: "Zoë", lastName: "Álvarez" },
+      { id: "bruno", firstName: "Bruno", lastName: "Sample" },
+      { id: "anna", firstName: "Anna", lastName: "Sample" },
+      { id: "cher", firstName: "Cher", lastName: "" },
+      { id: "dario", firstName: "Dario", lastName: "Example" },
+    ],
+    areas: [
+      {
+        id: "hall",
+        name: "Hall",
+        kind: "indoor",
+        x: 0,
+        y: 0,
+        width: 1000,
+        depth: 800,
+      },
+      {
+        id: "garden",
+        name: "Garden",
+        kind: "outdoor",
+        x: 1000,
+        y: 0,
+        width: 1000,
+        depth: 800,
+      },
+    ],
+    tables: [
+      round("Table 1", 4, 300, 300),
+      round("Table 2", 2, 1500, 300),
+      round("Table 3", 2, 5000, 5000),
+    ],
+    assignments: [
+      { guestId: "anna", tableId: "Table 1", seatIndex: 2 },
+      { guestId: "zoe", tableId: "Table 1" },
+      { guestId: "cher", tableId: "Table 2", seatIndex: 0 },
+      { guestId: "dario", tableId: "Table 3", seatIndex: 1 },
+    ],
+  };
+}
+
+describe("the place of every guest", () => {
+  test("names the table, its area and the seat counted from 1", () => {
+    const places = guestPlaces(party()).map((place) => [
+      place.guest.id,
+      place.area?.name ?? null,
+      place.table?.label ?? null,
+      place.seatNumber,
+    ]);
+
+    expect(places).toEqual([
+      ["zoe", "Hall", "Table 1", null],
+      ["bruno", null, null, null],
+      ["anna", "Hall", "Table 1", 3],
+      ["cher", "Garden", "Table 2", 1],
+      ["dario", null, "Table 3", 2],
+    ]);
+  });
+
+  test("an assignment to a table that no longer exists counts as unseated", () => {
+    const project = party();
+    project.assignments = [{ guestId: "anna", tableId: "gone", seatIndex: 0 }];
+
+    expect(guestPlaces(project)[2]).toMatchObject({
+      table: null,
+      area: null,
+      seatNumber: null,
+    });
+  });
+});
+
+describe("the printed guest list", () => {
+  test("is sorted by last name, then first name, with the unseated last", () => {
+    const names = guestListRows(party(), "en").map((row) => row.guest.id);
+
+    // Álvarez, Cher (sorted by the only name), Example, Sample, then Bruno
+    // Sample, who has no table.
+    expect(names).toEqual(["zoe", "cher", "dario", "anna", "bruno"]);
+  });
+
+  test("ignores accents and case when sorting", () => {
+    const project = {
+      ...createProject({ name: "X", units: "metric" as const }),
+      guests: [
+        { id: "1", firstName: "A", lastName: "zeta" },
+        { id: "2", firstName: "A", lastName: "Élan" },
+        { id: "3", firstName: "A", lastName: "eco" },
+      ],
+    };
+
+    expect(guestListRows(project, "en").map((row) => row.guest.id)).toEqual([
+      "3",
+      "2",
+      "1",
+    ]);
+  });
+});
+
+describe("the tables by area", () => {
+  test("groups the tables in the order of the areas, with the others last", () => {
+    const blocks = tablesByArea(party()).map((block) => [
+      block.area?.name ?? null,
+      block.tables.map((each) => each.table.label),
+    ]);
+
+    expect(blocks).toEqual([
+      ["Hall", ["Table 1"]],
+      ["Garden", ["Table 2"]],
+      [null, ["Table 3"]],
+    ]);
+  });
+
+  test("lists every seat in order, and the guests without a seat apart", () => {
+    const [hall] = tablesByArea(party());
+    const [table] = hall?.tables ?? [];
+
+    expect(table?.seats.map((guest) => guest?.id ?? null)).toEqual([
+      null,
+      null,
+      "anna",
+      null,
+    ]);
+    expect(table?.withoutSeat.map((guest) => guest.id)).toEqual(["zoe"]);
+  });
+
+  test("leaves out an area that has no table", () => {
+    const project = party();
+    project.tables = project.tables.slice(0, 1);
+
+    expect(tablesByArea(project).map((block) => block.area?.name)).toEqual([
+      "Hall",
+    ]);
+  });
+});
+
+describe("the seating CSV", () => {
+  test("has one row per guest in the order of the guest list", () => {
+    expect(seatingCsv(party())).toBe(
+      [
+        "\uFEFFfirst_name,last_name,area,table,seat",
+        "Zoë,Álvarez,Hall,Table 1,",
+        "Bruno,Sample,,,",
+        "Anna,Sample,Hall,Table 1,3",
+        "Cher,,Garden,Table 2,1",
+        "Dario,Example,,Table 3,2",
+        "",
+      ].join("\r\n"),
+    );
+  });
+
+  test("quotes commas and quotes", () => {
+    const project = {
+      ...createProject({ name: "X", units: "metric" as const }),
+      guests: [
+        { id: "1", firstName: 'Maria "Mimi"', lastName: "De Luca, Jr." },
+      ],
+    };
+
+    expect(seatingCsv(project)).toContain(
+      '"Maria ""Mimi""","De Luca, Jr.",,,\r\n',
+    );
+  });
+
+  test("a cell that looks like a formula is marked as text", () => {
+    const project = {
+      ...createProject({ name: "X", units: "metric" as const }),
+      guests: [{ id: "1", firstName: "=SUM(A1)", lastName: "@home" }],
+    };
+
+    expect(seatingCsv(project)).toContain(`"'=SUM(A1)","'@home",,,\r\n`);
+  });
+
+  test("a project without guests gives the header only", () => {
+    expect(seatingCsv(createProject({ name: "X", units: "metric" }))).toBe(
+      "\uFEFFfirst_name,last_name,area,table,seat\r\n",
+    );
+  });
+
+  test("imports again as the same guests, for any names the guest list can hold", async () => {
+    // Names as the application stores them: cleaned, with at least one of the
+    // two. The import skips duplicates, so the names are unique here. A name that starts like a formula is left out,
+    // because the export marks it as text on purpose.
+    const name = trickyName
+      .map(cleanName)
+      .filter((value) => !/^[=+\-@]/.test(value));
+    const guestName = fc
+      .record({ firstName: name, lastName: name })
+      .filter((guest) => guest.firstName !== "" || guest.lastName !== "");
+
+    await fc.assert(
+      fc.property(
+        fc.uniqueArray(guestName, {
+          minLength: 1,
+          maxLength: 30,
+          selector: guestKey,
+        }),
+        (names) => {
+          const empty = createProject({ name: "X", units: "metric" });
+          const project = { ...empty, ...addGuests(empty, names) };
+
+          const result = previewGuestImport(seatingCsv(project), []);
+
+          expect(result.ok).toBe(true);
+          if (result.ok) {
+            expect(
+              result.preview.rows.map(({ firstName, lastName }) => ({
+                firstName,
+                lastName,
+              })),
+            ).toEqual(
+              project.guests.map(({ firstName, lastName }) => ({
+                firstName,
+                lastName,
+              })),
+            );
+            expect(result.preview.rejected).toEqual([]);
+            expect(result.preview.duplicates).toEqual([]);
+          }
+        },
+      ),
+    );
+  });
+});
+
+describe("the checklist", () => {
+  test("counts what is still unfinished", () => {
+    expect(exportChecklist(party(), 50)).toEqual({
+      guests: 5,
+      tables: 3,
+      unseated: 1,
+      withoutSeat: 1,
+      missingSeats: 0,
+      outsideAreas: 1,
+      overlapping: 0,
+      tightSeating: 0,
+    });
+  });
+
+  test("counts the seats that are missing", () => {
+    const project = party();
+    project.tables = project.tables.slice(1, 2);
+    project.assignments = [];
+
+    expect(exportChecklist(project, 50).missingSeats).toBe(3);
+  });
+
+  test("a plan is complete when every guest has a seat and nothing is marked", () => {
+    const project = party();
+    project.tables = project.tables.slice(0, 2);
+    project.guests = project.guests.slice(0, 2);
+    project.assignments = [
+      { guestId: "zoe", tableId: "Table 1", seatIndex: 0 },
+      { guestId: "bruno", tableId: "Table 1", seatIndex: 1 },
+    ];
+
+    expect(isPlanComplete(exportChecklist(project, 50))).toBe(true);
+    expect(isPlanComplete(exportChecklist(party(), 50))).toBe(false);
+    expect(
+      isPlanComplete(
+        exportChecklist(createProject({ name: "X", units: "metric" }), 50),
+      ),
+    ).toBe(false);
+  });
+});
+
+describe("the bounds of an exported layout", () => {
+  test("add a margin around the venue", () => {
+    const project = { ...party(), assignments: [] };
+    const venue = venueBounds(project);
+
+    expect(layoutBounds(project)).toEqual({
+      left: (venue?.left ?? 0) - 50,
+      top: (venue?.top ?? 0) - 50,
+      right: (venue?.right ?? 0) + 50,
+      bottom: (venue?.bottom ?? 0) + 50,
+    });
+  });
+
+  test("keep room for the names beside an occupied table at the edge", () => {
+    const empty = { ...party(), assignments: [] };
+    const seated = party();
+
+    // Table 3 stands at the far corner and has a guest.
+    expect(layoutBounds(seated)?.right).toBeGreaterThan(
+      layoutBounds(empty)?.right ?? 0,
+    );
+  });
+
+  test("are null for an empty venue", () => {
+    expect(
+      layoutBounds(createProject({ name: "X", units: "metric" })),
+    ).toBeNull();
+  });
+
+  test("a wide venue is landscape and a deep one is portrait", () => {
+    expect(
+      layoutOrientation({ left: 0, top: 0, right: 2000, bottom: 800 }),
+    ).toBe("landscape");
+    expect(
+      layoutOrientation({ left: 0, top: 0, right: 800, bottom: 2000 }),
+    ).toBe("portrait");
+  });
+});
+
+describe("file names", () => {
+  test.each([
+    ["layoutImage", "citta-alta-layout.png"],
+    ["layoutPdf", "citta-alta-layout.pdf"],
+    ["guestsPdf", "citta-alta-guests.pdf"],
+    ["tablesPdf", "citta-alta-tables.pdf"],
+    ["seatingCsv", "citta-alta-seating.csv"],
+  ] as const)("%s is named %s", (file, expected) => {
+    expect(exportFileName("Città Alta", file)).toBe(expected);
+  });
+});

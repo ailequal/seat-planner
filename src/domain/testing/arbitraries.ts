@@ -128,6 +128,7 @@ export const project: fc.Arbitrary<Project> = fc
     createdAt: timestamp,
     updatedAt: timestamp,
     lastBackupAt: fc.option(timestamp, { nil: undefined }),
+    lastExportAt: fc.option(timestamp, { nil: undefined }),
     guests: fc.array(guest, { maxLength: 12 }),
     areas: fc.array(area, { maxLength: 4 }),
     tables: fc.array(fc.oneof(roundTable, rectangularTable), { maxLength: 6 }),

@@ -137,3 +137,37 @@ export function projectBackupFileName(project: Project): string {
 export function allProjectsBackupFileName(now: Date = new Date()): string {
   return `seat-planner-backup-${now.toISOString().slice(0, 10)}.json`;
 }
+
+/** A project without a backup for this many days gets a reminder. */
+export const BACKUP_REMINDER_DAYS = 7;
+
+/**
+ * Tells whether to remind the user to download a backup of a project.
+ *
+ * The project lives in one browser only, so a backup file is the only copy
+ * that survives cleared browser data or a lost computer. The reminder
+ * appears when all of these hold:
+ *
+ * - the project has something worth keeping: a guest, a table or an area;
+ * - it changed after its last backup, or it was never backed up;
+ * - the last backup, or the creation of the project when there is none, is
+ *   more than `BACKUP_REMINDER_DAYS` days old.
+ */
+export function needsBackupReminder(
+  project: Project,
+  now: Date = new Date(),
+): boolean {
+  const hasContent =
+    project.guests.length > 0 ||
+    project.tables.length > 0 ||
+    project.areas.length > 0;
+  if (!hasContent) {
+    return false;
+  }
+  const reference = project.lastBackupAt ?? project.createdAt;
+  const changedSince =
+    project.lastBackupAt === undefined ||
+    project.updatedAt > project.lastBackupAt;
+  const ageMs = now.getTime() - new Date(reference).getTime();
+  return changedSince && ageMs > BACKUP_REMINDER_DAYS * 24 * 60 * 60 * 1000;
+}

@@ -6,6 +6,7 @@ import {
   BACKUP_FORMAT,
   BACKUP_FORMAT_VERSION,
   createBackup,
+  needsBackupReminder,
   parseBackup,
   projectBackupFileName,
   serializeBackup,
@@ -164,5 +165,56 @@ describe("file names", () => {
     expect(allProjectsBackupFileName(NOW)).toBe(
       "seat-planner-backup-2026-12-24.json",
     );
+  });
+});
+
+describe("the backup reminder", () => {
+  const created = new Date("2026-12-01T10:00:00.000Z");
+  const dayAfter = (days: number) =>
+    new Date(created.getTime() + days * 24 * 60 * 60 * 1000);
+  const guests = [{ id: "a", firstName: "Anna", lastName: "Example" }];
+
+  function projectWithGuests() {
+    return {
+      ...createProject({ name: "Garden party", units: "metric", now: created }),
+      guests,
+      updatedAt: dayAfter(1).toISOString(),
+    };
+  }
+
+  test("an empty project never needs one", () => {
+    const empty = createProject({
+      name: "Garden party",
+      units: "metric",
+      now: created,
+    });
+
+    expect(needsBackupReminder(empty, dayAfter(30))).toBe(false);
+  });
+
+  test("a project that was never backed up gets one after seven days", () => {
+    expect(needsBackupReminder(projectWithGuests(), dayAfter(7))).toBe(false);
+    expect(needsBackupReminder(projectWithGuests(), dayAfter(8))).toBe(true);
+  });
+
+  test("a fresh backup silences it", () => {
+    const project = {
+      ...projectWithGuests(),
+      updatedAt: dayAfter(20).toISOString(),
+      lastBackupAt: dayAfter(20).toISOString(),
+    };
+
+    expect(needsBackupReminder(project, dayAfter(40))).toBe(false);
+  });
+
+  test("it returns when the project changed after a backup that is a week old", () => {
+    const project = {
+      ...projectWithGuests(),
+      lastBackupAt: dayAfter(2).toISOString(),
+      updatedAt: dayAfter(3).toISOString(),
+    };
+
+    expect(needsBackupReminder(project, dayAfter(8))).toBe(false);
+    expect(needsBackupReminder(project, dayAfter(10))).toBe(true);
   });
 });

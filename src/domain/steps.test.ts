@@ -97,3 +97,15 @@ describe("completedSteps", () => {
     );
   });
 });
+
+describe("the export step", () => {
+  test("is complete once a file was downloaded", () => {
+    const project = createProject({ name: "Garden party", units: "metric" });
+
+    expect(completedSteps(project).export).toBe(false);
+    expect(
+      completedSteps({ ...project, lastExportAt: "2026-12-24T10:00:00.000Z" })
+        .export,
+    ).toBe(true);
+  });
+});

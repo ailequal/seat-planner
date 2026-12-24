@@ -120,6 +120,17 @@ describe("copyProject", () => {
       "lastBackupAt",
     );
   });
+
+  test("starts as never exported", () => {
+    const project = {
+      ...createProject({ name: "Garden party", units: "metric", now: NOW }),
+      lastExportAt: NOW.toISOString(),
+    };
+
+    expect(copyProject(project, "Copy", LATER)).not.toHaveProperty(
+      "lastExportAt",
+    );
+  });
 });
 
 describe("the project format", () => {

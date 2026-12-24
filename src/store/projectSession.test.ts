@@ -10,6 +10,7 @@ import {
   closeProject,
   configureProjectSession,
   markOpenProjectBackedUp,
+  markOpenProjectExported,
   openProject,
   saveBeforePageGoesAway,
 } from "./projectSession.ts";
@@ -185,6 +186,18 @@ describe("saving", () => {
 
     expect((await stored(project.id)).lastBackupAt).toBe(
       "2026-12-24T10:00:00.000Z",
+    );
+  });
+
+  test("recording an export is saved", async () => {
+    const project = await seed();
+    await openProject(project.id);
+
+    markOpenProjectExported(new Date("2026-12-24T12:00:00.000Z"));
+    await closeProject();
+
+    expect((await stored(project.id)).lastExportAt).toBe(
+      "2026-12-24T12:00:00.000Z",
     );
   });
 });
