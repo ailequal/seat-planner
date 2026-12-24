@@ -70,6 +70,18 @@ perf:
     {{ e2e_compose }} up --build --detach --wait web
     {{ e2e_compose }} run --rm --build --env PERF=1 e2e npx playwright test --workers 1
 
+# Take the screenshots of the help again, in both languages, into src/assets/help
+screenshots:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    trap '{{ e2e_compose }} down --remove-orphans >/dev/null 2>&1' EXIT
+    {{ e2e_compose }} up --build --detach --wait web
+    {{ e2e_compose }} run --rm --build --env SHOTS=1 e2e npx playwright test --workers 1
+    rm -rf src/assets/help
+    mkdir -p src/assets/help
+    cp -R test-results/help/. src/assets/help/
+    echo "The screenshots are in src/assets/help"
+
 # Run `docker build --check` and hadolint on the Dockerfile
 docker-lint:
     docker build --check .

@@ -37,6 +37,7 @@ Run `just` to list every recipe with its description.
 | `just smoke`       | Starts the image of the current platform and requests `/healthz` and `/` |
 | `just smoke-all`   | Does the same for `linux/arm64` and `linux/amd64`                        |
 | `just perf`        | Prints how long interactions take with 400 guests and 50 tables          |
+| `just screenshots` | Takes the pictures of the help again, in both languages                  |
 | `just check`       | Runs `lint`, `typecheck`, `test`, `e2e`, `docker-lint` and `smoke`       |
 | `just site`        | Builds the static files into `dist/`                                     |
 | `just release`     | Creates the tag and the GitHub release of the current version            |
@@ -92,6 +93,12 @@ A new control, dialog or menu gets a line in this file.
 `just perf` opens a plan with 400 guests and 50 tables in a real browser and prints how many milliseconds the common interactions take. It is a measuring tool, not a test, and it is not part of `just check`: a time limit would fail on a slow machine for no fault of the code.
 
 Run it before and after a change to a list, the canvas or the stores, and compare the numbers. An interaction should stay under 100 ms.
+
+### Pictures of the help
+
+The "Getting started" section of the Help page shows a picture of each step, in English and in Italian. `just screenshots` takes them from the sample project in a real browser and writes them to `src/assets/help`. The sample project holds invented names only.
+
+Run it after a change that the pictures should show, look at the new images and commit them. It is not part of `just check`.
 
 ### End-to-end tests run on localhost
 

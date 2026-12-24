@@ -146,7 +146,7 @@ export const GuestPanel = memo(function GuestPanel({
               type="button"
               aria-pressed={filter === option}
               onClick={() => setFilter(option)}
-              className={`rounded-md px-2 py-1 text-sm ${
+              className={`rounded-md px-1.5 py-1 text-[13px] whitespace-nowrap ${
                 filter === option
                   ? "bg-accent font-medium"
                   : "text-muted-foreground hover:bg-accent"

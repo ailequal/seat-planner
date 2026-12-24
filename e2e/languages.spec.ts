@@ -172,6 +172,45 @@ test.describe("the Help page", () => {
   });
 });
 
+test.describe("the pictures of the Help page", () => {
+  for (const [language, sample] of [
+    ["en", "Open a sample project"],
+    ["it", "Apri un progetto di esempio"],
+  ] as const) {
+    test(`show the four steps in ${language}, and the sample project opens from there`, async ({
+      page,
+      context,
+    }) => {
+      await context.addInitScript((lang) => {
+        localStorage.setItem("seat-planner:language", lang);
+      }, language);
+      await page.goto("/#/help");
+
+      const pictures = page.getByTestId("help-screenshot");
+      await expect(pictures).toHaveCount(4);
+      for (const picture of await pictures.all()) {
+        await picture.scrollIntoViewIfNeeded();
+        // Loaded, and described for people who cannot see it.
+        await expect
+          .poll(() =>
+            picture.evaluate((image: HTMLImageElement) => image.naturalWidth),
+          )
+          .toBe(1280);
+        expect(await picture.getAttribute("alt")).toMatch(/\S{3,}/);
+      }
+      // Each language has its own pictures.
+      expect(await pictures.first().getAttribute("src")).toContain("guests");
+
+      await page.getByRole("button", { name: sample }).click();
+
+      await expect(page.getByTestId("venue-status")).toBeVisible();
+      await expect(page.getByTestId("items-list")).toContainText(
+        language === "en" ? "Dance floor" : "Pista da ballo",
+      );
+    });
+  }
+});
+
 test.describe("a narrow window", () => {
   test.use({ locale: "en-GB" });
 
