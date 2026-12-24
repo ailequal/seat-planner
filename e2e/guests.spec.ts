@@ -600,6 +600,8 @@ test.describe("the guest table", () => {
 
     await page.reload();
 
+    // The project is read from the browser again. The rows come with it.
+    await expect(guestRows(page)).toHaveCount(4);
     expect(await shownNames(page)).toEqual([
       "Zoë Müller",
       "Anna Example",
