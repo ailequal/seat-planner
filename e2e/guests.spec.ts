@@ -356,6 +356,19 @@ test.describe("pasting names", () => {
     ]);
   });
 
+  test("a long pasted list scrolls inside the field and can still be previewed", async ({
+    page,
+  }) => {
+    const names = Array.from(
+      { length: 150 },
+      (_, index) => `Person${index + 1} Sample`,
+    );
+
+    await pasteGuests(page, names);
+
+    await expect(guestRows(page)).toHaveCount(150);
+  });
+
   test("asks for at least one name", async ({ page }) => {
     await page.getByRole("button", { name: "Import guests" }).first().click();
     await importDialog(page).getByRole("tab", { name: "Paste names" }).click();

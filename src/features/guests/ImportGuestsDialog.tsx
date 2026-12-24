@@ -291,6 +291,8 @@ function ImportGuestsContent({ onDone }: { onDone: () => void }) {
               placeholder={t("importDialog.pastePlaceholder")}
               rows={8}
               aria-describedby="import-paste-hint"
+              // A long list scrolls inside the field, so the buttons stay in reach.
+              className="max-h-64"
             />
             <p id="import-paste-hint" className="text-sm text-muted-foreground">
               {t("importDialog.pasteHint")}
