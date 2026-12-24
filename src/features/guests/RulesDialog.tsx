@@ -110,7 +110,7 @@ export function RulesDialog({
         }}
         aria-invalid={problem !== null}
         aria-describedby={problem ? "new-rule-problem" : undefined}
-        className={`${SELECT_CLASS} h-9 w-full`}
+        className={`${SELECT_CLASS} w-full`}
       >
         <option value="">{t("rules.chooseGuest")}</option>
         {guests.map((guest) => (
@@ -156,7 +156,7 @@ export function RulesDialog({
                   setKind(event.target.value as RuleKind);
                   setProblem(null);
                 }}
-                className={`${SELECT_CLASS} h-9 w-44`}
+                className={`${SELECT_CLASS} w-44`}
               >
                 {KINDS.map((each) => (
                   <option key={each} value={each}>

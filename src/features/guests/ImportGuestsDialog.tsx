@@ -300,7 +300,7 @@ function ImportGuestsContent({ onDone }: { onDone: () => void }) {
                 id="import-group"
                 value={groupId}
                 onChange={(event) => setGroupId(event.target.value)}
-                className={`${SELECT_CLASS} h-9 w-56`}
+                className={`${SELECT_CLASS} w-56`}
               >
                 <option value="">{t("groups.none")}</option>
                 {groups.map((group) => (

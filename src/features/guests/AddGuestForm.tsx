@@ -116,7 +116,7 @@ export function AddGuestForm({ disabled }: { disabled: boolean }) {
               value={groupId ?? ""}
               onChange={(event) => setChosenGroup(event.target.value)}
               disabled={disabled}
-              className={`${SELECT_CLASS} h-9 w-40`}
+              className={`${SELECT_CLASS} w-40`}
             >
               <option value="">{t("groups.none")}</option>
               {groups.map((group) => (

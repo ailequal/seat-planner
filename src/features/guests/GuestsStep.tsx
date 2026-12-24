@@ -248,7 +248,7 @@ export function GuestsStep({ projectId }: { projectId: string }) {
                   aria-label={t("groups.filter")}
                   value={groupFilter}
                   onChange={(event) => setChosenGroup(event.target.value)}
-                  className={`${SELECT_CLASS} h-9 w-48`}
+                  className={`${SELECT_CLASS} w-48`}
                 >
                   <option value="">{t("groups.all")}</option>
                   {groups.map((group) => (

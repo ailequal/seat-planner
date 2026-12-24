@@ -6,6 +6,36 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Groups of guests, each with a name and a color, made in the guest list.
+- Group of a guest chosen in their row, in the form for a new guest, for the whole selection, or in the import preview.
+- Filter and sorting by group in the guest list.
+- Seats in the color of the guest's group on the Seating step, and a dot in that color next to the guest in the lists.
+- Filter by group in the guest list of the Seating step.
+- "Seat a group here", which seats the members of a group without a table at the selected table in one step.
+- Meal, child mark, reduced mobility mark and notes on a guest, edited in the guest list.
+- Suggestions of the meals already in use when a meal is typed.
+- Import of the group, the meal, the child mark, the reduced mobility mark and the notes from the columns of a file.
+- List of the columns of an imported file in the preview, where the use of each column and the header row can be changed.
+- Marks for the details of a guest in the lists of the Seating step.
+- Catering sheet as a PDF, with the totals of meals, children and guests with reduced mobility, and each table with the meal and the notes of its guests.
+- Meal of a guest at the foot of their place card, with a switch to leave it out.
+- Seating rules that keep two guests at the same table or at different tables, made in a dialog or for two selected guests.
+- Red outline on the seats, a warning on the guests and a count in the status line of the Seating step for a seating rule that the plan breaks.
+- Filter for the guests of broken rules in the Seating step.
+- Line in the Export checklist for the seating rules that the plan breaks.
+- Groups, details and two seating rules in the sample project.
+- Five answers in the Help page, about groups, seating a group, details, seating rules and the catering sheet.
+
+### Changed
+
+- The guest list uses more of the window, so the new columns fit.
+- The seating spreadsheet has columns for the group, the meal, the child mark, the reduced mobility mark and the notes, and imports again with them.
+- The sample CSV file has columns for the group, the meal and the notes.
+- A project from before this version gets no groups and no rules when it is opened, and keeps everything else.
+- A copy of the application from before this version refuses a project saved by this one, and leaves it untouched.
+
 ## [0.6.0] - 2026-12-24
 
 ### Added
