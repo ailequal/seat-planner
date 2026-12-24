@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import type { Project, Units } from "@/domain/project.ts";
+import { ProjectSchema, type Project, type Units } from "@/domain/project.ts";
 import { changeProject } from "@/store/projectStore.ts";
 import { useSessionStore } from "@/store/sessionStore.ts";
 
@@ -53,6 +53,11 @@ export function ProjectSettingsButton({ project }: { project: Project }) {
   );
 }
 
+/** Whether the text is a real calendar date written as YYYY-MM-DD. */
+function isCalendarDate(text: string): boolean {
+  return ProjectSchema.shape.eventDate.safeParse(text).success;
+}
+
 function ProjectSettingsForm({
   project,
   onDone,
@@ -66,7 +71,9 @@ function ProjectSettingsForm({
   const [units, setUnits] = useState<Units>(project.units);
   const [eventDate, setEventDate] = useState(project.eventDate ?? "");
   const [nameMissing, setNameMissing] = useState(false);
+  const [dateInvalid, setDateInvalid] = useState(false);
   const nameInput = useRef<HTMLInputElement>(null);
+  const dateInput = useRef<HTMLInputElement>(null);
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -74,6 +81,14 @@ function ProjectSettingsForm({
     if (!trimmedName) {
       setNameMissing(true);
       nameInput.current?.focus();
+      return;
+    }
+
+    // A browser lets a year have five or six digits. The project format
+    // takes a calendar date with four.
+    if (eventDate !== "" && !isCalendarDate(eventDate)) {
+      setDateInvalid(true);
+      dateInput.current?.focus();
       return;
     }
 
@@ -141,13 +156,33 @@ function ProjectSettingsForm({
             {t("settings.eventDateLabel")}
           </Label>
           <Input
+            ref={dateInput}
             id="project-settings-date"
             type="date"
+            min="1900-01-01"
+            max="9999-12-31"
             value={eventDate}
-            onChange={(event) => setEventDate(event.target.value)}
-            aria-describedby="project-settings-date-hint"
+            onChange={(event) => {
+              setEventDate(event.target.value);
+              setDateInvalid(false);
+            }}
+            aria-invalid={dateInvalid}
+            aria-describedby={
+              dateInvalid
+                ? "project-settings-date-error"
+                : "project-settings-date-hint"
+            }
             className="w-fit"
           />
+          {dateInvalid && (
+            <p
+              id="project-settings-date-error"
+              role="alert"
+              className="text-sm text-destructive"
+            >
+              {t("settings.eventDateInvalid")}
+            </p>
+          )}
           <p
             id="project-settings-date-hint"
             className="text-sm text-muted-foreground"

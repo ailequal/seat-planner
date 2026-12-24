@@ -39,7 +39,10 @@
   },
   "errors": {
     "pageNotFoundTitle": "Questa pagina non esiste",
-    "pageNotFoundBody": "L'indirizzo potrebbe essere sbagliato, oppure la pagina è stata spostata."
+    "pageNotFoundBody": "L'indirizzo potrebbe essere sbagliato, oppure la pagina è stata spostata.",
+    "screenFailedTitle": "Non è stato possibile mostrare questa schermata",
+    "screenFailedBody": "Una parte dell'applicazione non è stata caricata, oppure qualcosa è andato storto durante la visualizzazione. Il tuo lavoro è salvato. Ricarica la pagina per continuare.",
+    "reload": "Ricarica la pagina"
   },
   "narrowWindow": {
     "title": "Questa finestra è stretta.",

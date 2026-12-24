@@ -37,6 +37,15 @@ import {
 } from "./exportFiles.ts";
 import { LayoutPreview, type LayoutPreviewHandle } from "./LayoutPreview.tsx";
 
+/** The longest side of the layout image, in pixels. */
+const IMAGE_PIXELS = 8000;
+/**
+ * The longest side of the drawing inside the layout PDF. An A3 page at 300
+ * dots per inch is about 5000 pixels wide, and a larger drawing would only
+ * make the file heavy and slow to build.
+ */
+const PDF_PIXELS = 5000;
+
 /**
  * Step 4: export. A checklist says what is still unfinished, then each file
  * has its own download: the layout as an image and as a PDF, the guest list
@@ -109,8 +118,8 @@ export function ExportStep({ projectId }: { projectId: string }) {
   }
 
   /** The layout at print resolution. Fails when there is nothing to draw. */
-  function drawing(): HTMLCanvasElement {
-    const canvas = preview.current?.toCanvas();
+  function drawing(maxPixels: number): HTMLCanvasElement {
+    const canvas = preview.current?.toCanvas(maxPixels);
     if (!canvas) {
       throw new Error("The layout is not drawn yet.");
     }
@@ -167,7 +176,7 @@ export function ExportStep({ projectId }: { projectId: string }) {
                   }
                   return layoutDocument(
                     project,
-                    drawing(),
+                    drawing(PDF_PIXELS),
                     bounds,
                     paper,
                     context,
@@ -181,7 +190,9 @@ export function ExportStep({ projectId }: { projectId: string }) {
               blocked={busy !== null}
               disabled={bounds === null}
               onClick={() =>
-                void download("layoutImage", () => layoutImage(drawing()))
+                void download("layoutImage", () =>
+                  layoutImage(drawing(IMAGE_PIXELS)),
+                )
               }
             />
           </>

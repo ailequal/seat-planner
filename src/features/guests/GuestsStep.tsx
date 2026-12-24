@@ -61,7 +61,12 @@ export function GuestsStep({ projectId }: { projectId: string }) {
     if (editProject((current) => removeGuests(current, ids))) {
       toast.success(t("messages.deleted", { count: ids.length }));
     }
-    setSelection({});
+    // Only the deleted guests leave the selection.
+    setSelection((current) =>
+      Object.fromEntries(
+        Object.entries(current).filter(([id]) => !ids.includes(id)),
+      ),
+    );
   }
 
   return (

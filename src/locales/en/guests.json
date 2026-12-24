@@ -1,13 +1,11 @@
 {
   "count_one": "{{count}} guest",
   "count_other": "{{count}} guests",
-  "shown": "{{shown}} of {{total}} shown",
   "import": "Import guests",
   "search": {
     "label": "Search guests",
     "placeholder": "Search by name",
-    "noMatch": "No guest matches \"{{query}}\".",
-    "clear": "Clear search"
+    "noMatch": "No guest matches \"{{query}}\"."
   },
   "add": {
     "title": "Add a guest",

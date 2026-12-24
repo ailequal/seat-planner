@@ -1,9 +1,10 @@
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 
 import { createProject, ProjectSchema } from "@/domain/project.ts";
 
 import {
   changeProject,
+  editProject,
   loadProject,
   markProjectBackedUp,
   markProjectExported,
@@ -271,5 +272,27 @@ describe("recording an export", () => {
     const afterUndo = current().revision;
     redo();
     expect(current().revision).toBeGreaterThan(afterUndo);
+  });
+});
+
+describe("an edit that breaks the project format", () => {
+  test("is refused, and the project stays as it was", () => {
+    const before = current();
+    const complaint = vi.spyOn(console, "error").mockImplementation(() => {
+      // The refusal is reported. The test only checks that it happened.
+    });
+
+    // A browser lets a year have five digits. The format takes four.
+    expect(changeProject({ eventDate: "20267-06-12" })).toBe(false);
+    expect(editProject(() => ({ name: "   " }))).toBe(false);
+
+    expect(current()).toBe(before);
+    expect(historySizes()).toEqual({ past: 0, future: 0 });
+    expect(complaint).toHaveBeenCalledTimes(2);
+  });
+
+  test("a sound edit is made and reported as made", () => {
+    expect(changeProject({ eventDate: "2027-06-12" })).toBe(true);
+    expect(current().eventDate).toBe("2027-06-12");
   });
 });

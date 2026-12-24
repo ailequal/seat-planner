@@ -39,7 +39,10 @@
   },
   "errors": {
     "pageNotFoundTitle": "This page does not exist",
-    "pageNotFoundBody": "The address may be mistyped, or the page was moved."
+    "pageNotFoundBody": "The address may be mistyped, or the page was moved.",
+    "screenFailedTitle": "This screen could not be shown",
+    "screenFailedBody": "A part of the application did not load, or something went wrong while it was drawn. Your work is saved. Reload the page to continue.",
+    "reload": "Reload the page"
   },
   "narrowWindow": {
     "title": "This window is narrow.",

@@ -378,7 +378,7 @@ test.describe("a plan with guests, tables and seats", () => {
       expect.arrayContaining(["Senza posto", "Libero"]),
     );
     expect(pdfText(layout.bytes)).toContain(
-      "Invitati: 6   Con posto: 5   Tavoli: 2   Posti: 16",
+      "Invitati: 6   A un tavolo: 5   Tavoli: 2   Posti: 16",
     );
   });
 
@@ -421,7 +421,7 @@ test.describe("a plan with guests, tables and seats", () => {
       const url = new URL(request.url());
       if (
         url.protocol.startsWith("http") &&
-        url.origin !== "http://localhost:8080"
+        url.origin !== new URL(page.url()).origin
       ) {
         foreign.push(request.url());
       }

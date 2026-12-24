@@ -57,7 +57,7 @@
     "occupancy": "{{seated}}/{{capacity}}"
   },
   "items": {
-    "title": "Elementi",
+    "title": "Elenco",
     "areas": "Aree",
     "tables": "Tavoli",
     "fixtures": "Elementi",
@@ -141,10 +141,10 @@
     "guestsSeated_other": "A questo tavolo siedono {{count}} invitati. Togli prima un invitato dal tavolo, poi rimuovi il posto."
   },
   "deleteDialog": {
-    "title_one": "Eliminare il tavolo e togliere il posto a {{count}} invitato?",
-    "title_many": "Eliminare i tavoli e togliere il posto a {{count}} invitati?",
-    "title_other": "Eliminare i tavoli e togliere il posto a {{count}} invitati?",
-    "body": "Gli invitati restano nell'elenco e perdono il posto. Puoi recuperare tutto con Annulla modifica.",
+    "title_one": "Eliminare e togliere il tavolo a {{count}} invitato?",
+    "title_many": "Eliminare e togliere il tavolo a {{count}} invitati?",
+    "title_other": "Eliminare e togliere il tavolo a {{count}} invitati?",
+    "body": "Gli invitati restano nell'elenco e perdono il tavolo. Puoi recuperare tutto con Annulla modifica.",
     "confirm": "Elimina"
   },
   "tip": {

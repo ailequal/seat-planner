@@ -4,14 +4,14 @@
 # such as a macOS or Linux user folder. Those paths leak a personal detail and
 # work on one machine only.
 #
-# The home folders of the container users `node` and `pwuser` are allowed.
+# The home folder of the container user `node` is allowed.
 
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
 
 pattern='/(Users|home)/[A-Za-z0-9._-]+'
-allowed='/home/(node|pwuser)([^A-Za-z0-9._-]|$)'
+allowed='/home/node([^A-Za-z0-9._-]|$)'
 
 # `git grep` exits with 1 when nothing matches, which is the good case here.
 matches="$(git grep --cached -nIE "${pattern}" -- . ':!package-lock.json' | grep -vE "${allowed}" || true)"

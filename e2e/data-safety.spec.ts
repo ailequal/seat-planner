@@ -437,6 +437,35 @@ test.describe("stored data that cannot be opened", () => {
     expect(await readStoredProject(page, projectId)).toEqual(damaged);
   });
 
+  test("is deleted only when the user asks for it and confirms", async ({
+    page,
+  }) => {
+    await openProjectList(page);
+    const projectId = await createProject(page, "Garden party");
+    await expectSaved(page);
+    const stored = await readStoredProject(page, projectId);
+    await page.getByRole("link", { name: "Seat planner" }).click();
+    await expect(projectCard(page, "Garden party")).toBeVisible();
+    const damaged = { ...stored, guests: "not a list" };
+    await writeStoredRecord(page, projectId, damaged);
+    await page.reload();
+    const card = page.getByTestId("unreadable-card");
+    await expect(card).toBeVisible();
+
+    // Asking and then cancelling leaves the record as it is.
+    await card.getByRole("button", { name: "Delete" }).click();
+    const confirmation = page.getByRole("alertdialog");
+    await confirmation.getByRole("button", { name: "Cancel" }).click();
+    await expect(card).toBeVisible();
+    expect(await readStoredProject(page, projectId)).toEqual(damaged);
+
+    await card.getByRole("button", { name: "Delete" }).click();
+    await confirmation.getByRole("button", { name: /^Delete/ }).click();
+
+    await expect(card).toBeHidden();
+    expect(await readStoredProject(page, projectId)).toBeUndefined();
+  });
+
   test("opening it shows a recovery screen instead of an empty project", async ({
     page,
   }) => {

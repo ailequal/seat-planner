@@ -17,9 +17,6 @@
     "tableOptionFull": "{{label}} (full)",
     "noSeatOption": "No seat",
     "seatOption": "Seat {{number}}",
-    "placeUnseated": "Unseated",
-    "placeTable": "{{label}}",
-    "placeSeat": "{{label}}, seat {{number}}",
     "drag": "Drag {{name}} to a table or a seat",
     "select": "Show {{name}} on the layout"
   },
@@ -77,6 +74,5 @@
     "title": "Two ways to seat a guest",
     "body": "Drag a guest from the list onto a table or onto a seat. Or choose the table and the seat from the lists on the guest. Dropping a guest on a taken seat swaps the two. The layout is locked here: change it in the Venue step.",
     "dismiss": "Hide this tip"
-  },
-  "readOnly": "Seating cannot be changed in this tab."
+  }
 }

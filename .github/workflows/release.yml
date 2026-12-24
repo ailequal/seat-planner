@@ -21,8 +21,9 @@ on:
 permissions:
   contents: read
 
-# One release at a time, in the order of the merges. A run is never
-# cancelled halfway through a deployment.
+# One release at a time. A run is never cancelled halfway through a
+# deployment. When several merges wait, GitHub keeps only the newest one
+# waiting, which deploys everything merged before it.
 concurrency:
   group: release
   cancel-in-progress: false
@@ -43,7 +44,7 @@ jobs:
           persist-credentials: false
 
       - name: Install just
-        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
+        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
         with:
           just-version: "1.60.0"
 
@@ -88,9 +89,12 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # Two commits, so the release script can compare the version with
+          # the one before this merge.
+          fetch-depth: 2
 
       - name: Install just
-        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
+        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
         with:
           just-version: "1.60.0"
 

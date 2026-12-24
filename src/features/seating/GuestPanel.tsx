@@ -69,6 +69,8 @@ export const GuestPanel = memo(function GuestPanel({
     unseated: project.guests.length - seatedCount,
   };
 
+  /** The guest whose row has the keyboard focus, if any. */
+  const [activeGuestId, setActiveGuestId] = useState<string | null>(null);
   const list = useRef<HTMLUListElement>(null);
   const searchField = useRef<HTMLInputElement>(null);
   /** The control of the list that has the focus, and the position of its row. */
@@ -78,11 +80,11 @@ export const GuestPanel = memo(function GuestPanel({
     element: HTMLElement;
   } | null>(null);
 
-  // With the filter on "Unseated", a guest leaves the list at the moment
-  // they get a table, and the focus would be lost with their row. A person
-  // who works with the keyboard would have to start from the top of the
-  // page after every guest. The focus goes to the same control of the row
-  // that took its place, so the next guest is one key away.
+  // A row can leave the list while a control in it has the focus: the
+  // guest is unseated with the filter on "Seated", or removed by Undo. The
+  // focus would be lost with the row, and a person who works with the
+  // keyboard would have to start from the top of the page. The focus goes
+  // to the same control of the row that took its place.
   useEffect(() => {
     const last = focused.current;
     if (!last || last.element.isConnected) {
@@ -102,8 +104,12 @@ export const GuestPanel = memo(function GuestPanel({
   const query = comparableName(search);
   const shown = project.guests.filter((guest) => {
     const isSeated = placeByGuest.has(guest.id);
-    if (filter === "seated" && !isSeated) return false;
-    if (filter === "unseated" && isSeated) return false;
+    // The guest whose lists are in use stays, whatever the filter says.
+    // Otherwise a guest would vanish at the first arrow key in their list
+    // of tables, before the user could pick another table or a seat.
+    const inUse = guest.id === activeGuestId;
+    if (filter === "seated" && !isSeated && !inUse) return false;
+    if (filter === "unseated" && isSeated && !inUse) return false;
     return query === "" || comparableName(fullName(guest)).includes(query);
   });
 
@@ -202,6 +208,7 @@ export const GuestPanel = memo(function GuestPanel({
               seatIndex={placeByGuest.get(guest.id)?.seatIndex}
               selected={guest.id === selectedGuestId}
               readOnly={readOnly}
+              onActive={setActiveGuestId}
             />
           ))}
         </ul>
@@ -229,6 +236,7 @@ const GuestRow = memo(function GuestRow({
   seatIndex,
   selected,
   readOnly,
+  onActive,
 }: {
   guest: Guest;
   tableId: string | undefined;
@@ -237,6 +245,8 @@ const GuestRow = memo(function GuestRow({
   seatIndex: number | undefined;
   selected: boolean;
   readOnly: boolean;
+  /** Told the id of the guest when the focus enters the row, `null` when it leaves. */
+  onActive: (guestId: string | null) => void;
 }) {
   const { t } = useTranslation("seating");
   const name = fullName(guest);
@@ -257,10 +267,12 @@ const GuestRow = memo(function GuestRow({
       ref={row}
       data-testid="seating-guest"
       data-selected={selected}
+      onFocus={() => onActive(guest.id)}
       onBlur={(event) => {
         // The focus left the row, not only one of its lists.
         if (!event.currentTarget.contains(event.relatedTarget)) {
           setActive(false);
+          onActive(null);
         }
       }}
       className={`grid gap-1 border-b px-2 py-1.5 ${
@@ -275,7 +287,9 @@ const GuestRow = memo(function GuestRow({
           // The handle only starts a drag. Seating with the keyboard uses the lists.
           tabIndex={-1}
           onPointerDown={(event) => {
-            if (event.button !== 0) {
+            // The main button only. On a Mac, Control with a click opens
+            // the context menu, which would swallow the release.
+            if (event.button !== 0 || event.ctrlKey) {
               return;
             }
             event.preventDefault();

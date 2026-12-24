@@ -159,6 +159,12 @@ export function startGuestDrag(guestId: string, pointer: Point): void {
     if (!drag) {
       return;
     }
+    if (event.buttons === 0) {
+      // The button was released where this page could not see it, such as
+      // outside the window. The drag is over, and nothing is dropped.
+      finish(false);
+      return;
+    }
     const position = { x: event.clientX, y: event.clientY };
     const active =
       drag.active ||
@@ -199,6 +205,9 @@ export function startGuestDrag(guestId: string, pointer: Point): void {
   const onCancel = () => finish(false);
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === "Escape") {
+      // The key cancels the drag and nothing else: the selection stays.
+      event.stopPropagation();
+      event.preventDefault();
       finish(false);
     }
   };

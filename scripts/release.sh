@@ -7,6 +7,9 @@
 # when the release exists already, which is the case for every merge that
 # does not change the version.
 #
+# On GitHub it also does nothing unless the commit itself changed the
+# version, so a tag always points at the commit that set it.
+#
 # On a development machine it refuses to run unless `main` is checked out,
 # clean and pushed, so a release always points at a commit that is on
 # GitHub. On GitHub Actions the commit comes from GitHub, so those checks
@@ -36,6 +39,19 @@ if [ "${GITHUB_ACTIONS:-}" != "true" ]; then
   git fetch --quiet origin main
   [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] ||
     fail "main differs from origin/main, push or pull first"
+fi
+
+if [ "${GITHUB_ACTIONS:-}" = "true" ]; then
+  # On GitHub the tag must point at the commit that set the version. If the
+  # run of that commit failed and a later commit reached this step, tagging
+  # it would put later changes into the release. Such a release is made by
+  # running the failed run again.
+  previous="$(git show HEAD~1:package.json 2>/dev/null |
+    sed -nE 's/^  "version": "([^"]+)",$/\1/p' | head -n 1 || true)"
+  if [ "${previous}" = "${version}" ]; then
+    echo "This commit does not change the version (${version}). Nothing to do."
+    exit 0
+  fi
 fi
 
 if gh release view "${tag}" >/dev/null 2>&1; then

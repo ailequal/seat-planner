@@ -68,6 +68,8 @@ function ImportGuestsContent({ onDone }: { onDone: () => void }) {
   const [pasted, setPasted] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [preview, setPreview] = useState<ImportPreview | null>(null);
+  // Kept here, so "Choose another source" returns to the tab the user was on.
+  const [tab, setTab] = useState("file");
   const [includeDuplicates, setIncludeDuplicates] = useState(false);
 
   /** Reads the text and shows the preview, or the reason it cannot be used. */
@@ -250,7 +252,13 @@ function ImportGuestsContent({ onDone }: { onDone: () => void }) {
         <DialogDescription>{t("importDialog.description")}</DialogDescription>
       </DialogHeader>
 
-      <Tabs defaultValue="file" onValueChange={() => setError(null)}>
+      <Tabs
+        value={tab}
+        onValueChange={(next) => {
+          setTab(next);
+          setError(null);
+        }}
+      >
         <TabsList>
           <TabsTrigger value="file">{t("importDialog.fileTab")}</TabsTrigger>
           <TabsTrigger value="paste">{t("importDialog.pasteTab")}</TabsTrigger>

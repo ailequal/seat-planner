@@ -11,6 +11,7 @@ import { TopBar } from "@/features/shell/TopBar.tsx";
 export const Route = createRootRoute({
   component: RootLayout,
   notFoundComponent: PageNotFound,
+  errorComponent: ScreenFailed,
 });
 
 /** The frame of every screen: the top bar, the screen itself and the messages. */
@@ -28,6 +29,24 @@ function RootLayout() {
       </div>
       <Toasts />
     </TooltipProvider>
+  );
+}
+
+/**
+ * Shown when a screen cannot be loaded or fails while it is drawn. The
+ * user's work is safe: it is saved before it is shown.
+ */
+function ScreenFailed() {
+  const { t } = useTranslation();
+  return (
+    <StatusScreen
+      title={t("errors.screenFailedTitle")}
+      body={t("errors.screenFailedBody")}
+    >
+      <Button onClick={() => window.location.reload()}>
+        {t("errors.reload")}
+      </Button>
+    </StatusScreen>
   );
 }
 

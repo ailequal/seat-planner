@@ -130,8 +130,8 @@
     "guestsSeated_other": "{{count}} guests sit at this table. Unseat a guest first, then remove the seat."
   },
   "deleteDialog": {
-    "title_one": "Delete the table and unseat {{count}} guest?",
-    "title_other": "Delete the tables and unseat {{count}} guests?",
+    "title_one": "Delete and unseat {{count}} guest?",
+    "title_other": "Delete and unseat {{count}} guests?",
     "body": "The guests stay in the guest list and lose their place. You can bring everything back with Undo.",
     "confirm": "Delete"
   },

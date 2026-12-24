@@ -7,7 +7,8 @@
     "nameLabel": "Project name",
     "nameRequired": "Type a name for the project.",
     "eventDateLabel": "Date of the event",
-    "eventDateHint": "Optional. It is printed on the files you export."
+    "eventDateHint": "Optional. It is printed on the files you export.",
+    "eventDateInvalid": "Type a date with a four-digit year, for example 12 June 2027."
   },
   "notFound": {
     "title": "This project does not exist",

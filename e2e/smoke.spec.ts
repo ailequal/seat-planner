@@ -80,6 +80,23 @@ for (const basePath of BASE_PATHS) {
       await page.getByRole("link", { name: "Help" }).click();
       await page.waitForLoadState("networkidle");
 
+      // Every step, with a plan that has something on each of them.
+      await page.getByRole("link", { name: "Seat planner" }).click();
+      await page.getByRole("button", { name: "New project" }).waitFor();
+      await page.getByRole("link", { name: "Help" }).click();
+      await page.getByRole("button", { name: "Open a sample project" }).click();
+      await expect(page.getByTestId("venue-status")).toBeVisible();
+      for (const [step, proof] of [
+        ["1. Guests", "guest-row"],
+        ["3. Seating", "seating-status"],
+        ["4. Export", "layout-preview"],
+        ["2. Venue", "venue-status"],
+      ] as const) {
+        await page.getByRole("link", { name: step }).click();
+        await expect(page.getByTestId(proof).first()).toBeVisible();
+      }
+      await page.waitForLoadState("networkidle");
+
       expect(errors).toEqual([]);
     });
   });

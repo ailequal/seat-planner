@@ -299,6 +299,11 @@ export function TableShape({
             onMouseDown={
               seating && guest
                 ? (event) => {
+                    // The main button only: another button opens a menu
+                    // that would swallow the release of the drag.
+                    if (event.evt.button !== 0 || event.evt.ctrlKey) {
+                      return;
+                    }
                     // The press drags the guest, so it must not pan the view.
                     event.cancelBubble = true;
                     seating.onSelectTable(table.id);

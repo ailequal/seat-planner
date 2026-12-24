@@ -2,13 +2,11 @@
   "count_one": "{{count}} invitato",
   "count_many": "{{count}} invitati",
   "count_other": "{{count}} invitati",
-  "shown": "{{shown}} di {{total}} mostrati",
   "import": "Importa invitati",
   "search": {
     "label": "Cerca invitati",
     "placeholder": "Cerca per nome",
-    "noMatch": "Nessun invitato corrisponde a \"{{query}}\".",
-    "clear": "Cancella la ricerca"
+    "noMatch": "Nessun invitato corrisponde a \"{{query}}\"."
   },
   "add": {
     "title": "Aggiungi un invitato",
@@ -60,7 +58,7 @@
   },
   "readOnly": "L'elenco degli invitati non può essere modificato in questa scheda.",
   "messages": {
-    "added": "{{name}} aggiunto.",
+    "added": "Invitato aggiunto: {{name}}.",
     "imported_one": "{{count}} invitato importato.",
     "imported_many": "{{count}} invitati importati.",
     "imported_other": "{{count}} invitati importati.",

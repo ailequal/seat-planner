@@ -84,7 +84,7 @@
     "free": "Libero",
     "withoutSeat": "Senza posto",
     "tableHeading": "{{label}}: {{seated}} su {{capacity}}",
-    "totals": "Invitati: {{guests}}   Con posto: {{seated}}   Tavoli: {{tables}}   Posti: {{seats}}",
+    "totals": "Invitati: {{guests}}   A un tavolo: {{seated}}   Tavoli: {{tables}}   Posti: {{seats}}",
     "noGuests": "Non ci sono invitati.",
     "noTables": "Non ci sono tavoli."
   }

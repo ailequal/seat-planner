@@ -19,6 +19,7 @@ import { create, useStore } from "zustand";
 
 import {
   type Project,
+  ProjectSchema,
   recordProjectFact,
   reviseProject,
 } from "@/domain/project.ts";
@@ -83,13 +84,35 @@ export function unloadProject(): void {
 
 /**
  * Applies an edit to the open project. The edit becomes one undo step.
- * Does nothing when no project is open.
+ *
+ * Returns whether the edit was made. It is not made when no project is
+ * open, or when it would break the project format.
  */
-export function changeProject(change: ProjectChange): void {
+export function changeProject(change: ProjectChange): boolean {
   const { project } = useProjectStore.getState();
-  if (project) {
-    useProjectStore.setState({ project: reviseProject(project, change) });
+  return project ? commit(reviseProject(project, change)) : false;
+}
+
+/**
+ * Puts an edited project into the store, unless the edit breaks the format.
+ *
+ * A project that breaks the format cannot be opened again: it would be
+ * saved, and on the next start it would show as damaged, with its guests
+ * and its venue locked away. No screen should produce such an edit, and
+ * this check is what stands between a mistake in a screen and the user's
+ * data. The edit is refused, and the project stays as it was.
+ */
+function commit(next: Project): boolean {
+  const checked = ProjectSchema.safeParse(next);
+  if (!checked.success) {
+    console.error(
+      "An edit was refused because it breaks the project format.",
+      checked.error.issues,
+    );
+    return false;
   }
+  useProjectStore.setState({ project: next });
+  return true;
 }
 
 /**
@@ -107,8 +130,7 @@ export function editProject(
   if (!project || !change) {
     return false;
   }
-  useProjectStore.setState({ project: reviseProject(project, change) });
-  return true;
+  return commit(reviseProject(project, change));
 }
 
 /**

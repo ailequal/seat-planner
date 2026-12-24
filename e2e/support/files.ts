@@ -10,7 +10,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { inflateSync } from "node:zlib";
 
-import type { Download, Page } from "@playwright/test";
+import { type Download, type Page, test } from "@playwright/test";
 
 /** A file the browser downloaded. */
 export interface SavedFile {
@@ -30,10 +30,12 @@ export async function downloadFrom(
     fileName: download.suggestedFilename(),
     bytes: await readFile(await download.path()),
   };
-  // Kept next to the test results, so a person can open what was tested.
-  await writeFile(`test-results/${file.fileName}`, file.bytes).catch(() => {
-    // The folder is optional. The checks work on the bytes in memory.
-  });
+  // Kept in the folder of the test, so a person can open what was tested.
+  await writeFile(test.info().outputPath(file.fileName), file.bytes).catch(
+    () => {
+      // The copy is a convenience. The checks work on the bytes in memory.
+    },
+  );
   return file;
 }
 

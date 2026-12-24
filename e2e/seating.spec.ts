@@ -451,6 +451,72 @@ test.describe("with four guests and two tables", () => {
       expect(await seating(page)).toEqual({});
     });
 
+    test("Escape during a drag keeps the selected table", async ({ page }) => {
+      const first = await table(page, "Table 1");
+      await tablePanel(page).getByLabel("Table shown").selectOption(first.id);
+      const from = await handleOf(page, "Ada Sample");
+      const to = await onScreen(page, seatOf(first, 2));
+
+      await page.mouse.move(from.x, from.y);
+      await page.mouse.down();
+      await page.mouse.move(to.x, to.y, { steps: 3 });
+      await page.keyboard.press("Escape");
+      await page.mouse.up();
+
+      await expect(page.getByTestId("drag-ghost")).toBeHidden();
+      await expect(tablePanel(page).getByLabel("Table shown")).toHaveValue(
+        first.id,
+      );
+    });
+
+    test("another mouse button on a seat does not start a drag", async ({
+      page,
+    }) => {
+      const first = await table(page, "Table 1");
+      const second = await table(page, "Table 2");
+      await dragGuestTo(page, "Ada Sample", seatOf(first, 1));
+      const seat = await onScreen(page, seatOf(first, 1));
+      const elsewhere = await onScreen(page, seatOf(second, 3));
+
+      await page.mouse.move(seat.x, seat.y);
+      await page.mouse.down({ button: "right" });
+      await page.mouse.up({ button: "right" });
+      await page.keyboard.press("Escape");
+      // The pointer moves with no button held, then clicks somewhere else.
+      await page.mouse.move(elsewhere.x, elsewhere.y, { steps: 3 });
+      await expect(page.getByTestId("drag-ghost")).toBeHidden();
+      await page.mouse.click(elsewhere.x, elsewhere.y);
+
+      expect(await seating(page)).toEqual({ "Ada Sample": "Table 1, seat 1" });
+    });
+
+    test("a drag whose release was missed ends when the pointer moves freely", async ({
+      page,
+    }) => {
+      const first = await table(page, "Table 1");
+      const from = await handleOf(page, "Ada Sample");
+      const to = await onScreen(page, seatOf(first, 2));
+      await page.mouse.move(from.x, from.y);
+      await page.mouse.down();
+      await page.mouse.move(to.x, to.y, { steps: 3 });
+      await expect(page.getByTestId("drag-ghost")).toBeVisible();
+
+      // The release happens where the page cannot see it.
+      await page.evaluate(() => {
+        window.dispatchEvent(
+          new PointerEvent("pointermove", {
+            buttons: 0,
+            clientX: 5,
+            clientY: 5,
+          }),
+        );
+      });
+
+      await expect(page.getByTestId("drag-ghost")).toBeHidden();
+      await page.mouse.up();
+      expect(await seating(page)).toEqual({});
+    });
+
     test("a click on the handle without moving changes nothing", async ({
       page,
     }) => {
@@ -626,6 +692,13 @@ test.describe("with four guests and two tables", () => {
       "Ada Sample": "Table 1, no seat",
       "Bruno Example": "Table 1, no seat",
     });
+
+    // The message goes away once the table has room again.
+    await tablePanel(page).getByLabel("Table shown").selectOption(first.id);
+    await tablePanel(page)
+      .getByRole("button", { name: "Unseat Ada Sample" })
+      .click();
+    await expect(status(page).getByRole("alert")).toBeHidden();
   });
 
   test("undo and redo work on seating", async ({ page }) => {

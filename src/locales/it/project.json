@@ -7,7 +7,8 @@
     "nameLabel": "Nome del progetto",
     "nameRequired": "Scrivi un nome per il progetto.",
     "eventDateLabel": "Data dell'evento",
-    "eventDateHint": "Facoltativa. Viene stampata sui file che esporti."
+    "eventDateHint": "Facoltativa. Viene stampata sui file che esporti.",
+    "eventDateInvalid": "Scrivi una data con un anno di quattro cifre, per esempio 12 giugno 2027."
   },
   "notFound": {
     "title": "Questo progetto non esiste",

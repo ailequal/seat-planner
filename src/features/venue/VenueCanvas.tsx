@@ -23,8 +23,10 @@ import {
 } from "./VenueShapes.tsx";
 import { select, toggleSelected, useVenueView, zoomAt } from "./venueView.ts";
 
-/** How much one notch of the mouse wheel zooms. */
-const WHEEL_ZOOM_FACTOR = 1.1;
+/** How fast the wheel zooms: one notch of a mouse wheel is about 10%. */
+const WHEEL_ZOOM_SPEED = 0.001;
+/** The most one wheel event zooms, however large it claims to be. */
+const MAX_WHEEL_STEP = 1.25;
 
 /**
  * The venue drawn to scale on a canvas, with Konva.
@@ -151,9 +153,18 @@ export function VenueCanvas({
     if (!pointer) {
       return;
     }
-    // Scrolling up, or spreading two fingers on a trackpad, zooms in.
-    const zoomIn = event.evt.deltaY < 0;
-    zoomAt(pointer, zoomIn ? WHEEL_ZOOM_FACTOR : 1 / WHEEL_ZOOM_FACTOR);
+    // Scrolling up, or spreading two fingers on a trackpad, zooms in. A
+    // trackpad sends many small steps and a wheel a few large ones, so the
+    // zoom follows the size of each step. A sideways swipe does nothing.
+    const { deltaY } = event.evt;
+    if (Math.abs(deltaY) < 1) {
+      return;
+    }
+    const factor = Math.exp(-deltaY * WHEEL_ZOOM_SPEED);
+    zoomAt(
+      pointer,
+      Math.min(MAX_WHEEL_STEP, Math.max(1 / MAX_WHEEL_STEP, factor)),
+    );
   }
 
   return (

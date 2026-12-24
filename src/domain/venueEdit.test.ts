@@ -556,6 +556,31 @@ describe("where a copy goes", () => {
     expect(overlapping).toBe(0);
   });
 
+  test("inside the area, when the original stands in one", () => {
+    const hall = {
+      id: "hall",
+      name: "Hall",
+      kind: "indoor" as const,
+      x: 0,
+      y: 0,
+      width: 1000,
+      depth: 800,
+    };
+    // Two tables side by side at the right wall: no room to their right.
+    const project = {
+      ...empty,
+      areas: [hall],
+      tables: [round("a", 560, 300), round("b", 860, 300)],
+    };
+
+    const { offset, overlapping } = copied(project, ["b"]);
+
+    expect(overlapping).toBe(0);
+    expect(860 + offset.x).toBeLessThan(1000);
+    expect(300 + offset.y).toBeLessThan(800);
+    expect(300 + offset.y).toBeGreaterThan(0);
+  });
+
   test("an area goes to the right of itself", () => {
     const project = {
       ...empty,

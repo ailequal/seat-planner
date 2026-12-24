@@ -26,6 +26,7 @@ import {
   type TableShape,
 } from "./tablePresets.ts";
 import {
+  areaOfTable,
   fixtureFootprint,
   footprintsOverlap,
   type Point,
@@ -445,10 +446,12 @@ const DUPLICATE_ATTEMPTS = 8;
  * Finds where the copies of the selected items go: how far to move them
  * from the originals.
  *
- * The copies keep their arrangement and land beside the selection, to its
- * right when there is room, otherwise below it. A place counts as free when
- * no copied table or fixture, chairs included, overlaps anything that is
- * already there. `gap` is the room left between the selection and its copy.
+ * The copies keep their arrangement and land beside the selection: to its
+ * right when there is room, otherwise below, to the left or above. A place
+ * counts as free when no copied table or fixture, chairs included, overlaps
+ * anything that is already there. A place where the copied tables stay
+ * inside an area is taken before one where they do not. `gap` is the room
+ * left between the selection and its copy.
  *
  * When every place that is tried is taken, the first one to the right is
  * used, and the overlap warnings show what to move.
@@ -508,12 +511,37 @@ export function duplicateOffset(
     );
   };
 
+  // A table that stands in an area should have its copy in an area too.
+  const inside = tables.filter(
+    (table) => areaOfTable(project.areas, table) !== null,
+  );
+  const staysInside = (offset: Point) =>
+    inside.every(
+      (table) =>
+        areaOfTable(project.areas, {
+          ...table,
+          x: table.x + offset.x,
+          y: table.y + offset.y,
+        }) !== null,
+    );
+
+  // To the right first, then below, then to the left, then above.
   const candidates: Point[] = [];
-  for (let count = 1; count <= DUPLICATE_ATTEMPTS; count += 1) {
-    candidates.push({ x: count * step.x, y: 0 });
+  for (const direction of [
+    { x: 1, y: 0 },
+    { x: 0, y: 1 },
+    { x: -1, y: 0 },
+    { x: 0, y: -1 },
+  ]) {
+    for (let count = 1; count <= DUPLICATE_ATTEMPTS; count += 1) {
+      candidates.push({
+        x: direction.x * count * step.x,
+        y: direction.y * count * step.y,
+      });
+    }
   }
-  for (let count = 1; count <= DUPLICATE_ATTEMPTS; count += 1) {
-    candidates.push({ x: 0, y: count * step.y });
-  }
-  return candidates.find(isFree) ?? { x: step.x, y: 0 };
+  return (
+    candidates.find((offset) => isFree(offset) && staysInside(offset)) ??
+    candidates.find(isFree) ?? { x: step.x, y: 0 }
+  );
 }

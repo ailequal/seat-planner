@@ -22,13 +22,14 @@ import {
 const MAX_PREVIEW_HEIGHT = 520;
 /** How sharp the exported drawing is: three pixels for each centimeter. */
 const EXPORT_PIXELS_PER_CM = 3;
-/** The longest side of the exported drawing, which keeps the file a sane size. */
-const MAX_EXPORT_PIXELS = 8000;
 
 /** What the Export screen asks of the preview. */
 export interface LayoutPreviewHandle {
-  /** Draws the layout at print resolution. `null` before the first render. */
-  toCanvas: () => HTMLCanvasElement | null;
+  /**
+   * Draws the layout at print resolution, with its longest side at most
+   * `maxPixels` long. `null` before the first render.
+   */
+  toCanvas: (maxPixels: number) => HTMLCanvasElement | null;
 }
 
 /**
@@ -88,13 +89,13 @@ export function LayoutPreview({
   useImperativeHandle(
     ref,
     () => ({
-      toCanvas: () => {
+      toCanvas: (maxPixels) => {
         if (!stage.current || scale <= 0) {
           return null;
         }
         const pixelsPerCm = Math.min(
           EXPORT_PIXELS_PER_CM,
-          MAX_EXPORT_PIXELS / Math.max(venue.width, venue.height),
+          maxPixels / Math.max(venue.width, venue.height),
         );
         return stage.current.toCanvas({ pixelRatio: pixelsPerCm / scale });
       },
