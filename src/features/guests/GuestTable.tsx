@@ -34,6 +34,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { setGroupOfGuests } from "@/domain/groups.ts";
 import {
   cleanName,
   comparableName,
@@ -42,10 +43,13 @@ import {
   renameGuest,
 } from "@/domain/guests.ts";
 import type { GuestPlace } from "@/domain/planExport.ts";
-import type { Guest } from "@/domain/project.ts";
-import { currentLanguage } from "@/i18n/index.ts";
-import { editProject } from "@/store/projectStore.ts";
+import type { Group, Guest } from "@/domain/project.ts";
 import { toast } from "@/features/shell/toast.ts";
+import { currentLanguage } from "@/i18n/index.ts";
+import { SELECT_CLASS } from "@/lib/selectClass.ts";
+import { editProject } from "@/store/projectStore.ts";
+
+import { GroupDot } from "./GroupDot.tsx";
 
 // The table features this screen uses. TanStack Table 9 includes only what
 // is registered here.
@@ -72,11 +76,13 @@ function matchesSearch(
 }
 
 /**
- * The guest list as a table: sortable by either name, searchable, with
- * selection and with names that are edited in place.
+ * The guest list as a table: sortable by either name and by group,
+ * searchable, with selection, and with names and groups that are edited in
+ * place.
  */
 export function GuestTable({
   guests,
+  groups,
   search,
   selection,
   onSelectionChange,
@@ -85,6 +91,7 @@ export function GuestTable({
   places,
 }: {
   guests: Guest[];
+  groups: Group[];
   /** Where each guest sits, by guest id. */
   places: Map<string, GuestPlace>;
   search: string;
@@ -102,6 +109,8 @@ export function GuestTable({
     const collator = new Intl.Collator(language, { sensitivity: "base" });
     const byName = (key: keyof GuestName) => (a: GuestRow, b: GuestRow) =>
       collator.compare(a.original[key], b.original[key]);
+    const groupName = (row: GuestRow) =>
+      groups.find((group) => group.id === row.original.groupId)?.name ?? "";
     return [
       {
         id: "firstName",
@@ -109,8 +118,13 @@ export function GuestTable({
         sortFn: byName("firstName"),
       },
       { id: "lastName", accessorKey: "lastName", sortFn: byName("lastName") },
+      {
+        id: "group",
+        accessorFn: (guest) => guest.groupId ?? "",
+        sortFn: (a, b) => collator.compare(groupName(a), groupName(b)),
+      },
     ];
-  }, [language]);
+  }, [language, groups]);
 
   const table = useTable({
     features,
@@ -136,7 +150,9 @@ export function GuestTable({
   if (rows.length === 0) {
     return (
       <p className="rounded-lg border border-dashed p-6 text-center text-muted-foreground">
-        {t("search.noMatch", { query: search })}
+        {search.trim() === ""
+          ? t("groups.noMatch")
+          : t("search.noMatch", { query: search })}
       </p>
     );
   }
@@ -159,7 +175,7 @@ export function GuestTable({
                 disabled={readOnly}
               />
             </TableHead>
-            {(["firstName", "lastName"] as const).map((columnId) => {
+            {(["firstName", "lastName", "group"] as const).map((columnId) => {
               const column = table.getColumn(columnId);
               const direction = column?.getIsSorted() ?? false;
               return (
@@ -207,6 +223,9 @@ export function GuestTable({
             const guest = row.original;
             const name = fullName(guest);
             const place = places.get(guest.id);
+            const group = groups.find(
+              (candidate) => candidate.id === guest.groupId,
+            );
             return (
               <TableRow
                 key={row.id}
@@ -238,6 +257,43 @@ export function GuestTable({
                     label={t("table.editLastName", { name })}
                     readOnly={readOnly}
                   />
+                </TableCell>
+                <TableCell data-testid="guest-group">
+                  {groups.length === 0 ? (
+                    <span className="text-muted-foreground">
+                      {t("groups.none")}
+                    </span>
+                  ) : (
+                    <div className="flex items-center gap-2">
+                      {group ? (
+                        <GroupDot color={group.color} />
+                      ) : (
+                        <span aria-hidden className="size-2.5 shrink-0" />
+                      )}
+                      <select
+                        aria-label={t("groups.of", { name })}
+                        value={group?.id ?? ""}
+                        disabled={readOnly}
+                        onChange={(event) =>
+                          editProject((project) =>
+                            setGroupOfGuests(
+                              project,
+                              [guest.id],
+                              event.target.value || null,
+                            ),
+                          )
+                        }
+                        className={`${SELECT_CLASS} w-36 border-transparent hover:border-input`}
+                      >
+                        <option value="">{t("groups.none")}</option>
+                        {groups.map((each) => (
+                          <option key={each.id} value={each.id}>
+                            {each.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
                 </TableCell>
                 <TableCell
                   data-testid="guest-place"

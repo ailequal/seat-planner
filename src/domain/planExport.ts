@@ -9,7 +9,7 @@
 import Papa from "papaparse";
 
 import { fileNameStem } from "./names.ts";
-import type { Area, Guest, Project, Table } from "./project.ts";
+import type { Area, Group, Guest, Project, Table } from "./project.ts";
 import { occupancyByTable } from "./seating.ts";
 import {
   areaOfTable,
@@ -21,6 +21,8 @@ import {
 /** One guest with the place they have, if any. */
 export interface GuestPlace {
   guest: Guest;
+  /** The group of the guest, or `null` when the guest is in none. */
+  group: Group | null;
   /** The table the guest sits at, or `null` when unseated. */
   table: Table | null;
   /** The area of that table, or `null` when it stands outside every area. */
@@ -32,6 +34,7 @@ export interface GuestPlace {
 /** The place of every guest, in the order of the guest list. */
 export function guestPlaces(project: Project): GuestPlace[] {
   const tables = new Map(project.tables.map((table) => [table.id, table]));
+  const groups = new Map(project.groups.map((group) => [group.id, group]));
   const assignments = new Map(
     project.assignments.map((assignment) => [assignment.guestId, assignment]),
   );
@@ -40,6 +43,7 @@ export function guestPlaces(project: Project): GuestPlace[] {
     const table = assignment ? (tables.get(assignment.tableId) ?? null) : null;
     return {
       guest,
+      group: groups.get(guest.groupId ?? "") ?? null,
       table,
       area: table ? areaOfTable(project.areas, table) : null,
       seatNumber:
@@ -151,6 +155,7 @@ export function placeCards(project: Project): GuestPlace[] {
 export const SEATING_CSV_COLUMNS = [
   "first_name",
   "last_name",
+  "group",
   "area",
   "table",
   "seat",
@@ -158,19 +163,20 @@ export const SEATING_CSV_COLUMNS = [
 
 /**
  * The seating as CSV text: one row per guest, in the order of the guest
- * list, with the area, the table and the seat number.
+ * list, with the group, the area, the table and the seat number.
  *
  * - The text starts with a byte order mark, which is what makes a
  *   spreadsheet read the accents as UTF-8.
  * - A cell that starts with `=`, `+`, `-` or `@` gets a leading apostrophe,
  *   so a spreadsheet shows it as text and does not run it as a formula.
- * - The file imports again as a guest list: the import reads the two name
- *   columns and ignores the others.
+ * - The file imports again as a guest list: the import reads the names and
+ *   the group, and ignores the place.
  */
 export function seatingCsv(project: Project): string {
   const rows = guestPlaces(project).map((place) => [
     place.guest.firstName,
     place.guest.lastName,
+    place.group?.name ?? "",
     place.area?.name ?? "",
     place.table?.label ?? "",
     place.seatNumber === null ? "" : String(place.seatNumber),

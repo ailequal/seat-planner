@@ -14,7 +14,8 @@
     "submit": "Add guest",
     "nameRequired": "Type a first name or a last name.",
     "duplicate": "{{name}} is already in the list. Add again?",
-    "addAnyway": "Add anyway"
+    "addAnyway": "Add anyway",
+    "group": "Group"
   },
   "table": {
     "caption": "Guest list",
@@ -31,7 +32,8 @@
     "needsName": "A guest needs a first name or a last name. The change was not kept.",
     "place": "Table",
     "placeSeat": "{{table}}, seat {{seat}}",
-    "placeNone": "No table yet"
+    "placeNone": "No table yet",
+    "group": "Group"
   },
   "selection": {
     "selected_one": "{{count}} guest selected",
@@ -62,7 +64,13 @@
     "imported_one": "{{count}} guest imported.",
     "imported_other": "{{count}} guests imported.",
     "deleted_one": "{{count}} guest deleted.",
-    "deleted_other": "{{count}} guests deleted."
+    "deleted_other": "{{count}} guests deleted.",
+    "groupAdded": "Group {{name}} added.",
+    "groupDeleted": "Group {{name}} deleted. Undo brings it back.",
+    "movedToGroup_one": "{{count}} guest moved to {{name}}.",
+    "movedToGroup_other": "{{count}} guests moved to {{name}}.",
+    "removedFromGroup_one": "{{count}} guest is in no group now.",
+    "removedFromGroup_other": "{{count}} guests are in no group now."
   },
   "importDialog": {
     "title": "Import guests",
@@ -113,6 +121,43 @@
       "too-many-rows": "The file has {{count}} rows. The limit is {{limit}}. Split it into smaller files.",
       "unreadableFile": "The file could not be read. Check that it still exists, then choose it again.",
       "pasteRequired": "Paste at least one name."
+    },
+    "group": "Put these guests in a group"
+  },
+  "groups": {
+    "manage": "Groups",
+    "title": "Groups",
+    "description": "A group holds guests who belong together, such as a family. Its color marks their seats on the layout. Each change is kept as you make it, and Undo takes it back.",
+    "empty": "There are no groups yet.",
+    "name": "Name of the group {{name}}",
+    "color": "Color of {{name}}",
+    "members_one": "{{count}} guest",
+    "members_other": "{{count}} guests",
+    "delete": "Delete the group {{name}}",
+    "newName": "New group",
+    "newPlaceholder": "Family",
+    "add": "Add group",
+    "done": "Done",
+    "none": "No group",
+    "all": "All groups",
+    "filter": "Show group",
+    "filterOption": "{{name}} ({{count}})",
+    "of": "Group of {{name}}",
+    "moveTo": "Move to group",
+    "noMatch": "No guest matches this choice.",
+    "errors": {
+      "no-name": "A group needs a name.",
+      "duplicate": "There is already a group with this name."
+    },
+    "colors": {
+      "red": "Red",
+      "orange": "Orange",
+      "lime": "Green",
+      "teal": "Teal",
+      "purple": "Purple",
+      "pink": "Pink",
+      "brown": "Brown",
+      "gray": "Gray"
     }
   }
 }

@@ -43,6 +43,45 @@ describe("stored projects of every past format", () => {
   });
 });
 
+describe("a project of version 1", () => {
+  const fixtures = import.meta.glob<{ default: unknown }>(
+    "./fixtures/project-v1.json",
+    { eager: true },
+  );
+  const raw = fixtures["./fixtures/project-v1.json"]?.default;
+
+  test("gets an empty list of groups and is marked to be saved", () => {
+    const result = migrateProject(raw);
+
+    expect(result).toMatchObject({ ok: true, migrated: true });
+    expect(result.ok && result.project.groups).toEqual([]);
+  });
+
+  test("keeps its guests, its venue and its seating as they were", () => {
+    const before = raw as Record<string, unknown>;
+    const result = migrateProject(raw);
+
+    expect(result.ok && result.project).toMatchObject({
+      id: before.id,
+      revision: before.revision,
+      guests: before.guests,
+      areas: before.areas,
+      tables: before.tables,
+      fixtures: before.fixtures,
+      assignments: before.assignments,
+    });
+  });
+
+  test("is not modified by the upgrade", () => {
+    const before = structuredClone(raw);
+
+    migrateProject(raw);
+
+    expect(raw).toEqual(before);
+    expect(raw).not.toHaveProperty("groups");
+  });
+});
+
 describe("a project in the current format", () => {
   test("is returned unchanged and not marked as migrated", async () => {
     await fc.assert(
@@ -135,6 +174,39 @@ describe("a project whose seating breaks the rules", () => {
     expect(result.ok && result.project.assignments).toEqual([
       { guestId: "a", tableId: "t2", seatIndex: 1 },
     ]);
+  });
+});
+
+describe("a project whose groups break the rules", () => {
+  test("is brought in line when it is read, and marked to be saved", () => {
+    const edited = {
+      ...createProject({ name: "Edited by hand", units: "metric" as const }),
+      groups: [{ id: "family", name: "Family", color: "teal" }],
+      guests: [
+        { id: "a", firstName: "A", lastName: "Guest", groupId: "family" },
+        { id: "b", firstName: "B", lastName: "Guest", groupId: "gone" },
+      ],
+    };
+
+    const result = migrateProject(edited);
+
+    expect(result).toMatchObject({ ok: true, migrated: true });
+    expect(result.ok && result.project.guests).toEqual([
+      { id: "a", firstName: "A", lastName: "Guest", groupId: "family" },
+      { id: "b", firstName: "B", lastName: "Guest" },
+    ]);
+  });
+
+  test.each([
+    ["a color that is not in the palette", { color: "blue" }],
+    ["a name without a visible character", { name: " " }],
+  ])("a group with %s is refused", (_label, change) => {
+    const result = migrateProject({
+      ...createProject({ name: "Edited by hand", units: "metric" as const }),
+      groups: [{ id: "family", name: "Family", color: "teal", ...change }],
+    });
+
+    expect(result).toMatchObject({ ok: false, failure: { kind: "invalid" } });
   });
 });
 

@@ -32,8 +32,9 @@ import {
   previewGuestImport,
 } from "@/domain/guestImport.ts";
 import { addGuests } from "@/domain/guests.ts";
-import { editProject, useProject } from "@/store/projectStore.ts";
 import { toast } from "@/features/shell/toast.ts";
+import { SELECT_CLASS } from "@/lib/selectClass.ts";
+import { editProject, useProject } from "@/store/projectStore.ts";
 
 /** How many rows of each list the preview shows before it says "and N more". */
 const PREVIEW_LIMIT = 50;
@@ -71,6 +72,9 @@ function ImportGuestsContent({ onDone }: { onDone: () => void }) {
   // Kept here, so "Choose another source" returns to the tab the user was on.
   const [tab, setTab] = useState("file");
   const [includeDuplicates, setIncludeDuplicates] = useState(false);
+  /** The group the imported guests go in, or "" for none. */
+  const [groupId, setGroupId] = useState("");
+  const groups = project?.groups ?? [];
 
   /** Reads the text and shows the preview, or the reason it cannot be used. */
   function read(text: string) {
@@ -161,6 +165,25 @@ function ImportGuestsContent({ onDone }: { onDone: () => void }) {
             <NameRows rows={preview.rows} testId="import-rows" />
           )}
 
+          {groups.length > 0 && (
+            <div className="grid gap-1.5">
+              <Label htmlFor="import-group">{t("importDialog.group")}</Label>
+              <select
+                id="import-group"
+                value={groupId}
+                onChange={(event) => setGroupId(event.target.value)}
+                className={`${SELECT_CLASS} h-9 w-56`}
+              >
+                <option value="">{t("groups.none")}</option>
+                {groups.map((group) => (
+                  <option key={group.id} value={group.id}>
+                    {group.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
           {preview.duplicates.length > 0 && (
             <section className="grid gap-2" data-testid="import-duplicates">
               <h3 className="font-medium">
@@ -232,7 +255,16 @@ function ImportGuestsContent({ onDone }: { onDone: () => void }) {
               disabled={toAdd.length === 0}
               onClick={() => {
                 // One edit for the whole file, so one Undo removes it all.
-                editProject((current) => addGuests(current, toAdd));
+                editProject((current) =>
+                  addGuests(
+                    current,
+                    toAdd.map((row) => ({
+                      firstName: row.firstName,
+                      lastName: row.lastName,
+                      groupId: groupId || undefined,
+                    })),
+                  ),
+                );
                 toast.success(t("messages.imported", { count: toAdd.length }));
                 onDone();
               }}

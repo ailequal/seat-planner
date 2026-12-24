@@ -1,6 +1,7 @@
 import type { RowSelectionState } from "@tanstack/react-table";
 import {
   SearchIcon,
+  TagsIcon,
   Trash2Icon,
   UploadIcon,
   UsersIcon,
@@ -20,7 +21,15 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { groupSizes, setGroupOfGuests } from "@/domain/groups.ts";
 import { removeGuests } from "@/domain/guests.ts";
 import { guestPlaces } from "@/domain/planExport.ts";
 import type { Guest } from "@/domain/project.ts";
@@ -29,14 +38,21 @@ import { StepScreen } from "@/features/project/StepScreen.tsx";
 import { editProject, useProject } from "@/store/projectStore.ts";
 import { useSessionStore } from "@/store/sessionStore.ts";
 import { toast } from "@/features/shell/toast.ts";
+import { SELECT_CLASS } from "@/lib/selectClass.ts";
 
 import { AddGuestForm } from "./AddGuestForm.tsx";
+import { GroupDot } from "./GroupDot.tsx";
+import { GroupsDialog } from "./GroupsDialog.tsx";
 import { GuestTable } from "./GuestTable.tsx";
 import { ImportGuestsDialog } from "./ImportGuestsDialog.tsx";
 
+/** The choice of the group filter that shows the guests without a group. */
+const NO_GROUP = "none";
+
 /**
  * Step 1: the guest list. Guests come from a CSV file, from pasted names or
- * from the form, and can be searched, sorted, renamed and deleted.
+ * from the form, and can be searched, sorted, renamed, put in groups and
+ * deleted.
  */
 export function GuestsStep({ projectId }: { projectId: string }) {
   const { t } = useTranslation("guests");
@@ -47,8 +63,31 @@ export function GuestsStep({ projectId }: { projectId: string }) {
   const [search, setSearch] = useState("");
   const [selection, setSelection] = useState<RowSelectionState>({});
   const [deleting, setDeleting] = useState<string[] | null>(null);
+  const [managingGroups, setManagingGroups] = useState(false);
+  const [chosenGroup, setChosenGroup] = useState("");
 
-  const guests = project?.guests ?? [];
+  const guests = useMemo(() => project?.guests ?? [], [project?.guests]);
+  const groups = project?.groups ?? [];
+  const sizes = useMemo(
+    () => (project ? groupSizes(project) : new Map<string, number>()),
+    [project],
+  );
+  // A group can disappear while it is the filter, for example through Undo.
+  const groupFilter =
+    chosenGroup === NO_GROUP || groups.some((group) => group.id === chosenGroup)
+      ? chosenGroup
+      : "";
+  const shownGuests = useMemo(
+    () =>
+      groupFilter === ""
+        ? guests
+        : guests.filter((guest) =>
+            groupFilter === NO_GROUP
+              ? guest.groupId === undefined
+              : guest.groupId === groupFilter,
+          ),
+    [guests, groupFilter],
+  );
   const places = useMemo(
     () =>
       new Map(
@@ -65,6 +104,22 @@ export function GuestsStep({ projectId }: { projectId: string }) {
   const selectedIds = Object.keys(selection).filter(
     (id) => selection[id] && existingIds.has(id),
   );
+
+  /** Puts the selected guests in a group, or in none, as one undo step. */
+  function moveSelection(groupId: string | null) {
+    const count = selectedIds.length;
+    if (
+      !editProject((current) => setGroupOfGuests(current, selectedIds, groupId))
+    ) {
+      return;
+    }
+    const group = groups.find((candidate) => candidate.id === groupId);
+    toast.success(
+      group
+        ? t("messages.movedToGroup", { count, name: group.name })
+        : t("messages.removedFromGroup", { count }),
+    );
+  }
 
   function confirmDelete() {
     const ids = deleting ?? [];
@@ -101,10 +156,20 @@ export function GuestsStep({ projectId }: { projectId: string }) {
 
       <div className="flex flex-wrap items-end justify-between gap-4">
         <AddGuestForm disabled={readOnly} />
-        <Button onClick={() => setImporting(true)} disabled={readOnly}>
-          <UploadIcon />
-          {t("import")}
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            onClick={() => setManagingGroups(true)}
+            disabled={readOnly}
+          >
+            <TagsIcon />
+            {t("groups.manage")}
+          </Button>
+          <Button onClick={() => setImporting(true)} disabled={readOnly}>
+            <UploadIcon />
+            {t("import")}
+          </Button>
+        </div>
       </div>
 
       {guests.length === 0 ? (
@@ -137,6 +202,25 @@ export function GuestsStep({ projectId }: { projectId: string }) {
                   className="w-64 pl-8"
                 />
               </div>
+              {groups.length > 0 && (
+                <select
+                  aria-label={t("groups.filter")}
+                  value={groupFilter}
+                  onChange={(event) => setChosenGroup(event.target.value)}
+                  className={`${SELECT_CLASS} h-9 w-48`}
+                >
+                  <option value="">{t("groups.all")}</option>
+                  {groups.map((group) => (
+                    <option key={group.id} value={group.id}>
+                      {t("groups.filterOption", {
+                        name: group.name,
+                        count: sizes.get(group.id) ?? 0,
+                      })}
+                    </option>
+                  ))}
+                  <option value={NO_GROUP}>{t("groups.none")}</option>
+                </select>
+              )}
               <p
                 className="text-sm text-muted-foreground"
                 data-testid="guest-count"
@@ -154,6 +238,31 @@ export function GuestsStep({ projectId }: { projectId: string }) {
                 <p className="text-sm">
                   {t("selection.selected", { count: selectedIds.length })}
                 </p>
+                {groups.length > 0 && (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="outline" size="sm">
+                        <TagsIcon />
+                        {t("groups.moveTo")}
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      {groups.map((group) => (
+                        <DropdownMenuItem
+                          key={group.id}
+                          onSelect={() => moveSelection(group.id)}
+                        >
+                          <GroupDot color={group.color} />
+                          {group.name}
+                        </DropdownMenuItem>
+                      ))}
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem onSelect={() => moveSelection(null)}>
+                        {t("groups.none")}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
                 <Button
                   variant="outline"
                   size="sm"
@@ -175,7 +284,8 @@ export function GuestsStep({ projectId }: { projectId: string }) {
           </div>
 
           <GuestTable
-            guests={guests}
+            guests={shownGuests}
+            groups={groups}
             places={places}
             search={search}
             selection={selection}
@@ -187,6 +297,7 @@ export function GuestsStep({ projectId }: { projectId: string }) {
       )}
 
       <ImportGuestsDialog open={importing} onOpenChange={setImporting} />
+      <GroupsDialog open={managingGroups} onOpenChange={setManagingGroups} />
 
       <AlertDialog
         open={deleting !== null}

@@ -5,9 +5,11 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { comparableName, fullName } from "@/domain/guests.ts";
-import type { Guest, Project } from "@/domain/project.ts";
+import type { Group, Guest, Project } from "@/domain/project.ts";
 import { clearSeat, freeSeats, seatRemainingGuests } from "@/domain/seating.ts";
+import { GroupDot } from "@/features/guests/GroupDot.tsx";
 import { toast } from "@/features/shell/toast.ts";
+import { SELECT_CLASS } from "@/lib/selectClass.ts";
 import { editProject, useProject } from "@/store/projectStore.ts";
 
 import {
@@ -21,8 +23,8 @@ import {
 
 type Filter = "all" | "unseated" | "seated";
 
-const SELECT_CLASS =
-  "h-8 min-w-0 rounded-md border border-input bg-transparent px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50";
+/** The choice of the group list that shows the guests without a group. */
+const NO_GROUP = "none";
 
 /**
  * The guest list of the Seating screen.
@@ -30,6 +32,9 @@ const SELECT_CLASS =
  * Every guest has two ways to be seated. The handle on the left drags the
  * guest onto the layout. The two lists on the right choose the table and
  * the seat, which works with the keyboard and is faster for many guests.
+ *
+ * The list can be narrowed to one group, and the counts of the filter then
+ * speak of that group.
  *
  * Dropping a guest on this panel unseats them.
  */
@@ -43,6 +48,7 @@ export const GuestPanel = memo(function GuestPanel({
   const { t } = useTranslation("seating");
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
+  const [chosenGroup, setChosenGroup] = useState("");
   const selectedGuestId = useSeatingView((state) => state.selectedGuestId);
   const isUnseatTarget = useSeatingView(
     (state) => state.drag?.active === true && state.drag.target === "unseat",
@@ -62,14 +68,28 @@ export const GuestPanel = memo(function GuestPanel({
     () => new Map(project.tables.map((table) => [table.id, table.label])),
     [project.tables],
   );
-  const seatedCount = project.guests.filter((guest) =>
+  const groupById = useMemo(
+    () => new Map(project.groups.map((group) => [group.id, group])),
+    [project.groups],
+  );
+  // A group can disappear while it is chosen, for example through Undo.
+  const groupFilter =
+    chosenGroup === NO_GROUP || groupById.has(chosenGroup) ? chosenGroup : "";
+  const inGroup = (guest: Guest) =>
+    groupFilter === "" ||
+    (groupFilter === NO_GROUP
+      ? guest.groupId === undefined
+      : guest.groupId === groupFilter);
+  const ofGroup = project.guests.filter(inGroup);
+  const seatedCount = ofGroup.filter((guest) =>
     placeByGuest.has(guest.id),
   ).length;
   const counts = {
-    all: project.guests.length,
+    all: ofGroup.length,
     seated: seatedCount,
-    unseated: project.guests.length - seatedCount,
+    unseated: ofGroup.length - seatedCount,
   };
+  const unseatedInAll = project.guests.length - placeByGuest.size;
 
   /** The guest whose row has the keyboard focus, if any. */
   const [activeGuestId, setActiveGuestId] = useState<string | null>(null);
@@ -122,7 +142,7 @@ export const GuestPanel = memo(function GuestPanel({
   }
 
   const query = comparableName(search);
-  const shown = project.guests.filter((guest) => {
+  const shown = ofGroup.filter((guest) => {
     const isSeated = placeByGuest.has(guest.id);
     // The guest whose lists are in use stays, whatever the filter says.
     // Otherwise a guest would vanish at the first arrow key in their list
@@ -182,9 +202,25 @@ export const GuestPanel = memo(function GuestPanel({
             </button>
           ))}
         </div>
+        {project.groups.length > 0 && (
+          <select
+            aria-label={t("guestPanel.group")}
+            value={groupFilter}
+            onChange={(event) => setChosenGroup(event.target.value)}
+            className={SELECT_CLASS}
+          >
+            <option value="">{t("guestPanel.allGroups")}</option>
+            {project.groups.map((group) => (
+              <option key={group.id} value={group.id}>
+                {group.name}
+              </option>
+            ))}
+            <option value={NO_GROUP}>{t("guestPanel.noGroup")}</option>
+          </select>
+        )}
       </div>
 
-      {counts.unseated > 0 && freePlaces > 0 && (
+      {unseatedInAll > 0 && freePlaces > 0 && (
         <div className="grid gap-1 border-b p-3">
           <Button
             variant="outline"
@@ -238,6 +274,7 @@ export const GuestPanel = memo(function GuestPanel({
             <GuestRow
               key={guest.id}
               guest={guest}
+              group={groupById.get(guest.groupId ?? "")}
               tableId={placeByGuest.get(guest.id)?.tableId}
               tableLabel={tableLabels.get(
                 placeByGuest.get(guest.id)?.tableId ?? "",
@@ -268,6 +305,7 @@ export const GuestPanel = memo(function GuestPanel({
  */
 const GuestRow = memo(function GuestRow({
   guest,
+  group,
   tableId,
   tableLabel,
   seatIndex,
@@ -276,6 +314,7 @@ const GuestRow = memo(function GuestRow({
   onActive,
 }: {
   guest: Guest;
+  group: Group | undefined;
   tableId: string | undefined;
   /** The label of the guest's table, shown while the list is not filled. */
   tableLabel: string | undefined;
@@ -337,6 +376,8 @@ const GuestRow = memo(function GuestRow({
         >
           <GripVerticalIcon aria-hidden className="size-4" />
         </button>
+
+        {group && <GroupDot color={group.color} name={group.name} />}
 
         <button
           type="button"

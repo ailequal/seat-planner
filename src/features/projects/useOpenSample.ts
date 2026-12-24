@@ -30,6 +30,9 @@ export function useOpenSample(): () => void {
             danceFloor: tVenue("fixtures.dance-floor"),
             bar: tVenue("fixtures.bar"),
             buffet: tVenue("fixtures.buffet"),
+            family: t("sample.family"),
+            friends: t("sample.friends"),
+            colleagues: t("sample.colleagues"),
           },
         });
         toast.success(t("sample.created"));

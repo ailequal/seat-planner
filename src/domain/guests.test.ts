@@ -130,6 +130,31 @@ describe("addGuests", () => {
     expect(guests).toHaveLength(1);
   });
 
+  test("puts a guest in the group it is given", () => {
+    const project = {
+      ...createProject({ name: "X", units: "metric" as const }),
+      groups: [{ id: "family", name: "Family", color: "teal" as const }],
+    };
+
+    const { guests } = addGuests(project, [
+      { firstName: "Anna", lastName: "Sample", groupId: "family" },
+      { firstName: "Bruno", lastName: "Sample" },
+      { firstName: "Carla", lastName: "Sample", groupId: "gone" },
+    ]);
+
+    expect(guests.map((guest) => guest.groupId)).toEqual([
+      "family",
+      undefined,
+      undefined,
+    ]);
+    // A guest without a group has no such key at all.
+    expect(Object.keys(guests[1] ?? {})).toEqual([
+      "id",
+      "firstName",
+      "lastName",
+    ]);
+  });
+
   test("keeps the project valid", () => {
     const project = projectWith([]);
 

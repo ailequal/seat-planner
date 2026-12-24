@@ -203,14 +203,29 @@ describe("the seating CSV", () => {
   test("has one row per guest in the order of the guest list", () => {
     expect(seatingCsv(party())).toBe(
       [
-        "\uFEFFfirst_name,last_name,area,table,seat",
-        "Zoë,Álvarez,Hall,Table 1,",
-        "Bruno,Sample,,,",
-        "Anna,Sample,Hall,Table 1,3",
-        "Cher,,Garden,Table 2,1",
-        "Dario,Example,,Table 3,2",
+        "\uFEFFfirst_name,last_name,group,area,table,seat",
+        "Zoë,Álvarez,,Hall,Table 1,",
+        "Bruno,Sample,,,,",
+        "Anna,Sample,,Hall,Table 1,3",
+        "Cher,,,Garden,Table 2,1",
+        "Dario,Example,,,Table 3,2",
         "",
       ].join("\r\n"),
+    );
+  });
+
+  test("names the group of each guest who is in one", () => {
+    const project = {
+      ...createProject({ name: "X", units: "metric" as const }),
+      groups: [{ id: "family", name: "Family, close", color: "teal" as const }],
+      guests: [
+        { id: "1", firstName: "Anna", lastName: "Sample", groupId: "family" },
+        { id: "2", firstName: "Bruno", lastName: "Sample" },
+      ],
+    };
+
+    expect(seatingCsv(project)).toContain(
+      'Anna,Sample,"Family, close",,,\r\nBruno,Sample,,,,\r\n',
     );
   });
 
@@ -223,7 +238,7 @@ describe("the seating CSV", () => {
     };
 
     expect(seatingCsv(project)).toContain(
-      '"Maria ""Mimi""","De Luca, Jr.",,,\r\n',
+      '"Maria ""Mimi""","De Luca, Jr.",,,,\r\n',
     );
   });
 
@@ -233,12 +248,12 @@ describe("the seating CSV", () => {
       guests: [{ id: "1", firstName: "=SUM(A1)", lastName: "@home" }],
     };
 
-    expect(seatingCsv(project)).toContain(`"'=SUM(A1)","'@home",,,\r\n`);
+    expect(seatingCsv(project)).toContain(`"'=SUM(A1)","'@home",,,,\r\n`);
   });
 
   test("a project without guests gives the header only", () => {
     expect(seatingCsv(createProject({ name: "X", units: "metric" }))).toBe(
-      "\uFEFFfirst_name,last_name,area,table,seat\r\n",
+      "\uFEFFfirst_name,last_name,group,area,table,seat\r\n",
     );
   });
 

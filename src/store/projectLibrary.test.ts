@@ -88,6 +88,9 @@ describe("creating the sample", () => {
     danceFloor: "Dance floor",
     bar: "Bar",
     buffet: "Buffet",
+    family: "Family",
+    friends: "Friends",
+    colleagues: "Colleagues",
   };
 
   test("stores a valid project with guests, tables and seats", async () => {

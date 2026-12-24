@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { fullName } from "@/domain/guests.ts";
-import type { Project } from "@/domain/project.ts";
+import type { GroupColor, Project } from "@/domain/project.ts";
 import {
   occupancyByTable,
   seatingSummary,
@@ -71,6 +71,19 @@ export function SeatingStep({ projectId }: { projectId: string }) {
     () => (project ? seatingSummary(project) : null),
     [project],
   );
+  const groupColors = useMemo(() => {
+    const colors = new Map(
+      (project?.groups ?? []).map((group) => [group.id, group.color]),
+    );
+    const byGuest = new Map<string, GroupColor>();
+    for (const guest of project?.guests ?? []) {
+      const color = colors.get(guest.groupId ?? "");
+      if (color) {
+        byGuest.set(guest.id, color);
+      }
+    }
+    return byGuest;
+  }, [project?.groups, project?.guests]);
   const warnings = useMemo(
     () =>
       project
@@ -153,6 +166,7 @@ export function SeatingStep({ projectId }: { projectId: string }) {
     occupancy,
     selectedGuestId,
     selectedTableId,
+    groupColors,
     dropTarget,
     onSelectTable: selectTable,
     onGuestPointerDown: (guest, pointer) => {

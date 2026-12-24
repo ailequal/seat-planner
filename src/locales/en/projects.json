@@ -18,6 +18,9 @@
     "action": "Open a sample project",
     "hint": "Not sure where to start? Look around a small finished plan first.",
     "created": "Sample project created. Change anything you like.",
+    "family": "Family",
+    "friends": "Friends",
+    "colleagues": "Colleagues",
     "terrace": "Terrace"
   },
   "loading": "Loading your projects",

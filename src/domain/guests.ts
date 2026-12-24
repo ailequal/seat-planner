@@ -63,18 +63,30 @@ export function fullName(name: GuestName): string {
   return cleanName(`${name.firstName} ${name.lastName}`);
 }
 
+/** A guest to add: the names, and the group when there is one. */
+export type NewGuest = GuestName & Pick<Guest, "groupId">;
+
 /**
  * Adds guests to the end of the list. Names are tidied, and entries without
- * any name are left out.
+ * any name are left out. A group that does not exist is left out too.
  */
 export function addGuests(
   project: Project,
-  names: readonly GuestName[],
+  guests: readonly NewGuest[],
 ): Pick<Project, "guests"> {
-  const added: Guest[] = names
-    .map(cleanGuestName)
-    .filter(hasName)
-    .map((name) => ({ id: newId(), ...name }));
+  const groups = new Set(project.groups.map((group) => group.id));
+  const added: Guest[] = [];
+  for (const entry of guests) {
+    const name = cleanGuestName(entry);
+    if (!hasName(name)) {
+      continue;
+    }
+    const guest: Guest = { id: newId(), ...name };
+    if (entry.groupId !== undefined && groups.has(entry.groupId)) {
+      guest.groupId = entry.groupId;
+    }
+    added.push(guest);
+  }
   return { guests: [...project.guests, ...added] };
 }
 

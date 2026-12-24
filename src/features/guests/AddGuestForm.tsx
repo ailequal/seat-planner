@@ -13,8 +13,9 @@ import {
   guestKey,
   hasName,
 } from "@/domain/guests.ts";
-import { editProject, useProject } from "@/store/projectStore.ts";
 import { toast } from "@/features/shell/toast.ts";
+import { SELECT_CLASS } from "@/lib/selectClass.ts";
+import { editProject, useProject } from "@/store/projectStore.ts";
 
 /**
  * Adds one guest by hand. After adding, the form is emptied and the cursor
@@ -22,17 +23,25 @@ import { toast } from "@/features/shell/toast.ts";
  *
  * A name that is already in the list asks for confirmation instead of being
  * added silently or refused.
+ *
+ * When the project has groups, the form has a list of them. Its choice
+ * stays after adding, so the members of one group can be typed in a row.
  */
 export function AddGuestForm({ disabled }: { disabled: boolean }) {
   const { t } = useTranslation("guests");
   const project = useProject();
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
+  const [chosenGroup, setChosenGroup] = useState("");
+  const groups = project?.groups ?? [];
+  const groupId = groups.some((group) => group.id === chosenGroup)
+    ? chosenGroup
+    : undefined;
   const [problem, setProblem] = useState<"missing" | "duplicate" | null>(null);
   const firstInput = useRef<HTMLInputElement>(null);
 
   function add(name: GuestName) {
-    editProject((current) => addGuests(current, [name]));
+    editProject((current) => addGuests(current, [{ ...name, groupId }]));
     toast.success(t("messages.added", { name: fullName(name) }));
     setFirstName("");
     setLastName("");
@@ -99,6 +108,25 @@ export function AddGuestForm({ disabled }: { disabled: boolean }) {
             className="w-48"
           />
         </div>
+        {groups.length > 0 && (
+          <div className="grid gap-1.5">
+            <Label htmlFor="add-guest-group">{t("add.group")}</Label>
+            <select
+              id="add-guest-group"
+              value={groupId ?? ""}
+              onChange={(event) => setChosenGroup(event.target.value)}
+              disabled={disabled}
+              className={`${SELECT_CLASS} h-9 w-40`}
+            >
+              <option value="">{t("groups.none")}</option>
+              {groups.map((group) => (
+                <option key={group.id} value={group.id}>
+                  {group.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
         <Button type="submit" variant="outline" disabled={disabled}>
           <PlusIcon />
           {problem === "duplicate" ? t("add.addAnyway") : t("add.submit")}

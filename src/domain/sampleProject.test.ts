@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 
+import { groupSizes, withConsistentGroups } from "./groups.ts";
 import { guestKey } from "./guests.ts";
 import { exportChecklist } from "./planExport.ts";
 import { ProjectSchema } from "./project.ts";
@@ -16,6 +17,9 @@ const texts: SampleTexts = {
   danceFloor: "Dance floor",
   bar: "Bar",
   buffet: "Buffet",
+  family: "Family",
+  friends: "Friends",
+  colleagues: "Colleagues",
 };
 
 describe.each(["metric", "us"] as const)(
@@ -92,6 +96,23 @@ describe.each(["metric", "us"] as const)(
         ["Hall", inHall],
         ["Garden", 5],
       ]);
+    });
+
+    test("has three groups, and guests in each and in none", () => {
+      const sizes = groupSizes(project);
+
+      expect(project.groups.map((group) => group.name)).toEqual([
+        "Family",
+        "Friends",
+        "Colleagues",
+      ]);
+      expect(project.groups.map((group) => sizes.get(group.id))).toEqual([
+        13, 16, 8,
+      ]);
+      expect(
+        project.guests.filter((guest) => guest.groupId === undefined),
+      ).toHaveLength(7);
+      expect(withConsistentGroups(project)).toBe(project);
     });
 
     test("gives every guest a different name and a fresh id", () => {

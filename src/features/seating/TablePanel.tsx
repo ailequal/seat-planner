@@ -1,25 +1,40 @@
-import { EraserIcon, ListOrderedIcon, UserMinusIcon } from "lucide-react";
+import {
+  EraserIcon,
+  ListOrderedIcon,
+  UserMinusIcon,
+  UsersIcon,
+} from "lucide-react";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { fullName } from "@/domain/guests.ts";
-import type { Guest, Project } from "@/domain/project.ts";
+import type { Group, Guest, Project } from "@/domain/project.ts";
 import {
   clearTable,
   fillSeatsInOrder,
+  seatGroupAtTable,
   type TableOccupancy,
 } from "@/domain/seating.ts";
 import { areaOfTable } from "@/domain/venueGeometry.ts";
-import { editProject } from "@/store/projectStore.ts";
+import { GroupDot } from "@/features/guests/GroupDot.tsx";
 import { toast } from "@/features/shell/toast.ts";
+import { editProject } from "@/store/projectStore.ts";
 
 import { selectGuest, selectTable, unseatGuest } from "./seatingView.ts";
 
 /**
  * The panel on the right of the Seating screen: who sits at the selected
  * table, seat by seat, and the guests who are at the table without a seat.
+ * A group with members who have no table yet can be seated here in one
+ * step.
  */
 export const TablePanel = memo(function TablePanel({
   project,
@@ -54,6 +69,46 @@ export const TablePanel = memo(function TablePanel({
 
   const { table, bySeat, withoutSeat, seated, free } = occupancy;
   const area = areaOfTable(project.areas, table);
+  const groups = new Map(project.groups.map((group) => [group.id, group]));
+  const groupOf = (guest: Guest) => groups.get(guest.groupId ?? "");
+
+  // The groups that still have members without a table, with how many.
+  const placed = new Set(
+    project.assignments.map((assignment) => assignment.guestId),
+  );
+  const waiting = project.groups
+    .map((group) => ({
+      group,
+      count: project.guests.filter(
+        (guest) => guest.groupId === group.id && !placed.has(guest.id),
+      ).length,
+    }))
+    .filter((entry) => entry.count > 0);
+
+  /** Seats the waiting members of a group here, as one undo step. */
+  function seatGroup(group: Group) {
+    let outcome: { seated: number; left: number } | null = null;
+    editProject((current) => {
+      const result = seatGroupAtTable(current, group.id, table.id);
+      outcome = result;
+      return result?.change ?? null;
+    });
+    const done = outcome as { seated: number; left: number } | null;
+    if (done) {
+      toast.success(
+        [
+          t("messages.groupSeated", {
+            count: done.seated,
+            name: group.name,
+            label: table.label,
+          }),
+          done.left > 0 ? t("messages.groupLeft", { count: done.left }) : "",
+        ]
+          .join(" ")
+          .trim(),
+      );
+    }
+  }
 
   /** Unseats everyone at this table, as one undo step. */
   function clear() {
@@ -99,6 +154,28 @@ export const TablePanel = memo(function TablePanel({
         </p>
       </div>
 
+      {waiting.length > 0 && free > 0 && (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" size="sm" disabled={readOnly}>
+              <UsersIcon />
+              {t("tablePanel.seatGroup")}
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {waiting.map(({ group, count }) => (
+              <DropdownMenuItem
+                key={group.id}
+                onSelect={() => seatGroup(group)}
+              >
+                <GroupDot color={group.color} />
+                {t("tablePanel.seatGroupOption", { name: group.name, count })}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
+
       {withoutSeat.length > 0 && (
         <section className="grid gap-2 rounded-md bg-muted p-3">
           <h3 className="text-sm font-medium">{t("tablePanel.withoutSeat")}</h3>
@@ -107,6 +184,7 @@ export const TablePanel = memo(function TablePanel({
               <GuestLine
                 key={guest.id}
                 guest={guest}
+                group={groupOf(guest)}
                 selected={guest.id === selectedGuestId}
                 readOnly={readOnly}
               />
@@ -158,6 +236,7 @@ export const TablePanel = memo(function TablePanel({
                 {guest ? (
                   <GuestLine
                     guest={guest}
+                    group={groupOf(guest)}
                     selected={guest.id === selectedGuestId}
                     readOnly={readOnly}
                     inline
@@ -208,11 +287,13 @@ function TableChooser({
 /** One guest of the table, with a button that unseats them. */
 function GuestLine({
   guest,
+  group,
   selected,
   readOnly,
   inline = false,
 }: {
   guest: Guest;
+  group: Group | undefined;
   selected: boolean;
   readOnly: boolean;
   inline?: boolean;
@@ -223,6 +304,7 @@ function GuestLine({
 
   return (
     <Wrapper className="flex min-w-0 flex-1 items-center gap-1">
+      {group && <GroupDot color={group.color} name={group.name} />}
       <button
         type="button"
         onClick={() => selectGuest(guest.id)}

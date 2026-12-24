@@ -16,7 +16,7 @@ import { newId } from "./ids.ts";
  * Version of the stored project format. Raise it whenever the shape changes,
  * and add a matching step to `migrations.ts` so older projects still open.
  */
-export const CURRENT_SCHEMA_VERSION = 1;
+export const CURRENT_SCHEMA_VERSION = 2;
 
 export const UnitsSchema = z.enum(["metric", "us"]);
 /** The measurement system a project is shown in. */
@@ -31,10 +31,43 @@ const TimestampSchema = z.iso.datetime();
 const LengthSchema = z.number().finite();
 const PositiveLengthSchema = z.number().finite().positive();
 
+/**
+ * The colors a group can have. The project stores the name of the color.
+ * The screens decide which shade it is, so the shades can change without
+ * touching stored projects.
+ */
+export const GROUP_COLORS = [
+  "red",
+  "orange",
+  "lime",
+  "teal",
+  "purple",
+  "pink",
+  "brown",
+  "gray",
+] as const;
+export const GroupColorSchema = z.enum(GROUP_COLORS);
+/** The name of the color of a group. */
+export type GroupColor = z.infer<typeof GroupColorSchema>;
+
+export const GroupSchema = z.object({
+  id: IdSchema,
+  /** Must contain at least one visible character. */
+  name: z.string().regex(/\S/),
+  color: GroupColorSchema,
+});
+/**
+ * Guests who belong together, such as a family or the colleagues of the
+ * bride. A guest is in one group or in none.
+ */
+export type Group = z.infer<typeof GroupSchema>;
+
 export const GuestSchema = z.object({
   id: IdSchema,
   firstName: z.string(),
   lastName: z.string(),
+  /** The group of the guest. Missing when the guest is in no group. */
+  groupId: IdSchema.optional(),
 });
 /** One person to seat. */
 export type Guest = z.infer<typeof GuestSchema>;
@@ -124,6 +157,7 @@ export const ProjectSchema = z.object({
   /** When the user last downloaded an exported file of this project. */
   lastExportAt: TimestampSchema.optional(),
   guests: z.array(GuestSchema),
+  groups: z.array(GroupSchema),
   areas: z.array(AreaSchema),
   tables: z.array(TableSchema),
   fixtures: z.array(FixtureSchema),
@@ -148,6 +182,7 @@ export function createProject(input: {
     createdAt: timestamp,
     updatedAt: timestamp,
     guests: [],
+    groups: [],
     areas: [],
     tables: [],
     fixtures: [],

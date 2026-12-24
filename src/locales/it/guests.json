@@ -15,7 +15,8 @@
     "submit": "Aggiungi invitato",
     "nameRequired": "Scrivi un nome o un cognome.",
     "duplicate": "{{name}} è già nell'elenco. Aggiungere di nuovo?",
-    "addAnyway": "Aggiungi comunque"
+    "addAnyway": "Aggiungi comunque",
+    "group": "Gruppo"
   },
   "table": {
     "caption": "Elenco degli invitati",
@@ -32,7 +33,8 @@
     "needsName": "Un invitato deve avere un nome o un cognome. La modifica non è stata mantenuta.",
     "place": "Tavolo",
     "placeSeat": "{{table}}, posto {{seat}}",
-    "placeNone": "Ancora nessun tavolo"
+    "placeNone": "Ancora nessun tavolo",
+    "group": "Gruppo"
   },
   "selection": {
     "selected_one": "{{count}} invitato selezionato",
@@ -67,7 +69,15 @@
     "imported_other": "{{count}} invitati importati.",
     "deleted_one": "{{count}} invitato eliminato.",
     "deleted_many": "{{count}} invitati eliminati.",
-    "deleted_other": "{{count}} invitati eliminati."
+    "deleted_other": "{{count}} invitati eliminati.",
+    "groupAdded": "Gruppo {{name}} aggiunto.",
+    "groupDeleted": "Gruppo {{name}} eliminato. Annulla modifica lo recupera.",
+    "movedToGroup_one": "{{count}} invitato spostato in {{name}}.",
+    "movedToGroup_many": "{{count}} invitati spostati in {{name}}.",
+    "movedToGroup_other": "{{count}} invitati spostati in {{name}}.",
+    "removedFromGroup_one": "{{count}} invitato non è più in un gruppo.",
+    "removedFromGroup_many": "{{count}} invitati non sono più in un gruppo.",
+    "removedFromGroup_other": "{{count}} invitati non sono più in un gruppo."
   },
   "importDialog": {
     "title": "Importa invitati",
@@ -123,6 +133,44 @@
       "too-many-rows": "Il file ha {{count}} righe. Il limite è {{limit}}. Dividilo in file più piccoli.",
       "unreadableFile": "Non è stato possibile leggere il file. Controlla che esista ancora, poi sceglilo di nuovo.",
       "pasteRequired": "Incolla almeno un nome."
+    },
+    "group": "Metti questi invitati in un gruppo"
+  },
+  "groups": {
+    "manage": "Gruppi",
+    "title": "Gruppi",
+    "description": "Un gruppo riunisce invitati che stanno insieme, come una famiglia. Il suo colore segna i loro posti nella piantina. Ogni modifica viene mantenuta subito, e Annulla modifica la toglie.",
+    "empty": "Ancora nessun gruppo.",
+    "name": "Nome del gruppo {{name}}",
+    "color": "Colore di {{name}}",
+    "members_one": "{{count}} invitato",
+    "members_many": "{{count}} invitati",
+    "members_other": "{{count}} invitati",
+    "delete": "Elimina il gruppo {{name}}",
+    "newName": "Nuovo gruppo",
+    "newPlaceholder": "Famiglia",
+    "add": "Aggiungi gruppo",
+    "done": "Fatto",
+    "none": "Nessun gruppo",
+    "all": "Tutti i gruppi",
+    "filter": "Mostra gruppo",
+    "filterOption": "{{name}} ({{count}})",
+    "of": "Gruppo di {{name}}",
+    "moveTo": "Sposta nel gruppo",
+    "noMatch": "Nessun invitato corrisponde a questa scelta.",
+    "errors": {
+      "no-name": "Un gruppo deve avere un nome.",
+      "duplicate": "Esiste già un gruppo con questo nome."
+    },
+    "colors": {
+      "red": "Rosso",
+      "orange": "Arancione",
+      "lime": "Verde",
+      "teal": "Verde acqua",
+      "purple": "Viola",
+      "pink": "Rosa",
+      "brown": "Marrone",
+      "gray": "Grigio"
     }
   }
 }

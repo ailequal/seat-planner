@@ -20,7 +20,10 @@
     "drag": "Drag {{name}} to a table or a seat",
     "select": "Show {{name}} on the layout",
     "seatRemaining": "Seat the remaining guests",
-    "seatRemainingHint": "Fills the free seats in the order of the guest list. Undo takes it back."
+    "seatRemainingHint": "Fills the free seats in the order of the guest list. Undo takes it back.",
+    "group": "Show group",
+    "allGroups": "All groups",
+    "noGroup": "No group"
   },
   "tablePanel": {
     "title": "Table",
@@ -39,7 +42,10 @@
     "fillHint": "Gives a seat to every guest of this table who has none.",
     "unseat": "Unseat {{name}}",
     "noGuests": "Nobody sits here yet.",
-    "clear": "Clear the table"
+    "clear": "Clear the table",
+    "seatGroup": "Seat a group here",
+    "seatGroupOption_one": "{{name}} ({{count}} without a table)",
+    "seatGroupOption_other": "{{name}} ({{count}} without a table)"
   },
   "canvas": {
     "label": "Seating layout. Use the lists of tables and seats on each guest to seat them with the keyboard."
@@ -67,7 +73,11 @@
     "seatedRemaining_one": "{{count}} guest got a seat. Undo takes it back.",
     "seatedRemaining_other": "{{count}} guests got a seat. Undo takes it back.",
     "cleared_one": "{{count}} guest left {{label}}.",
-    "cleared_other": "{{count}} guests left {{label}}."
+    "cleared_other": "{{count}} guests left {{label}}.",
+    "groupSeated_one": "{{count}} guest of {{name}} got a seat at {{label}}.",
+    "groupSeated_other": "{{count}} guests of {{name}} got a seat at {{label}}.",
+    "groupLeft_one": "{{count}} more did not fit.",
+    "groupLeft_other": "{{count}} more did not fit."
   },
   "empty": {
     "noGuestsTitle": "There are no guests yet",

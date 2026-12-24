@@ -16,6 +16,7 @@ import {
   freeSeats,
   initials,
   occupancyByTable,
+  seatGroupAtTable,
   seatingSummary,
   seatRemainingGuests,
   unassignGuests,
@@ -511,6 +512,103 @@ describe("clearing a table", () => {
   test("returns null for an empty or unknown table", () => {
     expect(clearTable(party(), "t4")).toBeNull();
     expect(clearTable(party(), "nowhere")).toBeNull();
+  });
+});
+
+describe("seating a group at a table", () => {
+  /** A, B, C and E are family. D and F are in no group. */
+  function withFamily(): Project {
+    const project = party();
+    return {
+      ...project,
+      groups: [{ id: "family", name: "Family", color: "teal" }],
+      guests: project.guests.map((guest) =>
+        ["a", "b", "c", "e"].includes(guest.id)
+          ? { ...guest, groupId: "family" }
+          : guest,
+      ),
+    };
+  }
+
+  test("gives the lowest free seats to the members, in the order of the guest list", () => {
+    const project = withFamily();
+    const result = seatGroupAtTable(project, "family", "t4");
+    const after = { ...project, ...result?.change };
+
+    expect(result).toMatchObject({ seated: 4, left: 0 });
+    expect(["a", "b", "c", "e"].map((id) => placeOf(after, id))).toEqual([
+      "t4:0",
+      "t4:1",
+      "t4:2",
+      "t4:3",
+    ]);
+    expect(placeOf(after, "d")).toBe("unseated");
+    expect(ProjectSchema.safeParse(after).success).toBe(true);
+    expect(withConsistentSeating(after)).toBe(after);
+  });
+
+  test("seats as many as fit and says how many are left", () => {
+    const project = withFamily();
+    const result = seatGroupAtTable(project, "family", "t2");
+    const after = { ...project, ...result?.change };
+
+    expect(result).toMatchObject({ seated: 2, left: 2 });
+    expect(["a", "b", "c", "e"].map((id) => placeOf(after, id))).toEqual([
+      "t2:0",
+      "t2:1",
+      "unseated",
+      "unseated",
+    ]);
+  });
+
+  test("leaves the members who have a place where they are", () => {
+    const project = seat(withFamily(), "b", "t2", 1);
+    const result = seatGroupAtTable(project, "family", "t4");
+    const after = { ...project, ...result?.change };
+
+    expect(result).toMatchObject({ seated: 3, left: 0 });
+    expect(placeOf(after, "b")).toBe("t2:1");
+  });
+
+  test("uses the seats around the guests who sit at the table", () => {
+    let project = seat(withFamily(), "d", "t4", 0);
+    project = seat(project, "f", "t4", 2);
+    const result = seatGroupAtTable(project, "family", "t4");
+    const after = { ...project, ...result?.change };
+
+    expect(result).toMatchObject({ seated: 2, left: 2 });
+    expect(["a", "b"].map((id) => placeOf(after, id))).toEqual([
+      "t4:1",
+      "t4:3",
+    ]);
+  });
+
+  test("keeps a place for a guest who is at the table without a seat", () => {
+    const project = seat(withFamily(), "d", "t2");
+    const result = seatGroupAtTable(project, "family", "t2");
+
+    expect(result).toMatchObject({ seated: 1, left: 3 });
+  });
+
+  test.each([
+    ["the table is full", "family", "t2"],
+    ["the table does not exist", "family", "nowhere"],
+    ["the group does not exist", "nobody", "t4"],
+  ])("returns null when %s", (_label, groupId, tableId) => {
+    let project = seat(withFamily(), "d", "t2", 0);
+    project = seat(project, "f", "t2", 1);
+
+    expect(seatGroupAtTable(project, groupId, tableId)).toBeNull();
+  });
+
+  test("returns null when every member has a place", () => {
+    const project = withFamily();
+    const seated = {
+      ...project,
+      ...seatGroupAtTable(project, "family", "t4")?.change,
+    };
+
+    expect(seatGroupAtTable(seated, "family", "t2")).toBeNull();
   });
 });
 

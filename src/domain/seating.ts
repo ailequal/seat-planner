@@ -459,6 +459,53 @@ export function seatRemainingGuests(
 }
 
 /**
+ * Seats the members of a group who have no table yet at one table, as far
+ * as its free places go.
+ *
+ * The members are taken in the order of the guest list and get the lowest
+ * free seats. Members who are already placed do not move, here or at
+ * another table: a large group is spread over several tables by seating it
+ * at one table after the other.
+ *
+ * Returns the change, how many members were seated and how many are still
+ * without a table. Returns `null` when the table does not exist, no member
+ * is waiting, or the table is full.
+ */
+export function seatGroupAtTable(
+  project: Project,
+  groupId: string,
+  tableId: string,
+): { change: SeatingChange; seated: number; left: number } | null {
+  const table = project.tables.find((candidate) => candidate.id === tableId);
+  if (!table) {
+    return null;
+  }
+  const placed = new Set(
+    project.assignments.map((assignment) => assignment.guestId),
+  );
+  const waiting = project.guests.filter(
+    (guest) => guest.groupId === groupId && !placed.has(guest.id),
+  );
+  const taken = project.assignments.filter(
+    (assignment) => assignment.tableId === tableId,
+  ).length;
+  const seats = freeSeats(project, tableId).slice(
+    0,
+    Math.max(0, table.capacity - taken),
+  );
+  const added = waiting
+    .slice(0, seats.length)
+    .map((guest, index) => place(guest.id, tableId, seats[index]));
+  return added.length === 0
+    ? null
+    : {
+        change: { assignments: [...project.assignments, ...added] },
+        seated: added.length,
+        left: waiting.length - added.length,
+      };
+}
+
+/**
  * Returns the project with its seating made consistent, or the same project
  * when it already is.
  *

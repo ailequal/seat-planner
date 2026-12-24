@@ -18,6 +18,9 @@
     "action": "Apri un progetto di esempio",
     "hint": "Non sai da dove iniziare? Dai prima un'occhiata a un piccolo piano già pronto.",
     "created": "Progetto di esempio creato. Modifica quello che vuoi.",
+    "family": "Famiglia",
+    "friends": "Amici",
+    "colleagues": "Colleghi",
     "terrace": "Terrazza"
   },
   "loading": "Caricamento dei progetti",
