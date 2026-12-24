@@ -1,0 +1,456 @@
+import * as fc from "fast-check";
+import { beforeEach, describe, expect, test, vi } from "vitest";
+
+import { createBackup, parseBackup, serializeBackup } from "@/domain/backup.ts";
+import {
+  createProject,
+  type Project,
+  ProjectSchema,
+  reviseProject,
+} from "@/domain/project.ts";
+import { project as anyProject } from "@/domain/testing/arbitraries.ts";
+import { readJournal, writeJournal } from "@/storage/journal.ts";
+import {
+  readAllRawProjects,
+  readRawProject,
+  writeProject,
+} from "@/storage/projectRepository.ts";
+import { getLastProjectId, setLastProjectId } from "@/storage/settings.ts";
+import { resetBrowserStorage } from "@/test/storage.ts";
+
+import {
+  backupProjects,
+  createNewProject,
+  deleteProject,
+  duplicateProject,
+  listProjects,
+  renameProject,
+  restoreBackup,
+} from "./projectLibrary.ts";
+
+// Capture what would be downloaded instead of touching the DOM.
+const downloads: { fileName: string; text: string }[] = [];
+vi.mock("@/storage/download.ts", () => ({
+  downloadTextFile: (fileName: string, text: string) => {
+    downloads.push({ fileName, text });
+  },
+}));
+
+async function storedProjects(): Promise<Project[]> {
+  return (await readAllRawProjects()).map(([, raw]) => raw as Project);
+}
+
+async function storedNames(): Promise<string[]> {
+  return (await storedProjects()).map((project) => project.name).sort();
+}
+
+/** The parts of a project that a backup and a restore must preserve. */
+function content(project: Project) {
+  const { guests, areas, tables, fixtures, assignments, units, eventDate } =
+    project;
+  return { guests, areas, tables, fixtures, assignments, units, eventDate };
+}
+
+beforeEach(() => {
+  resetBrowserStorage();
+  downloads.length = 0;
+});
+
+describe("creating", () => {
+  test("stores a new empty project and returns its id", async () => {
+    const id = await createNewProject({ name: "Garden party", units: "us" });
+
+    expect(await readRawProject(id)).toMatchObject({
+      id,
+      name: "Garden party",
+      units: "us",
+      guests: [],
+    });
+  });
+
+  test("numbers a name that is already used", async () => {
+    await createNewProject({ name: "Garden party", units: "metric" });
+    await createNewProject({ name: "Garden party", units: "metric" });
+
+    expect(await storedNames()).toEqual(["Garden party", "Garden party (2)"]);
+  });
+});
+
+describe("listing", () => {
+  test("shows the most recently changed project first", async () => {
+    const older = createProject({
+      name: "Older",
+      units: "metric",
+      now: new Date("2026-01-01T00:00:00.000Z"),
+    });
+    const newer = createProject({
+      name: "Newer",
+      units: "metric",
+      now: new Date("2026-06-01T00:00:00.000Z"),
+    });
+    await writeProject(older);
+    await writeProject(newer);
+
+    const list = await listProjects();
+
+    expect(list.map((item) => item.status === "ok" && item.name)).toEqual([
+      "Newer",
+      "Older",
+    ]);
+  });
+
+  test("counts guests and tables", async () => {
+    const project = createProject({ name: "Garden party", units: "metric" });
+    await writeProject({
+      ...project,
+      guests: [
+        { id: "g1", firstName: "Anna", lastName: "Example" },
+        { id: "g2", firstName: "Bruno", lastName: "Sample" },
+      ],
+      tables: [
+        {
+          id: "t1",
+          label: "Table 1",
+          capacity: 8,
+          x: 0,
+          y: 0,
+          rotation: 0,
+          shape: "round",
+          diameter: 150,
+        },
+      ],
+    });
+
+    const [summary] = await listProjects();
+
+    expect(summary).toMatchObject({ guestCount: 2, tableCount: 1 });
+  });
+
+  test("lists a record that cannot be opened, after the others", async () => {
+    const good = createProject({ name: "Good", units: "metric" });
+    const broken = { ...createProject({ name: "Broken", units: "metric" }) };
+    await writeProject({ ...broken, tables: "x" } as unknown as Project);
+    await writeProject(good);
+    await writeProject({
+      ...createProject({ name: "Future", units: "metric" }),
+      schemaVersion: 99,
+    } as unknown as Project);
+
+    const list = await listProjects();
+
+    expect(list.map((item) => item.status)).toEqual([
+      "ok",
+      expect.stringMatching(/unreadable|newer-version/),
+      expect.stringMatching(/unreadable|newer-version/),
+    ]);
+    expect(list.map((item) => item.status).sort()).toEqual([
+      "newer-version",
+      "ok",
+      "unreadable",
+    ]);
+  });
+
+  test("recovers journaled work before listing", async () => {
+    const project = createProject({ name: "Garden party", units: "metric" });
+    await writeProject(project);
+    writeJournal(reviseProject(project, { name: "Typed before closing" }));
+
+    const [summary] = await listProjects();
+
+    expect(summary).toMatchObject({ name: "Typed before closing" });
+  });
+});
+
+describe("renaming", () => {
+  test("changes the name and raises the revision", async () => {
+    const id = await createNewProject({
+      name: "Garden party",
+      units: "metric",
+    });
+
+    expect(await renameProject(id, "Garden wedding")).toEqual({ ok: true });
+
+    expect(await readRawProject(id)).toMatchObject({
+      name: "Garden wedding",
+      revision: 1,
+    });
+  });
+
+  test("reports a project that does not exist", async () => {
+    expect(await renameProject("missing", "Name")).toEqual({
+      ok: false,
+      reason: "not-found",
+    });
+  });
+
+  test("leaves an unreadable record untouched", async () => {
+    const project = createProject({ name: "Broken", units: "metric" });
+    const broken = { ...project, tables: "x" } as unknown as Project;
+    await writeProject(broken);
+
+    expect(await renameProject(project.id, "Fixed")).toEqual({
+      ok: false,
+      reason: "not-found",
+    });
+    expect(await readRawProject(project.id)).toEqual(broken);
+  });
+});
+
+describe("duplicating", () => {
+  test("creates a copy with the same content and a numbered name", async () => {
+    await fc.assert(
+      fc.asyncProperty(anyProject, async (project) => {
+        resetBrowserStorage();
+        await writeProject(project);
+
+        const result = await duplicateProject(project.id);
+
+        expect(result.ok).toBe(true);
+        const all = await storedProjects();
+        expect(all).toHaveLength(2);
+        const copy = all.find((item) => item.id !== project.id);
+        expect(copy && content(copy)).toEqual(content(project));
+        expect(copy?.name).not.toBe(project.name);
+        expect(await readRawProject(project.id)).toEqual(project);
+      }),
+      { numRuns: 25 },
+    );
+  });
+
+  test("reports a project that does not exist", async () => {
+    expect(await duplicateProject("missing")).toEqual({
+      ok: false,
+      reason: "not-found",
+    });
+  });
+});
+
+describe("deleting", () => {
+  test("removes the project, its journal and the last-project marker", async () => {
+    const project = createProject({ name: "Garden party", units: "metric" });
+    await writeProject(project);
+    writeJournal(project);
+    setLastProjectId(project.id);
+
+    expect(await deleteProject(project.id)).toEqual({ ok: true });
+
+    expect(await readAllRawProjects()).toEqual([]);
+    expect(readJournal(project.id)).toBeUndefined();
+    expect(getLastProjectId()).toBeNull();
+  });
+
+  test("a deleted project does not come back from the journal", async () => {
+    const project = createProject({ name: "Garden party", units: "metric" });
+    await writeProject(project);
+    writeJournal(reviseProject(project, { name: "Newer" }));
+
+    await deleteProject(project.id);
+
+    expect(await listProjects()).toEqual([]);
+  });
+
+  test("removes a record that cannot be read", async () => {
+    const project = createProject({ name: "Broken", units: "metric" });
+    await writeProject({ ...project, tables: "x" } as unknown as Project);
+
+    expect(await deleteProject(project.id)).toEqual({ ok: true });
+    expect(await readAllRawProjects()).toEqual([]);
+  });
+
+  test("leaves other projects alone", async () => {
+    const keep = createProject({ name: "Keep", units: "metric" });
+    const drop = createProject({ name: "Drop", units: "metric" });
+    await writeProject(keep);
+    await writeProject(drop);
+
+    await deleteProject(drop.id);
+
+    expect(await storedProjects()).toEqual([keep]);
+  });
+});
+
+describe("backing up", () => {
+  test("one project goes into a file named after it", async () => {
+    const id = await createNewProject({
+      name: "Garden party",
+      units: "metric",
+    });
+    await createNewProject({ name: "City hall", units: "metric" });
+
+    const count = await backupProjects("0.1.0", id);
+
+    expect(count).toBe(1);
+    expect(downloads).toHaveLength(1);
+    expect(downloads[0]?.fileName).toBe("garden-party.seatplan.json");
+    const parsed = parseBackup(downloads[0]?.text ?? "");
+    expect(parsed.ok && parsed.projects.map((p) => p.name)).toEqual([
+      "Garden party",
+    ]);
+  });
+
+  test("all projects go into one dated file", async () => {
+    await createNewProject({ name: "Garden party", units: "metric" });
+    await createNewProject({ name: "City hall", units: "us" });
+
+    const count = await backupProjects("0.1.0");
+
+    expect(count).toBe(2);
+    expect(downloads[0]?.fileName).toMatch(
+      /^seat-planner-backup-\d{4}-\d{2}-\d{2}\.json$/,
+    );
+    const parsed = parseBackup(downloads[0]?.text ?? "");
+    expect(parsed.ok && parsed.projects.map((p) => p.name).sort()).toEqual([
+      "City hall",
+      "Garden party",
+    ]);
+  });
+
+  test("records the time of the backup on each project", async () => {
+    const id = await createNewProject({
+      name: "Garden party",
+      units: "metric",
+    });
+
+    await backupProjects("0.1.0");
+
+    const stored = (await readRawProject(id)) as Project;
+    expect(stored.lastBackupAt).toBeDefined();
+    expect(ProjectSchema.safeParse(stored).success).toBe(true);
+  });
+
+  test("downloads nothing when there is no project", async () => {
+    expect(await backupProjects("0.1.0")).toBe(0);
+    expect(downloads).toEqual([]);
+  });
+
+  test("skips records that cannot be read", async () => {
+    await createNewProject({ name: "Good", units: "metric" });
+    const broken = createProject({ name: "Broken", units: "metric" });
+    await writeProject({ ...broken, tables: "x" } as unknown as Project);
+
+    expect(await backupProjects("0.1.0")).toBe(1);
+  });
+});
+
+describe("restoring", () => {
+  test("a backup that is deleted and restored gives the same content", async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        fc.array(anyProject, { minLength: 1, maxLength: 3 }),
+        async (projects) => {
+          resetBrowserStorage();
+          const text = serializeBackup(createBackup(projects, "0.1.0"));
+
+          const result = await restoreBackup(text);
+
+          expect(result).toEqual({ ok: true, count: projects.length });
+          const restored = await storedProjects();
+          expect(restored.map(content)).toEqual(
+            expect.arrayContaining(projects.map(content)),
+          );
+          expect(restored).toHaveLength(projects.length);
+          for (const project of restored) {
+            expect(ProjectSchema.safeParse(project).success).toBe(true);
+          }
+        },
+      ),
+      { numRuns: 25 },
+    );
+  });
+
+  test("never replaces an existing project", async () => {
+    const id = await createNewProject({
+      name: "Garden party",
+      units: "metric",
+    });
+    await backupProjects("0.1.0", id);
+    await renameProject(id, "Changed after the backup");
+    const before = await readRawProject(id);
+
+    await restoreBackup(downloads[0]?.text ?? "");
+
+    expect(await readRawProject(id)).toEqual(before);
+    expect(await storedNames()).toEqual([
+      "Changed after the backup",
+      "Garden party",
+    ]);
+  });
+
+  test("numbers a restored project whose name is taken", async () => {
+    const id = await createNewProject({
+      name: "Garden party",
+      units: "metric",
+    });
+    await backupProjects("0.1.0", id);
+
+    await restoreBackup(downloads[0]?.text ?? "");
+    await restoreBackup(downloads[0]?.text ?? "");
+
+    expect(await storedNames()).toEqual([
+      "Garden party",
+      "Garden party (2)",
+      "Garden party (3)",
+    ]);
+  });
+
+  test("gives every restored project a new id", async () => {
+    const id = await createNewProject({
+      name: "Garden party",
+      units: "metric",
+    });
+    await backupProjects("0.1.0", id);
+
+    await restoreBackup(downloads[0]?.text ?? "");
+
+    const ids = (await storedProjects()).map((project) => project.id);
+    expect(new Set(ids).size).toBe(2);
+  });
+
+  test.each([
+    ["text that is not JSON", "hello", "not-json"],
+    ["a JSON file of another kind", '{"name":"package"}', "not-a-backup"],
+    [
+      "a backup from a newer version",
+      JSON.stringify({
+        ...createBackup(
+          [createProject({ name: "Future", units: "metric" })],
+          "9.0.0",
+        ),
+        formatVersion: 99,
+      }),
+      "newer-version",
+    ],
+  ])("refuses %s and changes nothing", async (_label, text, kind) => {
+    const id = await createNewProject({
+      name: "Garden party",
+      units: "metric",
+    });
+    const before = await readAllRawProjects();
+
+    const result = await restoreBackup(text);
+
+    expect(result).toMatchObject({ ok: false, failure: { kind } });
+    expect(await readAllRawProjects()).toEqual(before);
+    expect(await readRawProject(id)).toBeDefined();
+  });
+
+  test("a file with one damaged project restores none of them", async () => {
+    const good = createProject({ name: "Good", units: "metric" });
+    const damaged = {
+      ...createProject({ name: "Bad", units: "metric" }),
+      guests: 5,
+    };
+    const text = JSON.stringify({
+      ...createBackup([good], "0.1.0"),
+      projects: [good, damaged],
+    });
+
+    const result = await restoreBackup(text);
+
+    expect(result).toMatchObject({
+      ok: false,
+      failure: { kind: "invalid-project", index: 1 },
+    });
+    expect(await readAllRawProjects()).toEqual([]);
+  });
+});

@@ -1,0 +1,317 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+
+import { createProject, type Project } from "@/domain/project.ts";
+import { readJournal, writeJournal } from "@/storage/journal.ts";
+import { readRawProject, writeProject } from "@/storage/projectRepository.ts";
+import { getLastProjectId } from "@/storage/settings.ts";
+import { resetBrowserStorage } from "@/test/storage.ts";
+
+import {
+  closeProject,
+  configureProjectSession,
+  markOpenProjectBackedUp,
+  openProject,
+  saveBeforePageGoesAway,
+} from "./projectSession.ts";
+import { changeProject, undo, useProjectStore } from "./projectStore.ts";
+import { useSessionStore } from "./sessionStore.ts";
+
+/** Short delays keep the tests fast while still exercising the timers. */
+const SAVE_DELAY_MS = 20;
+
+async function stored(projectId: string): Promise<Project> {
+  return (await readRawProject(projectId)) as Project;
+}
+
+function openName(): string | undefined {
+  return useProjectStore.getState().project?.name;
+}
+
+async function seed(name = "Garden party"): Promise<Project> {
+  const project = createProject({ name, units: "metric" });
+  await writeProject(project);
+  return project;
+}
+
+beforeEach(() => {
+  resetBrowserStorage();
+  configureProjectSession({ saveDelayMs: SAVE_DELAY_MS, retryDelayMs: 40 });
+});
+
+afterEach(async () => {
+  await closeProject();
+  configureProjectSession({});
+});
+
+describe("opening", () => {
+  test("loads the stored project", async () => {
+    const project = await seed();
+
+    await openProject(project.id);
+
+    expect(useSessionStore.getState()).toMatchObject({
+      status: "ready",
+      projectId: project.id,
+      readOnly: false,
+      saveState: "saved",
+    });
+    expect(useProjectStore.getState().project).toEqual(project);
+    expect(getLastProjectId()).toBe(project.id);
+  });
+
+  test("reports a project that does not exist", async () => {
+    await openProject("missing");
+
+    expect(useSessionStore.getState().status).toBe("not-found");
+    expect(useProjectStore.getState().project).toBeNull();
+  });
+
+  test("reports an unreadable record and leaves it untouched", async () => {
+    const project = await seed();
+    const broken = { ...project, tables: "broken" } as unknown as Project;
+    await writeProject(broken);
+
+    await openProject(project.id);
+
+    expect(useSessionStore.getState()).toMatchObject({
+      status: "unreadable",
+      unreadableRecord: broken,
+    });
+    expect(useProjectStore.getState().project).toBeNull();
+    expect(await readRawProject(project.id)).toEqual(broken);
+  });
+
+  test("reports a record from a newer application and leaves it untouched", async () => {
+    const project = await seed();
+    const newer = { ...project, schemaVersion: 99 } as unknown as Project;
+    await writeProject(newer);
+
+    await openProject(project.id);
+
+    expect(useSessionStore.getState().status).toBe("newer-version");
+    expect(await readRawProject(project.id)).toEqual(newer);
+  });
+
+  test("recovers work that a closed tab left in the journal", async () => {
+    const project = await seed();
+    const unsaved = { ...project, name: "Typed before closing", revision: 7 };
+    writeJournal(unsaved);
+
+    await openProject(project.id);
+
+    expect(openName()).toBe("Typed before closing");
+    expect(await stored(project.id)).toEqual(unsaved);
+    expect(readJournal(project.id)).toBeUndefined();
+  });
+
+  test("opening another project closes and saves the first", async () => {
+    const first = await seed("First");
+    const second = await seed("Second");
+    await openProject(first.id);
+    changeProject({ name: "First, edited" });
+
+    await openProject(second.id);
+
+    expect(openName()).toBe("Second");
+    expect((await stored(first.id)).name).toBe("First, edited");
+  });
+
+  test("open and close calls made in a burst end in the last state asked for", async () => {
+    const project = await seed();
+
+    // React mounts, unmounts and mounts a screen again in development.
+    void openProject(project.id);
+    void closeProject();
+    await openProject(project.id);
+
+    expect(useSessionStore.getState()).toMatchObject({
+      status: "ready",
+      readOnly: false,
+    });
+    expect(openName()).toBe("Garden party");
+  });
+});
+
+describe("saving", () => {
+  test("an edit reaches storage after the save delay", async () => {
+    const project = await seed();
+    await openProject(project.id);
+
+    changeProject({ name: "Garden wedding" });
+
+    expect(useSessionStore.getState().saveState).toBe("saving");
+    expect((await stored(project.id)).name).toBe("Garden party");
+
+    await vi.waitFor(() => {
+      expect(useSessionStore.getState().saveState).toBe("saved");
+    });
+    expect((await stored(project.id)).name).toBe("Garden wedding");
+  });
+
+  test("an undo reaches storage too", async () => {
+    const project = await seed();
+    await openProject(project.id);
+    changeProject({ name: "Garden wedding" });
+
+    undo();
+
+    // The edit was revision 1. The undo is revision 2, with the old name.
+    await vi.waitFor(async () => {
+      expect((await stored(project.id)).revision).toBe(2);
+    });
+    expect((await stored(project.id)).name).toBe("Garden party");
+  });
+
+  test("closing saves at once, without waiting for the delay", async () => {
+    const project = await seed();
+    configureProjectSession({ saveDelayMs: 60_000 });
+    await openProject(project.id);
+    changeProject({ name: "Garden wedding" });
+
+    await closeProject();
+
+    expect((await stored(project.id)).name).toBe("Garden wedding");
+    expect(readJournal(project.id)).toBeUndefined();
+    expect(useSessionStore.getState().status).toBe("idle");
+    expect(useProjectStore.getState().project).toBeNull();
+  });
+
+  test("recording a backup is saved", async () => {
+    const project = await seed();
+    await openProject(project.id);
+
+    markOpenProjectBackedUp(new Date("2026-12-24T10:00:00.000Z"));
+    await closeProject();
+
+    expect((await stored(project.id)).lastBackupAt).toBe(
+      "2026-12-24T10:00:00.000Z",
+    );
+  });
+});
+
+describe("when the page goes away", () => {
+  test("unsaved work is in the journal before the function returns", async () => {
+    const project = await seed();
+    configureProjectSession({ saveDelayMs: 60_000 });
+    await openProject(project.id);
+    changeProject({ name: "Typed just now" });
+
+    saveBeforePageGoesAway();
+
+    // Synchronous: no await between the call and this check.
+    expect(readJournal(project.id)).toMatchObject({ name: "Typed just now" });
+  });
+
+  test("the journal is removed once the same work is in IndexedDB", async () => {
+    const project = await seed();
+    configureProjectSession({ saveDelayMs: 60_000 });
+    await openProject(project.id);
+    changeProject({ name: "Typed just now" });
+
+    saveBeforePageGoesAway();
+
+    await vi.waitFor(async () => {
+      expect((await stored(project.id)).name).toBe("Typed just now");
+    });
+    await vi.waitFor(() => {
+      expect(readJournal(project.id)).toBeUndefined();
+    });
+  });
+
+  test("nothing is written when there is no unsaved work", async () => {
+    const project = await seed();
+    await openProject(project.id);
+
+    saveBeforePageGoesAway();
+
+    expect(readJournal(project.id)).toBeUndefined();
+  });
+
+  test("the work is in the journal while a project is still being closed", async () => {
+    const project = await seed();
+    // A write that the test finishes by hand, to look at the moment in
+    // between: the close has started and the write has not completed.
+    let finishWrite: () => void = () => undefined;
+    configureProjectSession({
+      write: () =>
+        new Promise<void>((resolve) => {
+          finishWrite = resolve;
+        }),
+    });
+    await openProject(project.id);
+    changeProject({ name: "Typed just now" });
+
+    const closing = closeProject();
+    await vi.waitFor(() => {
+      expect(readJournal(project.id)).toMatchObject({ name: "Typed just now" });
+    });
+
+    finishWrite();
+    await closing;
+  });
+});
+
+describe("when storage refuses a write", () => {
+  test("the state says so and the work stays in memory", async () => {
+    const project = await seed();
+    configureProjectSession({
+      saveDelayMs: SAVE_DELAY_MS,
+      retryDelayMs: 60_000,
+      write: () => Promise.reject(new Error("The disk is full.")),
+    });
+    await openProject(project.id);
+
+    changeProject({ name: "Not saved yet" });
+
+    await vi.waitFor(() => {
+      expect(useSessionStore.getState().saveState).toBe("error");
+    });
+    expect(openName()).toBe("Not saved yet");
+    expect((await stored(project.id)).name).toBe("Garden party");
+  });
+
+  test("the write is tried again and succeeds once storage accepts it", async () => {
+    const project = await seed();
+    let refusals = 2;
+    configureProjectSession({
+      saveDelayMs: SAVE_DELAY_MS,
+      retryDelayMs: 30,
+      write: (value) => {
+        if (refusals > 0) {
+          refusals -= 1;
+          return Promise.reject(new Error("The disk is full."));
+        }
+        return writeProject(value);
+      },
+    });
+    await openProject(project.id);
+
+    changeProject({ name: "Saved in the end" });
+
+    await vi.waitFor(() => {
+      expect(useSessionStore.getState().saveState).toBe("saved");
+    });
+    expect((await stored(project.id)).name).toBe("Saved in the end");
+  });
+
+  test("closing keeps the unsaved work in the journal", async () => {
+    const project = await seed();
+    configureProjectSession({
+      saveDelayMs: SAVE_DELAY_MS,
+      retryDelayMs: 60_000,
+      write: () => Promise.reject(new Error("The disk is full.")),
+    });
+    await openProject(project.id);
+    changeProject({ name: "Not saved yet" });
+
+    await closeProject();
+
+    expect(readJournal(project.id)).toMatchObject({ name: "Not saved yet" });
+
+    // Storage works again: the next open recovers the work.
+    configureProjectSession({ saveDelayMs: SAVE_DELAY_MS });
+    await openProject(project.id);
+    expect(openName()).toBe("Not saved yet");
+    expect((await stored(project.id)).name).toBe("Not saved yet");
+  });
+});

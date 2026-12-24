@@ -1,0 +1,341 @@
+/**
+ * Opens and closes a project, and keeps it saved while it is open.
+ *
+ * This module connects the project store to browser storage. It is the only
+ * place that decides when a project is read, written, locked or recovered.
+ *
+ * How a change travels from the screen to storage:
+ *
+ * 1. A screen calls an action of the project store, which replaces the
+ *    project with a revised copy.
+ * 2. The subscription below hands the new project to the save queue.
+ * 3. The queue writes it to IndexedDB at most 300 ms later, in order.
+ * 4. If the tab is hidden or closed first, `saveBeforePageGoesAway` writes
+ *    the project to the journal at once and starts the write to IndexedDB.
+ * 5. On the next start, recovery keeps whichever copy is newer.
+ */
+import { migrateProject } from "@/domain/migrations.ts";
+import type { Project } from "@/domain/project.ts";
+import { clearJournal, writeJournal } from "@/storage/journal.ts";
+import {
+  type ProjectLock,
+  tryAcquireProjectLock,
+  waitForProjectLock,
+} from "@/storage/projectLock.ts";
+import { readRawProject, writeProject } from "@/storage/projectRepository.ts";
+import { recoverProject } from "@/storage/recovery.ts";
+import { createSaveQueue, type SaveQueue } from "@/storage/saveQueue.ts";
+import { setLastProjectId } from "@/storage/settings.ts";
+
+import {
+  loadProject,
+  markProjectBackedUp,
+  unloadProject,
+  useProjectStore,
+} from "./projectStore.ts";
+import { INITIAL_SESSION, useSessionStore } from "./sessionStore.ts";
+
+interface SessionConfig {
+  /** Longest time between a change and the start of its write. */
+  saveDelayMs: number;
+  /** Time before a refused write is tried again. */
+  retryDelayMs: number;
+  /** Writes one project to storage. Replaced in tests to simulate a full disk. */
+  write: (project: Project) => Promise<void>;
+}
+
+const DEFAULT_CONFIG: SessionConfig = {
+  saveDelayMs: 300,
+  retryDelayMs: 5000,
+  write: writeProject,
+};
+
+let config: SessionConfig = DEFAULT_CONFIG;
+
+/** Overrides timings or the write function. For tests only. */
+export function configureProjectSession(
+  overrides: Partial<SessionConfig>,
+): void {
+  config = { ...DEFAULT_CONFIG, ...overrides };
+}
+
+/** What this tab holds while a project is open. */
+interface OpenSession {
+  projectId: string;
+  lock: ProjectLock | null;
+  queue: SaveQueue<Project> | null;
+  stopWatchingStore: (() => void) | null;
+  /** Revision of the copy this session wrote to the journal, if any. */
+  journalRevision: number | null;
+  /** Aborted on close, to stop waiting for a lock held by another tab. */
+  waitingForLock: AbortController;
+}
+
+let session: OpenSession | null = null;
+
+/**
+ * Open and close calls run strictly one after another, in the order they
+ * were made. Each one waits for this chain and then extends it.
+ *
+ * Without it, two calls made in quick succession would interleave at every
+ * `await`: a close could release a lock that the next open already counts
+ * on, or two opens could both load a project. React makes such bursts
+ * routinely, when it mounts, unmounts and mounts a screen again.
+ */
+let chain: Promise<void> = Promise.resolve();
+
+function enqueue(step: () => Promise<void>): Promise<void> {
+  const run = chain.then(step);
+  // A failed step must not block the steps that follow it.
+  chain = run.catch(() => undefined);
+  return run;
+}
+
+/**
+ * Resolves once every pending open and close has finished. The project list
+ * waits for it before it changes a project, so it never runs into the lock
+ * that this same tab is about to release.
+ */
+export function whenProjectClosed(): Promise<void> {
+  return chain;
+}
+
+/**
+ * Opens a project for editing.
+ *
+ * The outcome is reported through the session store: "ready", "not-found",
+ * "unreadable" or "newer-version". When another tab is editing the project,
+ * it opens read-only and becomes editable as soon as that tab lets go.
+ */
+export function openProject(projectId: string): Promise<void> {
+  return enqueue(async () => {
+    await closeNow();
+
+    const opened: OpenSession = {
+      projectId,
+      lock: null,
+      queue: null,
+      stopWatchingStore: null,
+      journalRevision: null,
+      waitingForLock: new AbortController(),
+    };
+    session = opened;
+    useSessionStore.setState({
+      ...INITIAL_SESSION,
+      status: "loading",
+      projectId,
+    });
+
+    opened.lock = await tryAcquireProjectLock(projectId);
+    if (opened.lock) {
+      await readAndEdit(opened);
+      return;
+    }
+
+    // Another tab is editing. Show what is stored, and take over when that
+    // tab closes the project.
+    await readOnly(opened);
+    waitForProjectLock(projectId, opened.waitingForLock.signal).then(
+      (acquired) => {
+        void enqueue(async () => {
+          if (session !== opened) {
+            acquired.release();
+            return;
+          }
+          opened.lock = acquired;
+          await readAndEdit(opened);
+        });
+      },
+      () => {
+        // The wait was aborted because the project was closed.
+      },
+    );
+  });
+}
+
+/** Reads the project with the lock held, then starts saving its changes. */
+async function readAndEdit(opened: OpenSession): Promise<void> {
+  try {
+    // Bring back work that a closed tab left in the journal.
+    await recoverProject(opened.projectId);
+  } catch {
+    // The stored copy could not be replaced. The journal is kept, and the
+    // stored copy is opened as it is.
+  }
+
+  const project = await read(opened.projectId);
+  if (!project) {
+    return;
+  }
+
+  loadProject(project.value);
+  setLastProjectId(opened.projectId);
+
+  const queue = createSaveQueue<Project>({
+    write: (value) => config.write(value),
+    delayMs: config.saveDelayMs,
+    retryDelayMs: config.retryDelayMs,
+    onStateChange: (saveState) => {
+      if (session === opened) {
+        useSessionStore.setState({ saveState });
+      }
+    },
+    onSaved: (saved) => {
+      // IndexedDB now holds everything the journal held. Remove the journal,
+      // so that an old copy can never be mistaken for unsaved work.
+      if (
+        opened.journalRevision !== null &&
+        saved.revision >= opened.journalRevision
+      ) {
+        clearJournal(saved.id);
+        opened.journalRevision = null;
+      }
+    },
+  });
+  opened.queue = queue;
+  opened.stopWatchingStore = useProjectStore.subscribe((state, previous) => {
+    if (state.project && state.project !== previous.project) {
+      queue.schedule(state.project);
+    }
+  });
+
+  if (project.migrated) {
+    // Store the upgraded format right away.
+    queue.schedule(project.value);
+  }
+  useSessionStore.setState({
+    status: "ready",
+    readOnly: false,
+    saveState: queue.state(),
+  });
+}
+
+/** Shows the stored project without the right to change it. */
+async function readOnly(opened: OpenSession): Promise<void> {
+  const project = await read(opened.projectId);
+  if (project) {
+    loadProject(project.value);
+    useSessionStore.setState({ status: "ready", readOnly: true });
+  }
+}
+
+/**
+ * Reads and validates the stored project. Reports a failure through the
+ * session store and returns `null`.
+ */
+async function read(
+  projectId: string,
+): Promise<{ value: Project; migrated: boolean } | null> {
+  const raw = await readRawProject(projectId);
+  if (raw === undefined) {
+    useSessionStore.setState({ status: "not-found" });
+    return null;
+  }
+
+  const result = migrateProject(raw);
+  if (!result.ok) {
+    useSessionStore.setState({
+      status:
+        result.failure.kind === "newer-version"
+          ? "newer-version"
+          : "unreadable",
+      unreadableRecord: raw,
+    });
+    return null;
+  }
+  return { value: result.project, migrated: result.migrated };
+}
+
+/**
+ * Closes the open project: saves what is pending, releases the lock and
+ * empties the stores. Safe to call when nothing is open.
+ */
+export function closeProject(): Promise<void> {
+  return enqueue(closeNow);
+}
+
+async function closeNow(): Promise<void> {
+  const closed = session;
+  if (!closed) {
+    return;
+  }
+
+  session = null;
+  closed.waitingForLock.abort();
+  closed.stopWatchingStore?.();
+
+  const { queue } = closed;
+  if (queue) {
+    // The tab may be closed while the write below is still running. Put the
+    // unsaved work in the journal first. A successful write removes it.
+    const unsavedAtClose = queue.latestUnsaved();
+    if (unsavedAtClose && writeJournal(unsavedAtClose)) {
+      closed.journalRevision = unsavedAtClose.revision;
+    }
+    await queue.flush();
+    const stillUnsaved = queue.latestUnsaved();
+    if (stillUnsaved) {
+      // Storage refused the write. Keep the work in the journal, where the
+      // next start will find it.
+      writeJournal(stillUnsaved);
+    }
+    queue.dispose();
+  }
+  closed.lock?.release();
+
+  unloadProject();
+  useSessionStore.setState(INITIAL_SESSION);
+}
+
+/**
+ * Saves unsaved work before the page can disappear.
+ *
+ * Called when the tab is hidden and when the page is being unloaded. The
+ * journal write is synchronous, so it is done by the time this function
+ * returns, even if the browser kills the page right after. The IndexedDB
+ * write is started too and usually completes, but nothing depends on it.
+ */
+export function saveBeforePageGoesAway(): void {
+  const current = session;
+  const unsaved = current?.queue?.latestUnsaved();
+  if (!current?.queue || !unsaved) {
+    return;
+  }
+  if (writeJournal(unsaved)) {
+    current.journalRevision = unsaved.revision;
+  }
+  void current.queue.flush();
+}
+
+/**
+ * Registers `saveBeforePageGoesAway` with the browser. Returns a function
+ * that removes the listeners.
+ *
+ * `visibilitychange` is the last event a browser reliably fires, on mobile
+ * and desktop alike. `pagehide` covers navigation away and tab close on
+ * desktop browsers:
+ * https://developer.mozilla.org/en-US/docs/Web/API/Document/visibilitychange_event
+ */
+export function installPageLifecycle(): () => void {
+  const onVisibilityChange = () => {
+    if (document.visibilityState === "hidden") {
+      saveBeforePageGoesAway();
+    }
+  };
+  document.addEventListener("visibilitychange", onVisibilityChange);
+  window.addEventListener("pagehide", saveBeforePageGoesAway);
+  return () => {
+    document.removeEventListener("visibilitychange", onVisibilityChange);
+    window.removeEventListener("pagehide", saveBeforePageGoesAway);
+  };
+}
+
+/**
+ * Records that the open project was just backed up. Does nothing in a
+ * read-only tab, which must not write.
+ */
+export function markOpenProjectBackedUp(at: Date = new Date()): void {
+  if (session?.queue) {
+    markProjectBackedUp(at);
+  }
+}
