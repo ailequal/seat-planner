@@ -34,7 +34,15 @@
     "place": "Tavolo",
     "placeSeat": "{{table}}, posto {{seat}}",
     "placeNone": "Ancora nessun tavolo",
-    "group": "Gruppo"
+    "group": "Gruppo",
+    "meal": "Menù",
+    "child": "Bambino",
+    "reducedMobility": "Mobilità ridotta",
+    "notes": "Note",
+    "mealOf": "Menù di {{name}}",
+    "childOf": "{{name}} è un bambino",
+    "reducedMobilityOf": "{{name}} ha mobilità ridotta",
+    "notesOf": "Note su {{name}}"
   },
   "selection": {
     "selected_one": "{{count}} invitato selezionato",
@@ -57,7 +65,7 @@
   },
   "tip": {
     "title": "Parti da un foglio di calcolo?",
-    "body": "Salva il foglio come file CSV con una colonna per i nomi e una per i cognomi, poi importalo qui. Vedrai un'anteprima prima che venga aggiunto qualcosa.",
+    "body": "Salva il foglio come file CSV con una colonna per i nomi e una per i cognomi, poi importalo qui. Vengono lette anche le colonne per il gruppo, il menù e le note. Vedrai un'anteprima prima che venga aggiunto qualcosa.",
     "sample": "Scarica un file di esempio",
     "dismiss": "Nascondi questo suggerimento"
   },
@@ -77,7 +85,10 @@
     "movedToGroup_other": "{{count}} invitati spostati in {{name}}.",
     "removedFromGroup_one": "{{count}} invitato non è più in un gruppo.",
     "removedFromGroup_many": "{{count}} invitati non sono più in un gruppo.",
-    "removedFromGroup_other": "{{count}} invitati non sono più in un gruppo."
+    "removedFromGroup_other": "{{count}} invitati non sono più in un gruppo.",
+    "groupsCreated_one": "È stato creato {{count}} gruppo.",
+    "groupsCreated_many": "Sono stati creati {{count}} gruppi.",
+    "groupsCreated_other": "Sono stati creati {{count}} gruppi."
   },
   "importDialog": {
     "title": "Importa invitati",
@@ -85,7 +96,7 @@
     "fileTab": "Da un file",
     "pasteTab": "Incolla i nomi",
     "fileLabel": "File CSV",
-    "fileHint": "Un file con una colonna per il nome e una per il cognome, separate da virgole, punti e virgola o tabulazioni. La riga di intestazione è facoltativa.",
+    "fileHint": "Un file con una colonna per il nome e una per il cognome, separate da virgole, punti e virgola o tabulazioni. La riga di intestazione è facoltativa. Vengono lette anche le colonne per il gruppo, il menù, i bambini, la mobilità ridotta e le note.",
     "sample": "Scarica un file di esempio",
     "pasteLabel": "Nomi",
     "pasteHint": "Un invitato per riga. La prima parola è il nome e il resto è il cognome.",
@@ -123,7 +134,8 @@
       "row": "Riga",
       "firstName": "Nome",
       "lastName": "Cognome",
-      "content": "Contenuto"
+      "content": "Contenuto",
+      "details": "Dettagli"
     },
     "more_one": "e {{count}} altro",
     "more_many": "e altri {{count}}",
@@ -134,7 +146,31 @@
       "unreadableFile": "Non è stato possibile leggere il file. Controlla che esista ancora, poi sceglilo di nuovo.",
       "pasteRequired": "Incolla almeno un nome."
     },
-    "group": "Metti questi invitati in un gruppo"
+    "group": "Metti questi invitati in un gruppo",
+    "groupDefault": "Gruppo per gli invitati che nel file non ne hanno uno",
+    "namesMissing": "Nessuna colonna è usata come nome. Scegli la colonna che contiene il nome, il cognome o il nome completo.",
+    "changeRefused": "Con questa scelta il file non contiene invitati, quindi non è stata mantenuta.",
+    "mapping": {
+      "title": "Colonne",
+      "hint": "Ogni colonna del file viene usata come indicato. Cambia l'uso se è sbagliato.",
+      "hasHeader": "La prima riga contiene i nomi delle colonne",
+      "column": "Colonna",
+      "example": "Primo valore",
+      "use": "Usata come",
+      "useOf": "Uso di {{column}}",
+      "number": "Colonna {{position}}",
+      "roles": {
+        "none": "Non usata",
+        "firstName": "Nome",
+        "lastName": "Cognome",
+        "fullName": "Nome completo",
+        "group": "Gruppo",
+        "meal": "Menù",
+        "child": "Bambino",
+        "reducedMobility": "Mobilità ridotta",
+        "notes": "Note"
+      }
+    }
   },
   "groups": {
     "manage": "Gruppi",
@@ -172,5 +208,11 @@
       "brown": "Marrone",
       "gray": "Grigio"
     }
+  },
+  "marks": {
+    "child": "Bambino",
+    "reducedMobility": "Mobilità ridotta",
+    "meal": "Menù: {{meal}}",
+    "notes": "Note: {{notes}}"
   }
 }

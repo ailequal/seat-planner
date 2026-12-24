@@ -2,13 +2,16 @@ import { describe, expect, test } from "vitest";
 
 import {
   addGuests,
+  countMeals,
   cleanName,
   comparableName,
   fullName,
+  guestDetails,
   guestKey,
   hasName,
   removeGuests,
   renameGuest,
+  setGuestDetails,
 } from "./guests.ts";
 import { createProject, type Project, ProjectSchema } from "./project.ts";
 
@@ -274,6 +277,165 @@ describe("removeGuests", () => {
 
     expect(ProjectSchema.safeParse({ ...project, ...change }).success).toBe(
       true,
+    );
+  });
+});
+
+describe("the details of a guest", () => {
+  const project = {
+    ...createProject({ name: "X", units: "metric" as const }),
+    guests: [
+      { id: "anna", firstName: "Anna", lastName: "Sample" },
+      {
+        id: "bruno",
+        firstName: "Bruno",
+        lastName: "Sample",
+        meal: "Vegetarian",
+        child: true,
+        reducedMobility: true,
+        notes: "High chair",
+      },
+    ],
+  };
+  const after = (change: ReturnType<typeof setGuestDetails>) =>
+    change?.guests ?? project.guests;
+
+  test("have a value for everything a stored guest leaves out", () => {
+    expect(
+      guestDetails(
+        project.guests[0] ?? { id: "", firstName: "", lastName: "" },
+      ),
+    ).toEqual({
+      meal: "",
+      child: false,
+      reducedMobility: false,
+      notes: "",
+    });
+  });
+
+  test("are set one at a time, and the others stay", () => {
+    const guests = after(setGuestDetails(project, "anna", { meal: "Fish" }));
+
+    expect(guests[0]).toEqual({
+      id: "anna",
+      firstName: "Anna",
+      lastName: "Sample",
+      meal: "Fish",
+    });
+    expect(guests[1]).toBe(project.guests[1]);
+  });
+
+  test("are tidied like names", () => {
+    const guests = after(
+      setGuestDetails(project, "anna", {
+        meal: "  No   gluten ",
+        notes: " Arrives\n late ",
+      }),
+    );
+
+    expect(guests[0]).toMatchObject({
+      meal: "No gluten",
+      notes: "Arrives late",
+    });
+  });
+
+  test("are removed from the guest when they are emptied or switched off", () => {
+    const guests = after(
+      setGuestDetails(project, "bruno", {
+        meal: " ",
+        child: false,
+        reducedMobility: false,
+        notes: "",
+      }),
+    );
+
+    expect(guests[1]).toEqual({
+      id: "bruno",
+      firstName: "Bruno",
+      lastName: "Sample",
+    });
+  });
+
+  test.each([
+    ["the same meal", "bruno", { meal: " Vegetarian " }],
+    ["the same mark", "bruno", { child: true }],
+    ["an empty meal on a guest without one", "anna", { meal: "  " }],
+    ["a mark that is off already", "anna", { reducedMobility: false }],
+    ["nothing", "anna", {}],
+    ["a guest who does not exist", "nobody", { meal: "Fish" }],
+  ])("return null for %s", (_label, guestId, change) => {
+    expect(setGuestDetails(project, guestId, change)).toBeNull();
+  });
+
+  test("keep the project valid", () => {
+    const changed = {
+      ...project,
+      ...setGuestDetails(project, "anna", {
+        meal: "Fish",
+        child: true,
+        reducedMobility: true,
+        notes: "Note",
+      }),
+    };
+
+    expect(ProjectSchema.safeParse(changed).success).toBe(true);
+  });
+
+  test("come with a new guest", () => {
+    const { guests } = addGuests(project, [
+      {
+        firstName: "Carla",
+        lastName: "Test",
+        meal: " Fish ",
+        child: true,
+        reducedMobility: false,
+        notes: "",
+      },
+    ]);
+
+    expect(guests.at(-1)).toMatchObject({ meal: "Fish", child: true });
+    expect(guests.at(-1)).not.toHaveProperty("reducedMobility");
+    expect(guests.at(-1)).not.toHaveProperty("notes");
+  });
+});
+
+describe("counting meals", () => {
+  const guest = (id: string, meal?: string) => ({
+    id,
+    firstName: id,
+    lastName: "Guest",
+    ...(meal === undefined ? {} : { meal }),
+  });
+
+  test("counts the guests of each meal, in alphabetical order", () => {
+    const guests = [
+      guest("a", "Vegetarian"),
+      guest("b", "Fish"),
+      guest("c"),
+      guest("d", "Vegetarian"),
+    ];
+
+    expect(countMeals(guests)).toEqual([
+      { meal: "Fish", count: 1 },
+      { meal: "Vegetarian", count: 2 },
+    ]);
+  });
+
+  test("two spellings are one meal, written the way it came first", () => {
+    const guests = [
+      guest("a", "Senza glutine"),
+      guest("b", "senza  GLUTINE"),
+      guest("c", "Sènza glutine"),
+    ];
+
+    expect(countMeals(guests, "it")).toEqual([
+      { meal: "Senza glutine", count: 3 },
+    ]);
+  });
+
+  test("leaves out guests without a meal", () => {
+    expect(countMeals([guest("a"), guest("b", ""), guest("c", "  ")])).toEqual(
+      [],
     );
   });
 });

@@ -33,7 +33,15 @@
     "place": "Table",
     "placeSeat": "{{table}}, seat {{seat}}",
     "placeNone": "No table yet",
-    "group": "Group"
+    "group": "Group",
+    "meal": "Meal",
+    "child": "Child",
+    "reducedMobility": "Reduced mobility",
+    "notes": "Notes",
+    "mealOf": "Meal of {{name}}",
+    "childOf": "{{name}} is a child",
+    "reducedMobilityOf": "{{name}} has reduced mobility",
+    "notesOf": "Notes about {{name}}"
   },
   "selection": {
     "selected_one": "{{count}} guest selected",
@@ -54,7 +62,7 @@
   },
   "tip": {
     "title": "Coming from a spreadsheet?",
-    "body": "Save the sheet as a CSV file with one column for first names and one for last names, then import it here. You see a preview before anything is added.",
+    "body": "Save the sheet as a CSV file with one column for first names and one for last names, then import it here. Columns for the group, the meal and the notes are read too. You see a preview before anything is added.",
     "sample": "Download a sample file",
     "dismiss": "Hide this tip"
   },
@@ -70,7 +78,9 @@
     "movedToGroup_one": "{{count}} guest moved to {{name}}.",
     "movedToGroup_other": "{{count}} guests moved to {{name}}.",
     "removedFromGroup_one": "{{count}} guest is in no group now.",
-    "removedFromGroup_other": "{{count}} guests are in no group now."
+    "removedFromGroup_other": "{{count}} guests are in no group now.",
+    "groupsCreated_one": "{{count}} group was created.",
+    "groupsCreated_other": "{{count}} groups were created."
   },
   "importDialog": {
     "title": "Import guests",
@@ -78,7 +88,7 @@
     "fileTab": "From a file",
     "pasteTab": "Paste names",
     "fileLabel": "CSV file",
-    "fileHint": "A file with a first name and a last name column, separated by commas, semicolons or tabs. A header row is optional.",
+    "fileHint": "A file with a first name and a last name column, separated by commas, semicolons or tabs. A header row is optional. Columns for the group, the meal, a child, reduced mobility and notes are read too.",
     "sample": "Download a sample file",
     "pasteLabel": "Names",
     "pasteHint": "One guest per line. The first word is the first name and the rest is the last name.",
@@ -112,7 +122,8 @@
       "row": "Row",
       "firstName": "First name",
       "lastName": "Last name",
-      "content": "Content"
+      "content": "Content",
+      "details": "Details"
     },
     "more_one": "and {{count}} more",
     "more_other": "and {{count}} more",
@@ -122,7 +133,31 @@
       "unreadableFile": "The file could not be read. Check that it still exists, then choose it again.",
       "pasteRequired": "Paste at least one name."
     },
-    "group": "Put these guests in a group"
+    "group": "Put these guests in a group",
+    "groupDefault": "Group for the guests without one in the file",
+    "namesMissing": "No column is used as a name. Choose the column that holds the first name, the last name or the full name.",
+    "changeRefused": "With that choice the file holds no guest, so it was not kept.",
+    "mapping": {
+      "title": "Columns",
+      "hint": "Each column of the file is used as shown. Change a use if it is wrong.",
+      "hasHeader": "The first row holds the column names",
+      "column": "Column",
+      "example": "First value",
+      "use": "Used as",
+      "useOf": "Use of {{column}}",
+      "number": "Column {{position}}",
+      "roles": {
+        "none": "Not used",
+        "firstName": "First name",
+        "lastName": "Last name",
+        "fullName": "Full name",
+        "group": "Group",
+        "meal": "Meal",
+        "child": "Child",
+        "reducedMobility": "Reduced mobility",
+        "notes": "Notes"
+      }
+    }
   },
   "groups": {
     "manage": "Groups",
@@ -159,5 +194,11 @@
       "brown": "Brown",
       "gray": "Gray"
     }
+  },
+  "marks": {
+    "child": "Child",
+    "reducedMobility": "Reduced mobility",
+    "meal": "Meal: {{meal}}",
+    "notes": "Notes: {{notes}}"
   }
 }

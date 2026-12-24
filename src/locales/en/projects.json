@@ -21,7 +21,10 @@
     "family": "Family",
     "friends": "Friends",
     "colleagues": "Colleagues",
-    "terrace": "Terrace"
+    "terrace": "Terrace",
+    "vegetarian": "Vegetarian",
+    "noGluten": "No gluten",
+    "highChair": "High chair"
   },
   "loading": "Loading your projects",
   "loadFailed": {

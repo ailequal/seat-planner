@@ -8,6 +8,7 @@ import { comparableName, fullName } from "@/domain/guests.ts";
 import type { Group, Guest, Project } from "@/domain/project.ts";
 import { clearSeat, freeSeats, seatRemainingGuests } from "@/domain/seating.ts";
 import { GroupDot } from "@/features/guests/GroupDot.tsx";
+import { GuestMarks } from "@/features/guests/GuestMarks.tsx";
 import { toast } from "@/features/shell/toast.ts";
 import { SELECT_CLASS } from "@/lib/selectClass.ts";
 import { editProject, useProject } from "@/store/projectStore.ts";
@@ -389,6 +390,7 @@ const GuestRow = memo(function GuestRow({
         >
           {name}
         </button>
+        <GuestMarks guest={guest} />
       </div>
 
       <div className="flex items-center gap-2 pl-7">

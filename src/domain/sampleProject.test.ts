@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 
 import { groupSizes, withConsistentGroups } from "./groups.ts";
 import { guestKey } from "./guests.ts";
-import { exportChecklist } from "./planExport.ts";
+import { cateringSheet, exportChecklist } from "./planExport.ts";
 import { ProjectSchema } from "./project.ts";
 import { createSampleProject, type SampleTexts } from "./sampleProject.ts";
 import { seatingSummary } from "./seating.ts";
@@ -20,6 +20,9 @@ const texts: SampleTexts = {
   family: "Family",
   friends: "Friends",
   colleagues: "Colleagues",
+  vegetarian: "Vegetarian",
+  noGluten: "No gluten",
+  highChair: "High chair",
 };
 
 describe.each(["metric", "us"] as const)(
@@ -113,6 +116,19 @@ describe.each(["metric", "us"] as const)(
         project.guests.filter((guest) => guest.groupId === undefined),
       ).toHaveLength(7);
       expect(withConsistentGroups(project)).toBe(project);
+    });
+
+    test("notes a meal, a child or reduced mobility on a few guests", () => {
+      const sheet = cateringSheet(project);
+
+      expect(sheet.meals).toEqual([
+        { meal: "No gluten", count: 2 },
+        { meal: "Vegetarian", count: 3 },
+      ]);
+      expect(sheet).toMatchObject({ children: 2, reducedMobility: 1 });
+      expect(
+        project.guests.filter((guest) => guest.notes !== undefined),
+      ).toMatchObject([{ notes: "High chair", child: true }]);
     });
 
     test("gives every guest a different name and a fresh id", () => {

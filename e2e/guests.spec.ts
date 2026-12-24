@@ -207,11 +207,11 @@ test.describe("importing a CSV file", () => {
     await chooseFile(
       page,
       "guests.csv",
-      "Cognome;Menu;Nome\nExample;fish;Anna\nSample;meat;Bruno",
+      "Cognome;Telefono;Nome\nExample;555;Anna\nSample;556;Bruno",
     );
 
     await expect(importDialog(page)).toContainText(
-      "These columns are not used: Menu.",
+      "These columns are not used: Telefono.",
     );
     await confirmImport(page);
 

@@ -5,8 +5,8 @@
  * guests, a venue and seats than from four empty screens. The sample shows
  * every kind of thing the application knows: an indoor, a covered and an
  * outdoor area, round tables and a head table, fixtures, groups of guests,
- * guests with a seat, guests at a table without a seat, and guests still to
- * be seated.
+ * guests with a meal, a child or reduced mobility, guests with a seat,
+ * guests at a table without a seat, and guests still to be seated.
  *
  * It is an ordinary project. The user can change it, export it or delete
  * it, and nothing marks it as special once it is created.
@@ -44,6 +44,10 @@ export interface SampleTexts {
   family: string;
   friends: string;
   colleagues: string;
+  /** Two meals and a note. */
+  vegetarian: string;
+  noGluten: string;
+  highChair: string;
 }
 
 /** Invented guests. The first five sit at the head table. */
@@ -128,6 +132,20 @@ export function createSampleProject(input: {
           ? groups[2]
           : undefined;
 
+  // A few guests have something noted, by their position in the list:
+  // two meals, two children, of whom one needs a high chair, and one guest
+  // with reduced mobility.
+  const details: Record<number, Partial<Guest>> = {
+    2: { reducedMobility: true },
+    6: { meal: texts.vegetarian },
+    9: { meal: texts.noGluten },
+    14: { child: true, notes: texts.highChair },
+    16: { child: true },
+    17: { meal: texts.vegetarian },
+    25: { meal: texts.vegetarian },
+    30: { meal: texts.noGluten },
+  };
+
   const guests: Guest[] = GUEST_NAMES.map(([firstName, lastName], index) => {
     const group = groupOf(index);
     return {
@@ -135,6 +153,7 @@ export function createSampleProject(input: {
       firstName,
       lastName,
       ...(group ? { groupId: group.id } : {}),
+      ...details[index],
     };
   });
 

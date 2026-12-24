@@ -38,9 +38,12 @@ import { setGroupOfGuests } from "@/domain/groups.ts";
 import {
   cleanName,
   comparableName,
+  countMeals,
   fullName,
+  guestDetails,
   type GuestName,
   renameGuest,
+  setGuestDetails,
 } from "@/domain/guests.ts";
 import type { GuestPlace } from "@/domain/planExport.ts";
 import type { Group, Guest } from "@/domain/project.ts";
@@ -75,10 +78,13 @@ function matchesSearch(
   return comparableName(fullName(row.original)).includes(comparableName(query));
 }
 
+/** The id of the list of meals that the meal fields suggest from. */
+const MEALS_LIST = "guest-meals";
+
 /**
  * The guest list as a table: sortable by either name and by group,
- * searchable, with selection, and with names and groups that are edited in
- * place.
+ * searchable, with selection, and with names, groups and details that are
+ * edited in place, like the cells of a spreadsheet.
  */
 export function GuestTable({
   guests,
@@ -143,6 +149,9 @@ export function GuestTable({
     enableRowSelection: !readOnly,
   });
 
+  // The meals in use, offered when a meal is typed: one spelling per meal.
+  const meals = useMemo(() => countMeals(guests, language), [guests, language]);
+
   const rows = table.getRowModel().rows;
   const allSelected = table.getIsAllRowsSelected();
   const someSelected = table.getIsSomeRowsSelected();
@@ -159,6 +168,11 @@ export function GuestTable({
 
   return (
     <div className="rounded-lg border">
+      <datalist id={MEALS_LIST}>
+        {meals.map(({ meal }) => (
+          <option key={meal} value={meal} />
+        ))}
+      </datalist>
       <Table>
         <TableCaption className="sr-only">{t("table.caption")}</TableCaption>
         <TableHeader>
@@ -214,6 +228,14 @@ export function GuestTable({
                 </TableHead>
               );
             })}
+            <TableHead>{t("table.meal")}</TableHead>
+            <TableHead className="w-16 text-center">
+              {t("table.child")}
+            </TableHead>
+            <TableHead className="w-20 text-center leading-tight whitespace-normal">
+              {t("table.reducedMobility")}
+            </TableHead>
+            <TableHead>{t("table.notes")}</TableHead>
             <TableHead>{t("table.place")}</TableHead>
             <TableHead className="w-12" />
           </TableRow>
@@ -226,6 +248,7 @@ export function GuestTable({
             const group = groups.find(
               (candidate) => candidate.id === guest.groupId,
             );
+            const details = guestDetails(guest);
             return (
               <TableRow
                 key={row.id}
@@ -295,6 +318,61 @@ export function GuestTable({
                     </div>
                   )}
                 </TableCell>
+                <TableCell>
+                  <TextCell
+                    value={details.meal}
+                    label={t("table.mealOf", { name })}
+                    readOnly={readOnly}
+                    maxLength={60}
+                    list={MEALS_LIST}
+                    onCommit={(meal) => {
+                      editProject((project) =>
+                        setGuestDetails(project, guest.id, { meal }),
+                      );
+                    }}
+                  />
+                </TableCell>
+                <TableCell className="text-center">
+                  <Checkbox
+                    aria-label={t("table.childOf", { name })}
+                    checked={details.child}
+                    onCheckedChange={(checked) =>
+                      editProject((project) =>
+                        setGuestDetails(project, guest.id, {
+                          child: checked === true,
+                        }),
+                      )
+                    }
+                    disabled={readOnly}
+                  />
+                </TableCell>
+                <TableCell className="text-center">
+                  <Checkbox
+                    aria-label={t("table.reducedMobilityOf", { name })}
+                    checked={details.reducedMobility}
+                    onCheckedChange={(checked) =>
+                      editProject((project) =>
+                        setGuestDetails(project, guest.id, {
+                          reducedMobility: checked === true,
+                        }),
+                      )
+                    }
+                    disabled={readOnly}
+                  />
+                </TableCell>
+                <TableCell>
+                  <TextCell
+                    value={details.notes}
+                    label={t("table.notesOf", { name })}
+                    readOnly={readOnly}
+                    maxLength={200}
+                    onCommit={(notes) => {
+                      editProject((project) =>
+                        setGuestDetails(project, guest.id, { notes }),
+                      );
+                    }}
+                  />
+                </TableCell>
                 <TableCell
                   data-testid="guest-place"
                   className={place?.table ? "" : "text-muted-foreground"}
@@ -329,12 +407,8 @@ export function GuestTable({
 }
 
 /**
- * One name of a guest, edited in place.
- *
- * The cell looks like text and becomes a field on focus. The change is kept
- * when the field loses focus or Enter is pressed, as one undo step. Escape
- * brings back the stored name. A change that would leave the guest without
- * any name is not kept, and a message says why.
+ * One name of a guest, edited in place. A change that would leave the guest
+ * without any name is not kept, and a message says why.
  */
 function NameCell({
   guest,
@@ -348,7 +422,48 @@ function NameCell({
   readOnly: boolean;
 }) {
   const { t } = useTranslation("guests");
-  const stored = guest[field];
+  return (
+    <TextCell
+      value={guest[field]}
+      label={label}
+      readOnly={readOnly}
+      maxLength={80}
+      onCommit={(text) => {
+        const changed = editProject((project) =>
+          renameGuest(project, guest.id, { [field]: text }),
+        );
+        if (!changed) {
+          toast.error(t("table.needsName"));
+        }
+      }}
+    />
+  );
+}
+
+/**
+ * A text of a guest, edited in place.
+ *
+ * The cell looks like text and becomes a field on focus. The change is kept
+ * when the field loses focus or Enter is pressed, as one undo step. Escape
+ * brings back the stored text. `onCommit` is called with the tidied text,
+ * and only when it differs from the stored one.
+ */
+function TextCell({
+  value,
+  label,
+  readOnly,
+  maxLength,
+  list,
+  onCommit,
+}: {
+  value: string;
+  label: string;
+  readOnly: boolean;
+  maxLength: number;
+  /** The id of a list of suggestions. */
+  list?: string;
+  onCommit: (text: string) => void;
+}) {
   const [draft, setDraft] = useState<string | null>(null);
 
   function commit() {
@@ -357,14 +472,8 @@ function NameCell({
     }
     const cleaned = cleanName(draft);
     setDraft(null);
-    if (cleaned === stored) {
-      return;
-    }
-    const changed = editProject((project) =>
-      renameGuest(project, guest.id, { [field]: cleaned }),
-    );
-    if (!changed) {
-      toast.error(t("table.needsName"));
+    if (cleaned !== value) {
+      onCommit(cleaned);
     }
   }
 
@@ -382,12 +491,13 @@ function NameCell({
   return (
     <Input
       aria-label={label}
-      value={draft ?? stored}
+      value={draft ?? value}
       onChange={(event) => setDraft(event.target.value)}
       onBlur={commit}
       onKeyDown={onKeyDown}
       readOnly={readOnly}
-      maxLength={80}
+      maxLength={maxLength}
+      list={list}
       className="h-8 border-transparent bg-transparent shadow-none hover:border-input focus-visible:border-ring"
     />
   );

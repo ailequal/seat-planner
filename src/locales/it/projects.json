@@ -21,7 +21,10 @@
     "family": "Famiglia",
     "friends": "Amici",
     "colleagues": "Colleghi",
-    "terrace": "Terrazza"
+    "terrace": "Terrazza",
+    "vegetarian": "Vegetariano",
+    "noGluten": "Senza glutine",
+    "highChair": "Seggiolone"
   },
   "loading": "Caricamento dei progetti",
   "loadFailed": {

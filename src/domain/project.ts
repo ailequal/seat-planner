@@ -68,8 +68,22 @@ export const GuestSchema = z.object({
   lastName: z.string(),
   /** The group of the guest. Missing when the guest is in no group. */
   groupId: IdSchema.optional(),
+  /**
+   * What the guest eats, in the user's own words: a choice of menu such as
+   * "Fish" or a need such as "No gluten". Missing when nothing is noted.
+   */
+  meal: z.string().optional(),
+  /** True for a child. Missing for an adult. */
+  child: z.boolean().optional(),
+  /** True for a guest who needs a place that is easy to reach. */
+  reducedMobility: z.boolean().optional(),
+  /** Anything else worth knowing. Missing when there is nothing. */
+  notes: z.string().optional(),
 });
-/** One person to seat. */
+/**
+ * One person to seat. The details are optional: a guest without them is
+ * stored with the names only.
+ */
 export type Guest = z.infer<typeof GuestSchema>;
 
 export const AreaSchema = z.object({

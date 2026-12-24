@@ -33,6 +33,9 @@ export function useOpenSample(): () => void {
             family: t("sample.family"),
             friends: t("sample.friends"),
             colleagues: t("sample.colleagues"),
+            vegetarian: t("sample.vegetarian"),
+            noGluten: t("sample.noGluten"),
+            highChair: t("sample.highChair"),
           },
         });
         toast.success(t("sample.created"));

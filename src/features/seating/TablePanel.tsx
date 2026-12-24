@@ -25,6 +25,7 @@ import {
 } from "@/domain/seating.ts";
 import { areaOfTable } from "@/domain/venueGeometry.ts";
 import { GroupDot } from "@/features/guests/GroupDot.tsx";
+import { GuestMarks } from "@/features/guests/GuestMarks.tsx";
 import { toast } from "@/features/shell/toast.ts";
 import { editProject } from "@/store/projectStore.ts";
 
@@ -315,6 +316,7 @@ function GuestLine({
       >
         {name}
       </button>
+      <GuestMarks guest={guest} />
       <Button
         variant="ghost"
         size="icon-xs"

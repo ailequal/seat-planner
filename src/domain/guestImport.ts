@@ -3,25 +3,43 @@
  *
  * `previewGuestImport` reads the text and reports what an import would do:
  * which rows become guests, which are duplicates, which are rejected and
- * why. Nothing is added to the project until the user confirms the preview.
+ * why. Nothing is added to the project until the user confirms the preview,
+ * and `importGuests` then adds the rows.
  *
  * The rules, in the order they are applied:
  *
  * 1. The delimiter is detected among comma, semicolon and tab. Italian
  *    spreadsheets export with semicolons.
- * 2. The first row is a header when one of its cells is a known column name.
- * 3. With a header, the named columns are used. Without one, column 1 is the
- *    first name and column 2 is the last name.
+ * 2. The first row is a header when one of its cells is a known name
+ *    column, or two of its cells are known columns of any kind.
+ * 3. With a header, each known column gets its use: first name, last name,
+ *    full name, group, meal, child, reduced mobility or notes. Without one,
+ *    column 1 is the first name and column 2 is the last name.
  * 4. When there is a single column of names, each value is a full name: its
  *    first word is the first name and the rest is the last name.
  * 5. Names are tidied, empty rows are skipped, and a row needs at least one
  *    name.
  * 6. A row is a duplicate when the same name, ignoring case and accents, is
  *    already in the project or earlier in the file.
+ *
+ * The user can overrule steps 2 and 3: the preview lists the columns, and
+ * each one can be given another use or none.
  */
 import Papa from "papaparse";
 
-import { cleanName, type GuestName, guestKey, hasName } from "./guests.ts";
+import { findGroupByName, nextGroupColor } from "./groups.ts";
+import {
+  addGuests,
+  cleanName,
+  comparableName,
+  type GuestDetails,
+  type GuestName,
+  guestKey,
+  hasName,
+  type NewGuest,
+} from "./guests.ts";
+import { newId } from "./ids.ts";
+import type { Group, Project } from "./project.ts";
 
 /** A file with more data rows than this is refused. */
 export const MAX_IMPORT_ROWS = 2000;
@@ -29,22 +47,70 @@ export const MAX_IMPORT_ROWS = 2000;
 const DELIMITERS = [",", ";", "\t"] as const;
 export type Delimiter = (typeof DELIMITERS)[number];
 
+/** What a column of the file can be used as. */
+export const COLUMN_ROLES = [
+  "firstName",
+  "lastName",
+  "fullName",
+  "group",
+  "meal",
+  "child",
+  "reducedMobility",
+  "notes",
+] as const;
+export type ColumnRole = (typeof COLUMN_ROLES)[number];
+
 // Column names are compared in lowercase, with "_" read as a space, so
-// "First_Name" and "first name" are the same.
-const FIRST_NAME_HEADERS = new Set(["first name", "firstname", "name", "nome"]);
-const LAST_NAME_HEADERS = new Set([
-  "last name",
-  "lastname",
-  "surname",
-  "cognome",
-]);
-const FULL_NAME_HEADERS = new Set(["full name", "guest", "nome completo"]);
+// "First_Name" and "first name" are the same. The names are English and
+// Italian, and include the columns of the seating CSV this application
+// exports.
+const HEADERS: Record<ColumnRole, ReadonlySet<string>> = {
+  firstName: new Set(["first name", "firstname", "name", "nome"]),
+  lastName: new Set([
+    "last name",
+    "lastname",
+    "surname",
+    "family name",
+    "cognome",
+  ]),
+  fullName: new Set(["full name", "guest", "nome completo"]),
+  group: new Set(["group", "gruppo", "household"]),
+  meal: new Set(["meal", "menu", "menù", "diet", "pasto", "dieta"]),
+  child: new Set(["child", "kid", "bambino", "bambina"]),
+  reducedMobility: new Set([
+    "reduced mobility",
+    "mobility",
+    "accessibility",
+    "mobilità ridotta",
+    "mobilita ridotta",
+    "accessibilità",
+  ]),
+  notes: new Set(["notes", "note", "comment", "comments", "commenti"]),
+};
 /** Headers that mean "first name" next to a last name, and "full name" alone. */
 const AMBIGUOUS_NAME_HEADERS = new Set(["name", "nome"]);
+const NAME_ROLES: readonly ColumnRole[] = ["firstName", "lastName", "fullName"];
 
-/** A row of the file that holds a guest. `row` counts from 1, as in a spreadsheet. */
-export interface ImportRow extends GuestName {
+/** What a cell of a mark column holds for a guest who has the mark. */
+const YES_WORDS = new Set([
+  "yes",
+  "y",
+  "true",
+  "1",
+  "x",
+  "si",
+  "sì",
+  "s",
+  "vero",
+]);
+
+/**
+ * A row of the file that holds a guest. `row` counts from 1, as in a
+ * spreadsheet. `group` is the name of the group, or empty.
+ */
+export interface ImportRow extends GuestName, GuestDetails {
   row: number;
+  group: string;
 }
 
 /** A row that has content but no name. */
@@ -54,13 +120,20 @@ export interface RejectedRow {
   text: string;
 }
 
-/** A column that the import does not use. */
-export interface IgnoredColumn {
+/** A column of the file and what the import uses it for. */
+export interface ImportColumn {
   /** Position of the column, counted from 1. */
   position: number;
   /** Its header, when the file has one. */
   header: string | null;
+  /** What it is used as, or `null` when it is not used. */
+  role: ColumnRole | null;
+  /** The first value in it, for the user to recognize the column. */
+  example: string;
 }
+
+/** A column that the import does not use. */
+export type IgnoredColumn = Pick<ImportColumn, "position" | "header">;
 
 /** What an import would do, shown to the user before anything is added. */
 export interface ImportPreview {
@@ -70,12 +143,27 @@ export interface ImportPreview {
   duplicates: ImportRow[];
   /** Rows that have content but no name. */
   rejected: RejectedRow[];
-  /** Columns that are not used. */
+  /** Every column of the file with its use. */
+  columns: ImportColumn[];
+  /** Columns with content that are not used. */
   ignoredColumns: IgnoredColumn[];
   /** Whether the first row was read as a header. */
   hasHeader: boolean;
   /** True when each value was read as a full name and split in two. */
   fullNames: boolean;
+  /**
+   * True when no column is used as a name. No row is read then: the user
+   * has to say which column holds the names.
+   */
+  namesMissing: boolean;
+}
+
+/** Choices of the user that overrule what the import found by itself. */
+export interface ImportOptions {
+  /** Whether the first row holds column names. */
+  hasHeader?: boolean;
+  /** The use of each column, by position from 0. `null` is "not used". */
+  roles?: readonly (ColumnRole | null)[];
 }
 
 export type ImportFailure =
@@ -180,50 +268,92 @@ function normalizeHeader(cell: string): string {
   return cleanName(cell.replace(/_/g, " ")).toLocaleLowerCase();
 }
 
-/** Which columns hold the names. */
-interface ColumnMapping {
-  hasHeader: boolean;
-  firstName: number | null;
-  lastName: number | null;
-  fullName: number | null;
+type Roles = (ColumnRole | null)[];
+
+/** The use of each column when the file says nothing about it. */
+function rolesByPosition(columnCount: number): Roles {
+  const roles: Roles = Array.from({ length: columnCount }, () => null);
+  if (columnCount === 1) {
+    roles[0] = "fullName";
+  } else {
+    roles[0] = "firstName";
+    roles[1] = "lastName";
+  }
+  return roles;
 }
 
-function mapColumns(
+/**
+ * Reads the first row as column names. Returns the use of each column, or
+ * `null` when the row does not look like a header: it needs a known name
+ * column, or two known columns of any kind. One known word alone can be a
+ * guest, such as a Mr. Kid.
+ */
+function rolesFromHeader(
   firstRow: readonly string[],
   columnCount: number,
-): ColumnMapping {
+): Roles | null {
   const headers = firstRow.map(normalizeHeader);
-  const find = (names: Set<string>) => {
-    const index = headers.findIndex((header) => names.has(header));
-    return index === -1 ? null : index;
-  };
-  let firstName = find(FIRST_NAME_HEADERS);
-  const lastName = find(LAST_NAME_HEADERS);
-  let fullName = find(FULL_NAME_HEADERS);
-  const hasHeader =
-    firstName !== null || lastName !== null || fullName !== null;
-
-  if (!hasHeader) {
-    return columnCount === 1
-      ? { hasHeader, firstName: null, lastName: null, fullName: 0 }
-      : { hasHeader, firstName: 0, lastName: 1, fullName: null };
+  const roles: Roles = Array.from({ length: columnCount }, () => null);
+  for (const role of COLUMN_ROLES) {
+    const index = headers.findIndex(
+      (header, position) =>
+        position < columnCount &&
+        roles[position] === null &&
+        HEADERS[role].has(header),
+    );
+    if (index !== -1) {
+      roles[index] = role;
+    }
+  }
+  const known = roles.filter((role) => role !== null);
+  const hasNameColumn = known.some((role) => NAME_ROLES.includes(role));
+  if (!hasNameColumn && known.length < 2) {
+    return null;
   }
 
   // "Name" next to "Surname" is a first name. "Name" on its own holds the
   // whole name.
+  const firstName = roles.indexOf("firstName");
   if (
-    firstName !== null &&
-    lastName === null &&
+    firstName !== -1 &&
+    !roles.includes("lastName") &&
     AMBIGUOUS_NAME_HEADERS.has(headers[firstName] ?? "")
   ) {
-    fullName = firstName;
-    firstName = null;
+    const other = roles.indexOf("fullName");
+    if (other !== -1) {
+      roles[other] = null;
+    }
+    roles[firstName] = "fullName";
   }
+  return roles;
+}
+
+/**
+ * Makes a choice of uses fit the rules: a use belongs to one column, the
+ * first that has it, and a full name column is not used next to a first or
+ * a last name column.
+ */
+function tidyRoles(
+  wanted: readonly (ColumnRole | null)[],
+  count: number,
+): Roles {
+  const seen = new Set<ColumnRole>();
+  const roles: Roles = Array.from({ length: count }, (_, index) => {
+    const role = wanted[index] ?? null;
+    if (role === null || seen.has(role)) {
+      return null;
+    }
+    seen.add(role);
+    return role;
+  });
   // Named columns win over a full name column.
-  if (firstName !== null || lastName !== null) {
-    fullName = null;
+  if (seen.has("firstName") || seen.has("lastName")) {
+    const fullName = roles.indexOf("fullName");
+    if (fullName !== -1) {
+      roles[fullName] = null;
+    }
   }
-  return { hasHeader, firstName, lastName, fullName };
+  return roles;
 }
 
 /** Splits "Maria Grazia De Luca" into "Maria" and "Grazia De Luca". */
@@ -238,15 +368,21 @@ export function splitFullName(text: string): GuestName {
       };
 }
 
+/** True when a cell of a mark column says yes, in English or in Italian. */
+function isYes(cell: string): boolean {
+  return YES_WORDS.has(cell.toLocaleLowerCase());
+}
+
 /**
  * Reads CSV or pasted text and reports what importing it would do.
  *
- * `existing` is the current guest list, used to find duplicates. The
- * function changes nothing.
+ * `existing` is the current guest list, used to find duplicates. `options`
+ * holds what the user chose in the preview. The function changes nothing.
  */
 export function previewGuestImport(
   text: string,
   existing: readonly GuestName[],
+  options: ImportOptions = {},
 ): ImportResult {
   const clean = text.replace(/^\uFEFF/, "");
   const parsed = Papa.parse<string[]>(clean, {
@@ -273,8 +409,14 @@ export function previewGuestImport(
       ({ cells }) => cells.findLastIndex((cell) => cell !== "") + 1,
     ),
   );
-  const mapping = mapColumns(first.cells, columnCount);
-  const dataRows = mapping.hasHeader ? filled.slice(1) : filled;
+  const found = rolesFromHeader(first.cells, columnCount);
+  const hasHeader = options.hasHeader ?? found !== null;
+  const roles = tidyRoles(
+    options.roles ??
+      (hasHeader && found ? found : rolesByPosition(columnCount)),
+    columnCount,
+  );
+  const dataRows = hasHeader ? filled.slice(1) : filled;
   if (dataRows.length === 0) {
     return { ok: false, failure: { kind: "empty" } };
   }
@@ -285,18 +427,19 @@ export function previewGuestImport(
     };
   }
 
+  const columnOf = (role: ColumnRole) => roles.indexOf(role);
+  const namesMissing = NAME_ROLES.every((role) => columnOf(role) === -1);
   const seen = new Set(existing.map(guestKey));
   const rows: ImportRow[] = [];
   const duplicates: ImportRow[] = [];
   const rejected: RejectedRow[] = [];
 
-  for (const { row, cells } of dataRows) {
-    const at = (index: number | null) =>
-      index === null ? "" : (cells[index] ?? "");
+  for (const { row, cells } of namesMissing ? [] : dataRows) {
+    const at = (role: ColumnRole) => cells[columnOf(role)] ?? "";
     const name: GuestName =
-      mapping.fullName !== null
-        ? splitFullName(at(mapping.fullName))
-        : { firstName: at(mapping.firstName), lastName: at(mapping.lastName) };
+      columnOf("fullName") !== -1
+        ? splitFullName(at("fullName"))
+        : { firstName: at("firstName"), lastName: at("lastName") };
 
     if (!hasName(name)) {
       rejected.push({
@@ -306,32 +449,32 @@ export function previewGuestImport(
       continue;
     }
 
+    const guest: ImportRow = {
+      row,
+      ...name,
+      group: at("group"),
+      meal: at("meal"),
+      child: isYes(at("child")),
+      reducedMobility: isYes(at("reducedMobility")),
+      notes: at("notes"),
+    };
     const key = guestKey(name);
     if (seen.has(key)) {
-      duplicates.push({ row, ...name });
+      duplicates.push(guest);
     } else {
       seen.add(key);
-      rows.push({ row, ...name });
+      rows.push(guest);
     }
   }
 
-  const used = new Set(
-    [mapping.firstName, mapping.lastName, mapping.fullName].filter(
-      (index): index is number => index !== null,
-    ),
-  );
-  const ignoredColumns: IgnoredColumn[] = [];
-  for (let index = 0; index < columnCount; index += 1) {
-    const hasContent = dataRows.some(
-      ({ cells }) => (cells[index] ?? "") !== "",
-    );
-    if (!used.has(index) && hasContent) {
-      ignoredColumns.push({
-        position: index + 1,
-        header: mapping.hasHeader ? first.cells[index] || null : null,
-      });
-    }
-  }
+  const columns: ImportColumn[] = roles.map((role, index) => ({
+    position: index + 1,
+    header: hasHeader ? first.cells[index] || null : null,
+    role,
+    example:
+      dataRows.find(({ cells }) => (cells[index] ?? "") !== "")?.cells[index] ??
+      "",
+  }));
 
   return {
     ok: true,
@@ -339,9 +482,66 @@ export function previewGuestImport(
       rows,
       duplicates,
       rejected,
-      ignoredColumns,
-      hasHeader: mapping.hasHeader,
-      fullNames: mapping.fullName !== null,
+      columns,
+      ignoredColumns: columns
+        .filter((column) => column.role === null && column.example !== "")
+        .map(({ position, header }) => ({ position, header })),
+      hasHeader,
+      fullNames: columnOf("fullName") !== -1,
+      namesMissing,
     },
+  };
+}
+
+/**
+ * Adds the rows of a preview to the project, as one change.
+ *
+ * A row that names a group goes in the group of that name. The name is
+ * compared without regard to case and accents, and a group that does not
+ * exist yet is created with the next free color. A row without a group goes
+ * in `defaultGroupId`, when one is given.
+ *
+ * Returns the fields that change and the groups that were created.
+ */
+export function importGuests(
+  project: Project,
+  rows: readonly ImportRow[],
+  defaultGroupId?: string,
+): { change: Pick<Project, "guests" | "groups">; newGroups: Group[] } {
+  const groups = [...project.groups];
+  const newGroups: Group[] = [];
+  const byName = new Map<string, Group>();
+
+  const groupNamed = (name: string): Group => {
+    const key = comparableName(name);
+    const known = byName.get(key) ?? findGroupByName(groups, name);
+    if (known) {
+      return known;
+    }
+    const group: Group = {
+      id: newId(),
+      name: cleanName(name),
+      color: nextGroupColor(groups),
+    };
+    groups.push(group);
+    newGroups.push(group);
+    byName.set(key, group);
+    return group;
+  };
+
+  const guests: NewGuest[] = rows.map((row) => ({
+    firstName: row.firstName,
+    lastName: row.lastName,
+    groupId:
+      cleanName(row.group) === "" ? defaultGroupId : groupNamed(row.group).id,
+    meal: row.meal,
+    child: row.child,
+    reducedMobility: row.reducedMobility,
+    notes: row.notes,
+  }));
+
+  return {
+    change: { groups, ...addGuests({ ...project, groups }, guests) },
+    newGroups,
   };
 }

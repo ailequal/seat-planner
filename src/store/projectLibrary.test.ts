@@ -91,6 +91,9 @@ describe("creating the sample", () => {
     family: "Family",
     friends: "Friends",
     colleagues: "Colleagues",
+    vegetarian: "Vegetarian",
+    noGluten: "No gluten",
+    highChair: "High chair",
   };
 
   test("stores a valid project with guests, tables and seats", async () => {

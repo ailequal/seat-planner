@@ -63,12 +63,134 @@ export function fullName(name: GuestName): string {
   return cleanName(`${name.firstName} ${name.lastName}`);
 }
 
-/** A guest to add: the names, and the group when there is one. */
-export type NewGuest = GuestName & Pick<Guest, "groupId">;
+/**
+ * What is known about a guest beyond the name. Every field has a value
+ * here: an empty text and `false` stand for what a stored guest leaves out.
+ */
+export interface GuestDetails {
+  meal: string;
+  child: boolean;
+  reducedMobility: boolean;
+  notes: string;
+}
+
+/** The details of a guest, with a value for those that are not stored. */
+export function guestDetails(guest: Guest): GuestDetails {
+  return {
+    meal: guest.meal ?? "",
+    child: guest.child === true,
+    reducedMobility: guest.reducedMobility === true,
+    notes: guest.notes ?? "",
+  };
+}
 
 /**
- * Adds guests to the end of the list. Names are tidied, and entries without
- * any name are left out. A group that does not exist is left out too.
+ * Returns the guest with the given details, stored in one way only: a text
+ * is tidied, and an empty text or a `false` is left out. Two guests with
+ * the same details are then equal, whichever way they got them.
+ */
+function withDetails(guest: Guest, details: GuestDetails): Guest {
+  const next: Guest = { ...guest };
+  delete next.meal;
+  delete next.child;
+  delete next.reducedMobility;
+  delete next.notes;
+  const meal = cleanName(details.meal);
+  const notes = cleanName(details.notes);
+  if (meal !== "") {
+    next.meal = meal;
+  }
+  if (details.child) {
+    next.child = true;
+  }
+  if (details.reducedMobility) {
+    next.reducedMobility = true;
+  }
+  if (notes !== "") {
+    next.notes = notes;
+  }
+  return next;
+}
+
+/**
+ * Changes details of one guest: the meal, the child mark, the reduced
+ * mobility mark or the notes.
+ *
+ * Returns `null` when nothing would change: the guest does not exist, or
+ * the details are the same after tidying.
+ */
+export function setGuestDetails(
+  project: Project,
+  guestId: string,
+  change: Partial<GuestDetails>,
+): Pick<Project, "guests"> | null {
+  const guest = project.guests.find((candidate) => candidate.id === guestId);
+  if (!guest) {
+    return null;
+  }
+  const before = guestDetails(guest);
+  const changed = withDetails(guest, { ...before, ...change });
+  const after = guestDetails(changed);
+  const unchanged =
+    after.meal === before.meal &&
+    after.child === before.child &&
+    after.reducedMobility === before.reducedMobility &&
+    after.notes === before.notes;
+  if (unchanged) {
+    return null;
+  }
+  return {
+    guests: project.guests.map((candidate) =>
+      candidate.id === guestId ? changed : candidate,
+    ),
+  };
+}
+
+/** A meal with the number of guests who have it. */
+export interface MealCount {
+  meal: string;
+  count: number;
+}
+
+/**
+ * Counts the guests of each meal. "vegetarian" and "Vegetarian" are one
+ * meal, written the way it was first met. Guests without a meal are not
+ * counted. The meals come in the alphabet of the given language.
+ */
+export function countMeals(
+  guests: readonly Guest[],
+  language?: string,
+): MealCount[] {
+  const counts = new Map<string, MealCount>();
+  for (const guest of guests) {
+    const meal = cleanName(guest.meal ?? "");
+    if (meal === "") {
+      continue;
+    }
+    const key = comparableName(meal);
+    const entry = counts.get(key);
+    if (entry) {
+      entry.count += 1;
+    } else {
+      counts.set(key, { meal, count: 1 });
+    }
+  }
+  const collator = new Intl.Collator(language, { sensitivity: "base" });
+  return [...counts.values()].sort((a, b) => collator.compare(a.meal, b.meal));
+}
+
+/**
+ * A guest to add: the names, the group when there is one, and any of the
+ * details.
+ */
+export type NewGuest = GuestName &
+  Pick<Guest, "groupId"> &
+  Partial<GuestDetails>;
+
+/**
+ * Adds guests to the end of the list. Names and details are tidied, and
+ * entries without any name are left out. A group that does not exist is
+ * left out too.
  */
 export function addGuests(
   project: Project,
@@ -85,7 +207,14 @@ export function addGuests(
     if (entry.groupId !== undefined && groups.has(entry.groupId)) {
       guest.groupId = entry.groupId;
     }
-    added.push(guest);
+    added.push(
+      withDetails(guest, {
+        meal: entry.meal ?? "",
+        child: entry.child === true,
+        reducedMobility: entry.reducedMobility === true,
+        notes: entry.notes ?? "",
+      }),
+    );
   }
   return { guests: [...project.guests, ...added] };
 }

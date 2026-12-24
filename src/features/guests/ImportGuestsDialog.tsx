@@ -26,12 +26,16 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import {
+  COLUMN_ROLES,
+  type ColumnRole,
   decodeFileText,
+  importGuests,
+  type ImportOptions,
   type ImportPreview,
+  type ImportRow,
   MAX_IMPORT_ROWS,
   previewGuestImport,
 } from "@/domain/guestImport.ts";
-import { addGuests } from "@/domain/guests.ts";
 import { toast } from "@/features/shell/toast.ts";
 import { SELECT_CLASS } from "@/lib/selectClass.ts";
 import { editProject, useProject } from "@/store/projectStore.ts";
@@ -43,9 +47,10 @@ const PREVIEW_LIMIT = 50;
  * Imports guests from a CSV file or from pasted names.
  *
  * The dialog has two steps. The first one takes the file or the text. The
- * second one is a preview of what will happen: the guests to add, the
- * duplicates and the rejected rows. Nothing is added before the user
- * confirms, and the whole import is one undo step.
+ * second one is a preview of what will happen: the use of each column, the
+ * guests to add, the duplicates and the rejected rows. The use of a column
+ * can be changed there. Nothing is added before the user confirms, and the
+ * whole import is one undo step.
  */
 export function ImportGuestsDialog({
   open,
@@ -68,6 +73,8 @@ function ImportGuestsContent({ onDone }: { onDone: () => void }) {
   const project = useProject();
   const [pasted, setPasted] = useState("");
   const [error, setError] = useState<string | null>(null);
+  /** The text that is being imported, kept to read it again with other choices. */
+  const [source, setSource] = useState("");
   const [preview, setPreview] = useState<ImportPreview | null>(null);
   // Kept here, so "Choose another source" returns to the tab the user was on.
   const [tab, setTab] = useState("file");
@@ -82,6 +89,7 @@ function ImportGuestsContent({ onDone }: { onDone: () => void }) {
     if (result.ok) {
       setError(null);
       setIncludeDuplicates(false);
+      setSource(text);
       setPreview(result.preview);
     } else {
       setPreview(null);
@@ -94,6 +102,38 @@ function ImportGuestsContent({ onDone }: { onDone: () => void }) {
           : t("importDialog.errors.empty"),
       );
     }
+  }
+
+  /**
+   * Reads the same text again with what the user chose for its columns. A
+   * choice that leaves no guest at all is not kept.
+   */
+  function readAgain(options: ImportOptions) {
+    const result = previewGuestImport(source, project?.guests ?? [], options);
+    if (result.ok) {
+      setPreview(result.preview);
+    } else {
+      toast.error(t("importDialog.changeRefused"));
+    }
+  }
+
+  /** Gives a column a use. A use belongs to one column at a time. */
+  function setRole(index: number, role: ColumnRole | null) {
+    if (!preview) {
+      return;
+    }
+    const isName = (candidate: ColumnRole | null) =>
+      candidate === "firstName" || candidate === "lastName";
+    const roles = preview.columns.map((column) => {
+      const taken =
+        column.role === role ||
+        // A full name column and a first or last name column exclude each other.
+        (role === "fullName" && isName(column.role)) ||
+        (isName(role) && column.role === "fullName");
+      return taken ? null : column.role;
+    });
+    roles[index] = role;
+    readAgain({ hasHeader: preview.hasHeader, roles });
   }
 
   async function chooseFile(event: ChangeEvent<HTMLInputElement>) {
@@ -123,9 +163,12 @@ function ImportGuestsContent({ onDone }: { onDone: () => void }) {
     const toAdd = includeDuplicates
       ? [...preview.rows, ...preview.duplicates]
       : preview.rows;
+    const namesGroups = preview.columns.some(
+      (column) => column.role === "group",
+    );
 
     return (
-      <DialogContent className="sm:max-w-2xl">
+      <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>{t("importDialog.preview")}</DialogTitle>
           <DialogDescription>
@@ -161,13 +204,98 @@ function ImportGuestsContent({ onDone }: { onDone: () => void }) {
             )}
           </ul>
 
+          {preview.columns.length > 1 && (
+            <section className="grid gap-2" data-testid="import-columns">
+              <h3 className="font-medium">{t("importDialog.mapping.title")}</h3>
+              <p className="text-sm text-muted-foreground">
+                {t("importDialog.mapping.hint")}
+              </p>
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="import-has-header"
+                  checked={preview.hasHeader}
+                  onCheckedChange={(checked) =>
+                    // The uses are found again for the new first row.
+                    readAgain({ hasHeader: checked === true })
+                  }
+                />
+                <Label htmlFor="import-has-header">
+                  {t("importDialog.mapping.hasHeader")}
+                </Label>
+              </div>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{t("importDialog.mapping.column")}</TableHead>
+                    <TableHead>{t("importDialog.mapping.example")}</TableHead>
+                    <TableHead>{t("importDialog.mapping.use")}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {preview.columns.map((column, index) => {
+                    const name =
+                      column.header ??
+                      t("importDialog.mapping.number", {
+                        position: column.position,
+                      });
+                    return (
+                      <TableRow key={column.position}>
+                        <TableCell className="font-medium">{name}</TableCell>
+                        <TableCell className="max-w-48 truncate text-muted-foreground">
+                          {column.example}
+                        </TableCell>
+                        <TableCell>
+                          <select
+                            aria-label={t("importDialog.mapping.useOf", {
+                              column: name,
+                            })}
+                            value={column.role ?? ""}
+                            onChange={(event) =>
+                              setRole(
+                                index,
+                                (event.target.value ||
+                                  null) as ColumnRole | null,
+                              )
+                            }
+                            className={`${SELECT_CLASS} w-44`}
+                          >
+                            <option value="">
+                              {t("importDialog.mapping.roles.none")}
+                            </option>
+                            {COLUMN_ROLES.map((role) => (
+                              <option key={role} value={role}>
+                                {t(`importDialog.mapping.roles.${role}`)}
+                              </option>
+                            ))}
+                          </select>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </section>
+          )}
+
+          {preview.namesMissing && (
+            <Alert variant="destructive" role="alert">
+              <AlertDescription>
+                {t("importDialog.namesMissing")}
+              </AlertDescription>
+            </Alert>
+          )}
+
           {preview.rows.length > 0 && (
             <NameRows rows={preview.rows} testId="import-rows" />
           )}
 
           {groups.length > 0 && (
             <div className="grid gap-1.5">
-              <Label htmlFor="import-group">{t("importDialog.group")}</Label>
+              <Label htmlFor="import-group">
+                {namesGroups
+                  ? t("importDialog.groupDefault")
+                  : t("importDialog.group")}
+              </Label>
               <select
                 id="import-group"
                 value={groupId}
@@ -254,18 +382,28 @@ function ImportGuestsContent({ onDone }: { onDone: () => void }) {
             <Button
               disabled={toAdd.length === 0}
               onClick={() => {
-                // One edit for the whole file, so one Undo removes it all.
-                editProject((current) =>
-                  addGuests(
+                // One edit for the whole file, so one Undo removes it all,
+                // the groups it created included.
+                let created = 0;
+                editProject((current) => {
+                  const result = importGuests(
                     current,
-                    toAdd.map((row) => ({
-                      firstName: row.firstName,
-                      lastName: row.lastName,
-                      groupId: groupId || undefined,
-                    })),
-                  ),
+                    toAdd,
+                    groupId || undefined,
+                  );
+                  created = result.newGroups.length;
+                  return result.change;
+                });
+                toast.success(
+                  [
+                    t("messages.imported", { count: toAdd.length }),
+                    created > 0
+                      ? t("messages.groupsCreated", { count: created })
+                      : "",
+                  ]
+                    .join(" ")
+                    .trim(),
                 );
-                toast.success(t("messages.imported", { count: toAdd.length }));
                 onDone();
               }}
             >
@@ -360,15 +498,23 @@ function ImportGuestsContent({ onDone }: { onDone: () => void }) {
   );
 }
 
-/** A short table of names with their row numbers. */
-function NameRows({
-  rows,
-  testId,
-}: {
-  rows: ImportPreview["rows"];
-  testId?: string;
-}) {
+/**
+ * A short table of names with their row numbers. It has a column for the
+ * details when one of the rows has any.
+ */
+function NameRows({ rows, testId }: { rows: ImportRow[]; testId?: string }) {
   const { t } = useTranslation("guests");
+  const detailsOf = (row: ImportRow) =>
+    [
+      row.group,
+      row.meal,
+      row.child ? t("marks.child") : "",
+      row.reducedMobility ? t("marks.reducedMobility") : "",
+      row.notes,
+    ]
+      .filter((part) => part !== "")
+      .join("  ·  ");
+  const withDetails = rows.some((row) => detailsOf(row) !== "");
   return (
     <div data-testid={testId}>
       <Table>
@@ -379,6 +525,9 @@ function NameRows({
             </TableHead>
             <TableHead>{t("importDialog.columns.firstName")}</TableHead>
             <TableHead>{t("importDialog.columns.lastName")}</TableHead>
+            {withDetails && (
+              <TableHead>{t("importDialog.columns.details")}</TableHead>
+            )}
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -387,6 +536,11 @@ function NameRows({
               <TableCell>{row.row}</TableCell>
               <TableCell>{row.firstName}</TableCell>
               <TableCell>{row.lastName}</TableCell>
+              {withDetails && (
+                <TableCell className="text-muted-foreground">
+                  {detailsOf(row)}
+                </TableCell>
+              )}
             </TableRow>
           ))}
         </TableBody>

@@ -52,7 +52,8 @@ const NO_GROUP = "none";
 /**
  * Step 1: the guest list. Guests come from a CSV file, from pasted names or
  * from the form, and can be searched, sorted, renamed, put in groups and
- * deleted.
+ * deleted. The meal, the marks and the notes of a guest are edited in the
+ * table.
  */
 export function GuestsStep({ projectId }: { projectId: string }) {
   const { t } = useTranslation("guests");
@@ -136,7 +137,7 @@ export function GuestsStep({ projectId }: { projectId: string }) {
   }
 
   return (
-    <StepScreen step="guests" projectId={projectId}>
+    <StepScreen step="guests" projectId={projectId} wide>
       <Tip
         name="guests-csv"
         title={t("tip.title")}
