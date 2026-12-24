@@ -88,12 +88,24 @@ export function parseBackup(text: string): BackupResult {
     return { ok: false, failure: { kind: "not-json" } };
   }
 
+  // A newer format may be laid out differently, so its version is checked
+  // before anything else about it. The user is then told to update, and
+  // not that the file is no backup.
+  if (
+    typeof json === "object" &&
+    json !== null &&
+    "format" in json &&
+    json.format === BACKUP_FORMAT &&
+    "formatVersion" in json &&
+    typeof json.formatVersion === "number" &&
+    json.formatVersion > BACKUP_FORMAT_VERSION
+  ) {
+    return { ok: false, failure: { kind: "newer-version" } };
+  }
+
   const envelope = BackupEnvelopeSchema.safeParse(json);
   if (!envelope.success) {
     return { ok: false, failure: { kind: "not-a-backup" } };
-  }
-  if (envelope.data.formatVersion > BACKUP_FORMAT_VERSION) {
-    return { ok: false, failure: { kind: "newer-version" } };
   }
   if (envelope.data.projects.length === 0) {
     return { ok: false, failure: { kind: "empty" } };

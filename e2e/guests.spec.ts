@@ -187,7 +187,7 @@ test.describe("importing a CSV file", () => {
     await chooseFile(page, "vecchio.csv", bytes);
     await confirmImport(page);
 
-    expect(await shownNames(page)).toEqual(["José Niccolò"]);
+    await expect.poll(() => shownNames(page)).toEqual(["José Niccolò"]);
   });
 
   test("reads a file with a byte order mark and tabs", async ({ page }) => {
@@ -198,7 +198,7 @@ test.describe("importing a CSV file", () => {
     );
     await confirmImport(page);
 
-    expect(await shownNames(page)).toEqual(["Anna Example"]);
+    await expect.poll(() => shownNames(page)).toEqual(["Anna Example"]);
   });
 
   test("reads the columns by their header, in any order, and names the unused ones", async ({
@@ -215,7 +215,9 @@ test.describe("importing a CSV file", () => {
     );
     await confirmImport(page);
 
-    expect(await shownNames(page)).toEqual(["Anna Example", "Bruno Sample"]);
+    await expect
+      .poll(() => shownNames(page))
+      .toEqual(["Anna Example", "Bruno Sample"]);
   });
 
   test("without a header, column 1 is the first name and column 2 is the last name", async ({
@@ -226,7 +228,9 @@ test.describe("importing a CSV file", () => {
     await expect(importDialog(page)).toContainText("No header row was found");
     await confirmImport(page);
 
-    expect(await shownNames(page)).toEqual(["Anna Example", "Bruno Sample"]);
+    await expect
+      .poll(() => shownNames(page))
+      .toEqual(["Anna Example", "Bruno Sample"]);
   });
 
   test("lists rejected rows with their row number", async ({ page }) => {
@@ -263,7 +267,9 @@ test.describe("importing a CSV file", () => {
     await duplicates.getByLabel("Add the duplicates as well").uncheck();
     await confirmImport(page);
 
-    expect(await shownNames(page)).toEqual(["Anna Example", "Bruno Sample"]);
+    await expect
+      .poll(() => shownNames(page))
+      .toEqual(["Anna Example", "Bruno Sample"]);
   });
 
   test("importing the same file twice adds nothing the second time", async ({
@@ -326,7 +332,7 @@ test.describe("importing a CSV file", () => {
 
     await page.getByRole("button", { name: "Undo" }).click();
 
-    expect(await shownNames(page)).toEqual(["Anna Example"]);
+    await expect.poll(() => shownNames(page)).toEqual(["Anna Example"]);
     await page.getByRole("button", { name: "Redo" }).click();
     await expect(guestRows(page)).toHaveCount(4);
   });
@@ -343,11 +349,9 @@ test.describe("pasting names", () => {
       "Cher",
     ]);
 
-    expect(await shownNames(page)).toEqual([
-      "Anna Example",
-      "Maria Grazia De Luca",
-      "Cher",
-    ]);
+    await expect
+      .poll(() => shownNames(page))
+      .toEqual(["Anna Example", "Maria Grazia De Luca", "Cher"]);
     await expectSaved(page);
     expect(await storedGuests(page)).toMatchObject([
       { firstName: "Anna", lastName: "Example" },
@@ -394,6 +398,11 @@ test.describe("pasting names", () => {
       .getByRole("button", { name: "Choose another source" })
       .click();
 
+    // Back on the tab the user came from, with the text still there.
+    await expect(
+      importDialog(page).getByRole("textbox", { name: "Names" }),
+    ).toHaveValue("Anna Example");
+    await importDialog(page).getByRole("tab", { name: "From a file" }).click();
     await expect(importDialog(page).getByLabel("CSV file")).toBeVisible();
     await expect(guestRows(page)).toHaveCount(0);
   });
@@ -405,7 +414,7 @@ test.describe("adding a guest by hand", () => {
     await page.getByLabel("Last name", { exact: true }).fill("Example");
     await page.getByRole("button", { name: "Add guest" }).click();
 
-    expect(await shownNames(page)).toEqual(["Anna Example"]);
+    await expect.poll(() => shownNames(page)).toEqual(["Anna Example"]);
     await expect(page.getByLabel("First name", { exact: true })).toBeFocused();
     await expect(page.getByLabel("First name", { exact: true })).toHaveValue(
       "",
@@ -416,7 +425,9 @@ test.describe("adding a guest by hand", () => {
     await page.keyboard.type("Sample");
     await page.keyboard.press("Enter");
 
-    expect(await shownNames(page)).toEqual(["Anna Example", "Bruno Sample"]);
+    await expect
+      .poll(() => shownNames(page))
+      .toEqual(["Anna Example", "Bruno Sample"]);
   });
 
   test("needs a first name or a last name", async ({ page }) => {
@@ -465,10 +476,10 @@ test.describe("the guest table", () => {
     const search = page.getByRole("searchbox", { name: "Search guests" });
 
     await search.fill("garcia");
-    expect(await shownNames(page)).toEqual(["José García"]);
+    await expect.poll(() => shownNames(page)).toEqual(["José García"]);
 
     await search.fill("ZOE mu");
-    expect(await shownNames(page)).toEqual(["Zoë Müller"]);
+    await expect.poll(() => shownNames(page)).toEqual(["Zoë Müller"]);
 
     await search.fill("nobody");
     await expect(page.getByText('No guest matches "nobody".')).toBeVisible();
@@ -481,23 +492,19 @@ test.describe("the guest table", () => {
     page,
   }) => {
     await page.getByRole("button", { name: "First name" }).click();
-    expect(await shownNames(page)).toEqual([
-      "Anna Example",
-      "Bruno Sample",
-      "José García",
-      "Zoë Müller",
-    ]);
+    await expect
+      .poll(() => shownNames(page))
+      .toEqual(["Anna Example", "Bruno Sample", "José García", "Zoë Müller"]);
 
     await page.getByRole("button", { name: "First name" }).click();
-    expect((await shownNames(page))[0]).toBe("Zoë Müller");
+    await expect
+      .poll(async () => (await shownNames(page))[0])
+      .toBe("Zoë Müller");
 
     await page.getByRole("button", { name: "Last name" }).click();
-    expect(await shownNames(page)).toEqual([
-      "Anna Example",
-      "José García",
-      "Zoë Müller",
-      "Bruno Sample",
-    ]);
+    await expect
+      .poll(() => shownNames(page))
+      .toEqual(["Anna Example", "José García", "Zoë Müller", "Bruno Sample"]);
   });
 
   test("renames a guest in place and saves it", async ({ page }) => {
@@ -553,7 +560,7 @@ test.describe("the guest table", () => {
     await confirmation.getByRole("button", { name: "Delete" }).click();
 
     await expect(guestRows(page)).toHaveCount(3);
-    expect(await shownNames(page)).not.toContain("Anna Example");
+    await expect.poll(() => shownNames(page)).not.toContain("Anna Example");
 
     await page.getByRole("button", { name: "Undo" }).click();
     await expect(guestRows(page)).toHaveCount(4);
@@ -572,8 +579,41 @@ test.describe("the guest table", () => {
       .getByRole("button", { name: "Delete" })
       .click();
 
-    expect(await shownNames(page)).toEqual(["Zoë Müller", "José García"]);
+    await expect
+      .poll(() => shownNames(page))
+      .toEqual(["Zoë Müller", "José García"]);
     await expect(page.getByTestId("selection-bar")).toBeHidden();
+  });
+
+  test("deleting one guest with its own button keeps the others selected", async ({
+    page,
+  }) => {
+    await page.getByLabel("Select Anna Example").check();
+    await page.getByLabel("Select Bruno Sample").check();
+
+    await page.getByRole("button", { name: "Delete José García" }).click();
+    await page
+      .getByRole("alertdialog", { name: "Delete 1 guest?" })
+      .getByRole("button", { name: "Delete" })
+      .click();
+
+    await expect(guestRows(page)).toHaveCount(3);
+    await expect(page.getByTestId("selection-bar")).toContainText(
+      "2 guests selected",
+    );
+  });
+
+  test("undo in an open dialog does not undo the guest list behind it", async ({
+    page,
+  }) => {
+    await page.getByRole("button", { name: "Import guests" }).first().click();
+    await importDialog(page).getByRole("button", { name: "Cancel" }).focus();
+
+    await page.keyboard.press("ControlOrMeta+z");
+    await page.keyboard.press("Escape");
+
+    await expect(importDialog(page)).toBeHidden();
+    await expect(guestRows(page)).toHaveCount(4);
   });
 
   test("selects all guests, and only the ones the search shows", async ({
@@ -602,12 +642,9 @@ test.describe("the guest table", () => {
 
     // The project is read from the browser again. The rows come with it.
     await expect(guestRows(page)).toHaveCount(4);
-    expect(await shownNames(page)).toEqual([
-      "Zoë Müller",
-      "Anna Example",
-      "José García",
-      "Bruno Sample",
-    ]);
+    await expect
+      .poll(() => shownNames(page))
+      .toEqual(["Zoë Müller", "Anna Example", "José García", "Bruno Sample"]);
   });
 
   test("marks the Guests step as complete and counts guests in the project list", async ({

@@ -90,12 +90,20 @@ export type ImportResult =
 /**
  * Turns the bytes of a file into text.
  *
- * Files are read as UTF-8, and a byte order mark is removed. A file that is
- * not valid UTF-8 was most likely saved by an older spreadsheet in
- * Windows-1252, so it is read as that. Without this, "José" would arrive as
- * "Jos�".
+ * Files are read as UTF-8, and a byte order mark is removed. A file that
+ * starts with a UTF-16 mark is read as UTF-16. A file that is not valid
+ * UTF-8 was most likely saved by an older spreadsheet in Windows-1252, so it
+ * is read as that. Without this, "José" would arrive as "Jos�".
  */
 export function decodeFileText(bytes: Uint8Array): string {
+  // "Unicode Text" from a spreadsheet is UTF-16, which starts with a mark
+  // that says in which order its two bytes come.
+  if (bytes[0] === 0xff && bytes[1] === 0xfe) {
+    return new TextDecoder("utf-16le").decode(bytes).replace(/^\uFEFF/, "");
+  }
+  if (bytes[0] === 0xfe && bytes[1] === 0xff) {
+    return new TextDecoder("utf-16be").decode(bytes).replace(/^\uFEFF/, "");
+  }
   let text: string;
   try {
     text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
@@ -103,6 +111,69 @@ export function decodeFileText(bytes: Uint8Array): string {
     text = new TextDecoder("windows-1252").decode(bytes);
   }
   return text.replace(/^\uFEFF/, "");
+}
+
+/** A delimiter that occurs in no line, which makes every line one cell. */
+const NO_DELIMITER = "\u001F";
+
+/** How many lines from the top are looked at to find the delimiter. */
+const LINES_TO_SAMPLE = 50;
+
+/** Counts a character in a line, not counting what stands between quotes. */
+function countOutsideQuotes(line: string, character: string): number {
+  let count = 0;
+  let quoted = false;
+  for (const current of line) {
+    if (current === '"') {
+      quoted = !quoted;
+    } else if (current === character && !quoted) {
+      count += 1;
+    }
+  }
+  return count;
+}
+
+/**
+ * Finds the character that separates the cells: a comma, a semicolon or a
+ * tab.
+ *
+ * A character is the delimiter when the lines that contain it outnumber the
+ * lines that speak against it: lines without it that hold several words,
+ * which look like full names. Among several characters, the one found in
+ * the most lines wins. Blank lines are left out, so a file that ends with
+ * an empty line is read like any other.
+ *
+ * When no character qualifies, the text is a plain list with one name per
+ * line. A comma in one of the names, as in "John Smith, Jr.", is then part
+ * of the name and does not split it.
+ */
+function detectDelimiter(text: string): string {
+  const lines = text
+    .split(/\r\n|\r|\n/)
+    .filter((line) => line.trim() !== "")
+    .slice(0, LINES_TO_SAMPLE);
+  let best: { delimiter: string; linesWith: number; total: number } | null =
+    null;
+  for (const delimiter of DELIMITERS) {
+    const counts = lines.map((line) => countOutsideQuotes(line, delimiter));
+    const linesWith = counts.filter((count) => count > 0).length;
+    const total = counts.reduce((sum, count) => sum + count, 0);
+    // A line without the delimiter that holds several words looks like a
+    // full name, and speaks against a table. A single word, such as
+    // "Cher", fits a table whose second cell is empty.
+    const linesAgainst = lines.filter(
+      (line, index) => counts[index] === 0 && /\S\s+\S/.test(line),
+    ).length;
+    if (
+      linesWith > linesAgainst &&
+      (!best ||
+        linesWith > best.linesWith ||
+        (linesWith === best.linesWith && total > best.total))
+    ) {
+      best = { delimiter, linesWith, total };
+    }
+  }
+  return best?.delimiter ?? NO_DELIMITER;
 }
 
 function normalizeHeader(cell: string): string {
@@ -177,9 +248,9 @@ export function previewGuestImport(
   text: string,
   existing: readonly GuestName[],
 ): ImportResult {
-  const parsed = Papa.parse<string[]>(text.replace(/^\uFEFF/, ""), {
-    delimiter: "",
-    delimitersToGuess: [...DELIMITERS],
+  const clean = text.replace(/^\uFEFF/, "");
+  const parsed = Papa.parse<string[]>(clean, {
+    delimiter: detectDelimiter(clean),
     header: false,
     skipEmptyLines: false,
   });
@@ -194,7 +265,14 @@ export function previewGuestImport(
     return { ok: false, failure: { kind: "empty" } };
   }
 
-  const columnCount = Math.max(...filled.map(({ cells }) => cells.length));
+  // A column counts only when some row has something in it. A stray
+  // delimiter at the end of a line must not turn a list of full names into
+  // a table with an empty second column.
+  const columnCount = Math.max(
+    ...filled.map(
+      ({ cells }) => cells.findLastIndex((cell) => cell !== "") + 1,
+    ),
+  );
   const mapping = mapColumns(first.cells, columnCount);
   const dataRows = mapping.hasHeader ? filled.slice(1) : filled;
   if (dataRows.length === 0) {

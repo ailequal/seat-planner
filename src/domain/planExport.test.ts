@@ -11,6 +11,7 @@ import {
   isPlanComplete,
   layoutBounds,
   layoutOrientation,
+  placeCards,
   seatingCsv,
   tablesByArea,
 } from "./planExport.ts";
@@ -170,6 +171,31 @@ describe("the tables by area", () => {
     expect(tablesByArea(project).map((block) => block.area?.name)).toEqual([
       "Hall",
     ]);
+  });
+});
+
+describe("the place cards", () => {
+  test("follow the tables and their seats, with the guests without a table last", () => {
+    const cards = placeCards(party()).map((card) => [
+      card.guest.id,
+      card.table?.label ?? null,
+      card.seatNumber,
+    ]);
+
+    expect(cards).toEqual([
+      // Table 1: its seated guest, then the one without a seat.
+      ["anna", "Table 1", 3],
+      ["zoe", "Table 1", null],
+      ["cher", "Table 2", 1],
+      ["dario", "Table 3", 2],
+      ["bruno", null, null],
+    ]);
+  });
+
+  test("hold every guest exactly once", () => {
+    const ids = placeCards(party()).map((card) => card.guest.id);
+
+    expect([...ids].sort()).toEqual(["anna", "bruno", "cher", "dario", "zoe"]);
   });
 });
 
@@ -348,6 +374,7 @@ describe("file names", () => {
     ["layoutPdf", "citta-alta-layout.pdf"],
     ["guestsPdf", "citta-alta-guests.pdf"],
     ["tablesPdf", "citta-alta-tables.pdf"],
+    ["placeCardsPdf", "citta-alta-place-cards.pdf"],
     ["seatingCsv", "citta-alta-seating.csv"],
   ] as const)("%s is named %s", (file, expected) => {
     expect(exportFileName("Città Alta", file)).toBe(expected);

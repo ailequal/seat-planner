@@ -21,29 +21,30 @@ just down
 
 Run `just` to list every recipe with its description.
 
-| Recipe             | What it does                                                             |
-| ------------------ | ------------------------------------------------------------------------ |
-| `just dev`         | Starts the development server on `http://localhost:5173`                 |
-| `just up`          | Builds and starts the production image on `http://localhost:8080`        |
-| `just down`        | Stops the containers of this project                                     |
-| `just logs`        | Follows the container logs                                               |
-| `just lint`        | Runs ESLint, the Prettier check and the check for home directory paths   |
-| `just format`      | Formats the code and the Markdown files                                  |
-| `just typecheck`   | Runs the TypeScript compiler without output                              |
-| `just test`        | Runs the unit tests                                                      |
-| `just e2e`         | Runs the end-to-end tests against the production image                   |
-| `just docker-lint` | Runs `docker build --check` and hadolint                                 |
-| `just build`       | Builds the production image for the current platform                     |
-| `just smoke`       | Starts the image of the current platform and requests `/healthz` and `/` |
-| `just smoke-all`   | Does the same for `linux/arm64` and `linux/amd64`                        |
-| `just perf`        | Prints how long interactions take with 400 guests and 50 tables          |
-| `just screenshots` | Takes the pictures of the help again, in both languages                  |
-| `just check`       | Runs `lint`, `typecheck`, `test`, `e2e`, `docker-lint` and `smoke`       |
-| `just site`        | Builds the static files into `dist/`                                     |
-| `just release`     | Creates the tag and the GitHub release of the current version            |
-| `just outdated`    | Lists newer npm packages and base images whose pinned digest changed     |
-| `just npm *args`   | Runs an `npm` command in the development container                       |
-| `just clean`       | Removes the containers, volumes and build output of this project         |
+| Recipe                         | What it does                                                             |
+| ------------------------------ | ------------------------------------------------------------------------ |
+| `just dev`                     | Starts the development server on `http://localhost:5173`                 |
+| `just up`                      | Builds and starts the production image on `http://localhost:8080`        |
+| `just down`                    | Stops the containers of this project                                     |
+| `just logs`                    | Follows the container logs                                               |
+| `just lint`                    | Runs ESLint, the Prettier check and the check for home directory paths   |
+| `just format`                  | Formats the code and the Markdown files                                  |
+| `just typecheck`               | Runs the TypeScript compiler without output                              |
+| `just test`                    | Runs the unit tests                                                      |
+| `just e2e`                     | Runs the end-to-end tests against the production image                   |
+| `just docker-lint`             | Runs `docker build --check` and hadolint                                 |
+| `just build`                   | Builds the production image for the current platform                     |
+| `just smoke`                   | Starts the image of the current platform and requests `/healthz` and `/` |
+| `just smoke-all`               | Does the same for `linux/arm64` and `linux/amd64`                        |
+| `just perf`                    | Prints how long interactions take with 400 guests and 50 tables          |
+| `just screenshots`             | Takes the pictures of the help again, in both languages                  |
+| `just check`                   | Runs `lint`, `typecheck`, `test`, `e2e`, `docker-lint` and `smoke`       |
+| `just site`                    | Builds the static files into `dist/`                                     |
+| `just release`                 | Creates the tag and the GitHub release of the current version            |
+| `just outdated`                | Lists newer npm packages and base images whose pinned digest changed     |
+| `just release-notes <version>` | Prints the changelog entry of a version                                  |
+| `just npm *args`               | Runs an `npm` command in the development container                       |
+| `just clean`                   | Removes the containers, volumes and build output of this project         |
 
 Extra arguments go to the tool. For example:
 
@@ -121,7 +122,7 @@ just npm install --save-dev <package>
 The components in `src/components/ui` come from [shadcn/ui](https://ui.shadcn.com/docs/installation/vite) and are part of the repository.
 
 ```bash
-docker compose run --rm dev npx shadcn@latest add <component>
+just npm exec -- shadcn add <component>
 ```
 
 ## Adding a text

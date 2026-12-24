@@ -44,6 +44,20 @@ describe("uniqueName", () => {
   });
 });
 
+describe("a name that ends with a number in brackets", () => {
+  test("is not taken for a copy counter when the name without it does not exist", () => {
+    expect(uniqueName("Smith wedding (2026)", ["Smith wedding (2026)"])).toBe(
+      "Smith wedding (2026) (2)",
+    );
+  });
+
+  test("is a copy counter when the name without it exists", () => {
+    expect(
+      uniqueName("Smith wedding (2)", ["Smith wedding", "Smith wedding (2)"]),
+    ).toBe("Smith wedding (3)");
+  });
+});
+
 describe("fileNameStem", () => {
   test.each([
     ["Garden party", "garden-party"],
@@ -59,6 +73,25 @@ describe("fileNameStem", () => {
   test("only ever contains lowercase letters, digits and hyphens", async () => {
     await fc.assert(
       fc.property(fc.string(), (name) => {
+        expect(fileNameStem(name)).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+      }),
+    );
+  });
+});
+
+describe("a long name", () => {
+  test("never gives a stem that ends with a hyphen", () => {
+    const name = `${"a".repeat(59)} and more`;
+
+    const stem = fileNameStem(name);
+
+    expect(stem).toBe("a".repeat(59));
+    expect(stem.length).toBeLessThanOrEqual(60);
+  });
+
+  test("gives a clean stem for any name up to the longest a project can have", async () => {
+    await fc.assert(
+      fc.property(fc.string({ maxLength: 120 }), (name) => {
         expect(fileNameStem(name)).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
       }),
     );

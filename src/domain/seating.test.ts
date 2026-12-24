@@ -10,13 +10,16 @@ import {
 import {
   assignGuest,
   clearSeat,
+  clearTable,
   dropTargetAt,
   fillSeatsInOrder,
   freeSeats,
   initials,
   occupancyByTable,
   seatingSummary,
+  seatRemainingGuests,
   unassignGuests,
+  withConsistentSeating,
 } from "./seating.ts";
 import { seatsOfTable } from "./venueGeometry.ts";
 
@@ -261,6 +264,8 @@ describe("for any sequence of assignments", () => {
           expect(seats.every((index) => index < table.capacity)).toBe(true);
         }
         expect(ProjectSchema.safeParse(project).success).toBe(true);
+        // What the application produces needs no repair when it is read.
+        expect(withConsistentSeating(project)).toBe(project);
       }),
     );
   });
@@ -489,5 +494,117 @@ describe("initials", () => {
     [{ firstName: " ", lastName: " " }, "?"],
   ])("%j is shown as %j", (guest, expected) => {
     expect(initials(guest)).toBe(expected);
+  });
+});
+
+describe("clearing a table", () => {
+  test("unseats everyone at that table and nobody else", () => {
+    let project = seat(party(), "a", "t4", 0);
+    project = seat(project, "b", "t4");
+    project = seat(project, "c", "t2", 1);
+
+    expect(clearTable(project, "t4")?.assignments).toEqual([
+      { guestId: "c", tableId: "t2", seatIndex: 1 },
+    ]);
+  });
+
+  test("returns null for an empty or unknown table", () => {
+    expect(clearTable(party(), "t4")).toBeNull();
+    expect(clearTable(party(), "nowhere")).toBeNull();
+  });
+});
+
+describe("seating the remaining guests", () => {
+  test("fills the free seats in the order of the guest list and of the tables", () => {
+    const result = seatRemainingGuests(party());
+    const project = { ...party(), ...result?.change };
+
+    expect(result?.seated).toBe(6);
+    expect(
+      ["a", "b", "c", "d", "e", "f"].map((id) => placeOf(project, id)),
+    ).toEqual(["t4:0", "t4:1", "t4:2", "t4:3", "t2:0", "t2:1"]);
+    expect(ProjectSchema.safeParse(project).success).toBe(true);
+  });
+
+  test("leaves the placed guests where they are and uses the seats around them", () => {
+    let project = seat(party(), "c", "t4", 1);
+    project = seat(project, "f", "t2", 0);
+
+    const result = seatRemainingGuests(project);
+    const after = { ...project, ...result?.change };
+
+    expect(placeOf(after, "c")).toBe("t4:1");
+    expect(placeOf(after, "f")).toBe("t2:0");
+    expect(["a", "b", "d", "e"].map((id) => placeOf(after, id))).toEqual([
+      "t4:0",
+      "t4:2",
+      "t4:3",
+      "t2:1",
+    ]);
+  });
+
+  test("keeps a place for a guest who sits at a table without a seat", () => {
+    let project = seat(party(), "a", "t2");
+
+    const result = seatRemainingGuests(project);
+    project = { ...project, ...result?.change };
+
+    // The table for two has one guest without a seat, so one seat is given.
+    const atSmallTable = project.assignments.filter((a) => a.tableId === "t2");
+    expect(atSmallTable).toHaveLength(2);
+    expect(placeOf(project, "a")).toBe("t2:-");
+  });
+
+  test("stops when the seats run out, and says how many were seated", () => {
+    const project = { ...party(), tables: party().tables.slice(1) };
+
+    const result = seatRemainingGuests(project);
+
+    expect(result?.seated).toBe(2);
+    expect(result?.change.assignments).toHaveLength(2);
+  });
+
+  test("returns null when nobody waits or no seat is free", () => {
+    const full = { ...party(), ...seatRemainingGuests(party())?.change };
+
+    expect(seatRemainingGuests(full)).toBeNull();
+    expect(seatRemainingGuests({ ...party(), tables: [] })).toBeNull();
+    expect(seatRemainingGuests({ ...party(), guests: [] })).toBeNull();
+  });
+
+  test("never breaks the rules, whatever was seated before", async () => {
+    const step = fc.record({
+      guest: fc.constantFrom("a", "b", "c", "d", "e", "f"),
+      table: fc.constantFrom("t4", "t2"),
+      seat: fc.option(fc.integer({ min: 0, max: 3 }), { nil: undefined }),
+    });
+    await fc.assert(
+      fc.property(fc.array(step, { maxLength: 12 }), (steps) => {
+        let project = party();
+        for (const { guest, table, seat: seatIndex } of steps) {
+          const result = assignGuest(project, guest, table, seatIndex);
+          if (result.ok) {
+            project = { ...project, ...result.change };
+          }
+        }
+        project = { ...project, ...seatRemainingGuests(project)?.change };
+
+        const guests = project.assignments.map((a) => a.guestId);
+        expect(new Set(guests).size).toBe(guests.length);
+        for (const table of project.tables) {
+          const here = project.assignments.filter(
+            (a) => a.tableId === table.id,
+          );
+          expect(here.length).toBeLessThanOrEqual(table.capacity);
+          const seats = here
+            .map((a) => a.seatIndex)
+            .filter((index) => index !== undefined);
+          expect(new Set(seats).size).toBe(seats.length);
+        }
+        // Six guests and six places: everyone has a table in the end.
+        expect(project.assignments).toHaveLength(6);
+        expect(withConsistentSeating(project)).toBe(project);
+      }),
+    );
   });
 });

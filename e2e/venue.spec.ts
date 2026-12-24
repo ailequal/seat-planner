@@ -76,16 +76,22 @@ async function openVenue(page: Page): Promise<void> {
 async function addArea(page: Page, kind: "Indoor" | "Outdoor" | "Covered") {
   await page.getByRole("button", { name: "Add area" }).click();
   await page.getByRole("menuitem", { name: new RegExp(`^${kind}`) }).click();
+  // The menu is gone before the next key or click.
+  await expect(page.getByRole("menu")).toBeHidden();
 }
 
 async function addTable(page: Page, preset: RegExp) {
   await page.getByRole("button", { name: "Add table" }).click();
   await page.getByRole("menuitem", { name: preset }).click();
+  // The menu is gone before the next key or click.
+  await expect(page.getByRole("menu")).toBeHidden();
 }
 
 async function addFixture(page: Page, name: string) {
   await page.getByRole("button", { name: "Add fixture" }).click();
   await page.getByRole("menuitem", { name, exact: true }).click();
+  // The menu is gone before the next key or click.
+  await expect(page.getByRole("menu")).toBeHidden();
 }
 
 /** Types a value into a field of the properties panel and commits it. */
@@ -593,12 +599,9 @@ test.describe("selection and editing", () => {
       "Table 2",
       "Table 3",
     ]);
-    expect(tables[2]).toMatchObject({
-      x: (tables[0]?.x ?? 0) + 50,
-      y: (tables[0]?.y ?? 0) + 50,
-      diameter: 150,
-      capacity: 8,
-    });
+    expect(tables[2]).toMatchObject({ diameter: 150, capacity: 8 });
+    // The copy stands in a free place, not on top of a table.
+    await expect(status(page)).toContainText("No layout warnings");
     await expect(panel(page).getByLabel("Label")).toHaveValue("Table 3");
   });
 
@@ -790,6 +793,95 @@ test.describe("a whole venue", () => {
   });
 });
 
+test.describe("things that used to go wrong", () => {
+  test.beforeEach(async ({ page }) => {
+    await addArea(page, "Indoor");
+    await addTable(page, /^Round, 150 cm, 8 seats$/);
+  });
+
+  test("a shortcut does nothing while a menu or a dialog is open", async ({
+    page,
+  }) => {
+    await items(page).getByRole("button", { name: "Select Table 1" }).click();
+    const before = (await venue(page)).tables[0];
+
+    // A letter typed in an open menu looks for a menu item.
+    await page.getByRole("button", { name: "Add table" }).click();
+    await expect(page.getByRole("menu")).toBeVisible();
+    await page.keyboard.press("r");
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("menu")).toBeHidden();
+
+    // The keys belong to an open dialog, not to the tables behind it.
+    await page.getByRole("button", { name: "Keyboard shortcuts" }).click();
+    const dialog = page.getByRole("dialog", { name: "Keyboard shortcuts" });
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("r");
+    await page.keyboard.press("Delete");
+    await page.keyboard.press("ControlOrMeta+z");
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+
+    expect((await venue(page)).tables).toEqual([before]);
+  });
+
+  test("a label typed in the panel is kept when the user clicks on the layout", async ({
+    page,
+  }) => {
+    await items(page).getByRole("button", { name: "Select Table 1" }).click();
+    await panel(page).getByLabel("Label").fill("Family");
+    const canvas = await page.getByTestId("venue-canvas").boundingBox();
+
+    // An empty corner of the layout, far from the table.
+    await page.mouse.click((canvas?.x ?? 0) + 8, (canvas?.y ?? 0) + 8);
+
+    expect((await venue(page)).tables[0]?.label).toBe("Family");
+  });
+
+  test("an item that Undo removed is no longer shown as selected", async ({
+    page,
+  }) => {
+    await items(page).getByRole("button", { name: "Select Table 1" }).click();
+    await expect(panel(page).getByLabel("Label")).toHaveValue("Table 1");
+
+    await page.getByRole("button", { name: /^Undo/ }).click();
+
+    expect((await venue(page)).tables).toEqual([]);
+    await expect(panel(page)).toContainText(
+      "Select an item on the layout or in the list to change it.",
+    );
+    await expect(
+      panel(page).getByRole("button", { name: "Duplicate" }),
+    ).toBeHidden();
+  });
+
+  test("copying a whole group puts the copies clear of the originals", async ({
+    page,
+  }) => {
+    await addTable(page, /^Round, 150 cm, 8 seats$/);
+    await addTable(page, /^Round, 150 cm, 8 seats$/);
+    await page.locator("body").press("ControlOrMeta+a");
+    await expect(panel(page)).toContainText("3 items selected");
+
+    await page.locator("body").press("ControlOrMeta+d");
+
+    expect((await venue(page)).tables).toHaveLength(6);
+    await expect(status(page)).not.toContainText("overlap");
+  });
+
+  test("the status line counts one guest as one guest", async ({ page }) => {
+    await page.getByRole("link", { name: "1. Guests" }).click();
+    await page.getByLabel("First name", { exact: true }).fill("Ada");
+    await page.getByLabel("Last name", { exact: true }).fill("Sample");
+    await page.getByRole("button", { name: "Add guest" }).click();
+    await openVenue(page);
+
+    await expect(status(page)).toContainText("8 seats for 1 guest");
+    await expect(status(page)).not.toContainText("1 guests");
+  });
+});
+
 test.describe("in US units", () => {
   test.use({ locale: "en-US" });
 
@@ -829,6 +921,24 @@ test.describe("in US units", () => {
     const after = await venue(page);
     expect(after.units).toBe("metric");
     expect(after.tables).toEqual(before.tables);
+  });
+
+  test("a position left of the origin shows its sign once and takes a new value", async ({
+    page,
+  }) => {
+    await addTable(page, /^Round, 60 in, 8 seats$/);
+    const feet = panel(page).getByLabel("Position from the left, feet");
+    const inches = panel(page).getByLabel("Position from the left, inches");
+
+    await feet.fill("-3");
+    await feet.press("Enter");
+    await inches.fill("6");
+    await inches.press("Enter");
+
+    // Three and a half feet to the left: 42 inches.
+    expect((await venue(page)).tables[0]?.x).toBeCloseTo(-42 * 2.54, 5);
+    await expect(feet).toHaveValue("-3");
+    await expect(inches).toHaveValue("6");
   });
 });
 

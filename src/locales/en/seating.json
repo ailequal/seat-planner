@@ -17,11 +17,10 @@
     "tableOptionFull": "{{label}} (full)",
     "noSeatOption": "No seat",
     "seatOption": "Seat {{number}}",
-    "placeUnseated": "Unseated",
-    "placeTable": "{{label}}",
-    "placeSeat": "{{label}}, seat {{number}}",
     "drag": "Drag {{name}} to a table or a seat",
-    "select": "Show {{name}} on the layout"
+    "select": "Show {{name}} on the layout",
+    "seatRemaining": "Seat the remaining guests",
+    "seatRemainingHint": "Fills the free seats in the order of the guest list. Undo takes it back."
   },
   "tablePanel": {
     "title": "Table",
@@ -39,7 +38,8 @@
     "fill": "Fill seats in order",
     "fillHint": "Gives a seat to every guest of this table who has none.",
     "unseat": "Unseat {{name}}",
-    "noGuests": "Nobody sits here yet."
+    "noGuests": "Nobody sits here yet.",
+    "clear": "Clear the table"
   },
   "canvas": {
     "label": "Seating layout. Use the lists of tables and seats on each guest to seat them with the keyboard."
@@ -63,7 +63,11 @@
   "messages": {
     "tableFull": "{{label}} is full. Remove a guest or add a seat.",
     "filled_one": "{{count}} guest got a seat.",
-    "filled_other": "{{count}} guests got a seat."
+    "filled_other": "{{count}} guests got a seat.",
+    "seatedRemaining_one": "{{count}} guest got a seat. Undo takes it back.",
+    "seatedRemaining_other": "{{count}} guests got a seat. Undo takes it back.",
+    "cleared_one": "{{count}} guest left {{label}}.",
+    "cleared_other": "{{count}} guests left {{label}}."
   },
   "empty": {
     "noGuestsTitle": "There are no guests yet",
@@ -77,6 +81,5 @@
     "title": "Two ways to seat a guest",
     "body": "Drag a guest from the list onto a table or onto a seat. Or choose the table and the seat from the lists on the guest. Dropping a guest on a taken seat swaps the two. The layout is locked here: change it in the Venue step.",
     "dismiss": "Hide this tip"
-  },
-  "readOnly": "Seating cannot be changed in this tab."
+  }
 }

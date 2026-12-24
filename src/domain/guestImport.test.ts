@@ -8,7 +8,7 @@ import {
   previewGuestImport,
   splitFullName,
 } from "./guestImport.ts";
-import type { GuestName } from "./guests.ts";
+import { cleanName, type GuestName } from "./guests.ts";
 
 function preview(text: string, existing: GuestName[] = []): ImportPreview {
   const result = previewGuestImport(text, existing);
@@ -47,6 +47,82 @@ describe("delimiters", () => {
     const text = "first name,last name\r\nAnna,Example\r\nBruno,Sample\r\n";
 
     expect(names(preview(text).rows)).toEqual(["Anna|Example", "Bruno|Sample"]);
+  });
+});
+
+describe("finding the delimiter", () => {
+  function names(text: string) {
+    const result = previewGuestImport(text, []);
+    return result.ok
+      ? result.preview.rows.map((row) => `${row.firstName}|${row.lastName}`)
+      : [];
+  }
+
+  test.each([
+    ["semicolons", "Nome;Cognome\nAnna;Rossi\n"],
+    ["tabs", "Nome\tCognome\nAnna\tRossi\n"],
+    ["commas", "Nome,Cognome\nAnna,Rossi\n"],
+    ["semicolons and Windows line ends", "Nome;Cognome\r\nAnna;Rossi\r\n"],
+    ["semicolons and blank lines", "Nome;Cognome\n\nAnna;Rossi\n\n\n"],
+  ])("a short file with %s that ends with a line break", (_label, text) => {
+    const result = previewGuestImport(text, []);
+
+    expect(result.ok && result.preview.hasHeader).toBe(true);
+    expect(names(text)).toEqual(["Anna|Rossi"]);
+  });
+
+  test("a comma inside one pasted name does not split the list", () => {
+    expect(names("Anna Rossi\nJohn Smith, Jr.\nMario Bianchi")).toEqual([
+      "Anna|Rossi",
+      "John|Smith, Jr.",
+      "Mario|Bianchi",
+    ]);
+  });
+
+  test("a delimiter between quotes does not count", () => {
+    expect(names('"Rossi, Anna"\n"Bianchi, Mario"\n"Verdi, Luca"')).toEqual([
+      "Rossi,|Anna",
+      "Bianchi,|Mario",
+      "Verdi,|Luca",
+    ]);
+  });
+
+  test("a row without the delimiter does not hide it from the others", () => {
+    expect(names("Anna,Rossi\nCher\nMario,Bianchi\nLuca,Verdi")).toEqual([
+      "Anna|Rossi",
+      "Cher|",
+      "Mario|Bianchi",
+      "Luca|Verdi",
+    ]);
+  });
+
+  test.each([
+    [
+      "two rows, one of them a single name",
+      "Mario,Rossi\nCher",
+      ["Mario|Rossi", "Cher|"],
+    ],
+    ["a header and a single name", "Nome,Cognome\nCher", ["Cher|"]],
+    ["one row", "Anna;Rossi", ["Anna|Rossi"]],
+  ])("a table is still a table with %s", (_label, text, expected) => {
+    expect(names(text)).toEqual(expected);
+  });
+
+  test("two pasted names, one with a comma, stay a list", () => {
+    expect(names("Anna Rossi\nJohn Smith, Jr.")).toEqual([
+      "Anna|Rossi",
+      "John|Smith, Jr.",
+    ]);
+  });
+
+  test("a stray delimiter at the end of each line keeps full names whole", () => {
+    const result = previewGuestImport("Anna Rossi;\nMario Bianchi;", []);
+
+    expect(result.ok && result.preview.fullNames).toBe(true);
+    expect(names("Anna Rossi;\nMario Bianchi;")).toEqual([
+      "Anna|Rossi",
+      "Mario|Bianchi",
+    ]);
   });
 });
 
@@ -394,6 +470,27 @@ describe("decodeFileText", () => {
   });
 });
 
+describe("files in UTF-16, as a spreadsheet saves Unicode text", () => {
+  function utf16(text: string, littleEndian: boolean): Uint8Array {
+    const bytes = new Uint8Array(2 + text.length * 2);
+    const view = new DataView(bytes.buffer);
+    view.setUint16(0, 0xfeff, littleEndian);
+    [...text].forEach((character, index) => {
+      view.setUint16(2 + index * 2, character.charCodeAt(0), littleEndian);
+    });
+    return bytes;
+  }
+
+  test.each([
+    ["little endian", true],
+    ["big endian", false],
+  ])("%s is read with its accents", (_label, littleEndian) => {
+    expect(decodeFileText(utf16("José\tGarcía\n", littleEndian))).toBe(
+      "José\tGarcía\n",
+    );
+  });
+});
+
 describe("for any list of names", () => {
   /** Names as a spreadsheet could hold them, without line breaks. */
   const cell = fc
@@ -412,9 +509,17 @@ describe("for any list of names", () => {
           }
           const { rows, duplicates, rejected } = result.preview;
 
-          expect(
-            rows.length + duplicates.length + rejected.length,
-          ).toBeLessThanOrEqual(pairs.length);
+          // Every row with a visible character ends in exactly one list.
+          // The first row may be read as a header, which is the only row
+          // that can be missing.
+          const filled = pairs.filter(
+            ([first, last]) =>
+              cleanName(first) !== "" || cleanName(last) !== "",
+          ).length;
+          const accounted = rows.length + duplicates.length + rejected.length;
+          expect(accounted).toBe(
+            result.preview.hasHeader ? filled - 1 : filled,
+          );
           for (const row of [...rows, ...duplicates]) {
             expect(row.firstName !== "" || row.lastName !== "").toBe(true);
             expect(row.firstName).toBe(row.firstName.trim());

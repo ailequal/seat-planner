@@ -23,7 +23,7 @@ The application is offered in English and Italian from its first version. Every 
 
 Several libraries do this for React. i18next with react-i18next has by far the most users and stores texts as plain JSON files with its own interpolation and plural syntax. FormatJS uses the ICU message syntax, a standard shared with translation tools, at the price of a more involved setup. Lingui and Paraglide compile messages at build time, which gives smaller bundles and typed messages, and adds a compilation step and a smaller community.
 
-Translations can be loaded on demand over the network or bundled into the application. Loading on demand keeps the first download small when there are many languages. This application must make no network request after it has loaded, and it has two languages of modest size.
+Translations can be loaded on demand over the network or bundled into the application. Loading on demand keeps the first download small when there are many languages. This application has two languages of modest size, and a text that fails to load would leave a screen without words.
 
 The usual weakness of any translation setup is drift: a text added in one language and forgotten in the other, or typed straight into a component.
 

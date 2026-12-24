@@ -104,6 +104,19 @@ describe("files that must be refused", () => {
     });
   });
 
+  test("a backup of a newer format that is laid out differently", () => {
+    const newer = {
+      format: "seat-planner-backup",
+      formatVersion: BACKUP_FORMAT_VERSION + 1,
+      data: [],
+    };
+
+    expect(parseBackup(JSON.stringify(newer))).toEqual({
+      ok: false,
+      failure: { kind: "newer-version" },
+    });
+  });
+
   test("a backup whose project comes from a newer application", () => {
     const newer = {
       ...validBackup,

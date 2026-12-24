@@ -74,7 +74,8 @@
     "restored_other": "{{count}} projects restored from the backup.",
     "openElsewhere": "This project is open in another tab. Close it there first, then try again.",
     "notFound": "This project no longer exists.",
-    "storageFailed": "The browser refused to save. Free some disk space, then try again."
+    "storageFailed": "The browser refused to save. Free some disk space, then try again.",
+    "newerVersion": "A newer version of Seat planner left unsaved work for this project. Update the application first."
   },
   "restoreErrors": {
     "title": "The backup could not be restored",

@@ -5,24 +5,23 @@
     "searchPlaceholder": "Cerca per nome",
     "filter": "Mostra",
     "all": "Tutti ({{count}})",
-    "unseated": "Senza posto ({{count}})",
-    "seated": "Con posto ({{count}})",
+    "unseated": "Senza tavolo ({{count}})",
+    "seated": "A un tavolo ({{count}})",
     "none": "Nessun invitato corrisponde.",
-    "allSeated": "Ogni invitato ha un posto.",
+    "allSeated": "Ogni invitato ha un tavolo.",
     "table": "Tavolo di {{name}}",
     "seat": "Posto di {{name}}",
-    "unseatedOption": "Senza posto",
+    "unseatedOption": "Nessun tavolo",
     "tableOption_one": "{{label}} ({{count}} libero)",
     "tableOption_many": "{{label}} ({{count}} liberi)",
     "tableOption_other": "{{label}} ({{count}} liberi)",
     "tableOptionFull": "{{label}} (completo)",
     "noSeatOption": "Nessun posto",
     "seatOption": "Posto {{number}}",
-    "placeUnseated": "Senza posto",
-    "placeTable": "{{label}}",
-    "placeSeat": "{{label}}, posto {{number}}",
     "drag": "Trascina {{name}} su un tavolo o su un posto",
-    "select": "Mostra {{name}} nella disposizione"
+    "select": "Mostra {{name}} nella disposizione",
+    "seatRemaining": "Assegna un posto agli altri invitati",
+    "seatRemainingHint": "Riempie i posti liberi nell'ordine dell'elenco degli invitati. Con Annulla modifica torni indietro."
   },
   "tablePanel": {
     "title": "Tavolo",
@@ -39,8 +38,9 @@
     "withoutSeat": "Al tavolo, senza posto",
     "fill": "Assegna i posti in ordine",
     "fillHint": "Dà un posto a ogni invitato di questo tavolo che non ne ha.",
-    "unseat": "Togli il posto a {{name}}",
-    "noGuests": "Qui non siede ancora nessuno."
+    "unseat": "Togli {{name}} dal tavolo",
+    "noGuests": "Qui non siede ancora nessuno.",
+    "clear": "Svuota il tavolo"
   },
   "canvas": {
     "label": "Disposizione dei posti. Usa gli elenchi di tavoli e posti su ogni invitato per assegnarli con la tastiera."
@@ -49,26 +49,32 @@
     "guests_one": "{{count}} invitato",
     "guests_many": "{{count}} invitati",
     "guests_other": "{{count}} invitati",
-    "seated": "{{count}} con posto",
-    "unseated": "{{count}} senza posto",
+    "seated": "{{count}} a un tavolo",
+    "unseated": "{{count}} senza tavolo",
     "freeSeats_one": "{{count}} posto libero",
     "freeSeats_many": "{{count}} posti liberi",
     "freeSeats_other": "{{count}} posti liberi",
     "withoutSeat_one": "{{count}} invitato a un tavolo senza posto",
     "withoutSeat_many": "{{count}} invitati a un tavolo senza posto",
     "withoutSeat_other": "{{count}} invitati a un tavolo senza posto",
-    "allSeated": "Tutti hanno un posto",
+    "allSeated": "Tutti hanno un tavolo",
     "area": "{{name}}: {{seated}} su {{seats}}",
     "noArea": "Nessuna area: {{seated}} su {{seats}}"
   },
   "drag": {
-    "unseat": "Rilascia qui per togliere il posto"
+    "unseat": "Rilascia qui per togliere dal tavolo"
   },
   "messages": {
     "tableFull": "{{label}} è completo. Togli un invitato o aggiungi un posto.",
     "filled_one": "{{count}} invitato ha ricevuto un posto.",
     "filled_many": "{{count}} invitati hanno ricevuto un posto.",
-    "filled_other": "{{count}} invitati hanno ricevuto un posto."
+    "filled_other": "{{count}} invitati hanno ricevuto un posto.",
+    "seatedRemaining_one": "{{count}} invitato ha ricevuto un posto. Con Annulla modifica torni indietro.",
+    "seatedRemaining_many": "{{count}} invitati hanno ricevuto un posto. Con Annulla modifica torni indietro.",
+    "seatedRemaining_other": "{{count}} invitati hanno ricevuto un posto. Con Annulla modifica torni indietro.",
+    "cleared_one": "{{count}} invitato ha lasciato {{label}}.",
+    "cleared_many": "{{count}} invitati hanno lasciato {{label}}.",
+    "cleared_other": "{{count}} invitati hanno lasciato {{label}}."
   },
   "empty": {
     "noGuestsTitle": "Non ci sono ancora invitati",
@@ -82,6 +88,5 @@
     "title": "Due modi per assegnare un posto",
     "body": "Trascina un invitato dall'elenco su un tavolo o su un posto. Oppure scegli il tavolo e il posto dagli elenchi sull'invitato. Rilasciare un invitato su un posto occupato scambia i due. Qui la disposizione è bloccata: modificala nel passaggio Location.",
     "dismiss": "Nascondi questo suggerimento"
-  },
-  "readOnly": "I posti non possono essere modificati in questa scheda."
+  }
 }

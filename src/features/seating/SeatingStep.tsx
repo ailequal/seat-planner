@@ -1,4 +1,3 @@
-import { useHotkeys } from "@tanstack/react-hotkeys";
 import { Link } from "@tanstack/react-router";
 import { ArmchairIcon, UsersIcon } from "lucide-react";
 import { type ReactNode, useEffect, useMemo } from "react";
@@ -7,10 +6,15 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { fullName } from "@/domain/guests.ts";
 import type { Project } from "@/domain/project.ts";
-import { occupancyByTable, seatingSummary } from "@/domain/seating.ts";
+import {
+  occupancyByTable,
+  seatingSummary,
+  type TableOccupancy,
+} from "@/domain/seating.ts";
 import { UNIT_SETTINGS } from "@/domain/units.ts";
 import { venueBounds, venueWarnings } from "@/domain/venueGeometry.ts";
 import { Tip } from "@/features/guidance/Tip.tsx";
+import { useShortcuts } from "@/features/shell/useShortcuts.ts";
 import { STEP_ROUTES } from "@/features/shell/stepRoutes.ts";
 import { SHORTCUTS } from "@/features/venue/shortcuts.ts";
 import { useRememberedView } from "@/features/venue/useRememberedView.ts";
@@ -59,7 +63,8 @@ export function SeatingStep({ projectId }: { projectId: string }) {
   const dragging = useSeatingView((state) => state.drag?.active === true);
 
   const occupancy = useMemo(
-    () => (project ? occupancyByTable(project) : new Map()),
+    () =>
+      project ? occupancyByTable(project) : new Map<string, TableOccupancy>(),
     [project],
   );
   const summary = useMemo(
@@ -81,7 +86,7 @@ export function SeatingStep({ projectId }: { projectId: string }) {
   useRememberedView(projectId, project);
   useEffect(() => resetSeatingView, []);
 
-  useHotkeys([
+  useShortcuts([
     { hotkey: SHORTCUTS.zoomIn, callback: () => zoomAtCenter(ZOOM_STEP) },
     { hotkey: SHORTCUTS.zoomOut, callback: () => zoomAtCenter(1 / ZOOM_STEP) },
     {
@@ -157,8 +162,10 @@ export function SeatingStep({ projectId }: { projectId: string }) {
       }
     },
   };
+  // The message about a full table is shown only while the table is full.
+  const refused = refusedTableId ? occupancy.get(refusedTableId) : undefined;
   const refusedTable =
-    project.tables.find((table) => table.id === refusedTableId)?.label ?? null;
+    refused && refused.free === 0 ? refused.table.label : null;
 
   return (
     <section

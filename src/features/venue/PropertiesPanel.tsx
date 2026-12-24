@@ -46,6 +46,7 @@ import { toast } from "@/features/shell/toast.ts";
 
 import { LengthField, NumberInput } from "./LengthField.tsx";
 import { rotateSelection } from "./venueActions.ts";
+import { useCommitOnUnmount } from "./useCommitOnUnmount.ts";
 
 /**
  * The panel on the right of the venue. It shows the properties of the
@@ -205,6 +206,8 @@ function TextField({
       onCommit(typed);
     }
   }
+
+  useCommitOnUnmount(commit);
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === "Enter") {

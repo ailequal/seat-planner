@@ -6,7 +6,7 @@ import {
   UsersIcon,
   XIcon,
 } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -22,6 +22,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { removeGuests } from "@/domain/guests.ts";
+import { guestPlaces } from "@/domain/planExport.ts";
 import type { Guest } from "@/domain/project.ts";
 import { Tip } from "@/features/guidance/Tip.tsx";
 import { StepScreen } from "@/features/project/StepScreen.tsx";
@@ -48,6 +49,16 @@ export function GuestsStep({ projectId }: { projectId: string }) {
   const [deleting, setDeleting] = useState<string[] | null>(null);
 
   const guests = project?.guests ?? [];
+  const places = useMemo(
+    () =>
+      new Map(
+        (project ? guestPlaces(project) : []).map((place) => [
+          place.guest.id,
+          place,
+        ]),
+      ),
+    [project],
+  );
   // Ids of selected guests that still exist. A guest can disappear while it
   // is selected, for example through Undo.
   const existingIds = new Set(guests.map((guest) => guest.id));
@@ -61,7 +72,12 @@ export function GuestsStep({ projectId }: { projectId: string }) {
     if (editProject((current) => removeGuests(current, ids))) {
       toast.success(t("messages.deleted", { count: ids.length }));
     }
-    setSelection({});
+    // Only the deleted guests leave the selection.
+    setSelection((current) =>
+      Object.fromEntries(
+        Object.entries(current).filter(([id]) => !ids.includes(id)),
+      ),
+    );
   }
 
   return (
@@ -160,6 +176,7 @@ export function GuestsStep({ projectId }: { projectId: string }) {
 
           <GuestTable
             guests={guests}
+            places={places}
             search={search}
             selection={selection}
             onSelectionChange={setSelection}

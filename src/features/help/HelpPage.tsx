@@ -66,6 +66,8 @@ const QUESTIONS = [
   "printLarge",
   "pdfLetters",
   "spreadsheet",
+  "autoSeat",
+  "placeCards",
 ] as const;
 
 /** The sections of the page, in order. Their ids are the link targets. */

@@ -55,6 +55,16 @@ for path in / /seat-planner/; do
   esac
 done
 
+# The headers that keep the application out of another site's frame.
+headers="$(curl --fail --silent --show-error --head "${base}/")"
+for header in "x-frame-options: DENY" "x-content-type-options: nosniff"; do
+  if ! printf '%s' "${headers}" | grep -qi "^${header}"; then
+    echo "error: ${base}/ does not send the header ${header}" >&2
+    exit 1
+  fi
+done
+echo "ok headers"
+
 user="$(docker exec "${container}" id -u)"
 if [ "${user}" = "0" ]; then
   echo "error: the container runs as root" >&2

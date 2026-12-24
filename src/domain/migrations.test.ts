@@ -66,6 +66,78 @@ describe("a project in the current format", () => {
   });
 });
 
+describe("a project whose seating breaks the rules", () => {
+  const base = {
+    ...createProject({ name: "Edited by hand", units: "metric" as const }),
+    guests: ["a", "b", "c", "d"].map((id) => ({
+      id,
+      firstName: id,
+      lastName: "Guest",
+    })),
+    tables: [
+      {
+        id: "t2",
+        label: "Table for two",
+        capacity: 2,
+        x: 0,
+        y: 0,
+        rotation: 0,
+        shape: "round" as const,
+        diameter: 100,
+      },
+    ],
+  };
+
+  test("is brought in line when it is read, and marked to be saved", () => {
+    const edited = {
+      ...base,
+      assignments: [
+        { guestId: "a", tableId: "t2", seatIndex: 0 },
+        // The same seat again.
+        { guestId: "b", tableId: "t2", seatIndex: 0 },
+        // One guest too many for the table.
+        { guestId: "c", tableId: "t2", seatIndex: 1 },
+        // A guest and a table that do not exist.
+        { guestId: "nobody", tableId: "t2" },
+        { guestId: "d", tableId: "nowhere" },
+      ],
+    };
+
+    const result = migrateProject(edited);
+
+    expect(result).toMatchObject({ ok: true, migrated: true });
+    expect(result.ok && result.project.assignments).toEqual([
+      { guestId: "a", tableId: "t2", seatIndex: 0 },
+      { guestId: "b", tableId: "t2" },
+    ]);
+  });
+
+  test("a seat number past the last seat is dropped and the guest keeps the table", () => {
+    const result = migrateProject({
+      ...base,
+      assignments: [{ guestId: "a", tableId: "t2", seatIndex: 7 }],
+    });
+
+    expect(result.ok && result.project.assignments).toEqual([
+      { guestId: "a", tableId: "t2" },
+    ]);
+  });
+
+  test("a guest keeps the first of two assignments", () => {
+    const result = migrateProject({
+      ...base,
+      assignments: [
+        { guestId: "a", tableId: "t2", seatIndex: 1 },
+        { guestId: "a", tableId: "t2", seatIndex: 0 },
+      ],
+    });
+
+    expect(result.ok && result.project.assignments).toEqual([
+      { guestId: "a", tableId: "t2", seatIndex: 1 },
+    ]);
+  });
+});
+
 describe("data that cannot be opened", () => {
   const project = createProject({ name: "Garden party", units: "metric" });
 
@@ -103,14 +175,12 @@ describe("data that cannot be opened", () => {
 
     const result = migrateProject(broken);
 
-    expect(result.ok).toBe(false);
-    if (!result.ok && result.failure.kind === "invalid") {
-      expect(
-        result.failure.issues.some((issue) => issue.startsWith("units")),
-      ).toBe(true);
-      expect(
-        result.failure.issues.some((issue) => issue.startsWith("name")),
-      ).toBe(true);
-    }
+    expect(result).toMatchObject({ ok: false, failure: { kind: "invalid" } });
+    const issues =
+      !result.ok && result.failure.kind === "invalid"
+        ? result.failure.issues
+        : [];
+    expect(issues.some((issue) => issue.startsWith("units"))).toBe(true);
+    expect(issues.some((issue) => issue.startsWith("name"))).toBe(true);
   });
 });

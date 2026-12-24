@@ -7,6 +7,9 @@
 # when the release exists already, which is the case for every merge that
 # does not change the version.
 #
+# The tag always points at the commit that set the version, also when the
+# script runs on a later commit.
+#
 # On a development machine it refuses to run unless `main` is checked out,
 # clean and pushed, so a release always points at a commit that is on
 # GitHub. On GitHub Actions the commit comes from GitHub, so those checks
@@ -45,8 +48,14 @@ fi
 
 notes="$(scripts/release-notes.sh "${version}")"
 
-echo "==> Creating the tag and the release ${tag}"
+# The tag points at the commit that set this version in package.json, also
+# when later commits were merged before this script ran. A release then
+# holds exactly what its changelog entry describes.
+target="$(git log -1 --format=%H -G"^  \"version\": \"${version}\",\$" -- package.json)"
+[ -n "${target}" ] || target="$(git rev-parse HEAD)"
+
+echo "==> Creating the tag and the release ${tag} at ${target}"
 gh release create "${tag}" \
-  --target "$(git rev-parse HEAD)" \
+  --target "${target}" \
   --title "${version}" \
   --notes "${notes}"

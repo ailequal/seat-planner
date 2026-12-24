@@ -84,8 +84,14 @@
     "free": "Libero",
     "withoutSeat": "Senza posto",
     "tableHeading": "{{label}}: {{seated}} su {{capacity}}",
-    "totals": "Invitati: {{guests}}   Con posto: {{seated}}   Tavoli: {{tables}}   Posti: {{seats}}",
+    "totals": "Invitati: {{guests}}   A un tavolo: {{seated}}   Tavoli: {{tables}}   Posti: {{seats}}",
     "noGuests": "Non ci sono invitati.",
-    "noTables": "Non ci sono tavoli."
+    "noTables": "Non ci sono tavoli.",
+    "cardPlace": "{{table}}  ·  Posto {{seat}}"
+  },
+  "placeCards": {
+    "title": "Segnaposto",
+    "body": "Un cartoncino per ogni invitato con nome, tavolo e posto, dieci per pagina, nell'ordine dei tavoli. Ritaglia lungo le linee tratteggiate.",
+    "action": "Scarica i segnaposto (PDF)"
   }
 }

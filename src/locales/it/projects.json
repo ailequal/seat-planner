@@ -78,7 +78,8 @@
     "restored_other": "{{count}} progetti ripristinati dal backup.",
     "openElsewhere": "Questo progetto è aperto in un'altra scheda. Chiudilo lì, poi riprova.",
     "notFound": "Questo progetto non esiste più.",
-    "storageFailed": "Il browser ha rifiutato il salvataggio. Libera spazio su disco, poi riprova."
+    "storageFailed": "Il browser ha rifiutato il salvataggio. Libera spazio su disco, poi riprova.",
+    "newerVersion": "Una versione più recente di Seat planner ha lasciato modifiche non salvate per questo progetto. Aggiorna prima l'applicazione."
   },
   "restoreErrors": {
     "title": "Non è stato possibile ripristinare il backup",

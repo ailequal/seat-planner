@@ -57,7 +57,7 @@
     "occupancy": "{{seated}}/{{capacity}}"
   },
   "items": {
-    "title": "Elementi",
+    "title": "Elenco",
     "areas": "Aree",
     "tables": "Tavoli",
     "fixtures": "Elementi",
@@ -122,7 +122,13 @@
     "tables_one": "{{count}} tavolo",
     "tables_many": "{{count}} tavoli",
     "tables_other": "{{count}} tavoli",
-    "seats": "{{seats}} posti per {{guests}} invitati",
+    "seatCount_one": "{{count}} posto",
+    "seatCount_many": "{{count}} posti",
+    "seatCount_other": "{{count}} posti",
+    "guestCount_one": "{{count}} invitato",
+    "guestCount_many": "{{count}} invitati",
+    "guestCount_other": "{{count}} invitati",
+    "seats": "{{seats}} per {{guests}}",
     "seatsMissing_one": "Manca {{count}} posto",
     "seatsMissing_many": "Mancano {{count}} posti",
     "seatsMissing_other": "Mancano {{count}} posti",
@@ -135,10 +141,10 @@
     "guestsSeated_other": "A questo tavolo siedono {{count}} invitati. Togli prima un invitato dal tavolo, poi rimuovi il posto."
   },
   "deleteDialog": {
-    "title_one": "Eliminare il tavolo e togliere il posto a {{count}} invitato?",
-    "title_many": "Eliminare i tavoli e togliere il posto a {{count}} invitati?",
-    "title_other": "Eliminare i tavoli e togliere il posto a {{count}} invitati?",
-    "body": "Gli invitati restano nell'elenco e perdono il posto. Puoi recuperare tutto con Annulla modifica.",
+    "title_one": "Eliminare e togliere il tavolo a {{count}} invitato?",
+    "title_many": "Eliminare e togliere il tavolo a {{count}} invitati?",
+    "title_other": "Eliminare e togliere il tavolo a {{count}} invitati?",
+    "body": "Gli invitati restano nell'elenco e perdono il tavolo. Puoi recuperare tutto con Annulla modifica.",
     "confirm": "Elimina"
   },
   "tip": {

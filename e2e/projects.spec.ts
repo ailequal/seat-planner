@@ -240,6 +240,47 @@ test("an address that does not exist says so", async ({ page, context }) => {
   ).toBeVisible();
 });
 
+test.describe("the date of the event", () => {
+  test.use({ locale: "en-GB" });
+
+  test("a year with five digits is refused, and the project stays readable", async ({
+    page,
+    context,
+  }) => {
+    await asReturningUser(context);
+    await openProjectList(page);
+    const projectId = await createProject(page, "Garden party");
+    await page.getByRole("button", { name: /^Project settings/ }).click();
+    const settings = page.getByRole("dialog", { name: "Project settings" });
+    const date = settings.getByLabel("Date of the event");
+
+    // A browser accepts such a date. The field cannot be typed that far,
+    // so the value is set the way an autofill or a paste would set it.
+    await date.evaluate((input: HTMLInputElement) => {
+      const setter = Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        "value",
+      )?.set;
+      setter?.call(input, "20267-06-12");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await settings.getByRole("button", { name: "Save" }).click();
+
+    await expect(settings.getByRole("alert")).toContainText(
+      "Type a date with a four-digit year",
+    );
+    await settings.getByRole("button", { name: "Cancel" }).click();
+    await expectSaved(page);
+    expect(
+      (await readStoredProject(page, projectId))?.eventDate,
+    ).toBeUndefined();
+
+    // The project still opens after a reload.
+    await page.reload();
+    await expect(openProjectName(page)).toHaveText("Garden party");
+  });
+});
+
 test.describe("the sample project", () => {
   test.use({ locale: "en-GB" });
 

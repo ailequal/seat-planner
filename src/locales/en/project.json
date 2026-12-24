@@ -7,7 +7,8 @@
     "nameLabel": "Project name",
     "nameRequired": "Type a name for the project.",
     "eventDateLabel": "Date of the event",
-    "eventDateHint": "Optional. It is printed on the files you export."
+    "eventDateHint": "Optional. It is printed on the files you export.",
+    "eventDateInvalid": "Type a date with a four-digit year, for example 12 June 2027."
   },
   "notFound": {
     "title": "This project does not exist",
@@ -18,6 +19,11 @@
     "bodyDamaged": "The stored data of this project is damaged, so it cannot be shown. It was left untouched. Download it to keep a copy.",
     "bodyNewer": "This project was saved by a newer version of Seat planner. Update the application to open it. It was left untouched.",
     "download": "Download the stored data"
+  },
+  "openFailed": {
+    "title": "This project could not be opened",
+    "body": "The browser refused access to its storage. Your project was not changed. Reload the page to try again. If it keeps happening, check that the browser is not in private mode and that site data is allowed.",
+    "reload": "Reload the page"
   },
   "readOnly": {
     "title": "This project is open in another tab",

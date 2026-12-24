@@ -41,6 +41,7 @@ import {
   type GuestName,
   renameGuest,
 } from "@/domain/guests.ts";
+import type { GuestPlace } from "@/domain/planExport.ts";
 import type { Guest } from "@/domain/project.ts";
 import { currentLanguage } from "@/i18n/index.ts";
 import { editProject } from "@/store/projectStore.ts";
@@ -81,8 +82,11 @@ export function GuestTable({
   onSelectionChange,
   onDelete,
   readOnly,
+  places,
 }: {
   guests: Guest[];
+  /** Where each guest sits, by guest id. */
+  places: Map<string, GuestPlace>;
   search: string;
   selection: RowSelectionState;
   onSelectionChange: (selection: RowSelectionState) => void;
@@ -194,6 +198,7 @@ export function GuestTable({
                 </TableHead>
               );
             })}
+            <TableHead>{t("table.place")}</TableHead>
             <TableHead className="w-12" />
           </TableRow>
         </TableHeader>
@@ -201,6 +206,7 @@ export function GuestTable({
           {rows.map((row) => {
             const guest = row.original;
             const name = fullName(guest);
+            const place = places.get(guest.id);
             return (
               <TableRow
                 key={row.id}
@@ -232,6 +238,19 @@ export function GuestTable({
                     label={t("table.editLastName", { name })}
                     readOnly={readOnly}
                   />
+                </TableCell>
+                <TableCell
+                  data-testid="guest-place"
+                  className={place?.table ? "" : "text-muted-foreground"}
+                >
+                  {place?.table
+                    ? place.seatNumber === null
+                      ? place.table.label
+                      : t("table.placeSeat", {
+                          table: place.table.label,
+                          seat: place.seatNumber,
+                        })
+                    : t("table.placeNone")}
                 </TableCell>
                 <TableCell>
                   <Button

@@ -1,5 +1,10 @@
 import { Link, Outlet } from "@tanstack/react-router";
-import { DownloadIcon, EyeIcon, TriangleAlertIcon } from "lucide-react";
+import {
+  DownloadIcon,
+  EyeIcon,
+  RotateCwIcon,
+  TriangleAlertIcon,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -85,6 +90,18 @@ export function ProjectLayout({ projectId }: { projectId: string }) {
         <Button variant="outline" onClick={downloadUnreadableRecord}>
           <DownloadIcon />
           {t("unreadable.download")}
+        </Button>
+        {backToProjects}
+      </StatusScreen>
+    );
+  }
+
+  if (status === "failed") {
+    return (
+      <StatusScreen title={t("openFailed.title")} body={t("openFailed.body")}>
+        <Button variant="outline" onClick={() => window.location.reload()}>
+          <RotateCwIcon />
+          {t("openFailed.reload")}
         </Button>
         {backToProjects}
       </StatusScreen>

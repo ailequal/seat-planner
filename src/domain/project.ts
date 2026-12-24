@@ -176,6 +176,22 @@ export function reviseProject(
 }
 
 /**
+ * Records a fact about a project that is not an edit: that a backup or an
+ * export of it was downloaded.
+ *
+ * The revision goes up, because storage orders copies by it and the fact
+ * must reach storage. The modification time stays, because the plan itself
+ * did not change: the project list sorts by it, and the backup reminder
+ * compares it with the time of the last backup.
+ */
+export function recordProjectFact(
+  project: Project,
+  fact: Partial<Pick<Project, "lastBackupAt" | "lastExportAt">>,
+): Project {
+  return { ...project, ...fact, revision: project.revision + 1 };
+}
+
+/**
  * Copies a project under a new id and name. Used by "Duplicate" and by
  * restore, which never overwrites an existing project.
  */
@@ -189,6 +205,9 @@ export function copyProject(
     id: newId(),
     name,
     revision: 0,
+    // The copy is a new project, made now. Keeping the old creation time
+    // would make the backup reminder fire the moment the copy is opened.
+    createdAt: now.toISOString(),
     updatedAt: now.toISOString(),
   };
   // The copy is a new project that no backup file contains yet, and that

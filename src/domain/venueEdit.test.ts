@@ -1,12 +1,18 @@
 import { describe, expect, test } from "vitest";
 
-import { createProject, type Project, ProjectSchema } from "./project.ts";
+import {
+  createProject,
+  type Project,
+  ProjectSchema,
+  type Table,
+} from "./project.ts";
 import { TABLE_PRESETS } from "./tablePresets.ts";
 import {
   addArea,
   addFixture,
   addTable,
   duplicateItems,
+  duplicateOffset,
   kindOfItem,
   moveItems,
   nextLabel,
@@ -18,6 +24,7 @@ import {
   updateFixture,
   updateTable,
 } from "./venueEdit.ts";
+import { venueWarnings } from "./venueGeometry.ts";
 
 const empty = createProject({ name: "Garden party", units: "metric" });
 
@@ -332,7 +339,8 @@ describe("updating a table", () => {
   test("leaves the guests alone when seats are added", () => {
     const result = updateTable(venue(), "t1", { capacity: 12 });
 
-    expect(result.ok && result.change).not.toHaveProperty("assignments");
+    expect(result.ok).toBe(true);
+    expect(result.ok ? result.change : {}).not.toHaveProperty("assignments");
   });
 
   test("reports an unknown table", () => {
@@ -469,5 +477,134 @@ describe("seatedAt", () => {
     expect(seatedAt(venue(), ["t1"])).toBe(2);
     expect(seatedAt(venue(), ["t1", "t2"])).toBe(3);
     expect(seatedAt(venue(), ["floor"])).toBe(0);
+  });
+});
+
+describe("where a copy goes", () => {
+  const round = (id: string, x: number, y: number): Table => ({
+    id,
+    label: id,
+    capacity: 8,
+    x,
+    y,
+    rotation: 0,
+    shape: "round",
+    diameter: 150,
+  });
+
+  /** Copies the items by the offset the function gives and reports overlaps. */
+  function copied(project: Project, ids: string[]) {
+    const offset = duplicateOffset(project, ids, 20, 10);
+    const result = duplicateItems(project, ids, offset, "Table");
+    const after = { ...project, ...result?.change };
+    return { offset, overlapping: venueWarnings(after, 50).overlapping.size };
+  }
+
+  test("beside the original, on the grid, without touching it", () => {
+    const project = { ...empty, tables: [round("a", 300, 300)] };
+
+    const { offset, overlapping } = copied(project, ["a"]);
+
+    expect(offset.y).toBe(0);
+    expect(offset.x).toBeGreaterThan(150);
+    expect(offset.x % 10).toBe(0);
+    expect(overlapping).toBe(0);
+  });
+
+  test("past a neighbor that stands in the way", () => {
+    const project = {
+      ...empty,
+      tables: [round("a", 300, 300), round("b", 600, 300)],
+    };
+
+    const { offset, overlapping } = copied(project, ["a"]);
+
+    expect(offset.y).toBe(0);
+    expect(overlapping).toBe(0);
+    // Farther than one place to the right, where the neighbor is.
+    expect(300 + offset.x).toBeGreaterThan(600);
+  });
+
+  test("below, when the row to the right is full", () => {
+    const row = Array.from({ length: 10 }, (_, index) =>
+      round(`t${index}`, 300 + index * 280, 300),
+    );
+    const project = { ...empty, tables: row };
+
+    const { offset, overlapping } = copied(project, ["t0"]);
+
+    expect(offset.x).toBe(0);
+    expect(offset.y).toBeGreaterThan(150);
+    expect(overlapping).toBe(0);
+  });
+
+  test("a whole group keeps its arrangement and lands clear of itself", () => {
+    const group = Array.from({ length: 12 }, (_, index) =>
+      round(
+        `t${index}`,
+        300 + (index % 4) * 300,
+        300 + Math.floor(index / 4) * 300,
+      ),
+    );
+    const project = { ...empty, tables: group };
+
+    const { overlapping } = copied(
+      project,
+      group.map((table) => table.id),
+    );
+
+    expect(overlapping).toBe(0);
+  });
+
+  test("inside the area, when the original stands in one", () => {
+    const hall = {
+      id: "hall",
+      name: "Hall",
+      kind: "indoor" as const,
+      x: 0,
+      y: 0,
+      width: 1000,
+      depth: 800,
+    };
+    // Two tables side by side at the right wall: no room to their right.
+    const project = {
+      ...empty,
+      areas: [hall],
+      tables: [round("a", 560, 300), round("b", 860, 300)],
+    };
+
+    const { offset, overlapping } = copied(project, ["b"]);
+
+    expect(overlapping).toBe(0);
+    expect(860 + offset.x).toBeLessThan(1000);
+    expect(300 + offset.y).toBeLessThan(800);
+    expect(300 + offset.y).toBeGreaterThan(0);
+  });
+
+  test("an area goes to the right of itself", () => {
+    const project = {
+      ...empty,
+      areas: [
+        {
+          id: "hall",
+          name: "Hall",
+          kind: "indoor" as const,
+          x: 0,
+          y: 0,
+          width: 1000,
+          depth: 800,
+        },
+      ],
+    };
+
+    expect(duplicateOffset(project, ["hall"], 20, 10)).toEqual({
+      x: 1020,
+      y: 0,
+    });
+  });
+
+  test("nothing selected moves nothing", () => {
+    expect(duplicateOffset(empty, [], 20, 10)).toEqual({ x: 0, y: 0 });
+    expect(duplicateOffset(empty, ["missing"], 20, 10)).toEqual({ x: 0, y: 0 });
   });
 });

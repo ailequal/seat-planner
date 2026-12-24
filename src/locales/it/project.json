@@ -7,7 +7,8 @@
     "nameLabel": "Nome del progetto",
     "nameRequired": "Scrivi un nome per il progetto.",
     "eventDateLabel": "Data dell'evento",
-    "eventDateHint": "Facoltativa. Viene stampata sui file che esporti."
+    "eventDateHint": "Facoltativa. Viene stampata sui file che esporti.",
+    "eventDateInvalid": "Scrivi una data con un anno di quattro cifre, per esempio 12 giugno 2027."
   },
   "notFound": {
     "title": "Questo progetto non esiste",
@@ -18,6 +19,11 @@
     "bodyDamaged": "I dati salvati di questo progetto sono danneggiati, quindi non possono essere mostrati. Non sono stati modificati. Scaricali per tenerne una copia.",
     "bodyNewer": "Questo progetto è stato salvato da una versione più recente di Seat planner. Aggiorna l'applicazione per aprirlo. Non è stato modificato.",
     "download": "Scarica i dati salvati"
+  },
+  "openFailed": {
+    "title": "Non è stato possibile aprire questo progetto",
+    "body": "Il browser ha negato l'accesso al suo archivio. Il progetto non è stato modificato. Ricarica la pagina per riprovare. Se continua a succedere, controlla che il browser non sia in modalità privata e che i dati dei siti siano consentiti.",
+    "reload": "Ricarica la pagina"
   },
   "readOnly": {
     "title": "Questo progetto è aperto in un'altra scheda",

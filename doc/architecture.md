@@ -47,7 +47,7 @@ src/
   components/ui/   shadcn/ui components
   i18n/            i18next setup and the test that compares the languages
   locales/         en/ and it/, one JSON file per part of the application
-  lib/             small helpers
+  lib/             small helpers: the version, recovery from files of an older version
   test/            setup shared by the unit tests
 e2e/               end-to-end tests, their helpers, and the measuring and screenshot tools
 docker/            nginx configuration of the production image
@@ -138,6 +138,10 @@ The project store keeps the last 100 versions of the project. Undo brings back t
 
 Undo never brings back an earlier `revision`. The restored content is stamped with a new, higher revision, because storage orders two copies of a project by revision. The times of the last backup and of the last export are also kept through undo, since they are facts about the past and not edits.
 
+## An edit that breaks the format
+
+The project store checks every edit against the project format before it applies it, and refuses one that breaks it. A project that breaks the format could be saved but not opened again. No screen should produce such an edit, and the check is what stands between a mistake in a screen and the user's data.
+
 ## Stored data that cannot be opened
 
 A stored project is validated every time it is read. A record that breaks the format, or that a newer version of the application wrote, is never changed or removed by the application.
@@ -179,6 +183,16 @@ The Export step builds every file in the browser. `src/domain/planExport.ts` dec
 The layout on the Export screen is drawn with the same shapes as the venue editor, on white and without the grid. The image and the layout PDF are that drawing rendered at a higher resolution, so the preview is what the file shows.
 
 The PDF files are built with jsPDF and set in Noto Sans, which ships inside the application. The library and the font are fetched on the first export. The reasons are in [ADR 10](adr/0010-pdf-files-built-in-the-browser-with-a-bundled-font.md).
+
+## Keyboard shortcuts and messages
+
+Every screen registers its shortcuts through `useShortcuts` in `src/features/shell`. It skips a shortcut while a dialog, a menu or an open list covers the screen, so a key never acts on the venue behind a confirmation.
+
+Short messages come from `toast` in the same folder. They are plain text in a live region: a screen reader announces them, and the Tab key does not stop on them.
+
+## A newer version while a tab is open
+
+Each step, and the PDF code, is a file that is fetched when it is first needed. After a new version is published, a tab that was open before asks for a file that is gone. `src/lib/staleFiles.ts` then reloads the page once, which fetches the new version. Nothing is lost by it, because every change is in the journal before it is on screen. When the reload cannot help, the screen says that a part did not load and offers to reload.
 
 ## Translations
 

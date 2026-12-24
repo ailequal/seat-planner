@@ -128,20 +128,27 @@ test("a plan is made from the first guest to the exported file without the point
     y: before?.y,
   });
 
-  // Both guests get the table. The list shows the unseated guests only, so
-  // each one leaves it, and the focus lands on the next guest.
+  // Both guests get the table. The list shows the unseated guests only. A
+  // guest stays in it while their row is in use, so the seat can be chosen
+  // too, and leaves when the focus moves on.
   await use(page, page.getByRole("link", { name: "3. Seating" }));
   const unseated = page.getByRole("button", { name: /^Unseated/ });
   await use(page, unseated);
   await expect(unseated).toHaveAttribute("aria-pressed", "true");
-  await tabTo(page, page.getByLabel("Table of Ada Sample", { exact: true }));
+  const tableOfAda = page.getByLabel("Table of Ada Sample", { exact: true });
+  await tabTo(page, tableOfAda);
   await page.keyboard.press("ArrowDown");
+  await expect(tableOfAda).toBeFocused();
+  await expect(page.getByTestId("seating-guest")).toHaveCount(2);
+  await page.keyboard.press("Tab");
   await expect(
-    page.getByLabel("Table of Bruno Example", { exact: true }),
+    page.getByLabel("Seat of Ada Sample", { exact: true }),
   ).toBeFocused();
   await page.keyboard.press("ArrowDown");
-  await expect(page.getByText("Every guest has a place.")).toBeVisible();
-  await expect(page.getByLabel("Search guests")).toBeFocused();
+
+  await tabTo(page, page.getByLabel("Table of Bruno Example", { exact: true }));
+  await expect(page.getByTestId("seating-guest")).toHaveCount(1);
+  await page.keyboard.press("ArrowDown");
   await expect(page.getByTestId("seating-status")).toContainText("2 seated");
 
   // The file.
@@ -492,7 +499,7 @@ test.describe("seating", () => {
     );
   });
 
-  test("with the seated guests listed, an unseated guest leaves and the focus stays in the list", async ({
+  test("a guest stays in the filtered list while their row is in use", async ({
     page,
   }) => {
     for (const name of ["Ada Sample", "Bruno Example"]) {
@@ -501,13 +508,69 @@ test.describe("seating", () => {
     }
     await use(page, page.getByRole("button", { name: /^Seated/ }));
     await expect(page.getByTestId("seating-guest")).toHaveCount(2);
+    const tableOfAda = page.getByLabel("Table of Ada Sample", { exact: true });
 
-    await tabTo(page, page.getByLabel("Table of Ada Sample", { exact: true }));
+    // Ada is unseated from her list. She is still there to be seated again.
+    await tabTo(page, tableOfAda);
     await page.keyboard.press("ArrowUp");
+    await expect(tableOfAda).toHaveValue("");
+    await expect(tableOfAda).toBeFocused();
+    await expect(page.getByTestId("seating-guest")).toHaveCount(2);
 
-    await expect(page.getByTestId("seating-guest")).toHaveCount(1);
-    await expect(
+    // The focus moves on, and the list shows the seated guests only.
+    await tabTo(
+      page,
       page.getByLabel("Table of Bruno Example", { exact: true }),
-    ).toBeFocused();
+    );
+    await expect(page.getByTestId("seating-guest")).toHaveCount(1);
+  });
+
+  test("undo takes back one step while the focus is in a list", async ({
+    page,
+  }) => {
+    const tableOfAda = page.getByLabel("Table of Ada Sample", { exact: true });
+    const seatOfAda = page.getByLabel("Seat of Ada Sample", { exact: true });
+    await tabTo(page, tableOfAda);
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("ArrowDown");
+    await expect(seatOfAda).toHaveValue("0");
+
+    // One press takes back the seat and leaves the table.
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect(seatOfAda).toHaveValue("");
+    await expect(tableOfAda).not.toHaveValue("");
+    await expect(page.getByTestId("seating-status")).toContainText("1 seated");
+
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect(tableOfAda).toHaveValue("");
+
+    // And one press of redo brings back the table only.
+    await page.keyboard.press("ControlOrMeta+Shift+z");
+    await expect(tableOfAda).not.toHaveValue("");
+    await expect(seatOfAda).toHaveValue("");
+  });
+
+  test("when a guest is removed by undo, the focus moves to the next guest", async ({
+    page,
+  }) => {
+    // Carla was added last. Undo takes back the table, then Carla.
+    const carla = page.getByRole("button", {
+      name: "Show Carla Test on the layout",
+    });
+    await page.getByRole("link", { name: "1. Guests" }).click();
+    await page.getByLabel("First name", { exact: true }).fill("Dora");
+    await page.getByLabel("Last name", { exact: true }).fill("Last");
+    await page.getByRole("button", { name: "Add guest" }).click();
+    await page.getByRole("link", { name: "3. Seating" }).click();
+    const dora = page.getByRole("button", {
+      name: "Show Dora Last on the layout",
+    });
+    await tabTo(page, dora);
+
+    await page.keyboard.press("ControlOrMeta+z");
+
+    await expect(dora).toBeHidden();
+    await expect(carla).toBeFocused();
   });
 });

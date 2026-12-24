@@ -1,4 +1,3 @@
-import { useHotkeys } from "@tanstack/react-hotkeys";
 import { SquareDashedIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -17,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { UNIT_SETTINGS } from "@/domain/units.ts";
 import { venueBounds, venueWarnings } from "@/domain/venueGeometry.ts";
 import { Tip } from "@/features/guidance/Tip.tsx";
+import { useShortcuts } from "@/features/shell/useShortcuts.ts";
 import { useProject } from "@/store/projectStore.ts";
 import { useSessionStore } from "@/store/sessionStore.ts";
 
@@ -51,7 +51,20 @@ export function VenueStep({ projectId }: { projectId: string }) {
   const { t: tCommon } = useTranslation();
   const project = useProject();
   const readOnly = useSessionStore((state) => state.readOnly);
-  const selection = useVenueView((view) => view.selection);
+  const storedSelection = useVenueView((view) => view.selection);
+  // Undo can remove an item that is still selected. The panel and the
+  // counts show only what exists.
+  const selection = useMemo(() => {
+    if (!project) {
+      return storedSelection;
+    }
+    const existing = new Set(
+      [...project.areas, ...project.tables, ...project.fixtures].map(
+        (item) => item.id,
+      ),
+    );
+    return storedSelection.filter((id) => existing.has(id));
+  }, [project, storedSelection]);
   const [showShortcuts, setShowShortcuts] = useState(false);
   /** Number of guests that a pending delete would unseat. */
   const [confirmDelete, setConfirmDelete] = useState<number | null>(null);
@@ -84,7 +97,7 @@ export function VenueStep({ projectId }: { projectId: string }) {
 
   const tableWord = t("defaultNames.table");
   const editing = !readOnly;
-  useHotkeys([
+  useShortcuts([
     {
       hotkey: SHORTCUTS.delete,
       callback: requestDelete,

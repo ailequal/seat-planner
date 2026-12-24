@@ -20,10 +20,13 @@ export function uniqueName(wanted: string, existing: Iterable<string>): string {
   }
 
   // "Smith wedding (2)" duplicated again becomes "Smith wedding (3)", not
-  // "Smith wedding (2) (2)".
+  // "Smith wedding (2) (2)". The number is a counter only when the name
+  // without it exists too: "Smith wedding (2026)" on its own is a name with
+  // a year, and its copy is "Smith wedding (2026) (2)".
   const match = /^(.*) \((\d+)\)$/.exec(base);
-  const stem = match?.[1] ?? base;
-  let counter = match?.[2] ? Number(match[2]) + 1 : 2;
+  const isCounter = match?.[1] !== undefined && taken.has(normalize(match[1]));
+  const stem = isCounter ? (match[1] ?? base) : base;
+  let counter = isCounter && match[2] ? Number(match[2]) + 1 : 2;
   while (taken.has(normalize(`${stem} (${counter})`))) {
     counter += 1;
   }
@@ -46,6 +49,8 @@ export function fileNameStem(name: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
-    .slice(0, 60);
+    .slice(0, 60)
+    // The cut may have landed right after a hyphen.
+    .replace(/-+$/, "");
   return stem || "project";
 }

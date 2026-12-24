@@ -10,6 +10,7 @@ import { fullName } from "@/domain/guests.ts";
 import {
   guestListRows,
   layoutOrientation,
+  placeCards,
   seatingCsv,
   tablesByArea,
 } from "@/domain/planExport.ts";
@@ -25,6 +26,7 @@ import {
   type LegendItem,
   type PdfFooter,
   type PdfHeader,
+  placeCardsPdf,
   tableListPdf,
 } from "./pdf.ts";
 
@@ -179,6 +181,30 @@ export function tableListDocument(
     })),
     withoutSeatLabel: t("pdf.withoutSeat"),
     emptyText: t("pdf.noTables"),
+  });
+}
+
+/** A place card for each guest, in the order of the tables, as a PDF. */
+export function placeCardsDocument(
+  project: Project,
+  paper: PaperSize,
+  context: ExportContext,
+): Promise<Blob> {
+  const { t } = context;
+  return placeCardsPdf({
+    paper: listPaper(paper),
+    cards: placeCards(project).map((card) => ({
+      name: fullName(card.guest),
+      place: card.table
+        ? card.seatNumber === null
+          ? card.table.label
+          : t("pdf.cardPlace", {
+              table: card.table.label,
+              seat: card.seatNumber,
+            })
+        : "",
+    })),
+    emptyText: t("pdf.noGuests"),
   });
 }
 

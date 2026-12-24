@@ -8,7 +8,6 @@ import {
   cmToFeetAndInches,
   cmToInches,
   cmToMeters,
-  feetAndInchesToCm,
   inchesToCm,
   type LengthKind,
   metersToCm,
@@ -16,6 +15,8 @@ import {
 } from "@/domain/units.ts";
 import { currentLanguage } from "@/i18n/index.ts";
 import { toast } from "@/features/shell/toast.ts";
+
+import { useCommitOnUnmount } from "./useCommitOnUnmount.ts";
 
 /** Shows a number the way the interface language writes it, without grouping. */
 function show(value: number, digits: number, language: string): string {
@@ -56,18 +57,29 @@ export function LengthField({
   const id = useId();
 
   if (units === "us" && kind === "area") {
-    const { feet, inches } = cmToFeetAndInches(value);
+    // A position left of or above the origin is negative. The sign is shown
+    // once, on the feet, and applies to the whole length: "-3 ft 6 in" is
+    // three and a half feet to the left.
+    const negative = Math.round(cmToInches(value)) < 0;
+    const { feet, inches } = cmToFeetAndInches(Math.abs(value));
+    const signed = (totalInches: number) =>
+      inchesToCm(negative ? -totalInches : totalInches);
     return (
       <div className="grid gap-1.5">
         <span className="text-sm font-medium">{label}</span>
         <div className="flex items-center gap-2">
           <NumberInput
             ariaLabel={t("panel.feetOf", { label })}
-            shown={String(feet)}
+            shown={`${negative ? "-" : ""}${feet}`}
             suffix={t("panel.feet")}
             example="12"
             disabled={disabled}
-            onCommit={(typed) => onCommit(feetAndInchesToCm(typed, inches))}
+            onCommit={(typed) => {
+              // A typed sign decides the direction of the whole length.
+              const toLeft = typed < 0 || Object.is(typed, -0);
+              const total = Math.abs(typed) * 12 + inches;
+              onCommit(inchesToCm(toLeft ? -total : total));
+            }}
           />
           <NumberInput
             ariaLabel={t("panel.inchesOf", { label })}
@@ -75,7 +87,7 @@ export function LengthField({
             suffix={t("panel.inches")}
             example="6"
             disabled={disabled}
-            onCommit={(typed) => onCommit(feetAndInchesToCm(feet, typed))}
+            onCommit={(typed) => onCommit(signed(feet * 12 + Math.abs(typed)))}
           />
         </div>
       </div>
@@ -159,6 +171,8 @@ export function NumberInput({
     }
     onCommit(value);
   }
+
+  useCommitOnUnmount(commit);
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === "Enter") {

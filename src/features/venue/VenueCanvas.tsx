@@ -23,8 +23,13 @@ import {
 } from "./VenueShapes.tsx";
 import { select, toggleSelected, useVenueView, zoomAt } from "./venueView.ts";
 
-/** How much one notch of the mouse wheel zooms. */
-const WHEEL_ZOOM_FACTOR = 1.1;
+/** How fast the wheel zooms, per unit of scroll. */
+const WHEEL_ZOOM_SPEED = 0.0025;
+/** The smallest and the largest scroll one wheel event counts for: 2.5% to 13%. */
+const MIN_WHEEL_DELTA = 10;
+const MAX_WHEEL_DELTA = 50;
+/** How fast a pinch on a trackpad zooms, per unit of scroll. */
+const PINCH_ZOOM_SPEED = 0.01;
 
 /**
  * The venue drawn to scale on a canvas, with Konva.
@@ -152,8 +157,27 @@ export function VenueCanvas({
       return;
     }
     // Scrolling up, or spreading two fingers on a trackpad, zooms in.
-    const zoomIn = event.evt.deltaY < 0;
-    zoomAt(pointer, zoomIn ? WHEEL_ZOOM_FACTOR : 1 / WHEEL_ZOOM_FACTOR);
+    const { deltaX, deltaY, ctrlKey } = event.evt;
+    if (ctrlKey) {
+      // A pinch on a trackpad arrives as a wheel event with Control. Its
+      // steps are small and exact, so the zoom follows them as they are.
+      if (deltaY !== 0) {
+        zoomAt(pointer, Math.exp(-deltaY * PINCH_ZOOM_SPEED));
+      }
+      return;
+    }
+    // A sideways swipe is not a zoom.
+    if (deltaY === 0 || Math.abs(deltaY) < Math.abs(deltaX)) {
+      return;
+    }
+    // A wheel reports 100 for one notch on one system and 4 on another,
+    // and a trackpad sends dozens of small steps. Each event zooms by at
+    // least a little and at most by one notch, whatever size it claims.
+    const size = Math.min(
+      MAX_WHEEL_DELTA,
+      Math.max(MIN_WHEEL_DELTA, Math.abs(deltaY)),
+    );
+    zoomAt(pointer, Math.exp(-Math.sign(deltaY) * size * WHEEL_ZOOM_SPEED));
   }
 
   return (

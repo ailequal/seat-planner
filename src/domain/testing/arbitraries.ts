@@ -19,6 +19,7 @@ import {
   type Project,
   type Table,
 } from "../project.ts";
+import { withConsistentSeating } from "../seating.ts";
 
 const id = fc.uuid();
 
@@ -113,7 +114,8 @@ const fixture: fc.Arbitrary<Fixture> = fc.record({
 
 /**
  * A valid project of any shape: empty or full, in either unit system, with
- * or without the optional fields.
+ * or without the optional fields. Its seating keeps the rules: no guest
+ * sits twice, no seat holds two guests and no table is overfilled.
  */
 export const project: fc.Arbitrary<Project> = fc
   .record({
@@ -149,13 +151,17 @@ export const project: fc.Arbitrary<Project> = fc
             }),
             { maxLength: base.guests.length },
           );
-    return assignments.map(
-      (list) =>
+    return assignments.map((list) =>
+      // The random assignments may seat a guest twice or overfill a table.
+      // The rules of the application are applied, as they are to any
+      // project that is read.
+      withConsistentSeating(
         withoutUndefined({
           ...base,
           schemaVersion: CURRENT_SCHEMA_VERSION,
           assignments: list.map(withoutUndefined),
         }) as Project,
+      ),
     );
   });
 

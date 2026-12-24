@@ -147,12 +147,22 @@ describe("decideJournal", () => {
   test.each([
     ["damaged", { ...newer, guests: "everyone" }],
     ["not a project", "hello"],
-    [
-      "from a newer application",
-      { ...newer, schemaVersion: CURRENT_SCHEMA_VERSION + 1 },
-    ],
   ])("a journal that is %s is discarded", (_label, journal) => {
     expect(decideJournal(stored, journal)).toEqual({ action: "discard" });
+  });
+
+  test("a journal from a newer application is kept, with or without a stored copy", () => {
+    const fromTheFuture = {
+      ...newer,
+      schemaVersion: CURRENT_SCHEMA_VERSION + 1,
+    };
+
+    expect(decideJournal(stored, fromTheFuture)).toEqual({
+      action: "keep-journal",
+    });
+    expect(decideJournal(undefined, fromTheFuture)).toEqual({
+      action: "keep-journal",
+    });
   });
 
   test("an unreadable stored copy is never overwritten", () => {
@@ -198,6 +208,24 @@ describe("recoverProject", () => {
 
     expect(await readRawProject(good.id)).toEqual(unreadable);
     expect(readJournal(good.id)).toEqual(newer);
+  });
+
+  test("a journal from a newer application is left untouched, and so is the stored copy", async () => {
+    const stored = projectAtRevision(5);
+    const fromTheFuture = {
+      ...reviseProject(stored, { name: "Written by a newer version" }),
+      schemaVersion: CURRENT_SCHEMA_VERSION + 1,
+    };
+    await writeProject(stored);
+    localStorage.setItem(
+      `seat-planner:journal:${stored.id}`,
+      JSON.stringify(fromTheFuture),
+    );
+
+    expect(await recoverProject(stored.id)).toBe(false);
+
+    expect(await readRawProject(stored.id)).toEqual(stored);
+    expect(readJournal(stored.id)).toEqual(fromTheFuture);
   });
 
   test("does nothing without a journal", async () => {

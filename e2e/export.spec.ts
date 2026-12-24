@@ -350,6 +350,33 @@ test.describe("a plan with guests, tables and seats", () => {
     expect(text).not.toContain("Bruno Sample");
   });
 
+  test("the place cards hold one card for each guest, in the order of the tables", async ({
+    page,
+  }) => {
+    const file = await download(page, "Download the place cards (PDF)");
+
+    expect(file.fileName).toBe("citta-alta-place-cards.pdf");
+    expect(pdfPageCount(file.bytes)).toBe(1);
+    const text = pdfText(file.bytes);
+    // Table 1 by seat, Table 2 by seat, then its guest without a seat, then
+    // the guest without a table.
+    expect(text).toEqual([
+      "Zoë Álvarez",
+      "Table 1  ·  Seat 1",
+      "José García",
+      "Table 1  ·  Seat 3",
+      "Дмитрий Иванов",
+      "Table 2  ·  Seat 1",
+      "Łukasz Nowak",
+      "Table 2  ·  Seat 5",
+      "Anna D'Angelo",
+      "Table 2",
+      "Bruno Sample",
+    ]);
+    // Cards are cut from an upright A4 page.
+    expect(pdfPageSize(file.bytes)).toEqual({ width: 595, height: 842 });
+  });
+
   test("the files are written in Italian when the interface is", async ({
     page,
   }) => {
@@ -378,7 +405,7 @@ test.describe("a plan with guests, tables and seats", () => {
       expect.arrayContaining(["Senza posto", "Libero"]),
     );
     expect(pdfText(layout.bytes)).toContain(
-      "Invitati: 6   Con posto: 5   Tavoli: 2   Posti: 16",
+      "Invitati: 6   A un tavolo: 5   Tavoli: 2   Posti: 16",
     );
   });
 
@@ -421,7 +448,7 @@ test.describe("a plan with guests, tables and seats", () => {
       const url = new URL(request.url());
       if (
         url.protocol.startsWith("http") &&
-        url.origin !== "http://localhost:8080"
+        url.origin !== new URL(page.url()).origin
       ) {
         foreign.push(request.url());
       }
@@ -453,6 +480,38 @@ test.describe("a plan with guests, tables and seats", () => {
     expect(file.bytes.toString("utf8")).toContain("Zoë,Álvarez,Hall,Table 1,1");
     const after = await readStoredProject(page, projectIdFromAddress(page));
     expect(after?.revision).toBe(before?.revision);
+  });
+});
+
+test.describe("place cards for many guests", () => {
+  test("go ten to a page, and a very long name still gets a card", async ({
+    page,
+  }) => {
+    const names = Array.from(
+      { length: 23 },
+      (_, index) => `Person${String(index + 1).padStart(2, "0")} Sample`,
+    );
+    await pasteGuests(page, [
+      ...names,
+      "Maximiliana-Alexandrina Von und zu Hohenlohe-Schillingsfürst-Langenburg",
+    ]);
+    await openStep(page, "Export");
+
+    const file = await download(page, "Download the place cards (PDF)");
+
+    expect(pdfPageCount(file.bytes)).toBe(3);
+    const text = pdfText(file.bytes).join(" ");
+    expect(text).toContain("Person23 Sample");
+    expect(text).toContain("Maximiliana-Alexandrina");
+    expect(text).toContain("Langenburg");
+  });
+
+  test("say so when there are no guests", async ({ page }) => {
+    await openStep(page, "Export");
+
+    const file = await download(page, "Download the place cards (PDF)");
+
+    expect(pdfText(file.bytes)).toEqual(["There are no guests."]);
   });
 });
 

@@ -12,7 +12,7 @@ A project is the plan of one wedding. You build it in four steps:
 1. **Guests.** Import the guest list from a CSV file, or type the names.
 2. **Venue.** Draw the areas of the venue to scale, indoor, outdoor or covered, and place the tables.
 3. **Seating.** Give every guest a table and a seat.
-4. **Export.** Download the layout as a PDF or an image, the guest list and the tables as PDF, and the seating as a spreadsheet.
+4. **Export.** Download the layout as a PDF or an image, the guest list, the tables and the place cards as PDF, and the seating as a spreadsheet.
 
 The interface is available in English and Italian. Each project works in metric or US units.
 

@@ -2,13 +2,11 @@
   "count_one": "{{count}} invitato",
   "count_many": "{{count}} invitati",
   "count_other": "{{count}} invitati",
-  "shown": "{{shown}} di {{total}} mostrati",
   "import": "Importa invitati",
   "search": {
     "label": "Cerca invitati",
     "placeholder": "Cerca per nome",
-    "noMatch": "Nessun invitato corrisponde a \"{{query}}\".",
-    "clear": "Cancella la ricerca"
+    "noMatch": "Nessun invitato corrisponde a \"{{query}}\"."
   },
   "add": {
     "title": "Aggiungi un invitato",
@@ -31,7 +29,10 @@
     "sortAscending": "Ordinato dalla A alla Z. Fai clic per ordinare dalla Z alla A.",
     "sortDescending": "Ordinato dalla Z alla A. Fai clic per togliere l'ordinamento.",
     "sortNone": "Fai clic per ordinare dalla A alla Z.",
-    "needsName": "Un invitato deve avere un nome o un cognome. La modifica non è stata mantenuta."
+    "needsName": "Un invitato deve avere un nome o un cognome. La modifica non è stata mantenuta.",
+    "place": "Tavolo",
+    "placeSeat": "{{table}}, posto {{seat}}",
+    "placeNone": "Ancora nessun tavolo"
   },
   "selection": {
     "selected_one": "{{count}} invitato selezionato",
@@ -60,7 +61,7 @@
   },
   "readOnly": "L'elenco degli invitati non può essere modificato in questa scheda.",
   "messages": {
-    "added": "{{name}} aggiunto.",
+    "added": "Invitato aggiunto: {{name}}.",
     "imported_one": "{{count}} invitato importato.",
     "imported_many": "{{count}} invitati importati.",
     "imported_other": "{{count}} invitati importati.",

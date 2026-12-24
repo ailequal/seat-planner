@@ -13,6 +13,7 @@ import {
   type Project,
   ProjectSchema,
 } from "./project.ts";
+import { withConsistentSeating } from "./seating.ts";
 
 /** A stored project whose format is not known yet. */
 type RawProject = Record<string, unknown>;
@@ -43,8 +44,8 @@ export type MigrationResult =
  * Upgrades and validates a stored project.
  *
  * Returns the project in the current format, or the reason it cannot be
- * opened. `migrated` is true when an upgrade step ran, which tells the caller
- * to save the upgraded copy.
+ * opened. `migrated` is true when an upgrade step ran or the seating had to
+ * be made consistent, which tells the caller to save the result.
  */
 export function migrateProject(raw: unknown): MigrationResult {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
@@ -91,10 +92,14 @@ export function migrateProject(raw: unknown): MigrationResult {
       failure: { kind: "invalid", issues: describeIssues(parsed.error) },
     };
   }
+  // The format is right. The seating may still break its rules in a file
+  // that was edited by hand, and is brought in line here, once.
+  const project = withConsistentSeating(parsed.data);
   return {
     ok: true,
-    project: parsed.data,
-    migrated: startVersion !== CURRENT_SCHEMA_VERSION,
+    project,
+    migrated:
+      startVersion !== CURRENT_SCHEMA_VERSION || project !== parsed.data,
   };
 }
 
