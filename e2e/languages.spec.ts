@@ -171,3 +171,29 @@ test.describe("the Help page", () => {
     );
   });
 });
+
+test.describe("a narrow window", () => {
+  test.use({ locale: "en-GB" });
+
+  test("gets a notice that can be hidden, and a wide one gets none", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Projects" }),
+    ).toBeVisible();
+    const notice = page.getByTestId("narrow-window-notice");
+    await expect(notice).toBeHidden();
+
+    await page.setViewportSize({ width: 1100, height: 720 });
+    await expect(notice).toContainText("This window is narrow.");
+    await expect(notice).toContainText("at least 1280 pixels wide");
+
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await expect(notice).toBeHidden();
+
+    await page.setViewportSize({ width: 1279, height: 720 });
+    await notice.getByRole("button", { name: "Hide this notice" }).click();
+    await expect(notice).toBeHidden();
+  });
+});

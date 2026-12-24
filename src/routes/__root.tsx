@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { StatusScreen } from "@/features/project/StatusScreen.tsx";
+import { NarrowWindowNotice } from "@/features/shell/NarrowWindowNotice.tsx";
 import { TopBar } from "@/features/shell/TopBar.tsx";
 
 export const Route = createRootRoute({
@@ -20,6 +21,7 @@ function RootLayout() {
           area. The venue fills it and scrolls its own parts. */}
       <div className="flex h-svh flex-col">
         <TopBar />
+        <NarrowWindowNotice />
         <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
           <Outlet />
         </main>

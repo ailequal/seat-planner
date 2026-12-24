@@ -40,5 +40,10 @@
   "errors": {
     "pageNotFoundTitle": "Questa pagina non esiste",
     "pageNotFoundBody": "L'indirizzo potrebbe essere sbagliato, oppure la pagina è stata spostata."
+  },
+  "narrowWindow": {
+    "title": "Questa finestra è stretta.",
+    "body": "Seat planner è pensato per finestre larghe almeno {{width}} pixel, quindi alcune parti delle schermate Location e Posti potrebbero essere tagliate. Allarga la finestra, oppure riduci lo zoom del browser.",
+    "hide": "Nascondi questo avviso"
   }
 }
