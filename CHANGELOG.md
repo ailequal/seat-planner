@@ -6,6 +6,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-24
+
+### Added
+
+- Seating in step 3, with the guest list next to the venue layout.
+- Seating a guest by dragging them from the list onto a table or onto a seat.
+- Seating a guest from a list of tables and a list of seats, which works with the keyboard.
+- Moving a guest by dragging from one seat to another, and swapping two guests by dropping one on the seat of the other.
+- Unseating a guest by dragging them back onto the guest list, from the list of tables or with a button.
+- Guests at a table without a seat, and "Fill seats in order" to give each of them the next free seat.
+- Search and filters for all, unseated and seated guests, with their counts.
+- Panel with the guests of the selected table, seat by seat.
+- Initials of the guests on their seats, and their names when zoomed in.
+- Full tables marked on the layout and refused with a message.
+- Status line with seated and unseated guests and free seats, overall and for each area.
+- Four answers about seating in the Help page.
+
+### Fixed
+
+- A long list of pasted names no longer pushes the Preview button of the import dialog off the screen.
+
 ## [0.3.0] - 2026-12-24
 
 ### Added
@@ -55,7 +76,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 - Help page with a guide, a section about your data and answers to common questions.
 - Docker setup to run the application on your own computer.
 
-[Unreleased]: https://github.com/ailequal/seat-planner/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/ailequal/seat-planner/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/ailequal/seat-planner/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/ailequal/seat-planner/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ailequal/seat-planner/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/ailequal/seat-planner/releases/tag/v0.1.0
