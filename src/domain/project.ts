@@ -1,0 +1,194 @@
+/**
+ * The project: everything the user plans for one wedding.
+ *
+ * A project is stored as one JSON document. The Zod schemas below are the
+ * single definition of that document. They validate what comes out of browser
+ * storage and out of backup files, and the TypeScript types are derived from
+ * them, so the two can never drift apart.
+ *
+ * All lengths and positions are in centimeters, whatever units the user sees.
+ */
+import * as z from "zod";
+
+import { newId } from "./ids.ts";
+
+/**
+ * Version of the stored project format. Raise it whenever the shape changes,
+ * and add a matching step to `migrations.ts` so older projects still open.
+ */
+export const CURRENT_SCHEMA_VERSION = 1;
+
+export const UnitsSchema = z.enum(["metric", "us"]);
+/** The measurement system a project is shown in. */
+export type Units = z.infer<typeof UnitsSchema>;
+
+export const AreaKindSchema = z.enum(["indoor", "outdoor", "covered"]);
+/** Whether a part of the venue is inside, outside, or outside under a roof. */
+export type AreaKind = z.infer<typeof AreaKindSchema>;
+
+const IdSchema = z.string().min(1);
+const TimestampSchema = z.iso.datetime();
+const LengthSchema = z.number().finite();
+const PositiveLengthSchema = z.number().finite().positive();
+
+export const GuestSchema = z.object({
+  id: IdSchema,
+  firstName: z.string(),
+  lastName: z.string(),
+});
+/** One person to seat. */
+export type Guest = z.infer<typeof GuestSchema>;
+
+export const AreaSchema = z.object({
+  id: IdSchema,
+  name: z.string(),
+  kind: AreaKindSchema,
+  x: LengthSchema,
+  y: LengthSchema,
+  width: PositiveLengthSchema,
+  depth: PositiveLengthSchema,
+});
+/** A rectangular part of the venue. */
+export type Area = z.infer<typeof AreaSchema>;
+
+const TableBaseSchema = z.object({
+  id: IdSchema,
+  label: z.string(),
+  capacity: z.number().int().min(1),
+  x: LengthSchema,
+  y: LengthSchema,
+  rotation: z.number().finite(),
+});
+
+export const RoundTableSchema = TableBaseSchema.extend({
+  shape: z.literal("round"),
+  diameter: PositiveLengthSchema,
+});
+
+export const RectangularTableSchema = TableBaseSchema.extend({
+  shape: z.literal("rectangular"),
+  width: PositiveLengthSchema,
+  depth: PositiveLengthSchema,
+  seatedSides: z.enum(["both", "one"]),
+  endSeats: z.boolean(),
+});
+
+export const TableSchema = z.discriminatedUnion("shape", [
+  RoundTableSchema,
+  RectangularTableSchema,
+]);
+/**
+ * A table with seats. Seat positions are not stored: they are computed from
+ * the shape, the size and the capacity, so resizing never leaves orphan seats.
+ */
+export type Table = z.infer<typeof TableSchema>;
+
+export const FixtureSchema = z.object({
+  id: IdSchema,
+  label: z.string(),
+  x: LengthSchema,
+  y: LengthSchema,
+  width: PositiveLengthSchema,
+  depth: PositiveLengthSchema,
+  rotation: z.number().finite(),
+});
+/** A labeled rectangle that holds no guests, such as a dance floor or a bar. */
+export type Fixture = z.infer<typeof FixtureSchema>;
+
+export const AssignmentSchema = z.object({
+  guestId: IdSchema,
+  tableId: IdSchema,
+  /** Missing when the guest is at the table but has no seat yet. */
+  seatIndex: z.number().int().min(0).optional(),
+});
+/** Places one guest at a table, and optionally on one of its seats. */
+export type Assignment = z.infer<typeof AssignmentSchema>;
+
+export const ProjectSchema = z.object({
+  id: IdSchema,
+  schemaVersion: z.literal(CURRENT_SCHEMA_VERSION),
+  /**
+   * Counts the changes made to the project. Storage uses it to tell which of
+   * two copies is newer, which a clock cannot do reliably.
+   */
+  revision: z.number().int().min(0),
+  name: z.string().min(1),
+  units: UnitsSchema,
+  /** Calendar date of the event as YYYY-MM-DD, when the user has set one. */
+  eventDate: z.iso.date().optional(),
+  createdAt: TimestampSchema,
+  updatedAt: TimestampSchema,
+  /** When the user last downloaded a backup that contains this project. */
+  lastBackupAt: TimestampSchema.optional(),
+  guests: z.array(GuestSchema),
+  areas: z.array(AreaSchema),
+  tables: z.array(TableSchema),
+  fixtures: z.array(FixtureSchema),
+  assignments: z.array(AssignmentSchema),
+});
+/** The whole plan for one wedding, as it is stored and backed up. */
+export type Project = z.infer<typeof ProjectSchema>;
+
+/** Creates an empty project with a fresh id. */
+export function createProject(input: {
+  name: string;
+  units: Units;
+  now?: Date;
+}): Project {
+  const timestamp = (input.now ?? new Date()).toISOString();
+  return {
+    id: newId(),
+    schemaVersion: CURRENT_SCHEMA_VERSION,
+    revision: 0,
+    name: input.name,
+    units: input.units,
+    createdAt: timestamp,
+    updatedAt: timestamp,
+    guests: [],
+    areas: [],
+    tables: [],
+    fixtures: [],
+    assignments: [],
+  };
+}
+
+/**
+ * Returns a copy of the project with the change applied, its revision raised
+ * and its modification time refreshed.
+ *
+ * Every edit goes through this function. Storage relies on the revision to
+ * order copies, so an edit that skipped it could be lost on recovery.
+ */
+export function reviseProject(
+  project: Project,
+  change: Partial<Omit<Project, "id" | "schemaVersion" | "revision">>,
+  now: Date = new Date(),
+): Project {
+  return {
+    ...project,
+    ...change,
+    revision: project.revision + 1,
+    updatedAt: now.toISOString(),
+  };
+}
+
+/**
+ * Copies a project under a new id and name. Used by "Duplicate" and by
+ * restore, which never overwrites an existing project.
+ */
+export function copyProject(
+  project: Project,
+  name: string,
+  now: Date = new Date(),
+): Project {
+  const copy: Project = {
+    ...project,
+    id: newId(),
+    name,
+    revision: 0,
+    updatedAt: now.toISOString(),
+  };
+  // The copy is a new project that no backup file contains yet.
+  delete copy.lastBackupAt;
+  return copy;
+}

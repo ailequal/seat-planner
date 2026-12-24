@@ -1,0 +1,107 @@
+/**
+ * Opens stored projects of any past format.
+ *
+ * A project carries the `schemaVersion` it was saved with. `migrateProject`
+ * upgrades it one version at a time until it matches the current format, then
+ * validates it. The caller's copy is never modified, so a project that cannot
+ * be opened stays in storage exactly as it was.
+ */
+import * as z from "zod";
+
+import {
+  CURRENT_SCHEMA_VERSION,
+  type Project,
+  ProjectSchema,
+} from "./project.ts";
+
+/** A stored project whose format is not known yet. */
+type RawProject = Record<string, unknown>;
+
+/**
+ * One step per past version. `MIGRATIONS[n]` turns a project of version `n`
+ * into a project of version `n + 1`.
+ *
+ * The list is empty while version 1 is the only format. When the format
+ * changes, add the step here, keep a fixture of the old format in
+ * `src/domain/fixtures/`, and test that it still opens.
+ */
+const MIGRATIONS: Record<number, (project: RawProject) => RawProject> = {};
+
+export type MigrationFailure =
+  /** The data is not an object with a usable `schemaVersion`. */
+  | { kind: "not-a-project" }
+  /** The project was saved by a newer version of the application. */
+  | { kind: "newer-version"; foundVersion: number }
+  /** The project has the right version but breaks the format. */
+  | { kind: "invalid"; issues: string[] };
+
+export type MigrationResult =
+  | { ok: true; project: Project; migrated: boolean }
+  | { ok: false; failure: MigrationFailure };
+
+/**
+ * Upgrades and validates a stored project.
+ *
+ * Returns the project in the current format, or the reason it cannot be
+ * opened. `migrated` is true when an upgrade step ran, which tells the caller
+ * to save the upgraded copy.
+ */
+export function migrateProject(raw: unknown): MigrationResult {
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
+    return { ok: false, failure: { kind: "not-a-project" } };
+  }
+
+  let current: RawProject = { ...(raw as RawProject) };
+  const startVersion = current.schemaVersion;
+  if (
+    typeof startVersion !== "number" ||
+    !Number.isInteger(startVersion) ||
+    startVersion < 1
+  ) {
+    return { ok: false, failure: { kind: "not-a-project" } };
+  }
+  if (startVersion > CURRENT_SCHEMA_VERSION) {
+    return {
+      ok: false,
+      failure: { kind: "newer-version", foundVersion: startVersion },
+    };
+  }
+
+  let version = startVersion;
+  while (version < CURRENT_SCHEMA_VERSION) {
+    const step = MIGRATIONS[version];
+    if (!step) {
+      return {
+        ok: false,
+        failure: {
+          kind: "invalid",
+          issues: [`No migration from schema version ${version}.`],
+        },
+      };
+    }
+    current = step(current);
+    version += 1;
+    current.schemaVersion = version;
+  }
+
+  const parsed = ProjectSchema.safeParse(current);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      failure: { kind: "invalid", issues: describeIssues(parsed.error) },
+    };
+  }
+  return {
+    ok: true,
+    project: parsed.data,
+    migrated: startVersion !== CURRENT_SCHEMA_VERSION,
+  };
+}
+
+/** Turns a Zod error into short lines such as `tables.0.capacity: Too small`. */
+function describeIssues(error: z.ZodError): string[] {
+  return error.issues.map((issue) => {
+    const path = issue.path.join(".");
+    return path ? `${path}: ${issue.message}` : issue.message;
+  });
+}

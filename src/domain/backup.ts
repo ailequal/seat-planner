@@ -1,0 +1,139 @@
+/**
+ * Backup files: how projects leave the browser and come back.
+ *
+ * A backup is a JSON file that holds one or more projects, the version of the
+ * application that wrote it and the time it was written. The same format
+ * serves "back up one project" and "back up all projects".
+ *
+ * Reading a backup never trusts the file. `parseBackup` checks the envelope,
+ * then runs every project through the migrations and the schema. A file is
+ * accepted only when all of its projects are valid, so a restore is all or
+ * nothing.
+ */
+import * as z from "zod";
+
+import { type MigrationFailure, migrateProject } from "./migrations.ts";
+import { fileNameStem } from "./names.ts";
+import type { Project } from "./project.ts";
+
+/** Marks a JSON file as a Seat planner backup. */
+export const BACKUP_FORMAT = "seat-planner-backup";
+
+/** Version of the backup envelope, separate from the project schema version. */
+export const BACKUP_FORMAT_VERSION = 1;
+
+const BackupEnvelopeSchema = z.object({
+  format: z.literal(BACKUP_FORMAT),
+  formatVersion: z.number().int().min(1),
+  appVersion: z.string(),
+  exportedAt: z.iso.datetime(),
+  projects: z.array(z.unknown()),
+});
+
+/** The content of a backup file. */
+export interface Backup {
+  format: typeof BACKUP_FORMAT;
+  formatVersion: number;
+  appVersion: string;
+  exportedAt: string;
+  projects: Project[];
+}
+
+export type BackupFailure =
+  /** The file is not JSON at all. */
+  | { kind: "not-json" }
+  /** The file is JSON but not a Seat planner backup. */
+  | { kind: "not-a-backup" }
+  /** The backup holds no project. */
+  | { kind: "empty" }
+  /** The backup was written by a newer version of the application. */
+  | { kind: "newer-version" }
+  /** One project in the backup is damaged. `index` counts from 0. */
+  | { kind: "invalid-project"; index: number; issues: string[] };
+
+export type BackupResult =
+  { ok: true; projects: Project[] } | { ok: false; failure: BackupFailure };
+
+/** Builds the content of a backup file for the given projects. */
+export function createBackup(
+  projects: Project[],
+  appVersion: string,
+  now: Date = new Date(),
+): Backup {
+  return {
+    format: BACKUP_FORMAT,
+    formatVersion: BACKUP_FORMAT_VERSION,
+    appVersion,
+    exportedAt: now.toISOString(),
+    projects,
+  };
+}
+
+/** Turns a backup into the text of the file. Indented, so a person can read it. */
+export function serializeBackup(backup: Backup): string {
+  return `${JSON.stringify(backup, null, 2)}\n`;
+}
+
+/**
+ * Reads the text of a backup file.
+ *
+ * Returns every project in the current format, or the first reason the file
+ * cannot be used. Nothing is returned for a file that is only partly valid.
+ */
+export function parseBackup(text: string): BackupResult {
+  let json: unknown;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    return { ok: false, failure: { kind: "not-json" } };
+  }
+
+  const envelope = BackupEnvelopeSchema.safeParse(json);
+  if (!envelope.success) {
+    return { ok: false, failure: { kind: "not-a-backup" } };
+  }
+  if (envelope.data.formatVersion > BACKUP_FORMAT_VERSION) {
+    return { ok: false, failure: { kind: "newer-version" } };
+  }
+  if (envelope.data.projects.length === 0) {
+    return { ok: false, failure: { kind: "empty" } };
+  }
+
+  const projects: Project[] = [];
+  for (const [index, raw] of envelope.data.projects.entries()) {
+    const result = migrateProject(raw);
+    if (!result.ok) {
+      return { ok: false, failure: toBackupFailure(result.failure, index) };
+    }
+    projects.push(result.project);
+  }
+  return { ok: true, projects };
+}
+
+function toBackupFailure(
+  failure: MigrationFailure,
+  index: number,
+): BackupFailure {
+  switch (failure.kind) {
+    case "newer-version":
+      return { kind: "newer-version" };
+    case "not-a-project":
+      return {
+        kind: "invalid-project",
+        index,
+        issues: ["The entry is not a project."],
+      };
+    case "invalid":
+      return { kind: "invalid-project", index, issues: failure.issues };
+  }
+}
+
+/** File name for the backup of one project, such as `smith-wedding.seatplan.json`. */
+export function projectBackupFileName(project: Project): string {
+  return `${fileNameStem(project.name)}.seatplan.json`;
+}
+
+/** File name for the backup of all projects, such as `seat-planner-backup-2026-12-24.json`. */
+export function allProjectsBackupFileName(now: Date = new Date()): string {
+  return `seat-planner-backup-${now.toISOString().slice(0, 10)}.json`;
+}

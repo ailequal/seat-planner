@@ -1,0 +1,167 @@
+/**
+ * Generators of random but valid projects for property tests.
+ *
+ * A property test states a rule, such as "a project survives a backup and a
+ * restore unchanged", and fast-check tries it on hundreds of generated
+ * projects. The names include accents, apostrophes, commas and quotes,
+ * because those are the characters that break exports.
+ *
+ * Test code only. Nothing here ships in the application.
+ */
+import * as fc from "fast-check";
+
+import {
+  type Area,
+  type Assignment,
+  CURRENT_SCHEMA_VERSION,
+  type Fixture,
+  type Guest,
+  type Project,
+  type Table,
+} from "../project.ts";
+
+const id = fc.uuid();
+
+const timestamp = fc
+  .date({
+    min: new Date("2020-01-01T00:00:00.000Z"),
+    max: new Date("2035-12-31T23:59:59.999Z"),
+    noInvalidDate: true,
+  })
+  .map((date) => date.toISOString());
+
+const eventDate = timestamp.map((value) => value.slice(0, 10));
+
+/** Names made of the characters that most often break imports and exports. */
+export const trickyName = fc.oneof(
+  fc.constantFrom(
+    "Anna",
+    "José",
+    "Zoë",
+    "D'Angelo",
+    "O’Brien",
+    "Müller-Lüdenscheidt",
+    "De Luca, Jr.",
+    'Maria "Mimi"',
+    "Nguyễn",
+    "Łukasz",
+    "Дмитрий",
+    "  spaced  ",
+    "",
+  ),
+  fc.string({ maxLength: 20 }),
+);
+
+// JSON has no negative zero: -0 is written as 0. A position of -0 would come
+// back from a backup as 0 and fail an equality check for no real reason.
+const position = fc
+  .double({ min: -5000, max: 5000, noNaN: true })
+  .map((value) => (Object.is(value, -0) ? 0 : value));
+const size = fc.double({ min: 40, max: 1000, noNaN: true });
+const rotation = fc.constantFrom(0, 15, 45, 90, 180, 270);
+
+const guest: fc.Arbitrary<Guest> = fc.record({
+  id,
+  firstName: trickyName,
+  lastName: trickyName,
+});
+
+const area: fc.Arbitrary<Area> = fc.record({
+  id,
+  name: trickyName,
+  kind: fc.constantFrom("indoor", "outdoor", "covered"),
+  x: position,
+  y: position,
+  width: size,
+  depth: size,
+});
+
+const roundTable: fc.Arbitrary<Table> = fc.record({
+  id,
+  label: trickyName,
+  capacity: fc.integer({ min: 1, max: 30 }),
+  x: position,
+  y: position,
+  rotation,
+  shape: fc.constant("round" as const),
+  diameter: size,
+});
+
+const rectangularTable: fc.Arbitrary<Table> = fc.record({
+  id,
+  label: trickyName,
+  capacity: fc.integer({ min: 1, max: 30 }),
+  x: position,
+  y: position,
+  rotation,
+  shape: fc.constant("rectangular" as const),
+  width: size,
+  depth: size,
+  seatedSides: fc.constantFrom("both", "one"),
+  endSeats: fc.boolean(),
+});
+
+const fixture: fc.Arbitrary<Fixture> = fc.record({
+  id,
+  label: trickyName,
+  x: position,
+  y: position,
+  width: size,
+  depth: size,
+  rotation,
+});
+
+/**
+ * A valid project of any shape: empty or full, in either unit system, with
+ * or without the optional fields.
+ */
+export const project: fc.Arbitrary<Project> = fc
+  .record({
+    id,
+    revision: fc.nat({ max: 100_000 }),
+    name: fc.string({ minLength: 1, maxLength: 40 }),
+    units: fc.constantFrom("metric", "us"),
+    eventDate: fc.option(eventDate, { nil: undefined }),
+    createdAt: timestamp,
+    updatedAt: timestamp,
+    lastBackupAt: fc.option(timestamp, { nil: undefined }),
+    guests: fc.array(guest, { maxLength: 12 }),
+    areas: fc.array(area, { maxLength: 4 }),
+    tables: fc.array(fc.oneof(roundTable, rectangularTable), { maxLength: 6 }),
+    fixtures: fc.array(fixture, { maxLength: 4 }),
+  })
+  .chain((base) => {
+    // Assignments must point at guests and tables that exist.
+    const assignments: fc.Arbitrary<Assignment[]> =
+      base.guests.length === 0 || base.tables.length === 0
+        ? fc.constant([])
+        : fc.array(
+            fc.record({
+              guestId: fc.constantFrom(...base.guests.map((g) => g.id)),
+              tableId: fc.constantFrom(...base.tables.map((t) => t.id)),
+              seatIndex: fc.option(fc.integer({ min: 0, max: 29 }), {
+                nil: undefined,
+              }),
+            }),
+            { maxLength: base.guests.length },
+          );
+    return assignments.map(
+      (list) =>
+        withoutUndefined({
+          ...base,
+          schemaVersion: CURRENT_SCHEMA_VERSION,
+          assignments: list.map(withoutUndefined),
+        }) as Project,
+    );
+  });
+
+/**
+ * Drops keys whose value is `undefined`. JSON has no `undefined`, so a
+ * project that went through a file comes back without those keys. Removing
+ * them up front lets a test compare the two with plain equality.
+ */
+function withoutUndefined<T extends object>(value: T): T {
+  return Object.fromEntries(
+    Object.entries(value).filter(([, entry]) => entry !== undefined),
+  ) as T;
+}
