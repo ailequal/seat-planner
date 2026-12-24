@@ -1,0 +1,51 @@
+name: seat-planner
+
+services:
+  # Development server with hot reload. Also runs lint, type check and unit
+  # tests through `docker compose run`.
+  dev:
+    build:
+      context: .
+      target: dev
+    ports:
+      - "127.0.0.1:5173:5173"
+    volumes:
+      - .:/app
+      # Keeps the dependencies of the image, built from the lockfile, instead
+      # of whatever the host folder holds.
+      - /app/node_modules
+
+  # The production image: nginx serving the static build.
+  web:
+    build:
+      context: .
+      target: runtime
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:8080"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  # Playwright tests against the production image. The container shares the
+  # network of `web`, so the tests reach it on localhost. Browsers treat
+  # localhost as a secure context, which the storage features need.
+  e2e:
+    build:
+      context: .
+      target: e2e
+    init: true
+    ipc: host
+    network_mode: "service:web"
+    depends_on:
+      web:
+        condition: service_healthy
+    volumes:
+      - ./e2e:/e2e/e2e:ro
+      - ./playwright.config.ts:/e2e/playwright.config.ts:ro
+      - ./test-results:/e2e/test-results
+    profiles:
+      - e2e

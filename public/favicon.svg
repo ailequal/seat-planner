@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Seat planner">
+  <rect width="64" height="64" rx="14" fill="#1f3a34" />
+  <circle cx="32" cy="32" r="13" fill="none" stroke="#f4efe6" stroke-width="3" />
+  <g fill="#f4efe6">
+    <circle cx="32" cy="10" r="4" />
+    <circle cx="51" cy="21" r="4" />
+    <circle cx="51" cy="43" r="4" />
+    <circle cx="32" cy="54" r="4" />
+    <circle cx="13" cy="43" r="4" />
+    <circle cx="13" cy="21" r="4" />
+  </g>
+</svg>
