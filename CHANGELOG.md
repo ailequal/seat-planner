@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-24
+
 ### Added
 
 - Public address at <https://ailequal.github.io/seat-planner/>, updated with every change.
@@ -144,7 +146,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 - Help page with a guide, a section about your data and answers to common questions.
 - Docker setup to run the application on your own computer.
 
-[Unreleased]: https://github.com/ailequal/seat-planner/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/ailequal/seat-planner/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/ailequal/seat-planner/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/ailequal/seat-planner/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/ailequal/seat-planner/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/ailequal/seat-planner/compare/v0.2.0...v0.3.0
