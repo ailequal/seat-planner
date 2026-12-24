@@ -347,11 +347,16 @@ test.describe("the venue", () => {
 
     await tabTo(page, panel.getByLabel("Kind"));
     await page.keyboard.press("Enter");
+    // The list opens on the current choice. The arrow moves to the next one.
+    await expect(page.getByRole("option", { name: /^Indoor/ })).toBeFocused();
     await page.keyboard.press("ArrowDown");
+    await expect(page.getByRole("option", { name: /^Outdoor/ })).toBeFocused();
     await page.keyboard.press("Enter");
+    await expect(page.getByRole("listbox")).toBeHidden();
 
     const after = (await stored(page)).areas[0];
-    expect(after?.kind).not.toBe(before?.kind);
+    expect(before?.kind).toBe("indoor");
+    expect(after?.kind).toBe("outdoor");
     expect({ x: after?.x, y: after?.y }).toEqual({
       x: before?.x,
       y: before?.y,

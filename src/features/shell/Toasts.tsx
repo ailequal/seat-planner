@@ -11,9 +11,10 @@ const ICONS = {
 /**
  * Draws the current messages in the bottom right corner.
  *
- * The two regions are always in the page, empty or not, because a screen
- * reader announces what is added to a live region that already exists.
- * Confirmations are polite and wait for a pause. Problems interrupt.
+ * Confirmations go into a status region that is always in the page, empty
+ * or not, because a screen reader announces what is added to a live region
+ * that already exists. They are polite and wait for a pause. Problems go
+ * into an alert, which is announced at the moment it appears.
  *
  * A click hides a message. The keyboard does not stop here: the messages
  * hold no control and go away by themselves.
@@ -30,11 +31,13 @@ export function Toasts() {
           <ToastCard key={toast.id} toast={toast} />
         ))}
       </div>
-      <div role="alert" className="flex flex-col gap-2">
-        {problems.map((toast) => (
-          <ToastCard key={toast.id} toast={toast} />
-        ))}
-      </div>
+      {problems.length > 0 && (
+        <div role="alert" className="flex flex-col gap-2">
+          {problems.map((toast) => (
+            <ToastCard key={toast.id} toast={toast} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
