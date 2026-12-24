@@ -13,6 +13,13 @@
     "body": "Crea il tuo primo progetto per iniziare. Puoi anche ripristinare dei progetti da un file di backup.",
     "action": "Crea il tuo primo progetto"
   },
+  "sample": {
+    "name": "Matrimonio di esempio",
+    "action": "Apri un progetto di esempio",
+    "hint": "Non sai da dove iniziare? Dai prima un'occhiata a un piccolo piano già pronto.",
+    "created": "Progetto di esempio creato. Modifica quello che vuoi.",
+    "terrace": "Terrazza"
+  },
   "loading": "Caricamento dei progetti",
   "loadFailed": {
     "title": "Non è stato possibile leggere i tuoi progetti",

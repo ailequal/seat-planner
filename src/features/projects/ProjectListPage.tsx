@@ -4,6 +4,7 @@ import {
   DownloadIcon,
   FolderOpenIcon,
   PlusIcon,
+  SparklesIcon,
   UploadIcon,
 } from "lucide-react";
 import { type ChangeEvent, useRef, useState } from "react";
@@ -12,6 +13,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import type { Units } from "@/domain/project.ts";
+import { defaultUnitsForLocale } from "@/domain/units.ts";
 import { WelcomeDialog } from "@/features/guidance/WelcomeDialog.tsx";
 import { StatusScreen } from "@/features/project/StatusScreen.tsx";
 import { APP_VERSION } from "@/lib/appVersion.ts";
@@ -19,6 +21,7 @@ import { getLastProjectId } from "@/storage/settings.ts";
 import {
   backupProjects,
   createNewProject,
+  createSample,
   deleteProject,
   downloadRawProject,
   duplicateProject,
@@ -43,6 +46,7 @@ import { useProjectList } from "./useProjectList.ts";
  */
 export function ProjectListPage() {
   const { t } = useTranslation("projects");
+  const { t: tVenue } = useTranslation("venue");
   const navigate = useNavigate();
   const { state, refresh } = useProjectList();
 
@@ -90,6 +94,31 @@ export function ProjectListPage() {
       toast.success(t("messages.created"));
       await navigate({
         to: "/projects/$projectId/guests",
+        params: { projectId },
+      });
+    });
+  }
+
+  /** Creates the sample project in the current language and opens its venue. */
+  function openSample() {
+    void guarded(async () => {
+      const projectId = await createSample({
+        name: t("sample.name"),
+        units: defaultUnitsForLocale(navigator.language),
+        texts: {
+          hall: tVenue("defaultNames.indoor"),
+          terrace: t("sample.terrace"),
+          garden: tVenue("defaultNames.outdoor"),
+          table: tVenue("defaultNames.table"),
+          headTable: tVenue("defaultNames.headTable"),
+          danceFloor: tVenue("fixtures.dance-floor"),
+          bar: tVenue("fixtures.bar"),
+          buffet: tVenue("fixtures.buffet"),
+        },
+      });
+      toast.success(t("sample.created"));
+      await navigate({
+        to: "/projects/$projectId/venue",
         params: { projectId },
       });
     });
@@ -249,6 +278,13 @@ export function ProjectListPage() {
             <PlusIcon />
             {t("empty.action")}
           </Button>
+          <p className="max-w-md text-sm text-muted-foreground">
+            {t("sample.hint")}
+          </p>
+          <Button variant="outline" onClick={openSample}>
+            <SparklesIcon />
+            {t("sample.action")}
+          </Button>
         </div>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -301,7 +337,7 @@ export function ProjectListPage() {
         message={restoreError}
         onClose={() => setRestoreError(null)}
       />
-      <WelcomeDialog onStart={() => setCreating(true)} />
+      <WelcomeDialog onStart={() => setCreating(true)} onSample={openSample} />
     </div>
   );
 }

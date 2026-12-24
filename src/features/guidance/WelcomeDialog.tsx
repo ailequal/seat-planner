@@ -19,10 +19,18 @@ import { hasSeenWelcome, markWelcomeSeen } from "@/storage/settings.ts";
  * Shown once, on the first visit in a browser. It explains the four steps in
  * four sentences and says where the data lives.
  *
- * `onStart` is called when the user chooses to start a new project.
+ * `onStart` is called when the user chooses to start a new project, and
+ * `onSample` when they choose to look around the sample project first.
  */
-export function WelcomeDialog({ onStart }: { onStart: () => void }) {
+export function WelcomeDialog({
+  onStart,
+  onSample,
+}: {
+  onStart: () => void;
+  onSample: () => void;
+}) {
   const { t } = useTranslation("help");
+  const { t: tProjects } = useTranslation("projects");
   const { t: tCommon } = useTranslation();
   const [open, setOpen] = useState(() => !hasSeenWelcome());
 
@@ -48,6 +56,20 @@ export function WelcomeDialog({ onStart }: { onStart: () => void }) {
         <p className="flex items-start gap-2 rounded-md bg-muted p-3 text-sm">
           <ShieldCheckIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
           {t("welcome.privacy")}
+        </p>
+
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+          {tProjects("sample.hint")}
+          <Button
+            variant="link"
+            className="h-auto p-0"
+            onClick={() => {
+              close();
+              onSample();
+            }}
+          >
+            {tProjects("sample.action")}
+          </Button>
         </p>
 
         <DialogFooter className="sm:justify-between">

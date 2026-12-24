@@ -25,6 +25,10 @@ import {
   reviseProject,
   type Units,
 } from "@/domain/project.ts";
+import {
+  createSampleProject,
+  type SampleTexts,
+} from "@/domain/sampleProject.ts";
 import { downloadTextFile } from "@/storage/download.ts";
 import { clearJournal } from "@/storage/journal.ts";
 import { tryAcquireProjectLock } from "@/storage/projectLock.ts";
@@ -130,6 +134,28 @@ export async function createNewProject(input: {
       existing.map((other) => other.name),
     ),
     units: input.units,
+  });
+  await writeProject(project);
+  return project.id;
+}
+
+/**
+ * Creates the sample project, a small finished plan to look around in, and
+ * returns its id. Like any new project, it gets a name that no other
+ * project has, so creating it twice never touches the first one.
+ */
+export async function createSample(input: {
+  name: string;
+  units: Units;
+  texts: SampleTexts;
+}): Promise<string> {
+  const existing = await readValidProjects();
+  const project = createSampleProject({
+    ...input,
+    name: uniqueName(
+      input.name,
+      existing.map((other) => other.name),
+    ),
   });
   await writeProject(project);
   return project.id;
