@@ -2,6 +2,7 @@
 #
 # Run `just` to list the recipes. Each recipe runs its work in a container, so
 # the only tools needed on the machine are Docker, just, Git and curl.
+# `just release` also needs the GitHub CLI.
 
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
@@ -86,6 +87,14 @@ check: lint typecheck test e2e docker-lint smoke
 site:
     rm -rf dist
     docker buildx build --target site --output type=local,dest=dist .
+
+# Print the changelog entry of a version, for example: just release-notes 0.1.0
+release-notes version:
+    scripts/release-notes.sh {{ version }}
+
+# Create the tag and the GitHub release of the version in package.json
+release:
+    scripts/release.sh
 
 # List newer npm packages and base images whose pinned digest changed
 outdated:
