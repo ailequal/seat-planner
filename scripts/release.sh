@@ -3,9 +3,14 @@
 # Creates the Git tag and the GitHub release of the version in package.json,
 # with the changelog entry of that version as the release notes.
 #
-# It refuses to run unless `main` is checked out, clean and pushed, so a
-# release always points at a commit that is on GitHub. It does nothing when
-# the release exists already.
+# The release workflow runs it after every merge to `main`. It does nothing
+# when the release exists already, which is the case for every merge that
+# does not change the version.
+#
+# On a development machine it refuses to run unless `main` is checked out,
+# clean and pushed, so a release always points at a commit that is on
+# GitHub. On GitHub Actions the commit comes from GitHub, so those checks
+# are skipped.
 #
 # Needs the GitHub CLI: https://cli.github.com/
 
@@ -24,12 +29,14 @@ version="$(sed -nE 's/^  "version": "([^"]+)",$/\1/p' package.json | head -n 1)"
 [ -n "${version}" ] || fail "package.json has no version"
 tag="v${version}"
 
-[ "$(git branch --show-current)" = "main" ] || fail "check out main first"
-[ -z "$(git status --porcelain)" ] || fail "commit or discard your changes first"
+if [ "${GITHUB_ACTIONS:-}" != "true" ]; then
+  [ "$(git branch --show-current)" = "main" ] || fail "check out main first"
+  [ -z "$(git status --porcelain)" ] || fail "commit or discard your changes first"
 
-git fetch --quiet origin main
-[ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] ||
-  fail "main differs from origin/main, push or pull first"
+  git fetch --quiet origin main
+  [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] ||
+    fail "main differs from origin/main, push or pull first"
+fi
 
 if gh release view "${tag}" >/dev/null 2>&1; then
   echo "Release ${tag} exists already. Nothing to do."

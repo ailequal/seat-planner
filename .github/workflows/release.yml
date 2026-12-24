@@ -1,0 +1,92 @@
+# Publishes what is merged to `main`.
+#
+# 1. `check` runs every check again, on the merged code.
+# 2. `pages` builds the static files and deploys them to GitHub Pages.
+# 3. `release` creates the Git tag and the GitHub release when the version
+#    in package.json has none yet. Most merges do not change the version,
+#    and then this job does nothing.
+#
+# A failed check stops the run: nothing is deployed and no tag is created.
+#
+# Actions are pinned to a full commit hash, with the version in a comment.
+# They are updated by hand: see doc/development.md.
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+# One release at a time, in the order of the merges. A run is never
+# cancelled halfway through a deployment.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    uses: ./.github/workflows/ci.yml
+
+  pages:
+    name: Deploy GitHub Pages
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      # To deploy to Pages, and to prove that the deployment comes from this
+      # repository.
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install just
+        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
+        with:
+          just-version: "1.60.0"
+
+      - name: Build the static files
+        run: just site
+
+      - name: Upload the static files
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist/
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  release:
+    name: Tag and release a new version
+    needs: pages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      # To create the tag and the release.
+      contents: write
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install just
+        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
+        with:
+          just-version: "1.60.0"
+
+      - name: Create the tag and the release, unless they exist
+        run: just release
+        env:
+          GH_TOKEN: ${{ github.token }}

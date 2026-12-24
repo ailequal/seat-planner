@@ -72,14 +72,19 @@ Keep the description lowercase, imperative, no period. A commit that belongs to 
 
 ### Branching
 
-The project is in early development. Commits go straight to `main`. Do not create branches or pull requests unless the owner asks.
+`main` holds what is published. A ruleset on GitHub accepts changes to it only through a pull request with green checks.
 
-Push `main` only when the owner has asked for it.
+- Open an issue first, then a branch named `<type>/<issue>-<short-description>`, for example `feat/12-place-cards`.
+- Run `just check` before pushing. The push starts the same checks on GitHub, on x64 and on arm64.
+- Open a pull request with a Conventional Commits title that names the issue in its description.
+- Squash-merge it only when both checks are green. Never merge around a failing or missing check.
+- A merge to `main` is a release: it deploys GitHub Pages, and it creates the tag and the GitHub release when the version in `package.json` is new.
 
 ### Rebasing
 
 - Keep the history linear. No merge commits.
 - Never force-push `main`. A ruleset on GitHub blocks it.
+- Rebase a branch onto `main` before the pull request when `main` moved, and push it with `--force-with-lease`.
 
 ## Package Management
 
@@ -120,20 +125,34 @@ Dependencies are updated by hand. Do not add Dependabot, Renovate or any tool th
 
 Saving, recovery, backup and restore are a gate. A change to `src/storage` or `src/store` needs a test that fails without it. Never weaken or skip a data safety test to make a change pass.
 
+## CI/CD
+
+GitHub Actions runs two workflows from `.github/workflows`. Both install `just` and call the recipes.
+
+| Workflow      | Trigger                            | Jobs                                                                                |
+| ------------- | ---------------------------------- | ----------------------------------------------------------------------------------- |
+| `ci.yml`      | A push to any branch except `main` | `check`: `just check` on `ubuntu-24.04` and on `ubuntu-24.04-arm`                   |
+| `release.yml` | A push to `main`                   | `check` as above, then `pages` with `just site`, then `release` with `just release` |
+
+- Actions are pinned to a full commit hash with the version in a comment. Update them by hand, as the development guide describes.
+- Do not add a schedule, a bot or a workflow that opens pull requests.
+- The traces of failed end-to-end tests are an artifact of the run: `gh run download <run-id>`.
+
 ## Command Safety
 
 ### Safe (run autonomously)
 
 - `just`, `just lint`, `just format`, `just typecheck`, `just test`, `just e2e`, `just docker-lint`, `just build`, `just smoke`, `just smoke-all`, `just check`, `just site`, `just outdated`, `just release-notes <version>`, `just logs`
 - `just dev`, `just up`, `just down`
-- `git status`, `git log`, `git diff`, `git add`, `git commit`
+- `git status`, `git log`, `git diff`, `git add`, `git commit`, `git switch`, `git push` of a work branch
+- `gh pr checks`, `gh run list`, `gh run view`, `gh run watch` and other `gh` commands that only read
 
 ### Dangerous (ask user first)
 
 - `just npm install <package>` and any other change of dependencies
 - `just clean`, which removes the containers, volumes and images of this project
-- `git push`
-- `just release`, which creates a public tag and a GitHub release
+- `gh pr merge`, which publishes the change: only with green checks, and only for work the owner asked for
+- `just release` on a development machine. The release workflow runs it after every merge
 - Any `gh` command that creates or changes something on GitHub
 - Changes to the base image versions or digests in the `Dockerfile`
 
@@ -170,5 +189,6 @@ Lasting technical decisions are recorded in [doc/adr](doc/adr/), in the Nygard f
 - Read the official documentation of a tool before using it.
 - Update the documents in `doc/`, the README and `CHANGELOG.md` in the same commit as the change they describe.
 - The changelog follows [Keep a Changelog](https://keepachangelog.com/en/2.0.0/): one user-facing change per line under `## [Unreleased]`, grouped by type.
-- Commit to `main`, follow Conventional Commits, and never force-push.
+- Work on a branch, follow Conventional Commits, and merge a pull request only with green checks.
+- Never force-push `main`.
 - No personal details in the repository, and never commit `temp/`.
