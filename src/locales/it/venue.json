@@ -1,0 +1,174 @@
+{
+  "toolbar": {
+    "label": "Strumenti della location",
+    "addArea": "Aggiungi area",
+    "addTable": "Aggiungi tavolo",
+    "addFixture": "Aggiungi elemento",
+    "snap": "Aggancia alla griglia",
+    "zoomIn": "Ingrandisci",
+    "zoomOut": "Riduci",
+    "fit": "Adatta alla vista",
+    "zoomLevel": "{{percent}}%",
+    "shortcuts": "Scorciatoie da tastiera"
+  },
+  "areaKinds": {
+    "indoor": "Interno",
+    "outdoor": "Esterno",
+    "covered": "Coperto"
+  },
+  "areaKindHints": {
+    "indoor": "Una sala all'interno di un edificio",
+    "outdoor": "All'aperto, come un giardino o una terrazza",
+    "covered": "All'esterno sotto un tetto, come un portico o un tendone"
+  },
+  "defaultNames": {
+    "indoor": "Sala",
+    "outdoor": "Giardino",
+    "covered": "Portico",
+    "table": "Tavolo",
+    "headTable": "Tavolo degli sposi"
+  },
+  "tablePresets": {
+    "round": "Rotondo, {{size}}",
+    "rectangular": "Rettangolare, {{width}} per {{depth}}",
+    "head": "Tavolo degli sposi, {{width}} per {{depth}}",
+    "seats_one": "{{count}} posto",
+    "seats_many": "{{count}} posti",
+    "seats_other": "{{count}} posti"
+  },
+  "fixtures": {
+    "dance-floor": "Pista da ballo",
+    "stage": "Palco",
+    "bar": "Bar",
+    "buffet": "Buffet",
+    "dj": "DJ",
+    "cake": "Tavolo della torta",
+    "entrance": "Ingresso",
+    "other": "Altro"
+  },
+  "canvas": {
+    "label": "Disposizione della location. Usa l'elenco degli elementi o il pannello delle proprietà per modificarla con la tastiera.",
+    "empty": {
+      "title": "La location è vuota",
+      "body": "Inizia da un'area: la sala, il giardino o il portico dove andranno i tavoli. Poi aggiungi tavoli ed elementi.",
+      "action": "Aggiungi un'area interna"
+    },
+    "areaLabel": "{{name}} · {{kind}} · {{width}} × {{depth}}",
+    "occupancy": "{{seated}}/{{capacity}}"
+  },
+  "items": {
+    "title": "Elementi",
+    "areas": "Aree",
+    "tables": "Tavoli",
+    "fixtures": "Elementi",
+    "none": "Ancora nulla",
+    "select": "Seleziona {{name}}"
+  },
+  "panel": {
+    "title": "Proprietà",
+    "nothingSelected": "Seleziona un elemento nella disposizione o nell'elenco per modificarlo.",
+    "multiple_one": "{{count}} elemento selezionato",
+    "multiple_many": "{{count}} elementi selezionati",
+    "multiple_other": "{{count}} elementi selezionati",
+    "area": "Area",
+    "table": "Tavolo",
+    "fixture": "Elemento",
+    "name": "Nome",
+    "label": "Etichetta",
+    "kind": "Tipo",
+    "width": "Larghezza",
+    "depth": "Profondità",
+    "diameter": "Diametro",
+    "seats": "Posti",
+    "moreSeats": "Un posto in più",
+    "fewerSeats": "Un posto in meno",
+    "seatedSides": "Posti su",
+    "bothSides": "Entrambi i lati lunghi",
+    "oneSide": "Un solo lato lungo",
+    "endSeats": "Un posto a ogni estremità",
+    "rotation": "Rotazione",
+    "degrees": "gradi",
+    "positionX": "Posizione da sinistra",
+    "positionY": "Posizione dall'alto",
+    "inArea": "In {{name}}",
+    "noArea": "Fuori da ogni area",
+    "edgePerSeat": "{{length}} di bordo del tavolo per posto",
+    "duplicate": "Duplica",
+    "rotate": "Ruota di 15°",
+    "delete": "Elimina",
+    "feet": "ft",
+    "inches": "in",
+    "feetOf": "{{label}}, piedi",
+    "inchesOf": "{{label}}, pollici"
+  },
+  "warnings": {
+    "overlap": "Si sovrappone a un altro tavolo o a un elemento.",
+    "outside": "Si trova fuori da ogni area.",
+    "tight": "I posti sono stretti. A ogni invitato servono circa {{limit}} di bordo del tavolo.",
+    "summaryOverlap_one": "{{count}} elemento si sovrappone",
+    "summaryOverlap_many": "{{count}} elementi si sovrappongono",
+    "summaryOverlap_other": "{{count}} elementi si sovrappongono",
+    "summaryOutside_one": "{{count}} tavolo fuori da ogni area",
+    "summaryOutside_many": "{{count}} tavoli fuori da ogni area",
+    "summaryOutside_other": "{{count}} tavoli fuori da ogni area",
+    "summaryTight_one": "{{count}} tavolo con posti stretti",
+    "summaryTight_many": "{{count}} tavoli con posti stretti",
+    "summaryTight_other": "{{count}} tavoli con posti stretti"
+  },
+  "status": {
+    "areas_one": "{{count}} area",
+    "areas_many": "{{count}} aree",
+    "areas_other": "{{count}} aree",
+    "tables_one": "{{count}} tavolo",
+    "tables_many": "{{count}} tavoli",
+    "tables_other": "{{count}} tavoli",
+    "seats": "{{seats}} posti per {{guests}} invitati",
+    "seatsMissing_one": "Manca {{count}} posto",
+    "seatsMissing_many": "Mancano {{count}} posti",
+    "seatsMissing_other": "Mancano {{count}} posti",
+    "noWarnings": "Nessun avviso sulla disposizione"
+  },
+  "messages": {
+    "invalidNumber": "Scrivi un numero, per esempio {{example}}.",
+    "guestsSeated_one": "A questo tavolo siede {{count}} invitato. Togli prima un invitato dal tavolo, poi rimuovi il posto.",
+    "guestsSeated_many": "A questo tavolo siedono {{count}} invitati. Togli prima un invitato dal tavolo, poi rimuovi il posto.",
+    "guestsSeated_other": "A questo tavolo siedono {{count}} invitati. Togli prima un invitato dal tavolo, poi rimuovi il posto."
+  },
+  "deleteDialog": {
+    "title_one": "Eliminare il tavolo e togliere il posto a {{count}} invitato?",
+    "title_many": "Eliminare i tavoli e togliere il posto a {{count}} invitati?",
+    "title_other": "Eliminare i tavoli e togliere il posto a {{count}} invitati?",
+    "body": "Gli invitati restano nell'elenco e perdono il posto. Puoi recuperare tutto con Annulla modifica.",
+    "confirm": "Elimina"
+  },
+  "tip": {
+    "title": "Disegna in scala",
+    "body": "Le misure sono reali. Dai a ogni area le dimensioni della sala vera, e i tavoli manterranno le proporzioni corrette. Trascina per spostare, scorri per ingrandire e trascina lo sfondo per spostare la vista.",
+    "dismiss": "Nascondi questo suggerimento"
+  },
+  "shortcuts": {
+    "title": "Scorciatoie da tastiera",
+    "description": "Funzionano nel passaggio Location quando il cursore non è in un campo di testo.",
+    "undo": "Annulla modifica",
+    "redo": "Ripeti modifica",
+    "delete": "Elimina la selezione",
+    "duplicate": "Duplica la selezione",
+    "rotate": "Ruota la selezione di 15 gradi",
+    "rotateBack": "Ruota la selezione di 15 gradi all'indietro",
+    "nudge": "Sposta la selezione di un passo",
+    "nudgeLarge": "Sposta la selezione di un passo grande",
+    "selectAll": "Seleziona tutti i tavoli",
+    "deselect": "Annulla la selezione",
+    "zoomIn": "Ingrandisci",
+    "zoomOut": "Riduci",
+    "fit": "Mostra tutta la location",
+    "help": "Mostra questo elenco",
+    "arrowKeys": "Tasti freccia",
+    "shiftArrowKeys": "Maiusc e tasti freccia",
+    "mouse": "Con il mouse",
+    "mouseSelect": "Fai clic per selezionare. Tieni premuto Maiusc per selezionare più elementi.",
+    "mouseMove": "Trascina un elemento per spostarlo, insieme a tutto ciò che è selezionato.",
+    "mousePan": "Trascina lo sfondo per spostare la vista.",
+    "mouseZoom": "Scorri per ingrandire e ridurre nel punto del puntatore."
+  }
+}

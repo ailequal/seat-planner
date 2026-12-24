@@ -1,12 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { StepScreen } from "@/features/project/StepScreen.tsx";
+import { VenueStep } from "@/features/venue/VenueStep.tsx";
 
 export const Route = createFileRoute("/projects/$projectId/venue")({
-  component: VenueStep,
+  component: VenueRoute,
 });
 
-function VenueStep() {
+function VenueRoute() {
   const { projectId } = Route.useParams();
-  return <StepScreen step="venue" projectId={projectId} />;
+  return <VenueStep projectId={projectId} />;
 }

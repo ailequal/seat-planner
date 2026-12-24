@@ -26,7 +26,7 @@
     "seatingBody": "Assign each guest to a table and a seat. A guest can sit at a table first and get a seat later.",
     "exportTitle": "4. Export",
     "exportBody": "Check what is still unfinished, then download the plan as a PDF or an image.",
-    "availability": "In this version you can manage projects and build the guest list. The venue, seating and export steps arrive in the next versions."
+    "availability": "In this version you can manage projects, build the guest list and draw the venue. The seating and export steps arrive in the next versions."
   },
   "yourData": {
     "title": "Your data",
@@ -76,6 +76,22 @@
     "rejectedRows": {
       "question": "Why were some rows rejected during import?",
       "answer": "A row is rejected when it has content but neither a first name nor a last name. Rows whose name is already in the list are shown as duplicates and skipped, unless you choose to add them. The preview lists both before anything is imported."
+    },
+    "areaKinds": {
+      "question": "What do indoor, outdoor and covered mean?",
+      "answer": "They say what kind of space an area is. Indoor is a room inside a building. Outdoor is open air, such as a garden or a terrace. Covered is outside under a roof, such as a porch or a tent. Each kind is drawn in its own style, so the plan shows at a glance which tables are exposed to the weather."
+    },
+    "lShapedRoom": {
+      "question": "How do I draw an L-shaped room?",
+      "answer": "Add two areas and place them so that they touch. Give both the same kind. A table belongs to the area that contains its center."
+    },
+    "seatCount": {
+      "question": "How do I change the number of seats at a table?",
+      "answer": "Select the table on the Venue step and use the plus and minus buttons next to Seats in the properties panel, or type a number. A table cannot have fewer seats than guests sitting at it."
+    },
+    "tableWarning": {
+      "question": "Why is a table marked with a warning?",
+      "answer": "A red outline means the table, with its chairs, overlaps another table or a fixture. A dashed orange outline means it stands outside every area. Yellow seats mean the seating is tight for the size of the table. The properties panel and the line under the layout say which one applies. A warning never blocks you."
     }
   },
   "csvFormat": {
@@ -91,5 +107,9 @@
     "sample": "Download a sample file",
     "tips": "Show the tips again",
     "tipsShown": "The tips will be shown again."
+  },
+  "keyboardShortcuts": {
+    "title": "Keyboard shortcuts",
+    "intro": "These shortcuts work on the Venue step when the cursor is not in a text field. Undo and redo work in every step."
   }
 }

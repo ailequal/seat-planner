@@ -1,3 +1,4 @@
+import { useHotkeys } from "@tanstack/react-hotkeys";
 import { Redo2Icon, Undo2Icon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -7,6 +8,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { SHORTCUTS } from "@/features/venue/shortcuts.ts";
 import { redo, undo, useCanRedo, useCanUndo } from "@/store/projectStore.ts";
 import { useSessionStore } from "@/store/sessionStore.ts";
 
@@ -19,6 +21,20 @@ export function UndoRedoButtons() {
   const readOnly = useSessionStore((state) => state.readOnly);
   const canUndo = useCanUndo();
   const canRedo = useCanRedo();
+
+  // In a text field these keys keep their usual meaning: undo the typing.
+  useHotkeys([
+    {
+      hotkey: SHORTCUTS.undo,
+      callback: undo,
+      options: { enabled: !readOnly, ignoreInputs: true },
+    },
+    {
+      hotkey: SHORTCUTS.redo,
+      callback: redo,
+      options: { enabled: !readOnly, ignoreInputs: true },
+    },
+  ]);
 
   return (
     <div className="mr-2 flex items-center">

@@ -8,6 +8,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
+import { ShortcutsList } from "@/features/venue/ShortcutsList.tsx";
 import { APP_VERSION } from "@/lib/appVersion.ts";
 import { resetDismissedTips } from "@/storage/settings.ts";
 
@@ -23,10 +24,20 @@ const QUESTIONS = [
   "units",
   "csvFormat",
   "rejectedRows",
+  "areaKinds",
+  "lShapedRoom",
+  "seatCount",
+  "tableWarning",
 ] as const;
 
 /** The sections of the page, in order. Their ids are the link targets. */
-const SECTIONS = ["gettingStarted", "csvFormat", "yourData", "faq"] as const;
+const SECTIONS = [
+  "gettingStarted",
+  "csvFormat",
+  "keyboardShortcuts",
+  "yourData",
+  "faq",
+] as const;
 
 /**
  * The Help page: how the application works, where the data lives and the
@@ -132,6 +143,21 @@ export function HelpPage() {
             {t("csvFormat.tips")}
           </Button>
         </div>
+      </section>
+
+      <section
+        id="keyboardShortcuts"
+        aria-labelledby="keyboard-shortcuts-title"
+        className="flex scroll-mt-20 flex-col gap-3"
+      >
+        <h2
+          id="keyboard-shortcuts-title"
+          className="font-heading text-xl font-semibold"
+        >
+          {t("keyboardShortcuts.title")}
+        </h2>
+        <p>{t("keyboardShortcuts.intro")}</p>
+        <ShortcutsList />
       </section>
 
       <section

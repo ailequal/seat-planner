@@ -27,7 +27,10 @@ export function StepScreen({
   const nextStep = STEPS[STEPS.indexOf(step) + 1];
 
   return (
-    <section aria-labelledby="step-title" className="flex flex-col gap-6">
+    <section
+      aria-labelledby="step-title"
+      className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-6"
+    >
       <header className="flex flex-col gap-2">
         <h1 id="step-title" className="font-heading text-2xl font-semibold">
           {t(`${step}.title`)}

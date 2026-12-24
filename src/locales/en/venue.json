@@ -1,0 +1,164 @@
+{
+  "toolbar": {
+    "label": "Venue tools",
+    "addArea": "Add area",
+    "addTable": "Add table",
+    "addFixture": "Add fixture",
+    "snap": "Snap to grid",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Fit to view",
+    "zoomLevel": "{{percent}}%",
+    "shortcuts": "Keyboard shortcuts"
+  },
+  "areaKinds": {
+    "indoor": "Indoor",
+    "outdoor": "Outdoor",
+    "covered": "Covered"
+  },
+  "areaKindHints": {
+    "indoor": "A room inside a building",
+    "outdoor": "Open air, such as a garden or a terrace",
+    "covered": "Outside under a roof, such as a porch or a tent"
+  },
+  "defaultNames": {
+    "indoor": "Hall",
+    "outdoor": "Garden",
+    "covered": "Porch",
+    "table": "Table",
+    "headTable": "Head table"
+  },
+  "tablePresets": {
+    "round": "Round, {{size}}",
+    "rectangular": "Rectangular, {{width}} by {{depth}}",
+    "head": "Head table, {{width}} by {{depth}}",
+    "seats_one": "{{count}} seat",
+    "seats_other": "{{count}} seats"
+  },
+  "fixtures": {
+    "dance-floor": "Dance floor",
+    "stage": "Stage",
+    "bar": "Bar",
+    "buffet": "Buffet",
+    "dj": "DJ",
+    "cake": "Cake table",
+    "entrance": "Entrance",
+    "other": "Other"
+  },
+  "canvas": {
+    "label": "Venue layout. Use the list of items or the properties panel to change it with the keyboard.",
+    "empty": {
+      "title": "The venue is empty",
+      "body": "Start with an area: the room, the garden or the porch where the tables go. Then add tables and fixtures.",
+      "action": "Add an indoor area"
+    },
+    "areaLabel": "{{name}} · {{kind}} · {{width}} × {{depth}}",
+    "occupancy": "{{seated}}/{{capacity}}"
+  },
+  "items": {
+    "title": "Items",
+    "areas": "Areas",
+    "tables": "Tables",
+    "fixtures": "Fixtures",
+    "none": "Nothing yet",
+    "select": "Select {{name}}"
+  },
+  "panel": {
+    "title": "Properties",
+    "nothingSelected": "Select an item on the layout or in the list to change it.",
+    "multiple_one": "{{count}} item selected",
+    "multiple_other": "{{count}} items selected",
+    "area": "Area",
+    "table": "Table",
+    "fixture": "Fixture",
+    "name": "Name",
+    "label": "Label",
+    "kind": "Kind",
+    "width": "Width",
+    "depth": "Depth",
+    "diameter": "Diameter",
+    "seats": "Seats",
+    "moreSeats": "One more seat",
+    "fewerSeats": "One seat fewer",
+    "seatedSides": "Seats on",
+    "bothSides": "Both long sides",
+    "oneSide": "One long side",
+    "endSeats": "A seat at each end",
+    "rotation": "Rotation",
+    "degrees": "degrees",
+    "positionX": "Position from the left",
+    "positionY": "Position from the top",
+    "inArea": "In {{name}}",
+    "noArea": "Outside every area",
+    "edgePerSeat": "{{length}} of table edge per seat",
+    "duplicate": "Duplicate",
+    "rotate": "Rotate 15°",
+    "delete": "Delete",
+    "feet": "ft",
+    "inches": "in",
+    "feetOf": "{{label}}, feet",
+    "inchesOf": "{{label}}, inches"
+  },
+  "warnings": {
+    "overlap": "It overlaps another table or a fixture.",
+    "outside": "It stands outside every area.",
+    "tight": "Seating is tight. Guests need about {{limit}} of table edge each.",
+    "summaryOverlap_one": "{{count}} item overlaps",
+    "summaryOverlap_other": "{{count}} items overlap",
+    "summaryOutside_one": "{{count}} table outside every area",
+    "summaryOutside_other": "{{count}} tables outside every area",
+    "summaryTight_one": "{{count}} table with tight seating",
+    "summaryTight_other": "{{count}} tables with tight seating"
+  },
+  "status": {
+    "areas_one": "{{count}} area",
+    "areas_other": "{{count}} areas",
+    "tables_one": "{{count}} table",
+    "tables_other": "{{count}} tables",
+    "seats": "{{seats}} seats for {{guests}} guests",
+    "seatsMissing_one": "{{count}} seat missing",
+    "seatsMissing_other": "{{count}} seats missing",
+    "noWarnings": "No layout warnings"
+  },
+  "messages": {
+    "invalidNumber": "Type a number, for example {{example}}.",
+    "guestsSeated_one": "{{count}} guest sits at this table. Unseat a guest first, then remove the seat.",
+    "guestsSeated_other": "{{count}} guests sit at this table. Unseat a guest first, then remove the seat."
+  },
+  "deleteDialog": {
+    "title_one": "Delete the table and unseat {{count}} guest?",
+    "title_other": "Delete the tables and unseat {{count}} guests?",
+    "body": "The guests stay in the guest list and lose their place. You can bring everything back with Undo.",
+    "confirm": "Delete"
+  },
+  "tip": {
+    "title": "Draw to scale",
+    "body": "Sizes are real. Give each area the size of the real room, and tables keep their true proportions. Drag to move, scroll to zoom, and drag the background to pan.",
+    "dismiss": "Hide this tip"
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "description": "They work on the Venue step when the cursor is not in a text field.",
+    "undo": "Undo",
+    "redo": "Redo",
+    "delete": "Delete the selection",
+    "duplicate": "Duplicate the selection",
+    "rotate": "Rotate the selection by 15 degrees",
+    "rotateBack": "Rotate the selection back by 15 degrees",
+    "nudge": "Move the selection by one step",
+    "nudgeLarge": "Move the selection by a large step",
+    "selectAll": "Select every table",
+    "deselect": "Clear the selection",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Fit the whole venue in view",
+    "help": "Show this list",
+    "arrowKeys": "Arrow keys",
+    "shiftArrowKeys": "Shift and arrow keys",
+    "mouse": "With the mouse",
+    "mouseSelect": "Click to select. Hold Shift to select more.",
+    "mouseMove": "Drag an item to move it, with everything else that is selected.",
+    "mousePan": "Drag the background to move the view.",
+    "mouseZoom": "Scroll to zoom in and out at the pointer."
+  }
+}

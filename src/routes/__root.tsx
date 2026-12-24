@@ -16,9 +16,11 @@ export const Route = createRootRoute({
 function RootLayout() {
   return (
     <TooltipProvider>
-      <div className="flex min-h-svh flex-col">
+      {/* A frame as tall as the window. Most screens scroll inside the main
+          area. The venue fills it and scrolls its own parts. */}
+      <div className="flex h-svh flex-col">
         <TopBar />
-        <main className="flex-1">
+        <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
           <Outlet />
         </main>
       </div>

@@ -21,11 +21,13 @@ import enGuests from "@/locales/en/guests.json";
 import enHelp from "@/locales/en/help.json";
 import enProject from "@/locales/en/project.json";
 import enProjects from "@/locales/en/projects.json";
+import enVenue from "@/locales/en/venue.json";
 import itCommon from "@/locales/it/common.json";
 import itGuests from "@/locales/it/guests.json";
 import itHelp from "@/locales/it/help.json";
 import itProject from "@/locales/it/project.json";
 import itProjects from "@/locales/it/projects.json";
+import itVenue from "@/locales/it/venue.json";
 
 /** The languages of the interface. The first one is the fallback. */
 export const LANGUAGES = ["en", "it"] as const;
@@ -40,6 +42,7 @@ export const resources = {
     help: enHelp,
     project: enProject,
     projects: enProjects,
+    venue: enVenue,
   },
   it: {
     common: itCommon,
@@ -47,6 +50,7 @@ export const resources = {
     help: itHelp,
     project: itProject,
     projects: itProjects,
+    venue: itVenue,
   },
 } as const;
 

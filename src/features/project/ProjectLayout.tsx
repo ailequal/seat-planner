@@ -91,10 +91,24 @@ export function ProjectLayout({ projectId }: { projectId: string }) {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 p-6">
+    <div className="flex min-h-0 flex-1 flex-col">
+      <ProjectNotices />
+      <Outlet />
+    </div>
+  );
+}
+
+/** The notices that concern the whole project, above every step. */
+function ProjectNotices() {
+  const readOnly = useSessionStore((state) => state.readOnly);
+  const failed = useSessionStore((state) => state.saveState === "error");
+  if (!readOnly && !failed) {
+    return null;
+  }
+  return (
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-6 pt-4">
       <ReadOnlyNotice />
       <SaveErrorNotice />
-      <Outlet />
     </div>
   );
 }
