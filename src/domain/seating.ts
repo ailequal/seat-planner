@@ -394,3 +394,66 @@ export function initials(guest: Pick<Guest, "firstName" | "lastName">): string {
   const last = [...guest.lastName.trim()][0] ?? "";
   return (first + last).toLocaleUpperCase() || "?";
 }
+
+/**
+ * Unseats every guest of one table: they stay in the guest list and lose
+ * their place. Returns `null` when nobody sits at the table.
+ */
+export function clearTable(
+  project: Project,
+  tableId: string,
+): SeatingChange | null {
+  const assignments = project.assignments.filter(
+    (assignment) => assignment.tableId !== tableId,
+  );
+  return assignments.length === project.assignments.length
+    ? null
+    : { assignments };
+}
+
+/**
+ * Gives a seat to the guests who have no table yet, as far as the free
+ * seats go.
+ *
+ * It is a quick first arrangement, not a judgment about who belongs
+ * together: the guests are taken in the order of the guest list and the
+ * free seats in the order of the tables, lowest seat first. Guests who are
+ * already placed do not move. A table keeps a place for each of its guests
+ * without a seat, so it is never filled past its number of seats.
+ *
+ * Returns the change and how many guests were seated, or `null` when there
+ * is no unseated guest or no free seat.
+ */
+export function seatRemainingGuests(
+  project: Project,
+): { change: SeatingChange; seated: number } | null {
+  const placed = new Set(
+    project.assignments.map((assignment) => assignment.guestId),
+  );
+  const waiting = project.guests.filter((guest) => !placed.has(guest.id));
+  const added: Assignment[] = [];
+
+  for (const table of project.tables) {
+    const taken = project.assignments.filter(
+      (assignment) => assignment.tableId === table.id,
+    ).length;
+    const seats = freeSeats(project, table.id).slice(
+      0,
+      Math.max(0, table.capacity - taken),
+    );
+    for (const seatIndex of seats) {
+      const guest = waiting[added.length];
+      if (!guest) {
+        break;
+      }
+      added.push(place(guest.id, table.id, seatIndex));
+    }
+  }
+
+  return added.length === 0
+    ? null
+    : {
+        change: { assignments: [...project.assignments, ...added] },
+        seated: added.length,
+      };
+}

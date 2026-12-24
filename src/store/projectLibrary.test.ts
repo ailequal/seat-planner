@@ -270,6 +270,85 @@ describe("duplicating", () => {
   });
 });
 
+describe("work that a crashed tab left in the journal", () => {
+  /** A stored project, and a journal one revision ahead with a guest added. */
+  async function crashedWithUnsavedGuest() {
+    const stored = createProject({ name: "Garden party", units: "metric" });
+    await writeProject(stored);
+    const typed = reviseProject(stored, {
+      guests: [{ id: "g1", firstName: "Anna", lastName: "Example" }],
+    });
+    writeJournal(typed);
+    return stored;
+  }
+
+  test("is saved before a rename, so neither is lost", async () => {
+    const stored = await crashedWithUnsavedGuest();
+
+    expect(await renameProject(stored.id, "Garden wedding")).toEqual({
+      ok: true,
+    });
+
+    const after = (await readRawProject(stored.id)) as Project;
+    expect(after.name).toBe("Garden wedding");
+    expect(after.guests).toHaveLength(1);
+    expect(after.revision).toBe(stored.revision + 2);
+    expect(readJournal(stored.id)).toBeUndefined();
+  });
+
+  test("is in the backup file", async () => {
+    const stored = await crashedWithUnsavedGuest();
+
+    await backupProjects("1.0.0", stored.id);
+
+    const result = parseBackup(downloads[0]?.text ?? "");
+    expect(result.ok && result.projects[0]?.guests).toHaveLength(1);
+    expect(((await readRawProject(stored.id)) as Project).guests).toHaveLength(
+      1,
+    );
+  });
+
+  test("is in a duplicate", async () => {
+    const stored = await crashedWithUnsavedGuest();
+
+    const copy = await duplicateProject(stored.id);
+
+    expect(copy.ok).toBe(true);
+    if (copy.ok) {
+      expect(((await readRawProject(copy.id)) as Project).guests).toHaveLength(
+        1,
+      );
+    }
+  });
+});
+
+describe("recording a backup", () => {
+  test("does not change when each project was last changed", async () => {
+    const older = {
+      ...createProject({ name: "Older", units: "metric" as const }),
+      updatedAt: "2026-01-01T10:00:00.000Z",
+    };
+    const newer = {
+      ...createProject({ name: "Newer", units: "metric" as const }),
+      updatedAt: "2026-06-01T10:00:00.000Z",
+    };
+    await writeProject(older);
+    await writeProject(newer);
+
+    await backupProjects("1.0.0");
+
+    const list = await listProjects();
+    expect(list.map((entry) => entry.status === "ok" && entry.name)).toEqual([
+      "Newer",
+      "Older",
+    ]);
+    const after = (await readRawProject(older.id)) as Project;
+    expect(after.updatedAt).toBe("2026-01-01T10:00:00.000Z");
+    expect(after.lastBackupAt).toBeDefined();
+    expect(after.revision).toBe(older.revision + 1);
+  });
+});
+
 describe("deleting", () => {
   test("removes the project, its journal and the last-project marker", async () => {
     const project = createProject({ name: "Garden party", units: "metric" });

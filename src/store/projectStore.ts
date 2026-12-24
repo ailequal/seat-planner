@@ -17,7 +17,11 @@
 import { temporal } from "zundo";
 import { create, useStore } from "zustand";
 
-import { type Project, reviseProject } from "@/domain/project.ts";
+import {
+  type Project,
+  recordProjectFact,
+  reviseProject,
+} from "@/domain/project.ts";
 
 /** How many changes can be undone. Older ones are dropped. */
 const HISTORY_LIMIT = 100;
@@ -49,18 +53,32 @@ export type ProjectChange = Partial<
  * history. Opening a project is not something the user can undo.
  */
 export function loadProject(project: Project): void {
+  withoutHistory(() => {
+    useProjectStore.setState({ project });
+    history().clear();
+  });
+}
+
+/**
+ * Runs a change that must not become an undo step. Recording starts again
+ * even if the change throws, so one failure can never leave undo switched
+ * off for the rest of the session.
+ */
+function withoutHistory(change: () => void): void {
   history().pause();
-  useProjectStore.setState({ project });
-  history().clear();
-  history().resume();
+  try {
+    change();
+  } finally {
+    history().resume();
+  }
 }
 
 /** Empties the store and the undo history. */
 export function unloadProject(): void {
-  history().pause();
-  useProjectStore.setState({ project: null });
-  history().clear();
-  history().resume();
+  withoutHistory(() => {
+    useProjectStore.setState({ project: null });
+    history().clear();
+  });
 }
 
 /**
@@ -102,11 +120,11 @@ export function editProject(
 export function markProjectBackedUp(at: Date = new Date()): void {
   const { project } = useProjectStore.getState();
   if (project) {
-    history().pause();
-    useProjectStore.setState({
-      project: reviseProject(project, { lastBackupAt: at.toISOString() }, at),
+    withoutHistory(() => {
+      useProjectStore.setState({
+        project: recordProjectFact(project, { lastBackupAt: at.toISOString() }),
+      });
     });
-    history().resume();
   }
 }
 
@@ -120,11 +138,11 @@ export function markProjectBackedUp(at: Date = new Date()): void {
 export function markProjectExported(at: Date = new Date()): void {
   const { project } = useProjectStore.getState();
   if (project) {
-    history().pause();
-    useProjectStore.setState({
-      project: reviseProject(project, { lastExportAt: at.toISOString() }, at),
+    withoutHistory(() => {
+      useProjectStore.setState({
+        project: recordProjectFact(project, { lastExportAt: at.toISOString() }),
+      });
     });
-    history().resume();
   }
 }
 
@@ -152,21 +170,21 @@ function stepThroughHistory(direction: "undo" | "redo"): void {
 
   // Keep the restored content, but give it a revision above every earlier
   // one, and keep the facts that are not edits.
-  history().pause();
-  useProjectStore.setState({
-    project: {
-      ...restored,
-      revision: before.revision + 1,
-      updatedAt: new Date().toISOString(),
-      ...(before.lastBackupAt === undefined
-        ? {}
-        : { lastBackupAt: before.lastBackupAt }),
-      ...(before.lastExportAt === undefined
-        ? {}
-        : { lastExportAt: before.lastExportAt }),
-    },
+  withoutHistory(() => {
+    useProjectStore.setState({
+      project: {
+        ...restored,
+        revision: before.revision + 1,
+        updatedAt: new Date().toISOString(),
+        ...(before.lastBackupAt === undefined
+          ? {}
+          : { lastBackupAt: before.lastBackupAt }),
+        ...(before.lastExportAt === undefined
+          ? {}
+          : { lastExportAt: before.lastExportAt }),
+      },
+    });
   });
-  history().resume();
 }
 
 /** React hook: the open project, or `null`. */

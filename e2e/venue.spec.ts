@@ -593,12 +593,9 @@ test.describe("selection and editing", () => {
       "Table 2",
       "Table 3",
     ]);
-    expect(tables[2]).toMatchObject({
-      x: (tables[0]?.x ?? 0) + 50,
-      y: (tables[0]?.y ?? 0) + 50,
-      diameter: 150,
-      capacity: 8,
-    });
+    expect(tables[2]).toMatchObject({ diameter: 150, capacity: 8 });
+    // The copy stands in a free place, not on top of a table.
+    await expect(status(page)).toContainText("No layout warnings");
     await expect(panel(page).getByLabel("Label")).toHaveValue("Table 3");
   });
 

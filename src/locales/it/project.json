@@ -19,6 +19,11 @@
     "bodyNewer": "Questo progetto è stato salvato da una versione più recente di Seat planner. Aggiorna l'applicazione per aprirlo. Non è stato modificato.",
     "download": "Scarica i dati salvati"
   },
+  "openFailed": {
+    "title": "Non è stato possibile aprire questo progetto",
+    "body": "Il browser ha negato l'accesso al suo archivio. Il progetto non è stato modificato. Ricarica la pagina per riprovare. Se continua a succedere, controlla che il browser non sia in modalità privata e che i dati dei siti siano consentiti.",
+    "reload": "Ricarica la pagina"
+  },
   "readOnly": {
     "title": "Questo progetto è aperto in un'altra scheda",
     "body": "Qui puoi consultarlo, ma non modificarlo. Chiudi l'altra scheda e questa diventerà modificabile da sola."

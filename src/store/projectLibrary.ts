@@ -22,6 +22,7 @@ import {
   copyProject,
   createProject,
   type Project,
+  recordProjectFact,
   reviseProject,
   type Units,
 } from "@/domain/project.ts";
@@ -38,7 +39,7 @@ import {
   removeProject,
   writeProject,
 } from "@/storage/projectRepository.ts";
-import { recoverAllProjects } from "@/storage/recovery.ts";
+import { recoverAllProjects, recoverProject } from "@/storage/recovery.ts";
 import { getLastProjectId, setLastProjectId } from "@/storage/settings.ts";
 
 import { whenProjectClosed } from "./projectSession.ts";
@@ -162,6 +163,23 @@ export async function createSample(input: {
 }
 
 /**
+ * Brings the journal of a project into storage, if it holds newer work. The
+ * caller holds the lock.
+ *
+ * Every function that reads a project to change or copy it calls this
+ * first. A tab that crashed may have left work in the journal after the
+ * list was loaded. Changing the stored copy without it would give two
+ * copies the same revision, and recovery would then drop one of them.
+ */
+async function recoverQuietly(projectId: string): Promise<void> {
+  try {
+    await recoverProject(projectId);
+  } catch {
+    // Storage refused the write. The journal stays for the next start.
+  }
+}
+
+/**
  * Runs a change on one stored project while holding its lock.
  * The change receives the validated project and returns what to store.
  */
@@ -175,6 +193,7 @@ async function changeStoredProject(
     return { ok: false, reason: "open-elsewhere" };
   }
   try {
+    await recoverQuietly(projectId);
     const result = migrateProject(await readRawProject(projectId));
     if (!result.ok) {
       return { ok: false, reason: "not-found" };
@@ -203,6 +222,17 @@ export function renameProject(
 export async function duplicateProject(
   projectId: string,
 ): Promise<{ ok: true; id: string } | { ok: false; reason: "not-found" }> {
+  await whenProjectClosed();
+  // Copy the latest work, also when it is still in the journal. A project
+  // that another tab is editing is copied as it is stored.
+  const lock = await tryAcquireProjectLock(projectId);
+  if (lock) {
+    try {
+      await recoverQuietly(projectId);
+    } finally {
+      lock.release();
+    }
+  }
   const result = migrateProject(await readRawProject(projectId));
   if (!result.ok) {
     return { ok: false, reason: "not-found" };
@@ -253,6 +283,8 @@ export async function backupProjects(
   projectId?: string,
 ): Promise<number> {
   await whenProjectClosed();
+  // A backup must hold the latest work, also when it is still in a journal.
+  await recoverAllProjects();
   const all = await readValidProjects();
   const projects = projectId
     ? all.filter((project) => project.id === projectId)
@@ -273,7 +305,7 @@ export async function backupProjects(
     // A project that another tab is editing keeps its old backup time. The
     // file was downloaded all the same.
     await changeStoredProject(project.id, (stored) =>
-      reviseProject(stored, { lastBackupAt: now.toISOString() }, now),
+      recordProjectFact(stored, { lastBackupAt: now.toISOString() }),
     );
   }
   return projects.length;

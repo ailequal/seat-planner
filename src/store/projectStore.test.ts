@@ -229,6 +229,15 @@ describe("recording an export", () => {
     expect(current().revision).toBe(before.revision + 1);
   });
 
+  test("does not count as a change of the plan", () => {
+    const before = current();
+
+    markProjectExported(exportTime);
+    markProjectBackedUp(exportTime);
+
+    expect(current().updatedAt).toBe(before.updatedAt);
+  });
+
   test("is not an undo step, and survives the undo of an earlier edit", () => {
     changeProject({ name: "One" });
     markProjectExported(exportTime);

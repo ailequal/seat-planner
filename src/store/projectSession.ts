@@ -24,14 +24,14 @@
  */
 import { migrateProject } from "@/domain/migrations.ts";
 import type { Project } from "@/domain/project.ts";
-import { clearJournal, writeJournal } from "@/storage/journal.ts";
+import { clearJournal, readJournal, writeJournal } from "@/storage/journal.ts";
 import {
   type ProjectLock,
   tryAcquireProjectLock,
   waitForProjectLock,
 } from "@/storage/projectLock.ts";
 import { readRawProject, writeProject } from "@/storage/projectRepository.ts";
-import { recoverProject } from "@/storage/recovery.ts";
+import { decideJournal, recoverProject } from "@/storage/recovery.ts";
 import { createSaveQueue, type SaveQueue } from "@/storage/saveQueue.ts";
 import { setLastProjectId } from "@/storage/settings.ts";
 
@@ -113,7 +113,7 @@ export function whenProjectClosed(): Promise<void> {
  * Opens a project for editing.
  *
  * The outcome is reported through the session store: "ready", "not-found",
- * "unreadable" or "newer-version". When another tab is editing the project,
+ * "unreadable", "newer-version" or "failed". When another tab is editing the project,
  * it opens read-only and becomes editable as soon as that tab lets go.
  */
 export function openProject(projectId: string): Promise<void> {
@@ -135,15 +135,20 @@ export function openProject(projectId: string): Promise<void> {
       projectId,
     });
 
-    opened.lock = await tryAcquireProjectLock(projectId);
-    if (opened.lock) {
-      await readAndEdit(opened);
+    try {
+      opened.lock = await tryAcquireProjectLock(projectId);
+      if (opened.lock) {
+        await readAndEdit(opened);
+        return;
+      }
+
+      // Another tab is editing. Show what is stored, and take over when that
+      // tab closes the project.
+      await readOnly(opened);
+    } catch {
+      reportFailure(opened);
       return;
     }
-
-    // Another tab is editing. Show what is stored, and take over when that
-    // tab closes the project.
-    await readOnly(opened);
     waitForProjectLock(projectId, opened.waitingForLock.signal).then(
       (acquired) => {
         void enqueue(async () => {
@@ -152,7 +157,11 @@ export function openProject(projectId: string): Promise<void> {
             return;
           }
           opened.lock = acquired;
-          await readAndEdit(opened);
+          try {
+            await readAndEdit(opened);
+          } catch {
+            reportFailure(opened);
+          }
         });
       },
       () => {
@@ -160,6 +169,16 @@ export function openProject(projectId: string): Promise<void> {
       },
     );
   });
+}
+
+/**
+ * The browser refused to read the project or to lock it. Without this, the
+ * screen would say "opening" forever.
+ */
+function reportFailure(opened: OpenSession): void {
+  if (session === opened) {
+    useSessionStore.setState({ status: "failed" });
+  }
 }
 
 /** Reads the project with the lock held, then starts saving its changes. */
@@ -172,7 +191,7 @@ async function readAndEdit(opened: OpenSession): Promise<void> {
     // stored copy is opened as it is.
   }
 
-  const project = await read(opened.projectId);
+  const project = await read(opened.projectId, "for-editing");
   if (!project) {
     return;
   }
@@ -213,8 +232,14 @@ async function readAndEdit(opened: OpenSession): Promise<void> {
     }
   });
 
-  if (project.migrated) {
-    // Store the upgraded format right away.
+  if (project.unsaved) {
+    // The journal held newer work and storage refused to take it. That
+    // work is what was opened, the journal stays until it is saved, and the
+    // write is tried again like any other.
+    opened.journalRevision = project.value.revision;
+  }
+  if (project.migrated || project.unsaved) {
+    // Store the upgraded format, or the recovered work, right away.
     queue.schedule(project.value);
   }
   useSessionStore.setState({
@@ -226,7 +251,8 @@ async function readAndEdit(opened: OpenSession): Promise<void> {
 
 /** Shows the stored project without the right to change it. */
 async function readOnly(opened: OpenSession): Promise<void> {
-  const project = await read(opened.projectId);
+  // The journal belongs to the tab that is editing, so it is not read here.
+  const project = await read(opened.projectId, "for-viewing");
   if (project) {
     loadProject(project.value);
     useSessionStore.setState({ status: "ready", readOnly: true });
@@ -239,8 +265,30 @@ async function readOnly(opened: OpenSession): Promise<void> {
  */
 async function read(
   projectId: string,
-): Promise<{ value: Project; migrated: boolean } | null> {
+  purpose: "for-editing" | "for-viewing",
+): Promise<{ value: Project; migrated: boolean; unsaved: boolean } | null> {
   const raw = await readRawProject(projectId);
+
+  if (purpose === "for-editing") {
+    // Recovery ran just before. If the journal is still newer than the
+    // stored copy, the recovery write failed, and the journal is the only
+    // place that holds the user's latest work. Opening the stored copy
+    // would hide that work, and the first edit would overwrite it.
+    const journal = readJournal(projectId);
+    const decision = journal === undefined ? null : decideJournal(raw, journal);
+    if (decision?.action === "apply") {
+      return { value: decision.project, migrated: false, unsaved: true };
+    }
+    if (decision?.action === "keep-journal") {
+      // Editing would overwrite work that only a newer version can read.
+      useSessionStore.setState({
+        status: "newer-version",
+        unreadableRecord: journal,
+      });
+      return null;
+    }
+  }
+
   if (raw === undefined) {
     useSessionStore.setState({ status: "not-found" });
     return null;
@@ -257,7 +305,7 @@ async function read(
     });
     return null;
   }
-  return { value: result.project, migrated: result.migrated };
+  return { value: result.project, migrated: result.migrated, unsaved: false };
 }
 
 /**

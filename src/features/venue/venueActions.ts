@@ -13,6 +13,7 @@ import {
   addFixture,
   addTable,
   duplicateItems,
+  duplicateOffset,
   moveItems,
   nextLabel,
   removeItems,
@@ -29,8 +30,8 @@ import { editProject, useProjectStore } from "@/store/projectStore.ts";
 import { findFreeSpot } from "./placement.ts";
 import { centerOfView, select, useVenueView } from "./venueView.ts";
 
-/** Distance between a copy and its original, in grid steps. */
-const DUPLICATE_OFFSET_STEPS = 5;
+/** Room left between a selection and its copy, in grid steps. */
+const DUPLICATE_GAP_STEPS = 2;
 
 function currentProject(): Project | null {
   return useProjectStore.getState().project;
@@ -133,18 +134,18 @@ export function addFixtureOfSize(
   select([id]);
 }
 
-/** Copies the selection next to itself and selects the copies. */
+/** Copies the selection into a free place beside itself and selects the copies. */
 export function duplicateSelection(tableLabelPrefix: string): void {
   const project = currentProject();
   const { selection } = useVenueView.getState();
   if (!project || selection.length === 0) {
     return;
   }
-  const distance = UNIT_SETTINGS[project.units].snapCm * DUPLICATE_OFFSET_STEPS;
+  const { snapCm } = UNIT_SETTINGS[project.units];
   const result = duplicateItems(
     project,
     selection,
-    { x: distance, y: distance },
+    duplicateOffset(project, selection, snapCm * DUPLICATE_GAP_STEPS, snapCm),
     tableLabelPrefix,
   );
   if (result) {

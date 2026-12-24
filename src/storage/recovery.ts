@@ -12,8 +12,13 @@ import { readRawProject, writeProject } from "./projectRepository.ts";
 export type JournalDecision =
   /** The journal holds newer work. It replaces the stored copy. */
   | { action: "apply"; project: Project }
-  /** The journal is not newer, or is unusable. It can be removed. */
+  /** The journal is not newer, or is damaged. It can be removed. */
   | { action: "discard" }
+  /**
+   * The journal was written by a newer version of the application. It holds
+   * work this version cannot read, so it is left where it is.
+   */
+  | { action: "keep-journal" }
   /** The stored copy is unreadable. Nothing may be overwritten or removed. */
   | { action: "keep-both" };
 
@@ -22,7 +27,9 @@ export type JournalDecision =
  * project.
  *
  * The journal wins only when it is a valid project with a higher revision
- * than a valid stored copy, or when no stored copy exists. A stored copy that
+ * than a valid stored copy, or when no stored copy exists. A journal from a
+ * newer version of the application is kept untouched: a tab that still runs
+ * an old version must not throw away work it cannot read. A stored copy that
  * cannot be read is never overwritten: it may be the only trace of the
  * user's work, and the recovery screen lets them download it.
  */
@@ -32,7 +39,9 @@ export function decideJournal(
 ): JournalDecision {
   const journalResult = migrateProject(journal);
   if (!journalResult.ok) {
-    return { action: "discard" };
+    return journalResult.failure.kind === "newer-version"
+      ? { action: "keep-journal" }
+      : { action: "discard" };
   }
   if (stored === undefined) {
     return { action: "apply", project: journalResult.project };
@@ -70,6 +79,7 @@ export async function recoverProject(projectId: string): Promise<boolean> {
     case "discard":
       clearJournal(projectId);
       return false;
+    case "keep-journal":
     case "keep-both":
       return false;
   }

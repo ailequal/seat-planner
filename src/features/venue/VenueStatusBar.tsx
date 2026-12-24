@@ -45,7 +45,12 @@ export function VenueStatusBar({
     >
       <span>{t("status.areas", { count: project.areas.length })}</span>
       <span>{t("status.tables", { count: project.tables.length })}</span>
-      <span>{t("status.seats", { seats, guests })}</span>
+      <span>
+        {t("status.seats", {
+          seats: t("status.seatCount", { count: seats }),
+          guests: t("status.guestCount", { count: guests }),
+        })}
+      </span>
       <span className="ml-auto flex flex-wrap items-center gap-x-3 gap-y-1">
         {problems.length === 0 ? (
           <span className="flex items-center gap-1.5">

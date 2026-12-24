@@ -25,7 +25,13 @@ import {
   TABLE_LIMITS,
   type TableShape,
 } from "./tablePresets.ts";
-import type { Point } from "./venueGeometry.ts";
+import {
+  fixtureFootprint,
+  footprintsOverlap,
+  type Point,
+  tableFootprint,
+  venueBounds,
+} from "./venueGeometry.ts";
 
 type VenueChange = Partial<
   Pick<Project, "areas" | "tables" | "fixtures" | "assignments">
@@ -430,4 +436,84 @@ export function seatedAt(
   return project.assignments.filter((assignment) =>
     tables.has(assignment.tableId),
   ).length;
+}
+
+/** How many places to the right, then below, are tried for a copy. */
+const DUPLICATE_ATTEMPTS = 8;
+
+/**
+ * Finds where the copies of the selected items go: how far to move them
+ * from the originals.
+ *
+ * The copies keep their arrangement and land beside the selection, to its
+ * right when there is room, otherwise below it. A place counts as free when
+ * no copied table or fixture, chairs included, overlaps anything that is
+ * already there. `gap` is the room left between the selection and its copy.
+ *
+ * When every place that is tried is taken, the first one to the right is
+ * used, and the overlap warnings show what to move.
+ */
+export function duplicateOffset(
+  project: Project,
+  ids: readonly string[],
+  gap: number,
+  snapStep: number,
+): Point {
+  const selected = new Set(ids);
+  const tables = project.tables.filter((table) => selected.has(table.id));
+  const fixtures = project.fixtures.filter((fixture) =>
+    selected.has(fixture.id),
+  );
+  const bounds = venueBounds({
+    areas: project.areas.filter((area) => selected.has(area.id)),
+    tables,
+    fixtures,
+  });
+  if (!bounds) {
+    return { x: 0, y: 0 };
+  }
+  // A whole number of grid steps, so a copy stays on the grid of its original.
+  const stepFor = (length: number) => {
+    const wanted = length + gap;
+    return snapStep > 0 ? Math.ceil(wanted / snapStep) * snapStep : wanted;
+  };
+  const step = {
+    x: stepFor(bounds.right - bounds.left),
+    y: stepFor(bounds.bottom - bounds.top),
+  };
+
+  const occupied = [
+    ...project.tables.map(tableFootprint),
+    ...project.fixtures.map(fixtureFootprint),
+  ];
+  const isFree = (offset: Point) => {
+    const moved = [
+      ...tables.map((table) =>
+        tableFootprint({
+          ...table,
+          x: table.x + offset.x,
+          y: table.y + offset.y,
+        }),
+      ),
+      ...fixtures.map((fixture) =>
+        fixtureFootprint({
+          ...fixture,
+          x: fixture.x + offset.x,
+          y: fixture.y + offset.y,
+        }),
+      ),
+    ];
+    return !moved.some((footprint) =>
+      occupied.some((other) => footprintsOverlap(footprint, other)),
+    );
+  };
+
+  const candidates: Point[] = [];
+  for (let count = 1; count <= DUPLICATE_ATTEMPTS; count += 1) {
+    candidates.push({ x: count * step.x, y: 0 });
+  }
+  for (let count = 1; count <= DUPLICATE_ATTEMPTS; count += 1) {
+    candidates.push({ x: 0, y: count * step.y });
+  }
+  return candidates.find(isFree) ?? { x: step.x, y: 0 };
 }

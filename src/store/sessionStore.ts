@@ -21,7 +21,9 @@ export type ProjectStatus =
   /** The stored record breaks the format. It was left untouched. */
   | "unreadable"
   /** The stored record was written by a newer version of the application. */
-  | "newer-version";
+  | "newer-version"
+  /** The browser refused to read the project or to lock it. */
+  | "failed";
 
 export interface SessionState {
   status: ProjectStatus;

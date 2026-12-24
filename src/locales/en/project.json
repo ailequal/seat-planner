@@ -19,6 +19,11 @@
     "bodyNewer": "This project was saved by a newer version of Seat planner. Update the application to open it. It was left untouched.",
     "download": "Download the stored data"
   },
+  "openFailed": {
+    "title": "This project could not be opened",
+    "body": "The browser refused access to its storage. Your project was not changed. Reload the page to try again. If it keeps happening, check that the browser is not in private mode and that site data is allowed.",
+    "reload": "Reload the page"
+  },
   "readOnly": {
     "title": "This project is open in another tab",
     "body": "You can look at it here, but not change it. Close the other tab and this one becomes editable by itself."

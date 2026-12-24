@@ -115,7 +115,11 @@
     "areas_other": "{{count}} areas",
     "tables_one": "{{count}} table",
     "tables_other": "{{count}} tables",
-    "seats": "{{seats}} seats for {{guests}} guests",
+    "seatCount_one": "{{count}} seat",
+    "seatCount_other": "{{count}} seats",
+    "guestCount_one": "{{count}} guest",
+    "guestCount_other": "{{count}} guests",
+    "seats": "{{seats}} for {{guests}}",
     "seatsMissing_one": "{{count}} seat missing",
     "seatsMissing_other": "{{count}} seats missing",
     "noWarnings": "No layout warnings"

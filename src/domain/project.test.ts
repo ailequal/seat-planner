@@ -6,6 +6,7 @@ import {
   createProject,
   CURRENT_SCHEMA_VERSION,
   ProjectSchema,
+  recordProjectFact,
   reviseProject,
 } from "./project.ts";
 import { project as anyProject } from "./testing/arbitraries.ts";
@@ -94,6 +95,21 @@ describe("reviseProject", () => {
   });
 });
 
+describe("recordProjectFact", () => {
+  test("raises the revision and keeps the modification time", () => {
+    const project = createProject({ name: "X", units: "metric", now: NOW });
+
+    const noted = recordProjectFact(project, {
+      lastBackupAt: LATER.toISOString(),
+    });
+
+    expect(noted.revision).toBe(project.revision + 1);
+    expect(noted.updatedAt).toBe(project.updatedAt);
+    expect(noted.lastBackupAt).toBe(LATER.toISOString());
+    expect(ProjectSchema.safeParse(noted).success).toBe(true);
+  });
+});
+
 describe("copyProject", () => {
   test("keeps the content under a new id and name", async () => {
     await fc.assert(
@@ -108,6 +124,16 @@ describe("copyProject", () => {
         expect(ProjectSchema.safeParse(copy).success).toBe(true);
       }),
     );
+  });
+
+  test("is created now, not when the original was", () => {
+    const project = createProject({ name: "X", units: "metric", now: NOW });
+
+    expect(copyProject(project, "Copy", LATER)).toMatchObject({
+      createdAt: LATER.toISOString(),
+      updatedAt: LATER.toISOString(),
+      revision: 0,
+    });
   });
 
   test("starts as never backed up", () => {
