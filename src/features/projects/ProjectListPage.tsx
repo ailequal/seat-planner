@@ -12,7 +12,6 @@ import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import type { Units } from "@/domain/project.ts";
-import { defaultUnitsForLocale } from "@/domain/units.ts";
 import { WelcomeDialog } from "@/features/guidance/WelcomeDialog.tsx";
 import { StatusScreen } from "@/features/project/StatusScreen.tsx";
 import { APP_VERSION } from "@/lib/appVersion.ts";
@@ -21,7 +20,6 @@ import { toast } from "@/features/shell/toast.ts";
 import {
   backupProjects,
   createNewProject,
-  createSample,
   deleteProject,
   downloadRawProject,
   duplicateProject,
@@ -31,6 +29,7 @@ import {
   restoreBackup,
 } from "@/store/projectLibrary.ts";
 
+import { useOpenSample } from "./useOpenSample.ts";
 import { ProjectCard, UnreadableProjectCard } from "./ProjectCard.tsx";
 import {
   DeleteProjectDialog,
@@ -46,8 +45,8 @@ import { useProjectList } from "./useProjectList.ts";
  */
 export function ProjectListPage() {
   const { t } = useTranslation("projects");
-  const { t: tVenue } = useTranslation("venue");
   const navigate = useNavigate();
+  const openSample = useOpenSample();
   const { state, refresh } = useProjectList();
 
   const [creating, setCreating] = useState(false);
@@ -94,31 +93,6 @@ export function ProjectListPage() {
       toast.success(t("messages.created"));
       await navigate({
         to: "/projects/$projectId/guests",
-        params: { projectId },
-      });
-    });
-  }
-
-  /** Creates the sample project in the current language and opens its venue. */
-  function openSample() {
-    void guarded(async () => {
-      const projectId = await createSample({
-        name: t("sample.name"),
-        units: defaultUnitsForLocale(navigator.language),
-        texts: {
-          hall: tVenue("defaultNames.indoor"),
-          terrace: t("sample.terrace"),
-          garden: tVenue("defaultNames.outdoor"),
-          table: tVenue("defaultNames.table"),
-          headTable: tVenue("defaultNames.headTable"),
-          danceFloor: tVenue("fixtures.dance-floor"),
-          bar: tVenue("fixtures.bar"),
-          buffet: tVenue("fixtures.buffet"),
-        },
-      });
-      toast.success(t("sample.created"));
-      await navigate({
-        to: "/projects/$projectId/venue",
         params: { projectId },
       });
     });

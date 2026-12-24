@@ -34,7 +34,7 @@ src/
   store/           project store, editing session, project library
   routes/          one file per address, kept thin
   features/
-    shell/         top bar, step navigation, language switch, save state
+    shell/         top bar, step navigation, language switch, save state, messages
     projects/      project list and its dialogs
     guests/        guest table, add form and import dialog
     venue/         canvas, toolbar, item list, properties panel, shortcuts
@@ -43,12 +43,13 @@ src/
     project/       frame around the steps, project settings, notices
     guidance/      welcome dialog and tips
     help/          Help page
+  assets/help/     pictures of the help, written by `just screenshots`
   components/ui/   shadcn/ui components
   i18n/            i18next setup and the test that compares the languages
   locales/         en/ and it/, one JSON file per part of the application
   lib/             small helpers
   test/            setup shared by the unit tests
-e2e/               end-to-end tests and their helpers
+e2e/               end-to-end tests, their helpers, and the measuring and screenshot tools
 docker/            nginx configuration of the production image
 scripts/           shell scripts used by the just recipes
 doc/               this documentation

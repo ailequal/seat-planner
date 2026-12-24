@@ -1,5 +1,14 @@
+import { SparklesIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import exportEn from "@/assets/help/en/export.png";
+import guestsEn from "@/assets/help/en/guests.png";
+import seatingEn from "@/assets/help/en/seating.png";
+import venueEn from "@/assets/help/en/venue.png";
+import exportIt from "@/assets/help/it/export.png";
+import guestsIt from "@/assets/help/it/guests.png";
+import seatingIt from "@/assets/help/it/seating.png";
+import venueIt from "@/assets/help/it/venue.png";
 import {
   Accordion,
   AccordionContent,
@@ -7,10 +16,31 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
+import { useOpenSample } from "@/features/projects/useOpenSample.ts";
+import { toast } from "@/features/shell/toast.ts";
 import { ShortcutsList } from "@/features/venue/ShortcutsList.tsx";
+import { currentLanguage } from "@/i18n/index.ts";
 import { APP_VERSION } from "@/lib/appVersion.ts";
 import { resetDismissedTips } from "@/storage/settings.ts";
-import { toast } from "@/features/shell/toast.ts";
+
+/**
+ * The screenshots of the four steps, taken from the sample project by
+ * `just screenshots`.
+ */
+const HELP_IMAGES = {
+  en: {
+    guests: guestsEn,
+    venue: venueEn,
+    seating: seatingEn,
+    export: exportEn,
+  },
+  it: {
+    guests: guestsIt,
+    venue: venueIt,
+    seating: seatingIt,
+    export: exportIt,
+  },
+} as const;
 
 /** The questions of the FAQ, in the order they are shown. */
 const QUESTIONS = [
@@ -53,6 +83,10 @@ const SECTIONS = [
  */
 export function HelpPage() {
   const { t } = useTranslation("help");
+  const { t: tProjects } = useTranslation("projects");
+  const openSample = useOpenSample();
+  // The pictures exist in the languages of the interface.
+  const language = currentLanguage() === "it" ? "it" : "en";
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-10 p-6">
@@ -94,21 +128,34 @@ export function HelpPage() {
           {t("gettingStarted.title")}
         </h2>
         <p>{t("gettingStarted.intro")}</p>
-        <dl className="grid gap-3">
+        <ol className="grid gap-8">
           {(["guests", "venue", "seating", "export"] as const).map((step) => (
-            <div key={step}>
-              <dt className="font-medium">
+            <li key={step} className="grid gap-2">
+              <h3 className="font-medium">
                 {t(`gettingStarted.${step}Title`)}
-              </dt>
-              <dd className="text-muted-foreground">
+              </h3>
+              <p className="text-muted-foreground">
                 {t(`gettingStarted.${step}Body`)}
-              </dd>
-            </div>
+              </p>
+              <img
+                src={HELP_IMAGES[language][step]}
+                alt={t(`gettingStarted.${step}Image`)}
+                width={1280}
+                height={800}
+                loading="lazy"
+                data-testid="help-screenshot"
+                className="h-auto w-full rounded-lg border"
+              />
+            </li>
           ))}
-        </dl>
-        <p className="rounded-md bg-muted p-3 text-sm">
-          {t("gettingStarted.availability")}
-        </p>
+        </ol>
+        <div className="flex flex-wrap items-center gap-3 rounded-md bg-muted p-3 text-sm">
+          <p className="flex-1">{t("gettingStarted.sample")}</p>
+          <Button variant="outline" size="sm" onClick={openSample}>
+            <SparklesIcon />
+            {tProjects("sample.action")}
+          </Button>
+        </div>
       </section>
 
       <section

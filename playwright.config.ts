@@ -9,7 +9,12 @@ import { defineConfig, devices } from "@playwright/test";
 export default defineConfig({
   testDir: "./e2e",
   // `just perf` sets PERF and runs the measurements in place of the tests.
-  testMatch: process.env.PERF ? /.*\.perf\.ts/ : /.*\.spec\.ts/,
+  // `just screenshots` sets SHOTS and takes the pictures of the help.
+  testMatch: process.env.PERF
+    ? /.*\.perf\.ts/
+    : process.env.SHOTS
+      ? /.*\.shots\.ts/
+      : /.*\.spec\.ts/,
   outputDir: "./test-results",
   fullyParallel: true,
   forbidOnly: true,

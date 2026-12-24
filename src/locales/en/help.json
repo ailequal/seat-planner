@@ -26,7 +26,11 @@
     "seatingBody": "Assign each guest to a table and a seat. A guest can sit at a table first and get a seat later.",
     "exportTitle": "4. Export",
     "exportBody": "Check what is still unfinished, then download the plan as a PDF or an image.",
-    "availability": "All four steps are available in this version."
+    "guestsImage": "The Guests step with the guest list of the sample project",
+    "venueImage": "The Venue step with three areas, six tables and a selected table",
+    "seatingImage": "The Seating step with the guest list, the layout and the guests of one table",
+    "exportImage": "The Export step with the checklist and the preview of the layout",
+    "sample": "The pictures show the sample project. Open it to try every step with a plan that is already filled in."
   },
   "yourData": {
     "title": "Your data",

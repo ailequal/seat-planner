@@ -26,7 +26,11 @@
     "seatingBody": "Assegna a ogni invitato un tavolo e un posto. Un invitato può essere prima messo a un tavolo e ricevere il posto in seguito.",
     "exportTitle": "4. Esporta",
     "exportBody": "Controlla che cosa manca ancora, poi scarica il piano come PDF o come immagine.",
-    "availability": "In questa versione sono disponibili tutti e quattro i passaggi."
+    "guestsImage": "Il passaggio Invitati con l'elenco degli invitati del progetto di esempio",
+    "venueImage": "Il passaggio Location con tre aree, sei tavoli e un tavolo selezionato",
+    "seatingImage": "Il passaggio Posti con l'elenco degli invitati, la disposizione e gli invitati di un tavolo",
+    "exportImage": "Il passaggio Esporta con l'elenco dei controlli e l'anteprima della disposizione",
+    "sample": "Le immagini mostrano il progetto di esempio. Aprilo per provare ogni passaggio con un piano già compilato."
   },
   "yourData": {
     "title": "I tuoi dati",
