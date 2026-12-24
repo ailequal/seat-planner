@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 - Public address at <https://ailequal.github.io/seat-planner/>, updated with every change.
 - Notice when the window is narrower than 1280 pixels.
+- Sample project, a small finished plan to look around in, offered in the welcome dialog and in the empty project list.
 
 ### Changed
 

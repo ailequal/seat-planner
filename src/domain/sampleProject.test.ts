@@ -1,0 +1,127 @@
+import { describe, expect, test } from "vitest";
+
+import { guestKey } from "./guests.ts";
+import { exportChecklist } from "./planExport.ts";
+import { ProjectSchema } from "./project.ts";
+import { createSampleProject, type SampleTexts } from "./sampleProject.ts";
+import { seatingSummary } from "./seating.ts";
+import { UNIT_SETTINGS } from "./units.ts";
+
+const texts: SampleTexts = {
+  hall: "Hall",
+  terrace: "Terrace",
+  garden: "Garden",
+  table: "Table",
+  headTable: "Head table",
+  danceFloor: "Dance floor",
+  bar: "Bar",
+  buffet: "Buffet",
+};
+
+describe.each(["metric", "us"] as const)(
+  "the sample project in %s units",
+  (units) => {
+    const project = createSampleProject({
+      name: "Sample wedding",
+      units,
+      texts,
+      now: new Date("2026-12-24T10:00:00.000Z"),
+    });
+
+    test("is a valid project", () => {
+      expect(ProjectSchema.safeParse(project).success).toBe(true);
+      expect(project).toMatchObject({
+        name: "Sample wedding",
+        units,
+        revision: 0,
+        createdAt: "2026-12-24T10:00:00.000Z",
+      });
+    });
+
+    test("has one area of each kind, six tables and three fixtures", () => {
+      expect(project.areas.map((area) => [area.name, area.kind])).toEqual([
+        ["Hall", "indoor"],
+        ["Terrace", "covered"],
+        ["Garden", "outdoor"],
+      ]);
+      expect(project.tables.map((table) => table.label)).toEqual([
+        "Head table",
+        "Table 1",
+        "Table 2",
+        "Table 3",
+        "Table 4",
+        "Table 5",
+      ]);
+      expect(project.fixtures.map((fixture) => fixture.label)).toEqual([
+        "Dance floor",
+        "Bar",
+        "Buffet",
+      ]);
+    });
+
+    test("has a clean layout: nothing overlaps, sits outside or is tight", () => {
+      const checklist = exportChecklist(
+        project,
+        UNIT_SETTINGS[units].tightSeatingCm,
+      );
+
+      expect(checklist).toMatchObject({
+        overlapping: 0,
+        outsideAreas: 0,
+        tightSeating: 0,
+        missingSeats: 0,
+      });
+    });
+
+    test("leaves a little to do: guests without a seat and guests without a table", () => {
+      const summary = seatingSummary(project);
+      // The head table of the US presets has one seat fewer than the metric one.
+      const atHeadTable = units === "metric" ? 5 : 4;
+      const inHall = atHeadTable + 4 * 8;
+
+      expect(summary).toMatchObject({
+        guests: 44,
+        seated: inHall + 5,
+        unseated: 44 - inHall - 5,
+        withoutSeat: 2,
+      });
+      expect(summary.unseated).toBeGreaterThan(0);
+      expect(
+        summary.areas.map((area) => [area.name, area.totals.seated]),
+      ).toEqual([
+        ["Hall", inHall],
+        ["Garden", 5],
+      ]);
+    });
+
+    test("gives every guest a different name and a fresh id", () => {
+      const names = project.guests.map(guestKey);
+      const ids = project.guests.map((guest) => guest.id);
+
+      expect(new Set(names).size).toBe(names.length);
+      expect(new Set(ids).size).toBe(ids.length);
+    });
+
+    test("seats nobody twice and no two guests on one seat", () => {
+      const guests = project.assignments.map((a) => a.guestId);
+      const seats = project.assignments
+        .filter((a) => a.seatIndex !== undefined)
+        .map((a) => `${a.tableId}:${a.seatIndex}`);
+
+      expect(new Set(guests).size).toBe(guests.length);
+      expect(new Set(seats).size).toBe(seats.length);
+      for (const table of project.tables) {
+        const here = project.assignments.filter((a) => a.tableId === table.id);
+        expect(here.length).toBeLessThanOrEqual(table.capacity);
+      }
+    });
+  },
+);
+
+test("two samples share no id", () => {
+  const first = createSampleProject({ name: "A", units: "metric", texts });
+  const second = createSampleProject({ name: "B", units: "metric", texts });
+
+  expect(first.id).not.toBe(second.id);
+  expect(first.guests[0]?.id).not.toBe(second.guests[0]?.id);
+});

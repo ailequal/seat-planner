@@ -21,6 +21,7 @@ import { resetBrowserStorage } from "@/test/storage.ts";
 import {
   backupProjects,
   createNewProject,
+  createSample,
   deleteProject,
   duplicateProject,
   listProjects,
@@ -73,6 +74,50 @@ describe("creating", () => {
     await createNewProject({ name: "Garden party", units: "metric" });
 
     expect(await storedNames()).toEqual(["Garden party", "Garden party (2)"]);
+  });
+});
+
+describe("creating the sample", () => {
+  const texts = {
+    hall: "Hall",
+    terrace: "Terrace",
+    garden: "Garden",
+    table: "Table",
+    headTable: "Head table",
+    danceFloor: "Dance floor",
+    bar: "Bar",
+    buffet: "Buffet",
+  };
+
+  test("stores a valid project with guests, tables and seats", async () => {
+    const id = await createSample({
+      name: "Sample wedding",
+      units: "metric",
+      texts,
+    });
+
+    const stored = await readRawProject(id);
+    expect(ProjectSchema.safeParse(stored).success).toBe(true);
+    expect(stored).toMatchObject({ id, name: "Sample wedding", revision: 0 });
+    expect((stored as Project).guests).toHaveLength(44);
+    expect((stored as Project).assignments).toHaveLength(42);
+  });
+
+  test("a second sample gets its own name and leaves the first alone", async () => {
+    const first = await createSample({
+      name: "Sample wedding",
+      units: "metric",
+      texts,
+    });
+    const before = await readRawProject(first);
+
+    await createSample({ name: "Sample wedding", units: "metric", texts });
+
+    expect(await storedNames()).toEqual([
+      "Sample wedding",
+      "Sample wedding (2)",
+    ]);
+    expect(await readRawProject(first)).toEqual(before);
   });
 });
 

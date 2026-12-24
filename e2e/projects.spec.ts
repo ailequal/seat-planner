@@ -239,3 +239,97 @@ test("an address that does not exist says so", async ({ page, context }) => {
     page.getByRole("heading", { name: "This page does not exist" }),
   ).toBeVisible();
 });
+
+test.describe("the sample project", () => {
+  test.use({ locale: "en-GB" });
+
+  test("opens from the empty project list, with guests, a venue and seats", async ({
+    page,
+    context,
+  }) => {
+    await asReturningUser(context);
+    await openProjectList(page);
+
+    await page.getByRole("button", { name: "Open a sample project" }).click();
+
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Venue" }),
+    ).toBeVisible();
+    await expect(openProjectName(page)).toHaveText("Sample wedding");
+    await expect(page.getByTestId("venue-status")).toContainText("3 areas");
+    await expect(page.getByTestId("venue-status")).toContainText("6 tables");
+    await expect(page.getByTestId("venue-status")).toContainText(
+      "No layout warnings",
+    );
+    for (const step of ["1. Guests", "2. Venue"]) {
+      await expect(page.getByRole("link", { name: step })).toHaveAttribute(
+        "data-complete",
+        "true",
+      );
+    }
+
+    await page.getByRole("link", { name: "3. Seating" }).click();
+    await expect(page.getByTestId("seating-status")).toContainText("44 guests");
+    await expect(page.getByTestId("seating-status")).toContainText("42 seated");
+    await expect(page.getByTestId("area-count")).toHaveText([
+      "Hall: 37 of 37",
+      "Garden: 5 of 8",
+    ]);
+
+    await page.getByRole("link", { name: "4. Export" }).click();
+    await expect(page.getByTestId("checklist-item")).toHaveText([
+      /^2 guests have no table\./,
+      /^2 guests are at a table without a seat\./,
+    ]);
+  });
+
+  test("opens from the welcome dialog, and a second one gets its own name", async ({
+    page,
+    context,
+  }) => {
+    await context.addInitScript(() => {
+      localStorage.setItem("seat-planner:language", "en");
+    });
+    await page.goto("/");
+    const welcome = page.getByTestId("welcome-dialog");
+    // The keyboard starts on the main action.
+    await expect(
+      welcome.getByRole("button", { name: "Start a new project" }),
+    ).toBeFocused();
+
+    await welcome
+      .getByRole("button", { name: "Open a sample project" })
+      .click();
+
+    await expect(openProjectName(page)).toHaveText("Sample wedding");
+    await page.getByRole("link", { name: "Seat planner" }).click();
+    await page.getByRole("button", { name: "New project" }).waitFor();
+    await expect(page.getByTestId("welcome-dialog")).toBeHidden();
+    await expect(projectCard(page, "Sample wedding")).toContainText(
+      "44 guests",
+    );
+  });
+
+  test("is written in Italian when the interface is", async ({
+    page,
+    context,
+  }) => {
+    await context.addInitScript(() => {
+      localStorage.setItem("seat-planner:language", "it");
+      localStorage.setItem("seat-planner:welcome-seen", "yes");
+    });
+    await page.goto("/");
+
+    await page
+      .getByRole("button", { name: "Apri un progetto di esempio" })
+      .click();
+
+    await expect(openProjectName(page)).toHaveText("Matrimonio di esempio");
+    const items = page.getByTestId("items-list");
+    await expect(items).toContainText("Sala");
+    await expect(items).toContainText("Terrazza");
+    await expect(items).toContainText("Giardino");
+    await expect(items).toContainText("Tavolo degli sposi");
+    await expect(items).toContainText("Pista da ballo");
+  });
+});

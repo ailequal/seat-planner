@@ -13,6 +13,13 @@
     "body": "Create your first project to start planning. You can also restore projects from a backup file.",
     "action": "Create your first project"
   },
+  "sample": {
+    "name": "Sample wedding",
+    "action": "Open a sample project",
+    "hint": "Not sure where to start? Look around a small finished plan first.",
+    "created": "Sample project created. Change anything you like.",
+    "terrace": "Terrace"
+  },
   "loading": "Loading your projects",
   "loadFailed": {
     "title": "Your projects could not be read",
