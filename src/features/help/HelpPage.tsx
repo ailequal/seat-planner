@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 
 import {
   Accordion,
@@ -8,6 +9,7 @@ import {
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { APP_VERSION } from "@/lib/appVersion.ts";
+import { resetDismissedTips } from "@/storage/settings.ts";
 
 /** The questions of the FAQ, in the order they are shown. */
 const QUESTIONS = [
@@ -19,10 +21,12 @@ const QUESTIONS = [
   "browsers",
   "language",
   "units",
+  "csvFormat",
+  "rejectedRows",
 ] as const;
 
 /** The sections of the page, in order. Their ids are the link targets. */
-const SECTIONS = ["gettingStarted", "yourData", "faq"] as const;
+const SECTIONS = ["gettingStarted", "csvFormat", "yourData", "faq"] as const;
 
 /**
  * The Help page: how the application works, where the data lives and the
@@ -86,6 +90,48 @@ export function HelpPage() {
         <p className="rounded-md bg-muted p-3 text-sm">
           {t("gettingStarted.availability")}
         </p>
+      </section>
+
+      <section
+        id="csvFormat"
+        aria-labelledby="csv-format-title"
+        className="flex scroll-mt-20 flex-col gap-3"
+      >
+        <h2
+          id="csv-format-title"
+          className="font-heading text-xl font-semibold"
+        >
+          {t("csvFormat.title")}
+        </h2>
+        <p>{t("csvFormat.intro")}</p>
+        <p>{t("csvFormat.columns")}</p>
+        <ul className="list-disc pl-5 text-muted-foreground">
+          <li>{t("csvFormat.firstNames")}</li>
+          <li>{t("csvFormat.lastNames")}</li>
+          <li>{t("csvFormat.fullNames")}</li>
+        </ul>
+        <p>{t("csvFormat.noHeader")}</p>
+        <p>{t("csvFormat.oneColumn")}</p>
+        <p>{t("csvFormat.details")}</p>
+        <div className="flex flex-wrap items-center gap-4">
+          <a
+            href="./samples/guests.csv"
+            download="guests-sample.csv"
+            className="underline underline-offset-4"
+          >
+            {t("csvFormat.sample")}
+          </a>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              resetDismissedTips();
+              toast.success(t("csvFormat.tipsShown"));
+            }}
+          >
+            {t("csvFormat.tips")}
+          </Button>
+        </div>
       </section>
 
       <section

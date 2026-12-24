@@ -1,0 +1,127 @@
+{
+  "count_one": "{{count}} invitato",
+  "count_many": "{{count}} invitati",
+  "count_other": "{{count}} invitati",
+  "shown": "{{shown}} di {{total}} mostrati",
+  "import": "Importa invitati",
+  "search": {
+    "label": "Cerca invitati",
+    "placeholder": "Cerca per nome",
+    "noMatch": "Nessun invitato corrisponde a \"{{query}}\".",
+    "clear": "Cancella la ricerca"
+  },
+  "add": {
+    "title": "Aggiungi un invitato",
+    "firstName": "Nome",
+    "lastName": "Cognome",
+    "submit": "Aggiungi invitato",
+    "nameRequired": "Scrivi un nome o un cognome.",
+    "duplicate": "{{name}} è già nell'elenco. Aggiungere di nuovo?",
+    "addAnyway": "Aggiungi comunque"
+  },
+  "table": {
+    "caption": "Elenco degli invitati",
+    "firstName": "Nome",
+    "lastName": "Cognome",
+    "selectAll": "Seleziona tutti gli invitati",
+    "select": "Seleziona {{name}}",
+    "editFirstName": "Nome di {{name}}",
+    "editLastName": "Cognome di {{name}}",
+    "delete": "Elimina {{name}}",
+    "sortAscending": "Ordinato dalla A alla Z. Fai clic per ordinare dalla Z alla A.",
+    "sortDescending": "Ordinato dalla Z alla A. Fai clic per togliere l'ordinamento.",
+    "sortNone": "Fai clic per ordinare dalla A alla Z.",
+    "needsName": "Un invitato deve avere un nome o un cognome. La modifica non è stata mantenuta."
+  },
+  "selection": {
+    "selected_one": "{{count}} invitato selezionato",
+    "selected_many": "{{count}} invitati selezionati",
+    "selected_other": "{{count}} invitati selezionati",
+    "delete": "Elimina selezionati",
+    "clear": "Annulla selezione"
+  },
+  "deleteDialog": {
+    "title_one": "Eliminare {{count}} invitato?",
+    "title_many": "Eliminare {{count}} invitati?",
+    "title_other": "Eliminare {{count}} invitati?",
+    "body": "Gli invitati vengono rimossi dall'elenco e i loro posti ai tavoli tornano liberi. Puoi recuperarli con Annulla modifica.",
+    "confirm": "Elimina"
+  },
+  "empty": {
+    "title": "Ancora nessun invitato",
+    "body": "Importa l'elenco da un foglio di calcolo, incolla i nomi, oppure aggiungi gli invitati uno alla volta con il modulo qui sopra.",
+    "action": "Importa invitati"
+  },
+  "tip": {
+    "title": "Parti da un foglio di calcolo?",
+    "body": "Salva il foglio come file CSV con una colonna per i nomi e una per i cognomi, poi importalo qui. Vedrai un'anteprima prima che venga aggiunto qualcosa.",
+    "sample": "Scarica un file di esempio",
+    "dismiss": "Nascondi questo suggerimento"
+  },
+  "readOnly": "L'elenco degli invitati non può essere modificato in questa scheda.",
+  "messages": {
+    "added": "{{name}} aggiunto.",
+    "imported_one": "{{count}} invitato importato.",
+    "imported_many": "{{count}} invitati importati.",
+    "imported_other": "{{count}} invitati importati.",
+    "deleted_one": "{{count}} invitato eliminato.",
+    "deleted_many": "{{count}} invitati eliminati.",
+    "deleted_other": "{{count}} invitati eliminati."
+  },
+  "importDialog": {
+    "title": "Importa invitati",
+    "description": "Scegli un file CSV oppure incolla i nomi. Non viene aggiunto nulla finché non confermi l'anteprima.",
+    "fileTab": "Da un file",
+    "pasteTab": "Incolla i nomi",
+    "fileLabel": "File CSV",
+    "fileHint": "Un file con una colonna per il nome e una per il cognome, separate da virgole, punti e virgola o tabulazioni. La riga di intestazione è facoltativa.",
+    "sample": "Scarica un file di esempio",
+    "pasteLabel": "Nomi",
+    "pasteHint": "Un invitato per riga. La prima parola è il nome e il resto è il cognome.",
+    "pastePlaceholder": "Anna Esempio\nBruno Prova",
+    "preview": "Anteprima",
+    "back": "Scegli un'altra origine",
+    "confirm_one": "Importa {{count}} invitato",
+    "confirm_many": "Importa {{count}} invitati",
+    "confirm_other": "Importa {{count}} invitati",
+    "nothingToImport": "Non c'è nulla di nuovo da importare.",
+    "summary": {
+      "toImport_one": "Verrà aggiunto {{count}} invitato.",
+      "toImport_many": "Verranno aggiunti {{count}} invitati.",
+      "toImport_other": "Verranno aggiunti {{count}} invitati.",
+      "header": "La prima riga è stata letta come nomi delle colonne.",
+      "noHeader": "Non è stata trovata una riga di intestazione, quindi la colonna 1 è il nome e la colonna 2 è il cognome.",
+      "singleColumn": "Ogni riga è stata letta come nome completo.",
+      "ignoredColumns": "Queste colonne non vengono usate: {{columns}}.",
+      "ignoredColumnNumber": "colonna {{position}}"
+    },
+    "duplicates": {
+      "title_one": "{{count}} duplicato",
+      "title_many": "{{count}} duplicati",
+      "title_other": "{{count}} duplicati",
+      "body": "Questi nomi sono già nell'elenco oppure compaiono prima nel file. Vengono saltati.",
+      "include": "Aggiungi anche i duplicati"
+    },
+    "rejected": {
+      "title_one": "{{count}} riga è stata scartata",
+      "title_many": "{{count}} righe sono state scartate",
+      "title_other": "{{count}} righe sono state scartate",
+      "body": "Queste righe non hanno né nome né cognome."
+    },
+    "columns": {
+      "row": "Riga",
+      "firstName": "Nome",
+      "lastName": "Cognome",
+      "content": "Contenuto"
+    },
+    "more_one": "e {{count}} altro",
+    "more_many": "e altri {{count}}",
+    "more_other": "e altri {{count}}",
+    "errors": {
+      "empty": "Non è stato trovato nessun invitato. Controlla che il file contenga dei nomi, poi riprova.",
+      "too-many-rows": "Il file ha {{count}} righe. Il limite è {{limit}}. Dividilo in file più piccoli.",
+      "unreadableFile": "Non è stato possibile leggere il file. Controlla che esista ancora, poi sceglilo di nuovo.",
+      "pasteRequired": "Incolla almeno un nome."
+    }
+  }
+}

@@ -17,10 +17,12 @@ import LanguageDetector from "i18next-browser-languagedetector";
 import { initReactI18next } from "react-i18next";
 
 import enCommon from "@/locales/en/common.json";
+import enGuests from "@/locales/en/guests.json";
 import enHelp from "@/locales/en/help.json";
 import enProject from "@/locales/en/project.json";
 import enProjects from "@/locales/en/projects.json";
 import itCommon from "@/locales/it/common.json";
+import itGuests from "@/locales/it/guests.json";
 import itHelp from "@/locales/it/help.json";
 import itProject from "@/locales/it/project.json";
 import itProjects from "@/locales/it/projects.json";
@@ -34,12 +36,14 @@ export const DEFAULT_NAMESPACE = "common";
 export const resources = {
   en: {
     common: enCommon,
+    guests: enGuests,
     help: enHelp,
     project: enProject,
     projects: enProjects,
   },
   it: {
     common: itCommon,
+    guests: itGuests,
     help: itHelp,
     project: itProject,
     projects: itProjects,

@@ -1,0 +1,117 @@
+{
+  "count_one": "{{count}} guest",
+  "count_other": "{{count}} guests",
+  "shown": "{{shown}} of {{total}} shown",
+  "import": "Import guests",
+  "search": {
+    "label": "Search guests",
+    "placeholder": "Search by name",
+    "noMatch": "No guest matches \"{{query}}\".",
+    "clear": "Clear search"
+  },
+  "add": {
+    "title": "Add a guest",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "submit": "Add guest",
+    "nameRequired": "Type a first name or a last name.",
+    "duplicate": "{{name}} is already in the list. Add again?",
+    "addAnyway": "Add anyway"
+  },
+  "table": {
+    "caption": "Guest list",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "selectAll": "Select all guests",
+    "select": "Select {{name}}",
+    "editFirstName": "First name of {{name}}",
+    "editLastName": "Last name of {{name}}",
+    "delete": "Delete {{name}}",
+    "sortAscending": "Sorted from A to Z. Click to sort from Z to A.",
+    "sortDescending": "Sorted from Z to A. Click to remove the sorting.",
+    "sortNone": "Click to sort from A to Z.",
+    "needsName": "A guest needs a first name or a last name. The change was not kept."
+  },
+  "selection": {
+    "selected_one": "{{count}} guest selected",
+    "selected_other": "{{count}} guests selected",
+    "delete": "Delete selected",
+    "clear": "Clear selection"
+  },
+  "deleteDialog": {
+    "title_one": "Delete {{count}} guest?",
+    "title_other": "Delete {{count}} guests?",
+    "body": "The guests are removed from the list, and their places at tables become free. You can bring them back with Undo.",
+    "confirm": "Delete"
+  },
+  "empty": {
+    "title": "No guests yet",
+    "body": "Import your list from a spreadsheet, paste names, or add guests one at a time with the form above.",
+    "action": "Import guests"
+  },
+  "tip": {
+    "title": "Coming from a spreadsheet?",
+    "body": "Save the sheet as a CSV file with one column for first names and one for last names, then import it here. You see a preview before anything is added.",
+    "sample": "Download a sample file",
+    "dismiss": "Hide this tip"
+  },
+  "readOnly": "The guest list cannot be changed in this tab.",
+  "messages": {
+    "added": "{{name}} added.",
+    "imported_one": "{{count}} guest imported.",
+    "imported_other": "{{count}} guests imported.",
+    "deleted_one": "{{count}} guest deleted.",
+    "deleted_other": "{{count}} guests deleted."
+  },
+  "importDialog": {
+    "title": "Import guests",
+    "description": "Choose a CSV file or paste names. Nothing is added until you confirm the preview.",
+    "fileTab": "From a file",
+    "pasteTab": "Paste names",
+    "fileLabel": "CSV file",
+    "fileHint": "A file with a first name and a last name column, separated by commas, semicolons or tabs. A header row is optional.",
+    "sample": "Download a sample file",
+    "pasteLabel": "Names",
+    "pasteHint": "One guest per line. The first word is the first name and the rest is the last name.",
+    "pastePlaceholder": "Anna Example\nBruno Sample",
+    "preview": "Preview",
+    "back": "Choose another source",
+    "confirm_one": "Import {{count}} guest",
+    "confirm_other": "Import {{count}} guests",
+    "nothingToImport": "There is nothing new to import.",
+    "summary": {
+      "toImport_one": "{{count}} guest will be added.",
+      "toImport_other": "{{count}} guests will be added.",
+      "header": "The first row was read as column names.",
+      "noHeader": "No header row was found, so column 1 is the first name and column 2 is the last name.",
+      "singleColumn": "Each line was read as a full name.",
+      "ignoredColumns": "These columns are not used: {{columns}}.",
+      "ignoredColumnNumber": "column {{position}}"
+    },
+    "duplicates": {
+      "title_one": "{{count}} duplicate",
+      "title_other": "{{count}} duplicates",
+      "body": "These names are already in the list or appear earlier in the file. They are skipped.",
+      "include": "Add the duplicates as well"
+    },
+    "rejected": {
+      "title_one": "{{count}} row was rejected",
+      "title_other": "{{count}} rows were rejected",
+      "body": "These rows have no first name and no last name."
+    },
+    "columns": {
+      "row": "Row",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "content": "Content"
+    },
+    "more_one": "and {{count}} more",
+    "more_other": "and {{count}} more",
+    "errors": {
+      "empty": "No guest was found. Check that the file has names in it, then try again.",
+      "too-many-rows": "The file has {{count}} rows. The limit is {{limit}}. Split it into smaller files.",
+      "unreadableFile": "The file could not be read. Check that it still exists, then choose it again.",
+      "pasteRequired": "Paste at least one name."
+    }
+  }
+}

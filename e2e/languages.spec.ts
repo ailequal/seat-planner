@@ -143,6 +143,7 @@ test.describe("the Help page", () => {
     ).toBeVisible();
     for (const section of [
       "Getting started",
+      "CSV format",
       "Your data",
       "Questions and answers",
     ]) {
@@ -156,7 +157,7 @@ test.describe("the Help page", () => {
     });
     await question.click();
     await expect(page.getByText("It is not uploaded anywhere.")).toBeVisible();
-    await expect(page.getByRole("button", { name: /\?$/ })).toHaveCount(8);
+    await expect(page.getByRole("button", { name: /\?$/ })).toHaveCount(10);
   });
 
   test("shows the version", async ({ page }) => {

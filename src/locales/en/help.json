@@ -26,7 +26,7 @@
     "seatingBody": "Assign each guest to a table and a seat. A guest can sit at a table first and get a seat later.",
     "exportTitle": "4. Export",
     "exportBody": "Check what is still unfinished, then download the plan as a PDF or an image.",
-    "availability": "In this version you can create, rename, back up and restore projects. The four steps arrive in the next versions."
+    "availability": "In this version you can manage projects and build the guest list. The venue, seating and export steps arrive in the next versions."
   },
   "yourData": {
     "title": "Your data",
@@ -68,6 +68,28 @@
     "units": {
       "question": "How do I switch between metric and US units?",
       "answer": "Open a project, click its name at the top of the screen and choose the units in the project settings. Sizes are stored exactly, so switching changes only how they are shown. Nothing moves."
+    },
+    "csvFormat": {
+      "question": "Which CSV format do I need?",
+      "answer": "A file with one guest per row, a column for the first name and a column for the last name. Commas, semicolons and tabs all work as separators, and a header row is optional. The CSV format section above lists the column names that are recognized."
+    },
+    "rejectedRows": {
+      "question": "Why were some rows rejected during import?",
+      "answer": "A row is rejected when it has content but neither a first name nor a last name. Rows whose name is already in the list are shown as duplicates and skipped, unless you choose to add them. The preview lists both before anything is imported."
     }
+  },
+  "csvFormat": {
+    "title": "CSV format",
+    "intro": "A CSV file is a plain text table that every spreadsheet can save. Seat planner reads a file with one guest per row.",
+    "columns": "Use one column for the first name and one for the last name. A header row is optional. These column names are recognized, in any order and in upper or lower case:",
+    "firstNames": "First name: first name, firstname, name, nome",
+    "lastNames": "Last name: last name, lastname, surname, cognome",
+    "fullNames": "Full name: full name, guest, nome completo",
+    "noHeader": "Without a header row, column 1 is the first name and column 2 is the last name.",
+    "oneColumn": "A file with a single column of names is read as full names: the first word is the first name and the rest is the last name.",
+    "details": "Commas, semicolons and tabs are accepted as separators. Accented letters are kept. Other columns are ignored, and the preview tells you which ones. A file can hold up to 2000 guests.",
+    "sample": "Download a sample file",
+    "tips": "Show the tips again",
+    "tipsShown": "The tips will be shown again."
   }
 }

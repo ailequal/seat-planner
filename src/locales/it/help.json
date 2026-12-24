@@ -26,7 +26,7 @@
     "seatingBody": "Assegna a ogni invitato un tavolo e un posto. Un invitato può essere prima messo a un tavolo e ricevere il posto in seguito.",
     "exportTitle": "4. Esporta",
     "exportBody": "Controlla che cosa manca ancora, poi scarica il piano come PDF o come immagine.",
-    "availability": "In questa versione puoi creare, rinominare, salvare in un backup e ripristinare i progetti. I quattro passaggi arriveranno nelle prossime versioni."
+    "availability": "In questa versione puoi gestire i progetti e costruire l'elenco degli invitati. I passaggi per la location, i posti e l'esportazione arriveranno nelle prossime versioni."
   },
   "yourData": {
     "title": "I tuoi dati",
@@ -68,6 +68,28 @@
     "units": {
       "question": "Come passo dalle unità metriche a quelle statunitensi?",
       "answer": "Apri un progetto, fai clic sul suo nome in alto nello schermo e scegli le unità nelle impostazioni del progetto. Le misure sono memorizzate in modo esatto, quindi il cambio modifica solo il modo in cui sono mostrate. Non si sposta nulla."
+    },
+    "csvFormat": {
+      "question": "Quale formato CSV mi serve?",
+      "answer": "Un file con un invitato per riga, una colonna per il nome e una per il cognome. Come separatori funzionano virgole, punti e virgola e tabulazioni, e la riga di intestazione è facoltativa. La sezione Formato CSV qui sopra elenca i nomi di colonna riconosciuti."
+    },
+    "rejectedRows": {
+      "question": "Perché alcune righe sono state scartate durante l'importazione?",
+      "answer": "Una riga viene scartata quando ha del contenuto ma non ha né nome né cognome. Le righe il cui nome è già nell'elenco sono mostrate come duplicati e saltate, a meno che tu non scelga di aggiungerle. L'anteprima elenca entrambe prima che venga importato qualcosa."
     }
+  },
+  "csvFormat": {
+    "title": "Formato CSV",
+    "intro": "Un file CSV è una tabella in testo semplice che ogni foglio di calcolo può salvare. Seat planner legge un file con un invitato per riga.",
+    "columns": "Usa una colonna per il nome e una per il cognome. La riga di intestazione è facoltativa. Vengono riconosciuti questi nomi di colonna, in qualsiasi ordine e in maiuscolo o minuscolo:",
+    "firstNames": "Nome: first name, firstname, name, nome",
+    "lastNames": "Cognome: last name, lastname, surname, cognome",
+    "fullNames": "Nome completo: full name, guest, nome completo",
+    "noHeader": "Senza riga di intestazione, la colonna 1 è il nome e la colonna 2 è il cognome.",
+    "oneColumn": "Un file con una sola colonna di nomi viene letto come nomi completi: la prima parola è il nome e il resto è il cognome.",
+    "details": "Come separatori sono accettati virgole, punti e virgola e tabulazioni. Le lettere accentate vengono mantenute. Le altre colonne vengono ignorate, e l'anteprima ti dice quali. Un file può contenere fino a 2000 invitati.",
+    "sample": "Scarica un file di esempio",
+    "tips": "Mostra di nuovo i suggerimenti",
+    "tipsShown": "I suggerimenti verranno mostrati di nuovo."
   }
 }

@@ -1,0 +1,365 @@
+import { FileUpIcon } from "lucide-react";
+import { type ChangeEvent, type FormEvent, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
+
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  decodeFileText,
+  type ImportPreview,
+  MAX_IMPORT_ROWS,
+  previewGuestImport,
+} from "@/domain/guestImport.ts";
+import { addGuests } from "@/domain/guests.ts";
+import { editProject, useProject } from "@/store/projectStore.ts";
+
+/** How many rows of each list the preview shows before it says "and N more". */
+const PREVIEW_LIMIT = 50;
+
+/**
+ * Imports guests from a CSV file or from pasted names.
+ *
+ * The dialog has two steps. The first one takes the file or the text. The
+ * second one is a preview of what will happen: the guests to add, the
+ * duplicates and the rejected rows. Nothing is added before the user
+ * confirms, and the whole import is one undo step.
+ */
+export function ImportGuestsDialog({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      {/* Mounted only while open, so every import starts from the first step. */}
+      {open && <ImportGuestsContent onDone={() => onOpenChange(false)} />}
+    </Dialog>
+  );
+}
+
+function ImportGuestsContent({ onDone }: { onDone: () => void }) {
+  const { t } = useTranslation("guests");
+  const { t: tCommon } = useTranslation();
+  const project = useProject();
+  const [pasted, setPasted] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [preview, setPreview] = useState<ImportPreview | null>(null);
+  const [includeDuplicates, setIncludeDuplicates] = useState(false);
+
+  /** Reads the text and shows the preview, or the reason it cannot be used. */
+  function read(text: string) {
+    const result = previewGuestImport(text, project?.guests ?? []);
+    if (result.ok) {
+      setError(null);
+      setIncludeDuplicates(false);
+      setPreview(result.preview);
+    } else {
+      setPreview(null);
+      setError(
+        result.failure.kind === "too-many-rows"
+          ? t("importDialog.errors.too-many-rows", {
+              count: result.failure.count,
+              limit: MAX_IMPORT_ROWS,
+            })
+          : t("importDialog.errors.empty"),
+      );
+    }
+  }
+
+  async function chooseFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    // Allow choosing the same file again after a correction.
+    event.target.value = "";
+    if (!file) {
+      return;
+    }
+    try {
+      read(decodeFileText(new Uint8Array(await file.arrayBuffer())));
+    } catch {
+      setError(t("importDialog.errors.unreadableFile"));
+    }
+  }
+
+  function previewPasted(event: FormEvent) {
+    event.preventDefault();
+    if (pasted.trim() === "") {
+      setError(t("importDialog.errors.pasteRequired"));
+      return;
+    }
+    read(pasted);
+  }
+
+  if (preview) {
+    const toAdd = includeDuplicates
+      ? [...preview.rows, ...preview.duplicates]
+      : preview.rows;
+
+    return (
+      <DialogContent className="sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{t("importDialog.preview")}</DialogTitle>
+          <DialogDescription>
+            {toAdd.length > 0
+              ? t("importDialog.summary.toImport", { count: toAdd.length })
+              : t("importDialog.nothingToImport")}
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="grid max-h-[55vh] gap-4 overflow-y-auto pr-1">
+          <ul className="grid gap-1 text-sm text-muted-foreground">
+            <li>
+              {preview.fullNames
+                ? t("importDialog.summary.singleColumn")
+                : preview.hasHeader
+                  ? t("importDialog.summary.header")
+                  : t("importDialog.summary.noHeader")}
+            </li>
+            {preview.ignoredColumns.length > 0 && (
+              <li>
+                {t("importDialog.summary.ignoredColumns", {
+                  columns: preview.ignoredColumns
+                    .map(
+                      (column) =>
+                        column.header ??
+                        t("importDialog.summary.ignoredColumnNumber", {
+                          position: column.position,
+                        }),
+                    )
+                    .join(", "),
+                })}
+              </li>
+            )}
+          </ul>
+
+          {preview.rows.length > 0 && (
+            <NameRows rows={preview.rows} testId="import-rows" />
+          )}
+
+          {preview.duplicates.length > 0 && (
+            <section className="grid gap-2" data-testid="import-duplicates">
+              <h3 className="font-medium">
+                {t("importDialog.duplicates.title", {
+                  count: preview.duplicates.length,
+                })}
+              </h3>
+              <p className="text-sm text-muted-foreground">
+                {t("importDialog.duplicates.body")}
+              </p>
+              <NameRows rows={preview.duplicates} />
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="import-include-duplicates"
+                  checked={includeDuplicates}
+                  onCheckedChange={(checked) =>
+                    setIncludeDuplicates(checked === true)
+                  }
+                />
+                <Label htmlFor="import-include-duplicates">
+                  {t("importDialog.duplicates.include")}
+                </Label>
+              </div>
+            </section>
+          )}
+
+          {preview.rejected.length > 0 && (
+            <section className="grid gap-2" data-testid="import-rejected">
+              <h3 className="font-medium">
+                {t("importDialog.rejected.title", {
+                  count: preview.rejected.length,
+                })}
+              </h3>
+              <p className="text-sm text-muted-foreground">
+                {t("importDialog.rejected.body")}
+              </p>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-16">
+                      {t("importDialog.columns.row")}
+                    </TableHead>
+                    <TableHead>{t("importDialog.columns.content")}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {preview.rejected.slice(0, PREVIEW_LIMIT).map((rejected) => (
+                    <TableRow key={rejected.row}>
+                      <TableCell>{rejected.row}</TableCell>
+                      <TableCell>{rejected.text}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+              <More count={preview.rejected.length - PREVIEW_LIMIT} />
+            </section>
+          )}
+        </div>
+
+        <DialogFooter className="sm:justify-between">
+          <Button variant="ghost" onClick={() => setPreview(null)}>
+            {t("importDialog.back")}
+          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={onDone}>
+              {tCommon("actions.cancel")}
+            </Button>
+            <Button
+              disabled={toAdd.length === 0}
+              onClick={() => {
+                // One edit for the whole file, so one Undo removes it all.
+                editProject((current) => addGuests(current, toAdd));
+                toast.success(t("messages.imported", { count: toAdd.length }));
+                onDone();
+              }}
+            >
+              {t("importDialog.confirm", { count: toAdd.length })}
+            </Button>
+          </div>
+        </DialogFooter>
+      </DialogContent>
+    );
+  }
+
+  return (
+    <DialogContent className="sm:max-w-xl">
+      <DialogHeader>
+        <DialogTitle>{t("importDialog.title")}</DialogTitle>
+        <DialogDescription>{t("importDialog.description")}</DialogDescription>
+      </DialogHeader>
+
+      <Tabs defaultValue="file" onValueChange={() => setError(null)}>
+        <TabsList>
+          <TabsTrigger value="file">{t("importDialog.fileTab")}</TabsTrigger>
+          <TabsTrigger value="paste">{t("importDialog.pasteTab")}</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="file" className="grid gap-3 pt-2">
+          <Label htmlFor="import-file">{t("importDialog.fileLabel")}</Label>
+          <Input
+            id="import-file"
+            type="file"
+            accept=".csv,.tsv,.txt,text/csv,text/plain"
+            onChange={(event) => void chooseFile(event)}
+            aria-describedby="import-file-hint"
+          />
+          <p id="import-file-hint" className="text-sm text-muted-foreground">
+            {t("importDialog.fileHint")}
+          </p>
+          <a
+            href="./samples/guests.csv"
+            download="guests-sample.csv"
+            className="flex w-fit items-center gap-1.5 text-sm underline underline-offset-4"
+          >
+            <FileUpIcon aria-hidden className="size-4" />
+            {t("importDialog.sample")}
+          </a>
+        </TabsContent>
+
+        <TabsContent value="paste">
+          <form onSubmit={previewPasted} className="grid gap-3 pt-2">
+            <Label htmlFor="import-paste">{t("importDialog.pasteLabel")}</Label>
+            <Textarea
+              id="import-paste"
+              value={pasted}
+              onChange={(event) => {
+                setPasted(event.target.value);
+                setError(null);
+              }}
+              placeholder={t("importDialog.pastePlaceholder")}
+              rows={8}
+              aria-describedby="import-paste-hint"
+            />
+            <p id="import-paste-hint" className="text-sm text-muted-foreground">
+              {t("importDialog.pasteHint")}
+            </p>
+            <div>
+              <Button type="submit">{t("importDialog.preview")}</Button>
+            </div>
+          </form>
+        </TabsContent>
+      </Tabs>
+
+      {error && (
+        <Alert variant="destructive" role="alert">
+          <AlertTitle>{t("importDialog.title")}</AlertTitle>
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
+
+      <DialogFooter>
+        <Button variant="outline" onClick={onDone}>
+          {tCommon("actions.cancel")}
+        </Button>
+      </DialogFooter>
+    </DialogContent>
+  );
+}
+
+/** A short table of names with their row numbers. */
+function NameRows({
+  rows,
+  testId,
+}: {
+  rows: ImportPreview["rows"];
+  testId?: string;
+}) {
+  const { t } = useTranslation("guests");
+  return (
+    <div data-testid={testId}>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead className="w-16">
+              {t("importDialog.columns.row")}
+            </TableHead>
+            <TableHead>{t("importDialog.columns.firstName")}</TableHead>
+            <TableHead>{t("importDialog.columns.lastName")}</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.slice(0, PREVIEW_LIMIT).map((row) => (
+            <TableRow key={row.row}>
+              <TableCell>{row.row}</TableCell>
+              <TableCell>{row.firstName}</TableCell>
+              <TableCell>{row.lastName}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+      <More count={rows.length - PREVIEW_LIMIT} />
+    </div>
+  );
+}
+
+/** Says how many rows are not shown, when a list was cut short. */
+function More({ count }: { count: number }) {
+  const { t } = useTranslation("guests");
+  return count > 0 ? (
+    <p className="pt-2 text-sm text-muted-foreground">
+      {t("importDialog.more", { count })}
+    </p>
+  ) : null;
+}

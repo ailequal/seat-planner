@@ -49,3 +49,30 @@ export function hasSeenWelcome(): boolean {
 export function markWelcomeSeen(): void {
   write("welcome-seen", "yes");
 }
+
+/**
+ * The tips the user has hidden. A tip is a short explanation shown next to a
+ * control on the first visits. Each one has a name, and a hidden tip stays
+ * hidden until the user asks to see the tips again.
+ */
+export function getDismissedTips(): string[] {
+  try {
+    const stored: unknown = JSON.parse(read("tips-dismissed") ?? "[]");
+    return Array.isArray(stored)
+      ? stored.filter((name): name is string => typeof name === "string")
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+export function dismissTip(name: string): void {
+  const dismissed = new Set(getDismissedTips());
+  dismissed.add(name);
+  write("tips-dismissed", JSON.stringify([...dismissed]));
+}
+
+/** Makes every hidden tip appear again. */
+export function resetDismissedTips(): void {
+  write("tips-dismissed", null);
+}
