@@ -8,7 +8,6 @@ import {
 } from "lucide-react";
 import { type KeyboardEvent, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -43,6 +42,7 @@ import {
 } from "@/domain/venueGeometry.ts";
 import { currentLanguage } from "@/i18n/index.ts";
 import { editProject } from "@/store/projectStore.ts";
+import { toast } from "@/features/shell/toast.ts";
 
 import { LengthField, NumberInput } from "./LengthField.tsx";
 import { rotateSelection } from "./venueActions.ts";

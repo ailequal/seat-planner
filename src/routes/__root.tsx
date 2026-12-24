@@ -2,10 +2,10 @@ import { createRootRoute, Link, Outlet } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
-import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { StatusScreen } from "@/features/project/StatusScreen.tsx";
 import { NarrowWindowNotice } from "@/features/shell/NarrowWindowNotice.tsx";
+import { Toasts } from "@/features/shell/Toasts.tsx";
 import { TopBar } from "@/features/shell/TopBar.tsx";
 
 export const Route = createRootRoute({
@@ -13,7 +13,7 @@ export const Route = createRootRoute({
   notFoundComponent: PageNotFound,
 });
 
-/** The frame of every screen: the top bar, the screen itself and the toasts. */
+/** The frame of every screen: the top bar, the screen itself and the messages. */
 function RootLayout() {
   return (
     <TooltipProvider>
@@ -26,7 +26,7 @@ function RootLayout() {
           <Outlet />
         </main>
       </div>
-      <Toaster position="bottom-right" />
+      <Toasts />
     </TooltipProvider>
   );
 }

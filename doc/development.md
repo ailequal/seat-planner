@@ -77,6 +77,12 @@ Saving, recovery, backup and restore are the part of the application that must n
 
 A change to `src/storage` or `src/store` needs a test that fails without it.
 
+### Keyboard tests
+
+`e2e/keyboard.spec.ts` uses the application without a pointer: the Tab key to reach a control, Enter or Space to use it, the arrow keys inside menus, tabs and lists, and Escape to leave. Its `tabTo` helper presses Tab until a control has the focus, so a control that the Tab key cannot reach fails the test.
+
+A new control, dialog or menu gets a line in this file.
+
 ### Tests of exported files
 
 `e2e/export.spec.ts` downloads each file and reads it back. `e2e/support/files.ts` extracts the text a PDF prints by applying the glyph table of its embedded font, so a test can ask whether an accented name is in the file. The downloaded files are also copied to `test-results/`, where they can be opened and looked at.

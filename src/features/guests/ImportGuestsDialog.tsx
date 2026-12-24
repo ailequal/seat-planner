@@ -1,7 +1,6 @@
 import { FileUpIcon } from "lucide-react";
 import { type ChangeEvent, type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { toast } from "sonner";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -34,6 +33,7 @@ import {
 } from "@/domain/guestImport.ts";
 import { addGuests } from "@/domain/guests.ts";
 import { editProject, useProject } from "@/store/projectStore.ts";
+import { toast } from "@/features/shell/toast.ts";
 
 /** How many rows of each list the preview shows before it says "and N more". */
 const PREVIEW_LIMIT = 50;

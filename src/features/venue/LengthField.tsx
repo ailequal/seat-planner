@@ -1,6 +1,5 @@
 import { type KeyboardEvent, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { toast } from "sonner";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,6 +15,7 @@ import {
   parseDecimal,
 } from "@/domain/units.ts";
 import { currentLanguage } from "@/i18n/index.ts";
+import { toast } from "@/features/shell/toast.ts";
 
 /** Shows a number the way the interface language writes it, without grouping. */
 function show(value: number, digits: number, language: string): string {

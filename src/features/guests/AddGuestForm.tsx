@@ -1,7 +1,6 @@
 import { PlusIcon } from "lucide-react";
 import { type FormEvent, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +14,7 @@ import {
   hasName,
 } from "@/domain/guests.ts";
 import { editProject, useProject } from "@/store/projectStore.ts";
+import { toast } from "@/features/shell/toast.ts";
 
 /**
  * Adds one guest by hand. After adding, the form is emptied and the cursor

@@ -7,7 +7,6 @@ import {
 } from "lucide-react";
 import { type ReactNode, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -25,6 +24,7 @@ import { currentLanguage } from "@/i18n/index.ts";
 import { downloadBlob } from "@/storage/download.ts";
 import { markOpenProjectExported } from "@/store/projectSession.ts";
 import { useProject } from "@/store/projectStore.ts";
+import { toast } from "@/features/shell/toast.ts";
 
 import { ExportChecklist } from "./ExportChecklist.tsx";
 import {

@@ -8,7 +8,6 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { toast } from "sonner";
 
 import {
   AlertDialog,
@@ -28,6 +27,7 @@ import { Tip } from "@/features/guidance/Tip.tsx";
 import { StepScreen } from "@/features/project/StepScreen.tsx";
 import { editProject, useProject } from "@/store/projectStore.ts";
 import { useSessionStore } from "@/store/sessionStore.ts";
+import { toast } from "@/features/shell/toast.ts";
 
 import { AddGuestForm } from "./AddGuestForm.tsx";
 import { GuestTable } from "./GuestTable.tsx";

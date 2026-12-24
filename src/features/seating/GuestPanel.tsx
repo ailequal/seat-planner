@@ -69,6 +69,36 @@ export const GuestPanel = memo(function GuestPanel({
     unseated: project.guests.length - seatedCount,
   };
 
+  const list = useRef<HTMLUListElement>(null);
+  const searchField = useRef<HTMLInputElement>(null);
+  /** The control of the list that has the focus, and the position of its row. */
+  const focused = useRef<{
+    index: number;
+    control: string;
+    element: HTMLElement;
+  } | null>(null);
+
+  // With the filter on "Unseated", a guest leaves the list at the moment
+  // they get a table, and the focus would be lost with their row. A person
+  // who works with the keyboard would have to start from the top of the
+  // page after every guest. The focus goes to the same control of the row
+  // that took its place, so the next guest is one key away.
+  useEffect(() => {
+    const last = focused.current;
+    if (!last || last.element.isConnected) {
+      return;
+    }
+    focused.current = null;
+    const rows = list.current?.children;
+    const row = rows?.[Math.min(last.index, rows.length - 1)];
+    const controls = [last.control, "table"].map((control) =>
+      row?.querySelector<HTMLSelectElement | HTMLButtonElement>(
+        `[data-control="${control}"]:not(:disabled)`,
+      ),
+    );
+    (controls.find((control) => control) ?? searchField.current)?.focus();
+  });
+
   const query = comparableName(search);
   const shown = project.guests.filter((guest) => {
     const isSeated = placeByGuest.has(guest.id);
@@ -102,10 +132,11 @@ export const GuestPanel = memo(function GuestPanel({
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             className="h-8 pl-8"
+            ref={searchField}
           />
         </div>
         <div
-          role="radiogroup"
+          role="group"
           aria-label={t("guestPanel.filter")}
           className="flex gap-1"
         >
@@ -113,8 +144,7 @@ export const GuestPanel = memo(function GuestPanel({
             <button
               key={option}
               type="button"
-              role="radio"
-              aria-checked={filter === option}
+              aria-pressed={filter === option}
               onClick={() => setFilter(option)}
               className={`rounded-md px-2 py-1 text-sm ${
                 filter === option
@@ -135,7 +165,32 @@ export const GuestPanel = memo(function GuestPanel({
             : t("guestPanel.none")}
         </p>
       ) : (
-        <ul className="min-h-0 flex-1 overflow-y-auto">
+        <ul
+          ref={list}
+          className="min-h-0 flex-1 overflow-y-auto"
+          onFocus={(event) => {
+            const control = event.target.dataset.control;
+            const row = event.target.closest("li");
+            if (control && row) {
+              focused.current = {
+                index: [...event.currentTarget.children].indexOf(row),
+                control,
+                element: event.target,
+              };
+            }
+          }}
+          onBlur={(event) => {
+            // The focus moved out of the list by itself. A row that
+            // disappears takes the focus with it, and that case is handled
+            // after the next drawing.
+            if (
+              event.target.isConnected &&
+              !event.currentTarget.contains(event.relatedTarget)
+            ) {
+              focused.current = null;
+            }
+          }}
+        >
           {shown.map((guest) => (
             <GuestRow
               key={guest.id}
@@ -235,6 +290,7 @@ const GuestRow = memo(function GuestRow({
         <button
           type="button"
           aria-label={t("guestPanel.select", { name })}
+          data-control="name"
           onClick={() => selectGuest(guest.id)}
           className="min-w-0 flex-1 truncate text-left text-sm"
           title={name}
@@ -246,6 +302,7 @@ const GuestRow = memo(function GuestRow({
       <div className="flex items-center gap-2 pl-7">
         <select
           aria-label={t("guestPanel.table", { name })}
+          data-control="table"
           value={tableId ?? ""}
           disabled={readOnly}
           // Before the list opens, by pointer or by keyboard.
@@ -270,6 +327,7 @@ const GuestRow = memo(function GuestRow({
 
         <select
           aria-label={t("guestPanel.seat", { name })}
+          data-control="seat"
           value={seatIndex ?? ""}
           disabled={readOnly || !tableId}
           onFocus={activate}

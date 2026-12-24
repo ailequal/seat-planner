@@ -1,7 +1,6 @@
 import { ListOrderedIcon, UserMinusIcon } from "lucide-react";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
-import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,6 +9,7 @@ import type { Guest, Project } from "@/domain/project.ts";
 import { fillSeatsInOrder, type TableOccupancy } from "@/domain/seating.ts";
 import { areaOfTable } from "@/domain/venueGeometry.ts";
 import { editProject } from "@/store/projectStore.ts";
+import { toast } from "@/features/shell/toast.ts";
 
 import { selectGuest, selectTable, unseatGuest } from "./seatingView.ts";
 

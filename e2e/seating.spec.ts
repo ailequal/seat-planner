@@ -570,14 +570,14 @@ test.describe("with four guests and two tables", () => {
       page,
     }) => {
       await expect(
-        page.getByRole("radio", { name: "All (4)" }),
-      ).toHaveAttribute("aria-checked", "true");
+        page.getByRole("button", { name: "All (4)" }),
+      ).toHaveAttribute("aria-pressed", "true");
 
-      await page.getByRole("radio", { name: "Unseated (3)" }).click();
+      await page.getByRole("button", { name: "Unseated (3)" }).click();
       await expect(page.getByTestId("seating-guest")).toHaveCount(3);
       await expect(guestPanel(page)).not.toContainText("Ada Sample");
 
-      await page.getByRole("radio", { name: "Seated (1)" }).click();
+      await page.getByRole("button", { name: "Seated (1)" }).click();
       await expect(page.getByTestId("seating-guest")).toHaveCount(1);
       await expect(guestPanel(page)).toContainText("Ada Sample");
     });
@@ -750,7 +750,7 @@ test.describe("a wedding with 150 guests and 15 tables", () => {
     await expect(status(page)).toContainText("0 free seats");
     await expect(status(page)).toContainText("Everyone is seated");
     await expect(
-      page.getByRole("radio", { name: "Unseated (0)" }),
+      page.getByRole("button", { name: "Unseated (0)" }),
     ).toBeVisible();
   }
 
@@ -769,7 +769,7 @@ test.describe("a wedding with 150 guests and 15 tables", () => {
   test("everyone is seated by dragging alone", async ({ page }) => {
     const { tables } = await stored(page);
     // Only the unseated guests are listed, so the next one is always on top.
-    await page.getByRole("radio", { name: /^Unseated/ }).click();
+    await page.getByRole("button", { name: /^Unseated/ }).click();
 
     for (const [index, name] of guests.entries()) {
       const target = tables[Math.floor(index / 10)];
@@ -778,7 +778,7 @@ test.describe("a wedding with 150 guests and 15 tables", () => {
       }
       await dragGuestTo(page, name, seatOf(target, (index % 10) + 1));
       await expect(
-        page.getByRole("radio", { name: `Unseated (${149 - index})` }),
+        page.getByRole("button", { name: `Unseated (${149 - index})` }),
       ).toBeVisible();
     }
 
