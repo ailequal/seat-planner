@@ -6,8 +6,10 @@
  */
 import type { TFunction } from "i18next";
 
-import { fullName } from "@/domain/guests.ts";
+import { fullName, guestDetails } from "@/domain/guests.ts";
 import {
+  type CateringGuest,
+  cateringSheet,
   guestListRows,
   layoutOrientation,
   placeCards,
@@ -21,6 +23,8 @@ import type { Bounds } from "@/domain/venueGeometry.ts";
 import { COLOR } from "@/features/venue/venueColors.ts";
 
 import {
+  cateringPdf,
+  type CateringPdfBlock,
   guestListPdf,
   layoutPdf,
   type LegendItem,
@@ -184,11 +188,105 @@ export function tableListDocument(
   });
 }
 
-/** A place card for each guest, in the order of the tables, as a PDF. */
+/**
+ * The catering sheet as a PDF: the totals, then each table with the meal,
+ * the marks and the notes of its guests.
+ */
+export function cateringDocument(
+  project: Project,
+  paper: PaperSize,
+  context: ExportContext,
+): Promise<Blob> {
+  const { t } = context;
+  const sheet = cateringSheet(project, context.language);
+
+  const row = (place: CateringGuest): CateringPdfBlock["rows"][number] => {
+    const details = guestDetails(place.guest);
+    return [
+      place.seatNumber === null ? "" : String(place.seatNumber),
+      fullName(place.guest),
+      place.meal,
+      [
+        details.child ? t("pdf.child") : "",
+        details.reducedMobility ? t("pdf.reducedMobility") : "",
+        details.notes,
+      ]
+        .filter((part) => part !== "")
+        .join("  ·  "),
+    ];
+  };
+  /** Such as "2 × Vegetarian  ·  1 child". */
+  const summary = (counts: {
+    meals: { meal: string; count: number }[];
+    children: number;
+    reducedMobility: number;
+  }) =>
+    [
+      ...counts.meals.map((entry) => t("pdf.mealCount", entry)),
+      counts.children > 0
+        ? t("pdf.childCount", { count: counts.children })
+        : "",
+      counts.reducedMobility > 0
+        ? t("pdf.reducedMobilityCount", { count: counts.reducedMobility })
+        : "",
+    ]
+      .filter((part) => part !== "")
+      .join("  ·  ");
+
+  const blocks: CateringPdfBlock[] = sheet.tables.map((entry) => ({
+    heading: [
+      entry.table.label,
+      entry.area?.name ?? null,
+      t("pdf.guestCount", { count: entry.guests.length }),
+    ]
+      .filter((part) => part !== null)
+      .join("  ·  "),
+    summary: summary(entry),
+    rows: entry.guests.map(row),
+  }));
+  if (sheet.unseated.length > 0) {
+    blocks.push({
+      heading: [
+        t("pdf.unseated"),
+        t("pdf.guestCount", { count: sheet.unseated.length }),
+      ].join("  ·  "),
+      summary: "",
+      rows: sheet.unseated.map(row),
+    });
+  }
+
+  return cateringPdf({
+    paper: listPaper(paper),
+    ...frame(project, t("pdf.cateringTitle"), context),
+    totalsTitle: t("pdf.totalsTitle"),
+    totals:
+      sheet.guests === 0
+        ? []
+        : [
+            [t("pdf.guests"), String(sheet.guests)],
+            ...sheet.meals.map((entry): [string, string] => [
+              entry.meal,
+              String(entry.count),
+            ]),
+            [t("pdf.withoutMeal"), String(sheet.withoutMeal)],
+            [t("pdf.children"), String(sheet.children)],
+            [t("pdf.reducedMobility"), String(sheet.reducedMobility)],
+          ],
+    columns: [t("pdf.seat"), t("pdf.guest"), t("pdf.meal"), t("pdf.notes")],
+    blocks,
+    emptyText: t("pdf.noGuests"),
+  });
+}
+
+/**
+ * A place card for each guest, in the order of the tables, as a PDF. With
+ * `withMeal`, the meal of a guest is printed at the foot of their card.
+ */
 export function placeCardsDocument(
   project: Project,
   paper: PaperSize,
   context: ExportContext,
+  withMeal = true,
 ): Promise<Blob> {
   const { t } = context;
   return placeCardsPdf({
@@ -203,6 +301,7 @@ export function placeCardsDocument(
               seat: card.seatNumber,
             })
         : "",
+      meal: withMeal ? guestDetails(card.guest).meal : "",
     })),
     emptyText: t("pdf.noGuests"),
   });

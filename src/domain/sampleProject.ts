@@ -4,8 +4,10 @@
  * A new user learns the application faster from a plan that already has
  * guests, a venue and seats than from four empty screens. The sample shows
  * every kind of thing the application knows: an indoor, a covered and an
- * outdoor area, round tables and a head table, fixtures, guests with a
- * seat, guests at a table without a seat, and guests still to be seated.
+ * outdoor area, round tables and a head table, fixtures, groups of guests,
+ * guests with a meal, a child or reduced mobility, guests with a seat,
+ * guests at a table without a seat, guests still to be seated, a seating
+ * rule that the plan keeps and one that it breaks.
  *
  * It is an ordinary project. The user can change it, export it or delete
  * it, and nothing marks it as special once it is created.
@@ -18,8 +20,10 @@ import {
   type Assignment,
   createProject,
   type Fixture,
+  type Group,
   type Guest,
   type Project,
+  type Rule,
   type Table,
   type Units,
 } from "./project.ts";
@@ -38,6 +42,14 @@ export interface SampleTexts {
   danceFloor: string;
   bar: string;
   buffet: string;
+  /** Names of the three groups of guests. */
+  family: string;
+  friends: string;
+  colleagues: string;
+  /** Two meals and a note. */
+  vegetarian: string;
+  noGluten: string;
+  highChair: string;
 }
 
 /** Invented guests. The first five sit at the head table. */
@@ -105,11 +117,47 @@ export function createSampleProject(input: {
   const cell = units === "metric" ? 100 : feetAndInchesToCm(3, 0);
   const at = (cells: number) => cells * cell;
 
-  const guests: Guest[] = GUEST_NAMES.map(([firstName, lastName]) => ({
-    id: newId(),
-    firstName,
-    lastName,
-  }));
+  // The head table and the first round table are family, the next two
+  // tables are friends and the last one in the hall is colleagues. The
+  // guests after that are in no group.
+  const groups: Group[] = [
+    { id: newId(), name: texts.family, color: "teal" },
+    { id: newId(), name: texts.friends, color: "orange" },
+    { id: newId(), name: texts.colleagues, color: "purple" },
+  ];
+  const groupOf = (index: number): Group | undefined =>
+    index < 13
+      ? groups[0]
+      : index < 29
+        ? groups[1]
+        : index < 37
+          ? groups[2]
+          : undefined;
+
+  // A few guests have something noted, by their position in the list:
+  // two meals, two children, of whom one needs a high chair, and one guest
+  // with reduced mobility.
+  const details: Record<number, Partial<Guest>> = {
+    2: { reducedMobility: true },
+    6: { meal: texts.vegetarian },
+    9: { meal: texts.noGluten },
+    14: { child: true, notes: texts.highChair },
+    16: { child: true },
+    17: { meal: texts.vegetarian },
+    25: { meal: texts.vegetarian },
+    30: { meal: texts.noGluten },
+  };
+
+  const guests: Guest[] = GUEST_NAMES.map(([firstName, lastName], index) => {
+    const group = groupOf(index);
+    return {
+      id: newId(),
+      firstName,
+      lastName,
+      ...(group ? { groupId: group.id } : {}),
+      ...details[index],
+    };
+  });
 
   const areas: Area[] = [
     { name: texts.hall, kind: "indoor" as const, x: 0, width: 12 },
@@ -204,9 +252,21 @@ export function createSampleProject(input: {
     seat(garden, 2, false);
   }
 
+  // Two rules. The first two guests share the head table, as their rule
+  // asks. Two friends who should not share a table do share one, so the
+  // sample shows what a broken rule looks like.
+  const rule = (kind: Rule["kind"], first: number, second: number): Rule[] => {
+    const a = guests[first];
+    const b = guests[second];
+    return a && b ? [{ id: newId(), kind, guestIds: [a.id, b.id] }] : [];
+  };
+  const rules: Rule[] = [...rule("together", 0, 1), ...rule("apart", 13, 15)];
+
   return {
     ...createProject({ name: input.name, units, now: input.now }),
+    rules,
     guests,
+    groups,
     areas,
     tables,
     fixtures,

@@ -18,7 +18,13 @@
     "action": "Apri un progetto di esempio",
     "hint": "Non sai da dove iniziare? Dai prima un'occhiata a un piccolo piano già pronto.",
     "created": "Progetto di esempio creato. Modifica quello che vuoi.",
-    "terrace": "Terrazza"
+    "family": "Famiglia",
+    "friends": "Amici",
+    "colleagues": "Colleghi",
+    "terrace": "Terrazza",
+    "vegetarian": "Vegetariano",
+    "noGluten": "Senza glutine",
+    "highChair": "Seggiolone"
   },
   "loading": "Caricamento dei progetti",
   "loadFailed": {

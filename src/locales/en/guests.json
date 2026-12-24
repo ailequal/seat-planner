@@ -14,7 +14,8 @@
     "submit": "Add guest",
     "nameRequired": "Type a first name or a last name.",
     "duplicate": "{{name}} is already in the list. Add again?",
-    "addAnyway": "Add anyway"
+    "addAnyway": "Add anyway",
+    "group": "Group"
   },
   "table": {
     "caption": "Guest list",
@@ -31,7 +32,16 @@
     "needsName": "A guest needs a first name or a last name. The change was not kept.",
     "place": "Table",
     "placeSeat": "{{table}}, seat {{seat}}",
-    "placeNone": "No table yet"
+    "placeNone": "No table yet",
+    "group": "Group",
+    "meal": "Meal",
+    "child": "Child",
+    "reducedMobility": "Reduced mobility",
+    "notes": "Notes",
+    "mealOf": "Meal of {{name}}",
+    "childOf": "{{name}} is a child",
+    "reducedMobilityOf": "{{name}} has reduced mobility",
+    "notesOf": "Notes about {{name}}"
   },
   "selection": {
     "selected_one": "{{count}} guest selected",
@@ -42,7 +52,7 @@
   "deleteDialog": {
     "title_one": "Delete {{count}} guest?",
     "title_other": "Delete {{count}} guests?",
-    "body": "The guests are removed from the list, and their places at tables become free. You can bring them back with Undo.",
+    "body": "The guests are removed from the list, their places at tables become free, and the seating rules about them are removed. You can bring them back with Undo.",
     "confirm": "Delete"
   },
   "empty": {
@@ -52,7 +62,7 @@
   },
   "tip": {
     "title": "Coming from a spreadsheet?",
-    "body": "Save the sheet as a CSV file with one column for first names and one for last names, then import it here. You see a preview before anything is added.",
+    "body": "Save the sheet as a CSV file with one column for first names and one for last names, then import it here. Columns for the group, the meal and the notes are read too. You see a preview before anything is added.",
     "sample": "Download a sample file",
     "dismiss": "Hide this tip"
   },
@@ -62,7 +72,21 @@
     "imported_one": "{{count}} guest imported.",
     "imported_other": "{{count}} guests imported.",
     "deleted_one": "{{count}} guest deleted.",
-    "deleted_other": "{{count}} guests deleted."
+    "deleted_other": "{{count}} guests deleted.",
+    "groupAdded": "Group {{name}} added.",
+    "groupDeleted": "Group {{name}} deleted. Undo brings it back.",
+    "movedToGroup_one": "{{count}} guest moved to {{name}}.",
+    "movedToGroup_other": "{{count}} guests moved to {{name}}.",
+    "removedFromGroup_one": "{{count}} guest is in no group now.",
+    "removedFromGroup_other": "{{count}} guests are in no group now.",
+    "groupsCreated_one": "{{count}} group was created.",
+    "groupsCreated_other": "{{count}} groups were created.",
+    "ruleAdded": "Rule added.",
+    "ruleRemoved": "Rule removed. Undo brings it back.",
+    "rule": {
+      "together": "{{first}} and {{second}} will sit at the same table.",
+      "apart": "{{first}} and {{second}} will not share a table."
+    }
   },
   "importDialog": {
     "title": "Import guests",
@@ -70,7 +94,7 @@
     "fileTab": "From a file",
     "pasteTab": "Paste names",
     "fileLabel": "CSV file",
-    "fileHint": "A file with a first name and a last name column, separated by commas, semicolons or tabs. A header row is optional.",
+    "fileHint": "A file with a first name and a last name column, separated by commas, semicolons or tabs. A header row is optional. Columns for the group, the meal, a child, reduced mobility and notes are read too.",
     "sample": "Download a sample file",
     "pasteLabel": "Names",
     "pasteHint": "One guest per line. The first word is the first name and the rest is the last name.",
@@ -84,7 +108,7 @@
       "toImport_one": "{{count}} guest will be added.",
       "toImport_other": "{{count}} guests will be added.",
       "header": "The first row was read as column names.",
-      "noHeader": "No header row was found, so column 1 is the first name and column 2 is the last name.",
+      "noHeader": "The first row was read as a guest, not as column names.",
       "singleColumn": "Each line was read as a full name.",
       "ignoredColumns": "These columns are not used: {{columns}}.",
       "ignoredColumnNumber": "column {{position}}"
@@ -104,7 +128,8 @@
       "row": "Row",
       "firstName": "First name",
       "lastName": "Last name",
-      "content": "Content"
+      "content": "Content",
+      "details": "Details"
     },
     "more_one": "and {{count}} more",
     "more_other": "and {{count}} more",
@@ -113,6 +138,104 @@
       "too-many-rows": "The file has {{count}} rows. The limit is {{limit}}. Split it into smaller files.",
       "unreadableFile": "The file could not be read. Check that it still exists, then choose it again.",
       "pasteRequired": "Paste at least one name."
+    },
+    "group": "Put these guests in a group",
+    "groupDefault": "Group for the guests without one in the file",
+    "namesMissing": "No column is used as a name. Choose the column that holds the first name, the last name or the full name.",
+    "changeRefused": "That choice cannot be used with this file, so it was not kept.",
+    "mapping": {
+      "title": "Columns",
+      "hint": "Each column of the file is used as shown. Change a use if it is wrong. Changing the header row finds the uses again.",
+      "hasHeader": "The first row holds the column names",
+      "column": "Column",
+      "example": "First value",
+      "use": "Used as",
+      "useOf": "Use of {{column}}",
+      "number": "Column {{position}}",
+      "roles": {
+        "none": "Not used",
+        "firstName": "First name",
+        "lastName": "Last name",
+        "fullName": "Full name",
+        "group": "Group",
+        "meal": "Meal",
+        "child": "Child",
+        "reducedMobility": "Reduced mobility",
+        "notes": "Notes"
+      }
+    }
+  },
+  "groups": {
+    "manage": "Groups",
+    "title": "Groups",
+    "description": "A group holds guests who belong together, such as a family. Its color marks their seats on the layout. Each change is kept as you make it, and Undo takes it back.",
+    "empty": "There are no groups yet.",
+    "name": "Name of the group {{name}}",
+    "color": "Color of {{name}}",
+    "members_one": "{{count}} guest",
+    "members_other": "{{count}} guests",
+    "delete": "Delete the group {{name}}",
+    "newName": "New group",
+    "newPlaceholder": "Family",
+    "add": "Add group",
+    "done": "Done",
+    "none": "No group",
+    "all": "All groups",
+    "filter": "Show group",
+    "filterOption": "{{name}} ({{count}})",
+    "of": "Group of {{name}}",
+    "moveTo": "Move to group",
+    "noMatch": "No guest matches this choice.",
+    "errors": {
+      "no-name": "A group needs a name.",
+      "duplicate": "There is already a group with this name."
+    },
+    "colors": {
+      "red": "Red",
+      "orange": "Orange",
+      "lime": "Green",
+      "teal": "Teal",
+      "purple": "Purple",
+      "pink": "Pink",
+      "brown": "Brown",
+      "gray": "Gray"
+    }
+  },
+  "marks": {
+    "child": "Child",
+    "reducedMobility": "Reduced mobility",
+    "meal": "Meal: {{meal}}",
+    "notes": "Notes: {{notes}}"
+  },
+  "rules": {
+    "manage": "Seating rules ({{count}})",
+    "title": "Seating rules",
+    "description": "A rule says that two guests sit at the same table, or that they do not. It moves nobody: the Seating step and the checklist before an export show the rules that the plan breaks.",
+    "empty": "There are no rules yet.",
+    "new": "New rule",
+    "first": "Guest",
+    "kind": "Rule",
+    "second": "Other guest",
+    "chooseGuest": "Choose a guest",
+    "add": "Add rule",
+    "done": "Done",
+    "kinds": {
+      "together": "sits with",
+      "apart": "does not sit with"
+    },
+    "kindOf": "Rule between {{first}} and {{second}}",
+    "remove": "Remove the rule between {{first}} and {{second}}",
+    "states": {
+      "kept": "Kept",
+      "broken": "Broken",
+      "open": "Not seated yet"
+    },
+    "keepTogether": "Keep together",
+    "keepApart": "Keep apart",
+    "errors": {
+      "choose": "Choose two guests.",
+      "same-guest": "A rule needs two different guests.",
+      "no-change": "These two guests have this rule already."
     }
   }
 }

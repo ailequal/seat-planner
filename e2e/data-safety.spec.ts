@@ -525,3 +525,118 @@ test.describe("stored data that cannot be opened", () => {
     ).toBeVisible();
   });
 });
+
+test.describe("a project saved before groups, details and rules", () => {
+  /** A project as version 0.6.0 stored it: format version 1. */
+  const OLD_PROJECT = {
+    id: "old-project",
+    schemaVersion: 1,
+    revision: 7,
+    name: "Old wedding",
+    units: "metric",
+    createdAt: "2026-11-01T09:00:00.000Z",
+    updatedAt: "2026-11-02T10:00:00.000Z",
+    guests: [
+      { id: "g1", firstName: "Ada", lastName: "Sample" },
+      { id: "g2", firstName: "Bruno", lastName: "Example" },
+    ],
+    areas: [],
+    tables: [
+      {
+        id: "t1",
+        label: "Table 1",
+        capacity: 8,
+        x: 0,
+        y: 0,
+        rotation: 0,
+        shape: "round",
+        diameter: 150,
+      },
+    ],
+    fixtures: [],
+    assignments: [{ guestId: "g1", tableId: "t1", seatIndex: 2 }],
+  };
+
+  test.beforeEach(async ({ page }) => {
+    // A first project makes the browser storage exist.
+    await openProjectList(page);
+    await createProject(page, "Garden party");
+    await expectSaved(page);
+    await page.getByRole("link", { name: "Seat planner" }).click();
+    await writeStoredRecord(page, OLD_PROJECT.id, OLD_PROJECT);
+    await page.reload();
+  });
+
+  test("is listed and opens with its guests and its seating", async ({
+    page,
+  }) => {
+    await expect(projectCard(page, "Old wedding")).toContainText("2 guests");
+
+    await page.goto(`/#/projects/${OLD_PROJECT.id}/guests`);
+
+    await expect(page.getByTestId("guest-row")).toHaveCount(2);
+    await expect(page.getByTestId("guest-place").first()).toHaveText(
+      "Table 1, seat 3",
+    );
+    await expect(
+      page.getByRole("button", { name: "Seating rules (0)" }),
+    ).toBeEnabled();
+  });
+
+  test("is saved in the new format with everything it had", async ({
+    page,
+  }) => {
+    await page.goto(`/#/projects/${OLD_PROJECT.id}/guests`);
+    await expect(page.getByTestId("guest-row")).toHaveCount(2);
+    await expectSaved(page);
+
+    const stored = await readStoredProject(page, OLD_PROJECT.id);
+
+    expect(stored).toMatchObject({
+      schemaVersion: 2,
+      name: "Old wedding",
+      guests: OLD_PROJECT.guests,
+      tables: OLD_PROJECT.tables,
+      assignments: OLD_PROJECT.assignments,
+      groups: [],
+      rules: [],
+      createdAt: OLD_PROJECT.createdAt,
+    });
+    expect(Number(stored?.revision)).toBeGreaterThanOrEqual(
+      OLD_PROJECT.revision,
+    );
+  });
+
+  test("takes a group, a meal and a rule like a new project", async ({
+    page,
+  }) => {
+    await page.goto(`/#/projects/${OLD_PROJECT.id}/guests`);
+    await page.getByRole("button", { name: "Groups", exact: true }).click();
+    const groups = page.getByRole("dialog", { name: "Groups" });
+    await groups.getByLabel("New group").fill("Family");
+    await groups.getByRole("button", { name: "Add group" }).click();
+    await groups.getByRole("button", { name: "Done" }).click();
+    await page
+      .getByLabel("Group of Ada Sample", { exact: true })
+      .selectOption({ label: "Family" });
+    const meal = page.getByLabel("Meal of Ada Sample");
+    await meal.fill("Vegetarian");
+    await meal.press("Enter");
+    await page.getByRole("checkbox", { name: "Select Ada Sample" }).click();
+    await page.getByRole("checkbox", { name: "Select Bruno Example" }).click();
+    await page.getByRole("button", { name: "Keep together" }).click();
+    await expectSaved(page);
+
+    await page.reload();
+
+    await expect(page.getByLabel("Meal of Ada Sample")).toHaveValue(
+      "Vegetarian",
+    );
+    const stored = await readStoredProject(page, OLD_PROJECT.id);
+    expect(stored?.groups).toMatchObject([{ name: "Family" }]);
+    expect(stored?.rules).toMatchObject([
+      { kind: "together", guestIds: ["g1", "g2"] },
+    ]);
+    expect(stored?.assignments).toEqual(OLD_PROJECT.assignments);
+  });
+});

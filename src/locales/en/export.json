@@ -24,7 +24,9 @@
     "tightSeating_other": "{{count}} tables have tight seating.",
     "goToGuests": "Go to Guests",
     "goToVenue": "Go to Venue",
-    "goToSeating": "Go to Seating"
+    "goToSeating": "Go to Seating",
+    "brokenRules_one": "{{count}} seating rule is broken.",
+    "brokenRules_other": "{{count}} seating rules are broken."
   },
   "paper": {
     "label": "Paper size of the PDF files",
@@ -54,7 +56,7 @@
   },
   "spreadsheet": {
     "title": "Spreadsheet",
-    "body": "One row for each guest with area, table and seat. It opens in any spreadsheet and imports again as a guest list.",
+    "body": "One row for each guest with group, meal, notes, area, table and seat. It opens in any spreadsheet and imports again as a guest list.",
     "action": "Download the seating (CSV)"
   },
   "status": {
@@ -81,11 +83,34 @@
     "totals": "Guests: {{guests}}   Seated: {{seated}}   Tables: {{tables}}   Seats: {{seats}}",
     "noGuests": "There are no guests.",
     "noTables": "There are no tables.",
-    "cardPlace": "{{table}}  ·  Seat {{seat}}"
+    "cardPlace": "{{table}}  ·  Seat {{seat}}",
+    "cateringTitle": "Catering sheet",
+    "totalsTitle": "Totals",
+    "withoutMeal": "No meal noted",
+    "children": "Children",
+    "reducedMobility": "Reduced mobility",
+    "child": "Child",
+    "guest": "Guest",
+    "meal": "Meal",
+    "notes": "Notes",
+    "guestCount_one": "{{count}} guest",
+    "guestCount_other": "{{count}} guests",
+    "mealCount": "{{count}} × {{meal}}",
+    "childCount_one": "{{count}} child",
+    "childCount_other": "{{count}} children",
+    "reducedMobilityCount_one": "{{count}} with reduced mobility",
+    "reducedMobilityCount_other": "{{count}} with reduced mobility",
+    "guests": "Guests"
   },
   "placeCards": {
     "title": "Place cards",
-    "body": "A card for each guest with their name, table and seat, ten to a page, in the order of the tables. Cut along the dashed lines.",
-    "action": "Download the place cards (PDF)"
+    "body": "A card for each guest with their name, table and seat, ten to a page, in the order of the tables. A meal is printed small at the foot of the card. Cut along the dashed lines.",
+    "action": "Download the place cards (PDF)",
+    "withMeal": "Print the meal on the cards"
+  },
+  "catering": {
+    "title": "Catering sheet",
+    "body": "How many of each meal, how many children and how many guests with reduced mobility, then each table with the meal and the notes of its guests.",
+    "action": "Download the catering sheet (PDF)"
   }
 }

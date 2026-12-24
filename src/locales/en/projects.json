@@ -18,7 +18,13 @@
     "action": "Open a sample project",
     "hint": "Not sure where to start? Look around a small finished plan first.",
     "created": "Sample project created. Change anything you like.",
-    "terrace": "Terrace"
+    "family": "Family",
+    "friends": "Friends",
+    "colleagues": "Colleagues",
+    "terrace": "Terrace",
+    "vegetarian": "Vegetarian",
+    "noGluten": "No gluten",
+    "highChair": "High chair"
   },
   "loading": "Loading your projects",
   "loadFailed": {

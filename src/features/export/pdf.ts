@@ -422,11 +422,130 @@ function wrapName(
   };
 }
 
+/** One table of the catering sheet, or the guests without a table. */
+export interface CateringPdfBlock {
+  /** Such as "Table 4  ·  Hall  ·  6 guests". */
+  heading: string;
+  /** Such as "2 × Vegetarian  ·  1 child". Empty when there is nothing to count. */
+  summary: string;
+  /** One row per guest: seat, name, meal, and the marks with the notes. */
+  rows: [string, string, string, string][];
+}
+
+/**
+ * The catering sheet: the totals of the plan, then one block per table with
+ * what the kitchen and the service need to know about each guest. A block
+ * is not split over two pages unless it is longer than a page.
+ */
+export async function cateringPdf(input: {
+  paper: PaperSize;
+  header: PdfHeader;
+  footer: PdfFooter;
+  /** The heading of the totals. */
+  totalsTitle: string;
+  /** The totals: a label and a number per line. */
+  totals: [string, string][];
+  /** The headings of the four columns of a block. */
+  columns: [string, string, string, string];
+  blocks: CateringPdfBlock[];
+  /** Printed in place of everything when there are no guests. */
+  emptyText: string;
+}): Promise<Blob> {
+  const { doc, autoTable } = await newDocument(input.paper, "portrait");
+  const top = drawHeader(doc, input.header);
+  const margin = {
+    left: MARGIN,
+    right: MARGIN,
+    top: MARGIN,
+    bottom: FOOTER_ROOM,
+  };
+  const endOfLastTable = () =>
+    (doc as jsPDF & { lastAutoTable: { finalY: number } }).lastAutoTable.finalY;
+  const base = {
+    font: FONT,
+    textColor: INK,
+    lineColor: [214, 211, 209] as [number, number, number],
+    lineWidth: 0.1,
+    overflow: "linebreak" as const,
+  };
+
+  if (input.totals.length === 0) {
+    doc.setFontSize(10);
+    doc.setTextColor(...INK);
+    doc.text(input.emptyText, MARGIN, top + 4);
+  } else {
+    autoTable(doc, {
+      startY: top,
+      tableWidth: 80,
+      margin,
+      head: [[{ content: input.totalsTitle, colSpan: 2 }]],
+      body: input.totals,
+      theme: "grid",
+      styles: { ...base, fontSize: 10, cellPadding: 1.4 },
+      headStyles: { fontStyle: "bold", fillColor: ACCENT, textColor: 255 },
+      columnStyles: { 1: { halign: "right", cellWidth: 18 } },
+    });
+
+    for (const block of input.blocks) {
+      autoTable(doc, {
+        startY: endOfLastTable() + BLOCK_GAP,
+        margin,
+        head: [
+          [{ content: block.heading, colSpan: 4 }],
+          ...(block.summary
+            ? [
+                [
+                  {
+                    content: block.summary,
+                    colSpan: 4,
+                    styles: {
+                      fillColor: SHADE,
+                      textColor: INK,
+                      fontStyle: "normal" as const,
+                      fontSize: 8,
+                    },
+                  },
+                ],
+              ]
+            : []),
+          input.columns.map((content) => ({
+            content,
+            styles: {
+              fillColor: [255, 255, 255] as [number, number, number],
+              textColor: MUTED,
+              fontStyle: "bold" as const,
+              fontSize: 8,
+            },
+          })),
+        ],
+        body: block.rows,
+        theme: "grid",
+        styles: { ...base, fontSize: 9, cellPadding: 1.2 },
+        headStyles: { fontStyle: "bold", fillColor: ACCENT, textColor: 255 },
+        columnStyles: {
+          0: { cellWidth: 12, halign: "right" },
+          1: { cellWidth: 55 },
+          2: { cellWidth: 40 },
+        },
+        // The heading is not repeated when a long block continues.
+        showHead: "firstPage",
+        pageBreak: "avoid",
+        rowPageBreak: "avoid",
+      });
+    }
+  }
+
+  drawFooters(doc, input.footer);
+  return doc.output("blob");
+}
+
 /** One place card: the name of a guest and where they sit. */
 export interface PlaceCard {
   name: string;
   /** Such as "Table 4 · Seat 2". Empty for a guest without a table. */
   place: string;
+  /** The meal of the guest, printed small at the foot of the card. Empty for none. */
+  meal: string;
 }
 
 const CARD_COLUMNS = 2;
@@ -439,12 +558,15 @@ const CARD_NAME_MIN_SIZE = 12;
 /** The smallest size a name is ever set in. */
 const CARD_NAME_SMALLEST_SIZE = 8;
 const CARD_NAME_LINES = 3;
+/** How many lines the meal gets at the foot of a card. */
+const CARD_MEAL_LINES = 2;
 /** How many lines a name gets when it fits in no other way. */
 const CARD_LAST_RESORT_LINES = 8;
 
 /**
  * Place cards, ten to a page, with dashed lines to cut along. Each card
- * holds the name of a guest and, under it, their table and seat.
+ * holds the name of a guest and, under it, their table and seat. A meal is
+ * printed small at the foot of the card, where the service reads it.
  *
  * A name that is too wide for the card is set smaller, and on up to three
  * lines when it is still too wide.
@@ -532,6 +654,25 @@ export async function placeCardsPdf(input: {
       doc.text(entry.place, center, nameTop + blockHeight + 8, {
         align: "center",
       });
+    }
+
+    if (entry.meal) {
+      doc.setFont(FONT, "normal");
+      doc.setFontSize(8);
+      doc.setTextColor(...MUTED);
+      // Two lines at most. A longer meal is marked where it is cut.
+      const all = doc.splitTextToSize(entry.meal, room) as string[];
+      const meal = all.slice(0, CARD_MEAL_LINES);
+      if (all.length > meal.length) {
+        meal[meal.length - 1] = `${meal.at(-1) ?? ""}…`;
+      }
+      const mealLineHeight = 8 * 0.3528 * 1.15;
+      doc.text(
+        meal,
+        center,
+        top + card.height - 5 - (meal.length - 1) * mealLineHeight,
+        { align: "center", lineHeightFactor: 1.15 },
+      );
     }
   });
 

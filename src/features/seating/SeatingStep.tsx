@@ -1,11 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import { ArmchairIcon, UsersIcon } from "lucide-react";
-import { type ReactNode, useEffect, useMemo } from "react";
+import { ArmchairIcon, ScaleIcon, UsersIcon } from "lucide-react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { fullName } from "@/domain/guests.ts";
-import type { Project } from "@/domain/project.ts";
+import type { GroupColor, Project } from "@/domain/project.ts";
+import { brokenRules, type RuleStatus } from "@/domain/rules.ts";
 import {
   occupancyByTable,
   seatingSummary,
@@ -13,6 +14,7 @@ import {
 } from "@/domain/seating.ts";
 import { UNIT_SETTINGS } from "@/domain/units.ts";
 import { venueBounds, venueWarnings } from "@/domain/venueGeometry.ts";
+import { RulesDialog } from "@/features/guests/RulesDialog.tsx";
 import { Tip } from "@/features/guidance/Tip.tsx";
 import { useShortcuts } from "@/features/shell/useShortcuts.ts";
 import { STEP_ROUTES } from "@/features/shell/stepRoutes.ts";
@@ -44,6 +46,10 @@ import { TablePanel } from "./TablePanel.tsx";
  * The layout is locked here. A guest is seated by dragging them onto a
  * table or a seat, or by choosing the table and the seat from the lists on
  * the guest, which needs no pointer.
+ *
+ * A seating rule that the plan breaks is shown in four places: on the seats
+ * of the two guests, on their rows of the guest list, in the panel of their
+ * table and in the status line.
  */
 export function SeatingStep({ projectId }: { projectId: string }) {
   const { t } = useTranslation("seating");
@@ -61,6 +67,7 @@ export function SeatingStep({ projectId }: { projectId: string }) {
       : null,
   );
   const dragging = useSeatingView((state) => state.drag?.active === true);
+  const [managingRules, setManagingRules] = useState(false);
 
   const occupancy = useMemo(
     () =>
@@ -71,6 +78,19 @@ export function SeatingStep({ projectId }: { projectId: string }) {
     () => (project ? seatingSummary(project) : null),
     [project],
   );
+  const groupColors = useMemo(() => {
+    const colors = new Map(
+      (project?.groups ?? []).map((group) => [group.id, group.color]),
+    );
+    const byGuest = new Map<string, GroupColor>();
+    for (const guest of project?.guests ?? []) {
+      const color = colors.get(guest.groupId ?? "");
+      if (color) {
+        byGuest.set(guest.id, color);
+      }
+    }
+    return byGuest;
+  }, [project?.groups, project?.guests]);
   const warnings = useMemo(
     () =>
       project
@@ -81,6 +101,25 @@ export function SeatingStep({ projectId }: { projectId: string }) {
             tightSeating: new Set<string>(),
           },
     [project],
+  );
+
+  const broken = useMemo(
+    () => (project ? brokenRules(project) : []),
+    [project],
+  );
+  // The broken rules of each guest who is part of one, by guest id.
+  const conflicts = useMemo(() => {
+    const byGuest = new Map<string, RuleStatus[]>();
+    for (const status of broken) {
+      for (const guest of status.guests) {
+        byGuest.set(guest.id, [...(byGuest.get(guest.id) ?? []), status]);
+      }
+    }
+    return byGuest;
+  }, [broken]);
+  const conflictGuestIds = useMemo(
+    () => new Set(conflicts.keys()),
+    [conflicts],
   );
 
   useRememberedView(projectId, project);
@@ -153,6 +192,8 @@ export function SeatingStep({ projectId }: { projectId: string }) {
     occupancy,
     selectedGuestId,
     selectedTableId,
+    groupColors,
+    conflictGuestIds,
     dropTarget,
     onSelectTable: selectTable,
     onGuestPointerDown: (guest, pointer) => {
@@ -185,12 +226,25 @@ export function SeatingStep({ projectId }: { projectId: string }) {
           </Tip>
         </div>
         <div className="flex shrink-0 items-center gap-1 self-start">
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={readOnly || project.guests.length < 2}
+            onClick={() => setManagingRules(true)}
+          >
+            <ScaleIcon />
+            {t("rules.manage", { count: project.rules.length })}
+          </Button>
           <ZoomControls project={project} />
         </div>
       </div>
 
       <div className="flex min-h-0 flex-1">
-        <GuestPanel project={project} readOnly={readOnly} />
+        <GuestPanel
+          project={project}
+          conflicts={conflicts}
+          readOnly={readOnly}
+        />
         <div
           className="relative min-w-0 flex-1"
           {...{ [DROP_ZONE_ATTRIBUTE]: "layout" }}
@@ -209,11 +263,17 @@ export function SeatingStep({ projectId }: { projectId: string }) {
             selectedTableId ? occupancy.get(selectedTableId) : undefined
           }
           selectedGuestId={selectedGuestId}
+          conflicts={conflicts}
           readOnly={readOnly}
         />
       </div>
 
-      <SeatingStatusBar summary={summary} refusedTable={refusedTable} />
+      <SeatingStatusBar
+        summary={summary}
+        refusedTable={refusedTable}
+        brokenRules={broken.length}
+      />
+      <RulesDialog open={managingRules} onOpenChange={setManagingRules} />
 
       <DragGhost project={project} />
     </section>

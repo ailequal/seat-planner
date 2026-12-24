@@ -9,7 +9,7 @@ A project is one JSON document. All lengths and positions are in centimeters, wh
 | Field           | Type                 | Meaning                                                                                              |
 | --------------- | -------------------- | ---------------------------------------------------------------------------------------------------- |
 | `id`            | text                 | Random identifier, unique across browsers                                                            |
-| `schemaVersion` | number               | Version of this format. Currently `1`                                                                |
+| `schemaVersion` | number               | Version of this format. Currently `2`                                                                |
 | `revision`      | number               | Counts the changes made to the project. Higher means newer                                           |
 | `name`          | text                 | Name of the project. Must contain a visible character                                                |
 | `units`         | `"metric"` or `"us"` | Units the project is shown in                                                                        |
@@ -19,18 +19,39 @@ A project is one JSON document. All lengths and positions are in centimeters, wh
 | `lastBackupAt`  | text, optional       | Time of the last downloaded backup that contains the project                                         |
 | `lastExportAt`  | text, optional       | Time of the last downloaded export of the project                                                    |
 | `guests`        | list                 | The people to seat                                                                                   |
+| `groups`        | list                 | The groups that guests belong to                                                                     |
 | `areas`         | list                 | The rectangular parts of the venue                                                                   |
 | `tables`        | list                 | The tables                                                                                           |
 | `fixtures`      | list                 | Labeled rectangles that hold no guests, such as a dance floor                                        |
 | `assignments`   | list                 | Which guest sits at which table and seat                                                             |
+| `rules`         | list                 | Pairs of guests who sit together, or apart                                                           |
 
 ### Guest
 
-| Field       | Type | Meaning           |
-| ----------- | ---- | ----------------- |
-| `id`        | text | Random identifier |
-| `firstName` | text | First name        |
-| `lastName`  | text | Last name         |
+| Field             | Type              | Meaning                                                       |
+| ----------------- | ----------------- | ------------------------------------------------------------- |
+| `id`              | text              | Random identifier                                             |
+| `firstName`       | text              | First name                                                    |
+| `lastName`        | text              | Last name                                                     |
+| `groupId`         | text, optional    | The group of the guest. Missing when the guest is in no group |
+| `meal`            | text, optional    | What the guest eats, in the user's words: a menu or a need    |
+| `child`           | boolean, optional | `true` for a child                                            |
+| `reducedMobility` | boolean, optional | `true` for a guest who needs a place that is easy to reach    |
+| `notes`           | text, optional    | Anything else worth knowing                                   |
+
+The application stores a detail in one way only: a text is tidied, and an empty text or a `false` is left out. A file may still hold `"meal": ""` or `"child": false`, which mean the same as a missing field.
+
+### Group
+
+| Field   | Type | Meaning                                                                                                 |
+| ------- | ---- | ------------------------------------------------------------------------------------------------------- |
+| `id`    | text | Random identifier                                                                                       |
+| `name`  | text | Name of the group. Must contain a visible character                                                     |
+| `color` | text | One of `red`, `orange`, `lime`, `teal`, `purple`, `pink`, `brown`, `gray`. The screens choose the shade |
+
+A guest is in one group or in none. Two groups never have the same name, ignoring case and accents: the application refuses a second one, and a file may still hold one.
+
+When a project is read, a guest whose group does not exist is put in no group, and of several groups with the same id the first one stays.
 
 ### Area
 
@@ -81,6 +102,18 @@ A guest has at most one assignment, and a guest without one is unseated. A table
 
 The application keeps these rules whenever it changes a project. A file edited by hand can break them and still have the right format, so a project is brought in line when it is read: an assignment of a missing guest or to a missing table is dropped, a guest keeps the first of several assignments, a table keeps as many guests as it has seats, and a seat number that is too high or taken twice is removed while the guest stays at the table.
 
+### Rule
+
+| Field      | Type                      | Meaning                                   |
+| ---------- | ------------------------- | ----------------------------------------- |
+| `id`       | text                      | Random identifier                         |
+| `kind`     | `"together"` or `"apart"` | The same table, or different tables       |
+| `guestIds` | list of two texts         | The two guests. Their order means nothing |
+
+A rule moves nobody. The plan is checked against it: with both guests at a table, a `together` rule is kept at one table and broken at two, and an `apart` rule the other way round. While one of the two has no table, the rule is neither.
+
+Two guests have one rule at most. Removing a guest removes the rules about them. When a project is read, a rule about a missing guest, about one guest twice, or about a pair or with an id that an earlier rule has, is dropped.
+
 ## Coordinates
 
 The venue uses one coordinate system, in centimeters. `x` grows to the right and `y` grows downwards, so a positive rotation turns clockwise on screen.
@@ -93,41 +126,52 @@ The venue uses one coordinate system, in centimeters. `x` grows to the right and
 
 Guests are imported from CSV or from pasted text. The rules are implemented and commented in `src/domain/guestImport.ts`, and each one has a unit test.
 
-| Rule          | Behavior                                                                                         |
-| ------------- | ------------------------------------------------------------------------------------------------ |
-| Encoding      | UTF-8, with or without a byte order mark. A file that is not valid UTF-8 is read as Windows-1252 |
-| Delimiter     | Comma, semicolon or tab, detected from the content                                               |
-| Header        | The first row is a header when one of its cells is a known column name                           |
-| First name    | `first name`, `firstname`, `name`, `nome`                                                        |
-| Last name     | `last name`, `lastname`, `surname`, `cognome`                                                    |
-| Full name     | `full name`, `guest`, `nome completo`, and `name` or `nome` when there is no last name column    |
-| No header     | Column 1 is the first name and column 2 is the last name                                         |
-| One column    | Each value is a full name. The first word is the first name and the rest is the last name        |
-| Tidying       | Values are trimmed and repeated spaces collapsed. Empty rows are skipped                         |
-| Rejected rows | A row with content but no name                                                                   |
-| Duplicates    | Same first and last name as an existing guest or an earlier row, ignoring case and accents       |
-| Limit         | 2000 data rows per import                                                                        |
+| Rule             | Behavior                                                                                                          |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Encoding         | UTF-8, with or without a byte order mark. A file that is not valid UTF-8 is read as Windows-1252                  |
+| Delimiter        | Comma, semicolon or tab, detected from the content                                                                |
+| Header           | The first row is a header when it has a known name column, or two known columns of any kind                       |
+| First name       | `first name`, `firstname`, `name`, `nome`                                                                         |
+| Last name        | `last name`, `lastname`, `surname`, `family name`, `cognome`                                                      |
+| Full name        | `full name`, `guest`, `nome completo`, and `name` or `nome` when there is no last name column                     |
+| Group            | `group`, `gruppo`, `household`. A group that does not exist yet is created                                        |
+| Meal             | `meal`, `menu`, `menù`, `diet`, `pasto`, `dieta`                                                                  |
+| Child            | `child`, `kid`, `bambino`, `bambina`                                                                              |
+| Reduced mobility | `reduced mobility`, `mobility`, `accessibility`, `mobilità ridotta`, `mobilita ridotta`, `accessibilità`          |
+| Notes            | `notes`, `note`, `comment`, `comments`, `commenti`                                                                |
+| Marks            | In the child and reduced mobility columns, `yes`, `y`, `true`, `1`, `x`, `si`, `sì`, `s` or `vero` mark the guest |
+| No header        | Column 1 is the first name and column 2 is the last name                                                          |
+| One column       | Each value is a full name. The first word is the first name and the rest is the last name                         |
+| Tidying          | Values are trimmed and repeated spaces collapsed. Empty rows are skipped                                          |
+| Rejected rows    | A row with content but no name                                                                                    |
+| Duplicates       | Same first and last name as an existing guest or an earlier row, ignoring case and accents                        |
+| Limit            | 2000 data rows per import                                                                                         |
 
 Column names are compared in lower case, with `_` read as a space. Other columns are ignored and listed in the preview.
+
+The preview lists every column with its use, and the user can overrule both the header and the use of a column. A use belongs to one column, and a full name column is not used next to a first or a last name column. Without any name column no row is read.
 
 ## Exported files
 
 The Export step downloads these files. They are made in the browser from the open project and are not stored.
 
-| File            | Name                        | Content                                                                                 |
-| --------------- | --------------------------- | --------------------------------------------------------------------------------------- |
-| Layout image    | `<project>-layout.png`      | The whole venue with a margin, at up to three pixels per centimeter                     |
-| Layout PDF      | `<project>-layout.pdf`      | The same drawing on one page, with the name, date, legend and totals                    |
-| Guest list PDF  | `<project>-guests.pdf`      | Guests by last name with area, table and seat. Unseated guests are last                 |
-| Tables PDF      | `<project>-tables.pdf`      | One block per table, grouped by area, with seat numbers and names                       |
-| Place cards PDF | `<project>-place-cards.pdf` | One card per guest with name, table and seat, ten to a page, in the order of the tables |
-| Seating CSV     | `<project>-seating.csv`     | One row per guest, in the order of the guest list                                       |
+| File            | Name                        | Content                                                                                                                                                       |
+| --------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Layout image    | `<project>-layout.png`      | The whole venue with a margin, at up to three pixels per centimeter                                                                                           |
+| Layout PDF      | `<project>-layout.pdf`      | The same drawing on one page, with the name, date, legend and totals                                                                                          |
+| Guest list PDF  | `<project>-guests.pdf`      | Guests by last name with area, table and seat. Unseated guests are last                                                                                       |
+| Tables PDF      | `<project>-tables.pdf`      | One block per table, grouped by area, with seat numbers and names                                                                                             |
+| Place cards PDF | `<project>-place-cards.pdf` | One card per guest with name, table and seat, ten to a page, in the order of the tables. The meal is at the foot of the card, unless the user switches it off |
+| Catering PDF    | `<project>-catering.pdf`    | The totals of meals, children and guests with reduced mobility, then each table with the seat, the meal and the notes of its guests. Unseated guests are last |
+| Seating CSV     | `<project>-seating.csv`     | One row per guest, in the order of the guest list                                                                                                             |
 
 `<project>` is the name of the project in lowercase letters, digits and hyphens, without accents.
 
-The seating CSV has the columns `first_name`, `last_name`, `area`, `table` and `seat`, whatever the language of the interface. Seats are counted from 1. The text is UTF-8 with a byte order mark and lines end with a carriage return and a line feed, which is what spreadsheets expect. A cell that starts with `=`, `+`, `-` or `@` gets a leading apostrophe, so a spreadsheet shows it as text and does not run it as a formula.
+The seating CSV has the columns `first_name`, `last_name`, `group`, `meal`, `child`, `reduced_mobility`, `notes`, `area`, `table` and `seat`, whatever the language of the interface. `child` and `reduced_mobility` hold `yes` or nothing. Seats are counted from 1. The text is UTF-8 with a byte order mark and lines end with a carriage return and a line feed, which is what spreadsheets expect. A cell that starts with `=`, `+`, `-` or `@` gets a leading apostrophe, so a spreadsheet shows it as text and does not run it as a formula.
 
-The file imports again as a guest list. The import reads the two name columns and ignores the others, so it brings back the guests and not their seats. A backup file is the way to move a whole plan.
+The file imports again as a guest list. The import removes the apostrophe that marks a cell as text, reads the names, the group and the details and ignores the place, so it brings back the guests with their groups and not their seats or the seating rules. A backup file is the way to move a whole plan.
+
+On the catering sheet, two spellings of one meal, such as `vegetarian` and `Vegetarian`, are one meal. It is written the way the first guest of the guest list has it.
 
 ## The revision
 
@@ -144,6 +188,13 @@ Storage uses it to decide which of two copies of a project is newer. A clock can
 3. A file `src/domain/fixtures/project-v<N>.json` keeps a project of the old version. A test checks that every fixture still opens.
 
 A project is upgraded one version at a time when it is opened. A project from a newer version of the application is refused and left untouched.
+
+| Version | Change                                                                                                                          |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| 1       | The first format                                                                                                                |
+| 2       | Added `groups` and `rules`, which a project of version 1 gets as empty lists, and the optional `groupId` and details on a guest |
+
+An optional field alone would not need a new version. The version went up because a copy of the application from before the change would read a newer project, drop the fields it does not know and save it without them. With a higher version it refuses the project instead.
 
 ## The backup file
 

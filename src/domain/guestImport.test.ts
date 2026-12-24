@@ -3,15 +3,23 @@ import { describe, expect, test } from "vitest";
 
 import {
   decodeFileText,
+  importGuests,
+  type ImportOptions,
   type ImportPreview,
   MAX_IMPORT_ROWS,
   previewGuestImport,
   splitFullName,
 } from "./guestImport.ts";
+import { withConsistentGroups } from "./groups.ts";
 import { cleanName, type GuestName } from "./guests.ts";
+import { createProject, type Project, ProjectSchema } from "./project.ts";
 
-function preview(text: string, existing: GuestName[] = []): ImportPreview {
-  const result = previewGuestImport(text, existing);
+function preview(
+  text: string,
+  existing: GuestName[] = [],
+  options?: ImportOptions,
+): ImportPreview {
+  const result = previewGuestImport(text, existing, options);
   if (!result.ok) {
     throw new Error(`The import was refused: ${result.failure.kind}`);
   }
@@ -282,11 +290,11 @@ describe("rejected rows", () => {
 describe("ignored columns", () => {
   test("are reported with their header", () => {
     const text =
-      "first name,last name,email,meal\nAnna,Example,a@example.test,fish";
+      "first name,last name,email,phone\nAnna,Example,a@example.test,555";
 
     expect(preview(text).ignoredColumns).toEqual([
       { position: 3, header: "email" },
-      { position: 4, header: "meal" },
+      { position: 4, header: "phone" },
     ]);
   });
 
@@ -299,7 +307,7 @@ describe("ignored columns", () => {
   });
 
   test("an unused column with no content is not mentioned", () => {
-    const text = "first name,last name,notes\nAnna,Example,\nBruno,Sample,";
+    const text = "first name,last name,email\nAnna,Example,\nBruno,Sample,";
 
     expect(preview(text).ignoredColumns).toEqual([]);
   });
@@ -319,7 +327,7 @@ describe("duplicates", () => {
     const result = preview("Anna,Example\nBruno,Sample\nAnna,Example");
 
     expect(names(result.rows)).toEqual(["Anna|Example", "Bruno|Sample"]);
-    expect(result.duplicates).toEqual([
+    expect(result.duplicates).toMatchObject([
       { row: 3, firstName: "Anna", lastName: "Example" },
     ]);
   });
@@ -418,6 +426,11 @@ describe("a realistic file", () => {
       row: 2,
       firstName: "José",
       lastName: "D'Esempio 1",
+      group: "",
+      meal: "",
+      child: false,
+      reducedMobility: false,
+      notes: "",
     });
     expect(result.rows[199]).toMatchObject({
       firstName: "Zoë",
@@ -557,3 +570,380 @@ function Papa_unparse(rows: [string, string][]): string {
     .map(([first, last]) => `${quote(first)},${quote(last)}`)
     .join("\n");
 }
+
+describe("columns with details", () => {
+  test("a header names the group, the meal, the marks and the notes", () => {
+    const text = [
+      "first name,last name,group,meal,child,reduced mobility,notes",
+      "Anna,Example,Family,Vegetarian,,yes,Arrives late",
+      "Bruno,Sample,Friends,,yes,,",
+    ].join("\n");
+
+    expect(preview(text).rows).toEqual([
+      {
+        row: 2,
+        firstName: "Anna",
+        lastName: "Example",
+        group: "Family",
+        meal: "Vegetarian",
+        child: false,
+        reducedMobility: true,
+        notes: "Arrives late",
+      },
+      {
+        row: 3,
+        firstName: "Bruno",
+        lastName: "Sample",
+        group: "Friends",
+        meal: "",
+        child: true,
+        reducedMobility: false,
+        notes: "",
+      },
+    ]);
+    expect(preview(text).ignoredColumns).toEqual([]);
+  });
+
+  test("Italian headers are read the same way", () => {
+    const text =
+      "Nome;Cognome;Gruppo;Menù;Bambino;Mobilità ridotta;Note\nAnna;Esempio;Famiglia;Pesce;sì;si;Arriva tardi";
+
+    expect(preview(text).rows[0]).toMatchObject({
+      group: "Famiglia",
+      meal: "Pesce",
+      child: true,
+      reducedMobility: true,
+      notes: "Arriva tardi",
+    });
+  });
+
+  test("the columns of the exported seating are known", () => {
+    const text =
+      "first_name,last_name,group,meal,child,reduced_mobility,notes,area,table,seat\nAnna,Example,Family,Fish,yes,yes,Note,Hall,Table 1,2";
+
+    const result = preview(text);
+
+    expect(result.rows[0]).toMatchObject({
+      group: "Family",
+      meal: "Fish",
+      child: true,
+      reducedMobility: true,
+      notes: "Note",
+    });
+    expect(result.ignoredColumns.map((column) => column.header)).toEqual([
+      "area",
+      "table",
+      "seat",
+    ]);
+  });
+
+  test.each(["yes", "Yes", "Y", "true", "1", "x", "X", "si", "Sì", "vero"])(
+    "%j marks a guest",
+    (word) => {
+      const text = `first name,child\nAnna,${word}`;
+
+      expect(preview(text).rows[0]?.child).toBe(true);
+    },
+  );
+
+  test.each(["", "no", "0", "false", "maybe", "-"])(
+    "%j does not mark a guest",
+    (word) => {
+      const text = `first name,child\nAnna,${word}\nBruno,yes`;
+
+      expect(preview(text).rows[0]?.child).toBe(false);
+    },
+  );
+
+  test("one known word in the first row is a guest, not a header", () => {
+    const result = preview("Kid,Rock\nAnna,Example");
+
+    expect(result.hasHeader).toBe(false);
+    expect(names(result.rows)).toEqual(["Kid|Rock", "Anna|Example"]);
+  });
+
+  test("a header without a name column asks which column holds the names", () => {
+    const result = preview("group,meal\nFamily,Fish\nFriends,Meat");
+
+    expect(result).toMatchObject({
+      hasHeader: true,
+      namesMissing: true,
+      rows: [],
+      rejected: [],
+    });
+    expect(result.columns.map((column) => column.role)).toEqual([
+      "group",
+      "meal",
+    ]);
+  });
+});
+
+describe("a cell that a spreadsheet marked as text", () => {
+  test("loses the apostrophe before a sign that starts a formula", () => {
+    const text = [
+      "first name,last name,group,notes",
+      "'@lex,'=Smith,'+Friends,'- no nuts",
+    ].join("\n");
+
+    expect(preview(text).rows[0]).toMatchObject({
+      firstName: "@lex",
+      lastName: "=Smith",
+      group: "+Friends",
+      notes: "- no nuts",
+    });
+  });
+
+  test("is then recognized as a guest who is in the list already", () => {
+    const result = preview("'@lex,Smith", [
+      { firstName: "@lex", lastName: "Smith" },
+    ]);
+
+    expect(result.rows).toEqual([]);
+    expect(result.duplicates).toHaveLength(1);
+  });
+
+  test("keeps an apostrophe that is part of a name", () => {
+    const text = "'t Hooft,Gerard\nD'Angelo,'Ndrina\nAnna,O'-Neil";
+
+    expect(names(preview(text).rows)).toEqual([
+      "'t Hooft|Gerard",
+      "D'Angelo|'Ndrina",
+      "Anna|O'-Neil",
+    ]);
+  });
+});
+
+describe("the list of columns", () => {
+  test("gives each column its header, its use and its first value", () => {
+    const text =
+      "first name,last name,email,meal\n,Example,,\nBruno,Sample,b@example.test,Fish";
+
+    expect(preview(text).columns).toEqual([
+      {
+        position: 1,
+        header: "first name",
+        role: "firstName",
+        example: "Bruno",
+      },
+      {
+        position: 2,
+        header: "last name",
+        role: "lastName",
+        example: "Example",
+      },
+      {
+        position: 3,
+        header: "email",
+        role: null,
+        example: "b@example.test",
+      },
+      { position: 4, header: "meal", role: "meal", example: "Fish" },
+    ]);
+  });
+
+  test("has no headers for a file without a header row", () => {
+    expect(preview("Anna,Example,Fish").columns).toEqual([
+      { position: 1, header: null, role: "firstName", example: "Anna" },
+      { position: 2, header: null, role: "lastName", example: "Example" },
+      { position: 3, header: null, role: null, example: "Fish" },
+    ]);
+  });
+
+  test("a plain list of names is one column of full names", () => {
+    expect(preview("Anna Example\nBruno Sample").columns).toEqual([
+      { position: 1, header: null, role: "fullName", example: "Anna Example" },
+    ]);
+  });
+});
+
+describe("what the user chooses in the preview", () => {
+  const file = "Vorname,Nachname,Essen\nAnna,Example,Fish\nBruno,Sample,";
+
+  test("an unknown header row is read as a guest until the user says it is a header", () => {
+    expect(names(preview(file).rows)).toEqual([
+      "Vorname|Nachname",
+      "Anna|Example",
+      "Bruno|Sample",
+    ]);
+
+    const result = preview(file, [], { hasHeader: true });
+
+    expect(names(result.rows)).toEqual(["Anna|Example", "Bruno|Sample"]);
+    expect(result.columns.map((column) => column.header)).toEqual([
+      "Vorname",
+      "Nachname",
+      "Essen",
+    ]);
+  });
+
+  test("a known header row is read as a guest when the user says it is none", () => {
+    const result = preview("Name,Surname\nAnna,Example", [], {
+      hasHeader: false,
+    });
+
+    expect(names(result.rows)).toEqual(["Name|Surname", "Anna|Example"]);
+  });
+
+  test("a column gets the use the user gives it", () => {
+    const result = preview(file, [], {
+      hasHeader: true,
+      roles: ["firstName", "lastName", "meal"],
+    });
+
+    expect(result.rows.map((row) => row.meal)).toEqual(["Fish", ""]);
+    expect(result.ignoredColumns).toEqual([]);
+  });
+
+  test("the columns can be used in another order", () => {
+    const result = preview("Example,Anna\nSample,Bruno", [], {
+      roles: ["lastName", "firstName"],
+    });
+
+    expect(names(result.rows)).toEqual(["Anna|Example", "Bruno|Sample"]);
+  });
+
+  test("a column can be left unused", () => {
+    const result = preview("Anna,Example,Fish", [], {
+      roles: ["firstName", null, null],
+    });
+
+    expect(names(result.rows)).toEqual(["Anna|"]);
+    expect(result.ignoredColumns.map((column) => column.position)).toEqual([
+      2, 3,
+    ]);
+  });
+
+  test("a use belongs to the first column that has it", () => {
+    const result = preview("Anna,Example,Fish", [], {
+      roles: ["firstName", "meal", "meal"],
+    });
+
+    expect(result.columns.map((column) => column.role)).toEqual([
+      "firstName",
+      "meal",
+      null,
+    ]);
+  });
+
+  test("a full name column gives way to a first or last name column", () => {
+    const result = preview("Anna Maria,Example", [], {
+      roles: ["fullName", "lastName"],
+    });
+
+    expect(result.columns.map((column) => column.role)).toEqual([
+      null,
+      "lastName",
+    ]);
+    expect(result.fullNames).toBe(false);
+  });
+
+  test("a column chosen as full name is split in two", () => {
+    const result = preview("Fish,Anna Maria Example", [], {
+      roles: ["meal", "fullName"],
+    });
+
+    expect(result.rows[0]).toMatchObject({
+      firstName: "Anna",
+      lastName: "Maria Example",
+      meal: "Fish",
+    });
+  });
+
+  test("without a name column no row is read", () => {
+    const result = preview("Anna,Example", [], { roles: [null, "meal"] });
+
+    expect(result).toMatchObject({ namesMissing: true, rows: [] });
+  });
+});
+
+describe("adding the rows of a preview", () => {
+  function party(): Project {
+    return {
+      ...createProject({ name: "Garden party", units: "metric" }),
+      groups: [{ id: "family", name: "Family", color: "red" }],
+      guests: [
+        { id: "zoe", firstName: "Zoë", lastName: "First", groupId: "family" },
+      ],
+    };
+  }
+  const file = [
+    "first name,last name,group,meal,child,reduced mobility,notes",
+    "Anna,Example,family,Vegetarian,,yes,Arrives late",
+    "Bruno,Sample,Friends,,yes,,",
+    "Carla,Test,FRIENDS,,,,",
+    "Dario,Demo,,,,,",
+  ].join("\n");
+
+  test("puts each guest in the group of that name, and creates the missing groups", () => {
+    const project = party();
+    const { change, newGroups } = importGuests(project, preview(file).rows);
+    const after = { ...project, ...change };
+
+    expect(after.groups.map((group) => group.name)).toEqual([
+      "Family",
+      "Friends",
+    ]);
+    expect(newGroups.map((group) => group.name)).toEqual(["Friends"]);
+    // The new group gets a color that Family does not have.
+    expect(after.groups[1]?.color).not.toBe("red");
+    const friends = after.groups[1]?.id;
+    expect(after.guests.map((guest) => guest.groupId)).toEqual([
+      "family",
+      "family",
+      friends,
+      friends,
+      undefined,
+    ]);
+    expect(ProjectSchema.safeParse(after).success).toBe(true);
+    expect(withConsistentGroups(after)).toBe(after);
+  });
+
+  test("keeps the details, and stores nothing for a guest without them", () => {
+    const project = party();
+    const { change } = importGuests(project, preview(file).rows);
+
+    expect(change.guests[1]).toMatchObject({
+      firstName: "Anna",
+      meal: "Vegetarian",
+      reducedMobility: true,
+      notes: "Arrives late",
+    });
+    expect(change.guests[1]).not.toHaveProperty("child");
+    expect(change.guests[2]).toMatchObject({ firstName: "Bruno", child: true });
+    expect(Object.keys(change.guests[4] ?? {})).toEqual([
+      "id",
+      "firstName",
+      "lastName",
+    ]);
+  });
+
+  test("a guest without a group goes in the given group", () => {
+    const project = party();
+    const { change } = importGuests(project, preview(file).rows, "family");
+
+    expect(change.guests.at(-1)?.groupId).toBe("family");
+    // A group named in the file wins over the given one.
+    expect(change.guests[2]?.groupId).not.toBe("family");
+  });
+
+  test("creates no group when the file names none", () => {
+    const project = party();
+    const { change, newGroups } = importGuests(
+      project,
+      preview("Anna Example\nBruno Sample").rows,
+    );
+
+    expect(newGroups).toEqual([]);
+    expect(change.groups).toEqual(project.groups);
+    expect(change.guests).toHaveLength(3);
+  });
+
+  test("does not modify the project it was given", () => {
+    const project = party();
+    const before = structuredClone(project);
+
+    importGuests(project, preview(file).rows);
+
+    expect(project).toEqual(before);
+  });
+});

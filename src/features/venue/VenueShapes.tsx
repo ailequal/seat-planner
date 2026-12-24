@@ -11,7 +11,14 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Circle, Group, Rect, Text } from "react-konva";
 
-import type { Area, Fixture, Guest, Project, Table } from "@/domain/project.ts";
+import type {
+  Area,
+  Fixture,
+  GroupColor,
+  Guest,
+  Project,
+  Table,
+} from "@/domain/project.ts";
 import {
   type DropTarget,
   initials,
@@ -26,6 +33,7 @@ import {
   seatsOfTable,
   splitRectangularSeats,
 } from "@/domain/venueGeometry.ts";
+import { GROUP_SHADES } from "@/features/guests/groupColors.ts";
 import { currentLanguage } from "@/i18n/index.ts";
 
 import { COLOR } from "./venueColors.ts";
@@ -40,6 +48,10 @@ export interface SeatingLayer {
   occupancy: Map<string, TableOccupancy>;
   selectedGuestId: string | null;
   selectedTableId: string | null;
+  /** The color of the group of each guest who is in one, by guest id. */
+  groupColors: Map<string, GroupColor>;
+  /** The guests whose seat breaks a seating rule. */
+  conflictGuestIds: Set<string>;
   /** Where the guest being dragged would land, to highlight it. */
   dropTarget: DropTarget;
   onSelectTable: (tableId: string | null) => void;
@@ -202,13 +214,19 @@ const SEATING_COLOR = {
   targetStroke: "#16a34a",
 } as const;
 
+/** The fill of a taken seat: the shade of the guest's group, when they have one. */
+function occupiedFill(color: GroupColor | undefined): string {
+  return color ? GROUP_SHADES[color].fill : SEATING_COLOR.occupied;
+}
+
 /**
  * A table with its numbered seats. The label and the numbers are turned
  * back by the rotation of the table, so they always read upright.
  *
- * On the Seating step an occupied seat shows the initials of its guest, a
- * full table is tinted, and the place where a dragged guest would land is
- * highlighted. The names of the guests are drawn by `TableNames`.
+ * On the Seating step an occupied seat shows the initials of its guest in
+ * the color of their group, the seat of a guest who breaks a seating rule
+ * has a red outline, a full table is tinted, and the place where a dragged
+ * guest would land is highlighted. The names of the guests are drawn by `TableNames`.
  */
 export function TableShape({
   table,
@@ -288,6 +306,9 @@ export function TableShape({
           target.seatIndex === seat.index;
         const isSelectedGuest =
           guest !== undefined && guest.id === seating?.selectedGuestId;
+        const inConflict =
+          guest !== undefined &&
+          seating?.conflictGuestIds.has(guest.id) === true;
         return (
           <Group
             key={seat.index}
@@ -321,7 +342,7 @@ export function TableShape({
                 isSeatTarget
                   ? SEATING_COLOR.target
                   : guest
-                    ? SEATING_COLOR.occupied
+                    ? occupiedFill(seating?.groupColors.get(guest.id))
                     : tight
                       ? COLOR.seatTight
                       : COLOR.seat
@@ -331,9 +352,13 @@ export function TableShape({
                   ? SEATING_COLOR.targetStroke
                   : isSelectedGuest
                     ? COLOR.selected
-                    : COLOR.seatStroke
+                    : inConflict
+                      ? COLOR.overlap
+                      : COLOR.seatStroke
               }
-              strokeWidth={isSeatTarget || isSelectedGuest ? 3 : 1}
+              strokeWidth={
+                isSeatTarget || isSelectedGuest || inConflict ? 3 : 1
+              }
               strokeScaleEnabled={false}
             />
             <Text

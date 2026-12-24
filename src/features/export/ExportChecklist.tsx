@@ -54,6 +54,13 @@ export function ExportChecklist({
       "seating",
     );
   }
+  if (checklist.brokenRules > 0) {
+    add(
+      "brokenRules",
+      t("checklist.brokenRules", { count: checklist.brokenRules }),
+      "seating",
+    );
+  }
   if (checklist.outsideAreas > 0) {
     add(
       "outsideAreas",

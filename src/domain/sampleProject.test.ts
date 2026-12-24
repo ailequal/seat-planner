@@ -1,8 +1,10 @@
 import { describe, expect, test } from "vitest";
 
+import { groupSizes, withConsistentGroups } from "./groups.ts";
 import { guestKey } from "./guests.ts";
-import { exportChecklist } from "./planExport.ts";
+import { cateringSheet, exportChecklist } from "./planExport.ts";
 import { ProjectSchema } from "./project.ts";
+import { ruleStatuses, withConsistentRules } from "./rules.ts";
 import { createSampleProject, type SampleTexts } from "./sampleProject.ts";
 import { seatingSummary } from "./seating.ts";
 import { UNIT_SETTINGS } from "./units.ts";
@@ -16,6 +18,12 @@ const texts: SampleTexts = {
   danceFloor: "Dance floor",
   bar: "Bar",
   buffet: "Buffet",
+  family: "Family",
+  friends: "Friends",
+  colleagues: "Colleagues",
+  vegetarian: "Vegetarian",
+  noGluten: "No gluten",
+  highChair: "High chair",
 };
 
 describe.each(["metric", "us"] as const)(
@@ -92,6 +100,46 @@ describe.each(["metric", "us"] as const)(
         ["Hall", inHall],
         ["Garden", 5],
       ]);
+    });
+
+    test("has three groups, and guests in each and in none", () => {
+      const sizes = groupSizes(project);
+
+      expect(project.groups.map((group) => group.name)).toEqual([
+        "Family",
+        "Friends",
+        "Colleagues",
+      ]);
+      expect(project.groups.map((group) => sizes.get(group.id))).toEqual([
+        13, 16, 8,
+      ]);
+      expect(
+        project.guests.filter((guest) => guest.groupId === undefined),
+      ).toHaveLength(7);
+      expect(withConsistentGroups(project)).toBe(project);
+    });
+
+    test("notes a meal, a child or reduced mobility on a few guests", () => {
+      const sheet = cateringSheet(project);
+
+      expect(sheet.meals).toEqual([
+        { meal: "No gluten", count: 2 },
+        { meal: "Vegetarian", count: 3 },
+      ]);
+      expect(sheet).toMatchObject({ children: 2, reducedMobility: 1 });
+      expect(
+        project.guests.filter((guest) => guest.notes !== undefined),
+      ).toMatchObject([{ notes: "High chair", child: true }]);
+    });
+
+    test("has a seating rule that is kept and one that is broken", () => {
+      expect(
+        ruleStatuses(project).map((status) => [status.rule.kind, status.state]),
+      ).toEqual([
+        ["together", "kept"],
+        ["apart", "broken"],
+      ]);
+      expect(withConsistentRules(project)).toBe(project);
     });
 
     test("gives every guest a different name and a fresh id", () => {

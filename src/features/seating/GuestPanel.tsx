@@ -1,13 +1,22 @@
-import { GripVerticalIcon, SearchIcon, WandSparklesIcon } from "lucide-react";
+import {
+  GripVerticalIcon,
+  SearchIcon,
+  TriangleAlertIcon,
+  WandSparklesIcon,
+} from "lucide-react";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { comparableName, fullName } from "@/domain/guests.ts";
-import type { Guest, Project } from "@/domain/project.ts";
+import type { Group, Guest, Project } from "@/domain/project.ts";
+import type { RuleStatus } from "@/domain/rules.ts";
 import { clearSeat, freeSeats, seatRemainingGuests } from "@/domain/seating.ts";
+import { GroupDot } from "@/features/guests/GroupDot.tsx";
+import { GuestMarks } from "@/features/guests/GuestMarks.tsx";
 import { toast } from "@/features/shell/toast.ts";
+import { SELECT_CLASS } from "@/lib/selectClass.ts";
 import { editProject, useProject } from "@/store/projectStore.ts";
 
 import {
@@ -19,10 +28,10 @@ import {
   useSeatingView,
 } from "./seatingView.ts";
 
-type Filter = "all" | "unseated" | "seated";
+type Filter = "all" | "unseated" | "seated" | "conflicts";
 
-const SELECT_CLASS =
-  "h-8 min-w-0 rounded-md border border-input bg-transparent px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50";
+/** The choice of the group list that shows the guests without a group. */
+const NO_GROUP = "none";
 
 /**
  * The guest list of the Seating screen.
@@ -31,18 +40,26 @@ const SELECT_CLASS =
  * guest onto the layout. The two lists on the right choose the table and
  * the seat, which works with the keyboard and is faster for many guests.
  *
+ * The list can be narrowed to one group, and the counts of the filter then
+ * speak of that group. While the plan breaks a seating rule, the filter
+ * also offers the guests of the broken rules.
+ *
  * Dropping a guest on this panel unseats them.
  */
 export const GuestPanel = memo(function GuestPanel({
   project,
+  conflicts,
   readOnly,
 }: {
   project: Project;
+  /** The broken rules of each guest who is part of one, by guest id. */
+  conflicts: Map<string, RuleStatus[]>;
   readOnly: boolean;
 }) {
   const { t } = useTranslation("seating");
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
+  const [chosenGroup, setChosenGroup] = useState("");
   const selectedGuestId = useSeatingView((state) => state.selectedGuestId);
   const isUnseatTarget = useSeatingView(
     (state) => state.drag?.active === true && state.drag.target === "unseat",
@@ -62,14 +79,47 @@ export const GuestPanel = memo(function GuestPanel({
     () => new Map(project.tables.map((table) => [table.id, table.label])),
     [project.tables],
   );
-  const seatedCount = project.guests.filter((guest) =>
+  const groupById = useMemo(
+    () => new Map(project.groups.map((group) => [group.id, group])),
+    [project.groups],
+  );
+  // A group can disappear while it is chosen, for example through Undo.
+  const groupFilter =
+    chosenGroup === NO_GROUP || groupById.has(chosenGroup) ? chosenGroup : "";
+  const inGroup = (guest: Guest) =>
+    groupFilter === "" ||
+    (groupFilter === NO_GROUP
+      ? guest.groupId === undefined
+      : guest.groupId === groupFilter);
+  const ofGroup = project.guests.filter(inGroup);
+  const seatedCount = ofGroup.filter((guest) =>
     placeByGuest.has(guest.id),
   ).length;
   const counts = {
-    all: project.guests.length,
+    all: ofGroup.length,
     seated: seatedCount,
-    unseated: project.guests.length - seatedCount,
+    unseated: ofGroup.length - seatedCount,
+    conflicts: ofGroup.filter((guest) => conflicts.has(guest.id)).length,
   };
+  // The filter for broken rules is offered while there is one, and stays
+  // while it is in use, so the list does not jump when the last one is fixed.
+  const filters: Filter[] =
+    conflicts.size > 0 || filter === "conflicts"
+      ? ["all", "unseated", "seated", "conflicts"]
+      : ["all", "unseated", "seated"];
+
+  /** What is wrong with the seat of a guest, in words, or nothing. */
+  const conflictText = (guest: Guest): string | undefined =>
+    conflicts
+      .get(guest.id)
+      ?.map((status) => {
+        const other = status.guests.find((each) => each.id !== guest.id);
+        return t(`rules.should.${status.rule.kind}`, {
+          name: other ? fullName(other) : "",
+        });
+      })
+      .join(" ");
+  const unseatedInAll = project.guests.length - placeByGuest.size;
 
   /** The guest whose row has the keyboard focus, if any. */
   const [activeGuestId, setActiveGuestId] = useState<string | null>(null);
@@ -122,7 +172,7 @@ export const GuestPanel = memo(function GuestPanel({
   }
 
   const query = comparableName(search);
-  const shown = project.guests.filter((guest) => {
+  const shown = ofGroup.filter((guest) => {
     const isSeated = placeByGuest.has(guest.id);
     // The guest whose lists are in use stays, whatever the filter says.
     // Otherwise a guest would vanish at the first arrow key in their list
@@ -130,6 +180,9 @@ export const GuestPanel = memo(function GuestPanel({
     const inUse = guest.id === activeGuestId;
     if (filter === "seated" && !isSeated && !inUse) return false;
     if (filter === "unseated" && isSeated && !inUse) return false;
+    if (filter === "conflicts" && !conflicts.has(guest.id) && !inUse) {
+      return false;
+    }
     return query === "" || comparableName(fullName(guest)).includes(query);
   });
 
@@ -164,9 +217,9 @@ export const GuestPanel = memo(function GuestPanel({
         <div
           role="group"
           aria-label={t("guestPanel.filter")}
-          className="flex gap-1"
+          className="flex flex-wrap gap-1"
         >
-          {(["all", "unseated", "seated"] as const).map((option) => (
+          {filters.map((option) => (
             <button
               key={option}
               type="button"
@@ -182,9 +235,25 @@ export const GuestPanel = memo(function GuestPanel({
             </button>
           ))}
         </div>
+        {project.groups.length > 0 && (
+          <select
+            aria-label={t("guestPanel.group")}
+            value={groupFilter}
+            onChange={(event) => setChosenGroup(event.target.value)}
+            className={SELECT_CLASS}
+          >
+            <option value="">{t("guestPanel.allGroups")}</option>
+            {project.groups.map((group) => (
+              <option key={group.id} value={group.id}>
+                {group.name}
+              </option>
+            ))}
+            <option value={NO_GROUP}>{t("guestPanel.noGroup")}</option>
+          </select>
+        )}
       </div>
 
-      {counts.unseated > 0 && freePlaces > 0 && (
+      {unseatedInAll > 0 && freePlaces > 0 && (
         <div className="grid gap-1 border-b p-3">
           <Button
             variant="outline"
@@ -203,9 +272,18 @@ export const GuestPanel = memo(function GuestPanel({
 
       {shown.length === 0 ? (
         <p className="p-4 text-sm text-muted-foreground">
-          {filter === "unseated" && query === "" && counts.all > 0
-            ? t("guestPanel.allSeated")
-            : t("guestPanel.none")}
+          {
+            // The two sentences speak of every guest, so they are said only
+            // when they are true of every guest, not of one group.
+            filter === "unseated" &&
+            query === "" &&
+            project.guests.length > 0 &&
+            unseatedInAll === 0
+              ? t("guestPanel.allSeated")
+              : filter === "conflicts" && query === "" && conflicts.size === 0
+                ? t("guestPanel.noConflicts")
+                : t("guestPanel.none")
+          }
         </p>
       ) : (
         <ul
@@ -238,6 +316,8 @@ export const GuestPanel = memo(function GuestPanel({
             <GuestRow
               key={guest.id}
               guest={guest}
+              group={groupById.get(guest.groupId ?? "")}
+              conflict={conflictText(guest)}
               tableId={placeByGuest.get(guest.id)?.tableId}
               tableLabel={tableLabels.get(
                 placeByGuest.get(guest.id)?.tableId ?? "",
@@ -268,6 +348,8 @@ export const GuestPanel = memo(function GuestPanel({
  */
 const GuestRow = memo(function GuestRow({
   guest,
+  group,
+  conflict,
   tableId,
   tableLabel,
   seatIndex,
@@ -276,6 +358,9 @@ const GuestRow = memo(function GuestRow({
   onActive,
 }: {
   guest: Guest;
+  group: Group | undefined;
+  /** The seating rules this guest breaks, in words. */
+  conflict: string | undefined;
   tableId: string | undefined;
   /** The label of the guest's table, shown while the list is not filled. */
   tableLabel: string | undefined;
@@ -338,6 +423,8 @@ const GuestRow = memo(function GuestRow({
           <GripVerticalIcon aria-hidden className="size-4" />
         </button>
 
+        {group && <GroupDot color={group.color} name={group.name} />}
+
         <button
           type="button"
           aria-label={t("guestPanel.select", { name })}
@@ -348,6 +435,18 @@ const GuestRow = memo(function GuestRow({
         >
           {name}
         </button>
+        <GuestMarks guest={guest} />
+        {conflict && (
+          <span
+            role="img"
+            aria-label={conflict}
+            title={conflict}
+            data-testid="guest-conflict"
+            className="inline-flex shrink-0 text-red-700"
+          >
+            <TriangleAlertIcon aria-hidden className="size-4" />
+          </span>
+        )}
       </div>
 
       <div className="flex items-center gap-2 pl-7">

@@ -15,7 +15,8 @@
     "submit": "Aggiungi invitato",
     "nameRequired": "Scrivi un nome o un cognome.",
     "duplicate": "{{name}} è già nell'elenco. Aggiungere di nuovo?",
-    "addAnyway": "Aggiungi comunque"
+    "addAnyway": "Aggiungi comunque",
+    "group": "Gruppo"
   },
   "table": {
     "caption": "Elenco degli invitati",
@@ -32,7 +33,16 @@
     "needsName": "Un invitato deve avere un nome o un cognome. La modifica non è stata mantenuta.",
     "place": "Tavolo",
     "placeSeat": "{{table}}, posto {{seat}}",
-    "placeNone": "Ancora nessun tavolo"
+    "placeNone": "Ancora nessun tavolo",
+    "group": "Gruppo",
+    "meal": "Menù",
+    "child": "Bambino",
+    "reducedMobility": "Mobilità ridotta",
+    "notes": "Note",
+    "mealOf": "Menù di {{name}}",
+    "childOf": "{{name}} è un bambino",
+    "reducedMobilityOf": "{{name}} ha mobilità ridotta",
+    "notesOf": "Note su {{name}}"
   },
   "selection": {
     "selected_one": "{{count}} invitato selezionato",
@@ -45,7 +55,7 @@
     "title_one": "Eliminare {{count}} invitato?",
     "title_many": "Eliminare {{count}} invitati?",
     "title_other": "Eliminare {{count}} invitati?",
-    "body": "Gli invitati vengono rimossi dall'elenco e i loro posti ai tavoli tornano liberi. Puoi recuperarli con Annulla modifica.",
+    "body": "Gli invitati vengono rimossi dall'elenco, i loro posti ai tavoli tornano liberi e le regole che li riguardano vengono rimosse. Puoi recuperarli con Annulla modifica.",
     "confirm": "Elimina"
   },
   "empty": {
@@ -55,7 +65,7 @@
   },
   "tip": {
     "title": "Parti da un foglio di calcolo?",
-    "body": "Salva il foglio come file CSV con una colonna per i nomi e una per i cognomi, poi importalo qui. Vedrai un'anteprima prima che venga aggiunto qualcosa.",
+    "body": "Salva il foglio come file CSV con una colonna per i nomi e una per i cognomi, poi importalo qui. Vengono lette anche le colonne per il gruppo, il menù e le note. Vedrai un'anteprima prima che venga aggiunto qualcosa.",
     "sample": "Scarica un file di esempio",
     "dismiss": "Nascondi questo suggerimento"
   },
@@ -67,7 +77,24 @@
     "imported_other": "{{count}} invitati importati.",
     "deleted_one": "{{count}} invitato eliminato.",
     "deleted_many": "{{count}} invitati eliminati.",
-    "deleted_other": "{{count}} invitati eliminati."
+    "deleted_other": "{{count}} invitati eliminati.",
+    "groupAdded": "Gruppo {{name}} aggiunto.",
+    "groupDeleted": "Gruppo {{name}} eliminato. Annulla modifica lo recupera.",
+    "movedToGroup_one": "{{count}} invitato spostato in {{name}}.",
+    "movedToGroup_many": "{{count}} invitati spostati in {{name}}.",
+    "movedToGroup_other": "{{count}} invitati spostati in {{name}}.",
+    "removedFromGroup_one": "{{count}} invitato non è più in un gruppo.",
+    "removedFromGroup_many": "{{count}} invitati non sono più in un gruppo.",
+    "removedFromGroup_other": "{{count}} invitati non sono più in un gruppo.",
+    "groupsCreated_one": "È stato creato {{count}} gruppo.",
+    "groupsCreated_many": "Sono stati creati {{count}} gruppi.",
+    "groupsCreated_other": "Sono stati creati {{count}} gruppi.",
+    "ruleAdded": "Regola aggiunta.",
+    "ruleRemoved": "Regola rimossa. Annulla modifica la recupera.",
+    "rule": {
+      "together": "{{first}} e {{second}} siederanno allo stesso tavolo.",
+      "apart": "{{first}} e {{second}} non siederanno allo stesso tavolo."
+    }
   },
   "importDialog": {
     "title": "Importa invitati",
@@ -75,7 +102,7 @@
     "fileTab": "Da un file",
     "pasteTab": "Incolla i nomi",
     "fileLabel": "File CSV",
-    "fileHint": "Un file con una colonna per il nome e una per il cognome, separate da virgole, punti e virgola o tabulazioni. La riga di intestazione è facoltativa.",
+    "fileHint": "Un file con una colonna per il nome e una per il cognome, separate da virgole, punti e virgola o tabulazioni. La riga di intestazione è facoltativa. Vengono lette anche le colonne per il gruppo, il menù, i bambini, la mobilità ridotta e le note.",
     "sample": "Scarica un file di esempio",
     "pasteLabel": "Nomi",
     "pasteHint": "Un invitato per riga. La prima parola è il nome e il resto è il cognome.",
@@ -91,7 +118,7 @@
       "toImport_many": "Verranno aggiunti {{count}} invitati.",
       "toImport_other": "Verranno aggiunti {{count}} invitati.",
       "header": "La prima riga è stata letta come nomi delle colonne.",
-      "noHeader": "Non è stata trovata una riga di intestazione, quindi la colonna 1 è il nome e la colonna 2 è il cognome.",
+      "noHeader": "La prima riga è stata letta come un invitato, non come nomi di colonna.",
       "singleColumn": "Ogni riga è stata letta come nome completo.",
       "ignoredColumns": "Queste colonne non vengono usate: {{columns}}.",
       "ignoredColumnNumber": "colonna {{position}}"
@@ -113,7 +140,8 @@
       "row": "Riga",
       "firstName": "Nome",
       "lastName": "Cognome",
-      "content": "Contenuto"
+      "content": "Contenuto",
+      "details": "Dettagli"
     },
     "more_one": "e {{count}} altro",
     "more_many": "e altri {{count}}",
@@ -123,6 +151,105 @@
       "too-many-rows": "Il file ha {{count}} righe. Il limite è {{limit}}. Dividilo in file più piccoli.",
       "unreadableFile": "Non è stato possibile leggere il file. Controlla che esista ancora, poi sceglilo di nuovo.",
       "pasteRequired": "Incolla almeno un nome."
+    },
+    "group": "Metti questi invitati in un gruppo",
+    "groupDefault": "Gruppo per gli invitati che nel file non ne hanno uno",
+    "namesMissing": "Nessuna colonna è usata come nome. Scegli la colonna che contiene il nome, il cognome o il nome completo.",
+    "changeRefused": "Questa scelta non si può usare con questo file, quindi non è stata mantenuta.",
+    "mapping": {
+      "title": "Colonne",
+      "hint": "Ogni colonna del file viene usata come indicato. Cambia l'uso se è sbagliato. Se cambi la riga di intestazione, gli usi vengono trovati di nuovo.",
+      "hasHeader": "La prima riga contiene i nomi delle colonne",
+      "column": "Colonna",
+      "example": "Primo valore",
+      "use": "Usata come",
+      "useOf": "Uso di {{column}}",
+      "number": "Colonna {{position}}",
+      "roles": {
+        "none": "Non usata",
+        "firstName": "Nome",
+        "lastName": "Cognome",
+        "fullName": "Nome completo",
+        "group": "Gruppo",
+        "meal": "Menù",
+        "child": "Bambino",
+        "reducedMobility": "Mobilità ridotta",
+        "notes": "Note"
+      }
+    }
+  },
+  "groups": {
+    "manage": "Gruppi",
+    "title": "Gruppi",
+    "description": "Un gruppo riunisce invitati che stanno insieme, come una famiglia. Il suo colore segna i loro posti nella disposizione. Ogni modifica viene mantenuta subito, e Annulla modifica la toglie.",
+    "empty": "Ancora nessun gruppo.",
+    "name": "Nome del gruppo {{name}}",
+    "color": "Colore di {{name}}",
+    "members_one": "{{count}} invitato",
+    "members_many": "{{count}} invitati",
+    "members_other": "{{count}} invitati",
+    "delete": "Elimina il gruppo {{name}}",
+    "newName": "Nuovo gruppo",
+    "newPlaceholder": "Famiglia",
+    "add": "Aggiungi gruppo",
+    "done": "Fatto",
+    "none": "Nessun gruppo",
+    "all": "Tutti i gruppi",
+    "filter": "Mostra gruppo",
+    "filterOption": "{{name}} ({{count}})",
+    "of": "Gruppo di {{name}}",
+    "moveTo": "Sposta nel gruppo",
+    "noMatch": "Nessun invitato corrisponde a questa scelta.",
+    "errors": {
+      "no-name": "Un gruppo deve avere un nome.",
+      "duplicate": "Esiste già un gruppo con questo nome."
+    },
+    "colors": {
+      "red": "Rosso",
+      "orange": "Arancione",
+      "lime": "Verde",
+      "teal": "Verde acqua",
+      "purple": "Viola",
+      "pink": "Rosa",
+      "brown": "Marrone",
+      "gray": "Grigio"
+    }
+  },
+  "marks": {
+    "child": "Bambino",
+    "reducedMobility": "Mobilità ridotta",
+    "meal": "Menù: {{meal}}",
+    "notes": "Note: {{notes}}"
+  },
+  "rules": {
+    "manage": "Regole per i posti ({{count}})",
+    "title": "Regole per i posti",
+    "description": "Una regola dice che due invitati siedono allo stesso tavolo, oppure no. Non sposta nessuno: il passaggio Posti e l'elenco di controllo prima di un'esportazione mostrano le regole che il piano non rispetta.",
+    "empty": "Ancora nessuna regola.",
+    "new": "Nuova regola",
+    "first": "Invitato",
+    "kind": "Regola",
+    "second": "Altro invitato",
+    "chooseGuest": "Scegli un invitato",
+    "add": "Aggiungi regola",
+    "done": "Fatto",
+    "kinds": {
+      "together": "siede con",
+      "apart": "non siede con"
+    },
+    "kindOf": "Regola tra {{first}} e {{second}}",
+    "remove": "Rimuovi la regola tra {{first}} e {{second}}",
+    "states": {
+      "kept": "Rispettata",
+      "broken": "Non rispettata",
+      "open": "Senza tavolo"
+    },
+    "keepTogether": "Tieni insieme",
+    "keepApart": "Tieni separati",
+    "errors": {
+      "choose": "Scegli due invitati.",
+      "same-guest": "Una regola riguarda due invitati diversi.",
+      "no-change": "Questi due invitati hanno già questa regola."
     }
   }
 }

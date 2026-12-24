@@ -1,6 +1,7 @@
 import {
   DownloadIcon,
   FileSpreadsheetIcon,
+  UtensilsIcon,
   FileTextIcon,
   IdCardIcon,
   ImageIcon,
@@ -10,6 +11,7 @@ import { type ReactNode, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import {
   exportChecklist,
@@ -29,6 +31,7 @@ import { toast } from "@/features/shell/toast.ts";
 
 import { ExportChecklist } from "./ExportChecklist.tsx";
 import {
+  cateringDocument,
   type ExportContext,
   guestListDocument,
   layoutDocument,
@@ -51,8 +54,8 @@ const PDF_PIXELS = 5000;
 /**
  * Step 4: export. A checklist says what is still unfinished, then each file
  * has its own download: the layout as an image and as a PDF, the guest
- * list, the tables and the place cards as PDF, and the seating as a
- * spreadsheet.
+ * list, the tables, the place cards and the catering sheet as PDF, and the
+ * seating as a spreadsheet.
  *
  * Every file is made in the browser. A read-only tab can export too, since
  * exporting changes nothing in the plan.
@@ -65,6 +68,8 @@ export function ExportStep({ projectId }: { projectId: string }) {
   const [chosenPaper, setChosenPaper] = useState<PaperSize | null>(null);
   /** The file that is being made, which can take a moment for a PDF. */
   const [busy, setBusy] = useState<ExportFile | null>(null);
+  /** Whether the place cards carry the meal of the guest. */
+  const [mealOnCards, setMealOnCards] = useState(true);
 
   const occupancy = useMemo(
     () => (project ? occupancyByTable(project) : new Map()),
@@ -81,6 +86,9 @@ export function ExportStep({ projectId }: { projectId: string }) {
   const settings = UNIT_SETTINGS[project.units];
   const paper = chosenPaper ?? settings.paperSizes[0] ?? "a4";
   const checklist = exportChecklist(project, settings.tightSeatingCm);
+  const someMeal = project.guests.some(
+    (guest) => (guest.meal ?? "").trim() !== "",
+  );
   const language = currentLanguage();
   const context: ExportContext = {
     t,
@@ -262,7 +270,37 @@ export function ExportStep({ projectId }: { projectId: string }) {
               blocked={busy !== null}
               onClick={() =>
                 void download("placeCardsPdf", () =>
-                  placeCardsDocument(project, paper, context),
+                  placeCardsDocument(project, paper, context, mealOnCards),
+                )
+              }
+            />
+          }
+        >
+          {someMeal && (
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="cards-with-meal"
+                checked={mealOnCards}
+                onCheckedChange={(checked) => setMealOnCards(checked === true)}
+              />
+              <Label htmlFor="cards-with-meal">
+                {t("placeCards.withMeal")}
+              </Label>
+            </div>
+          )}
+        </ExportCard>
+        <ExportCard
+          icon={<UtensilsIcon />}
+          title={t("catering.title")}
+          body={t("catering.body")}
+          actions={
+            <DownloadButton
+              label={t("catering.action")}
+              working={busy === "cateringPdf"}
+              blocked={busy !== null}
+              onClick={() =>
+                void download("cateringPdf", () =>
+                  cateringDocument(project, paper, context),
                 )
               }
             />

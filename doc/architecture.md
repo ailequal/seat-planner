@@ -36,7 +36,7 @@ src/
   features/
     shell/         top bar, step navigation, language switch, save state, messages
     projects/      project list and its dialogs
-    guests/        guest table, add form and import dialog
+    guests/        guest table, add form, import dialog, groups, seating rules
     venue/         canvas, toolbar, item list, properties panel, shortcuts
     seating/       guest panel, table panel, status line, guest dragging
     export/        checklist, layout preview, PDF builders, downloads
@@ -47,7 +47,7 @@ src/
   components/ui/   shadcn/ui components
   i18n/            i18next setup and the test that compares the languages
   locales/         en/ and it/, one JSON file per part of the application
-  lib/             small helpers: the version, recovery from files of an older version
+  lib/             small helpers: the version, recovery from files of an older version, the look of a plain list
   test/            setup shared by the unit tests
 e2e/               end-to-end tests, their helpers, and the measuring and screenshot tools
 docker/            nginx configuration of the production image
@@ -176,9 +176,19 @@ A guest is dragged from the list, which is made of page elements, onto the canva
 
 Every guest also has a list of tables and a list of seats. They do everything a drag does, and they are how seating works with the keyboard.
 
+## Groups, details and rules
+
+Three things say more about a guest than the name. Each has its own module in `src/domain`, and none of them moves a guest by itself.
+
+- **Groups** are in `groups.ts`. A group has a name and one of eight colors, stored by name. `src/features/guests/groupColors.ts` holds the shades, so a shade can change without touching a stored project. The seat of a guest takes the fill of their group on the Seating step. `seatGroupAtTable` in `seating.ts` seats the members who have no table yet at one table.
+- **Details** are the meal, the child mark, the reduced mobility mark and the notes. They are optional fields of a guest, written by `setGuestDetails` in `guests.ts`, which stores a detail in one way only. The guest table edits them in place.
+- **Rules** are in `rules.ts`. A rule is a pair of guests and a kind. `ruleStatuses` says how each rule stands in the current seating, and the Seating step and the Export checklist show the broken ones.
+
+A group, a rule and an assignment point at other parts of the project by id. `migrateProject` brings those references in line when a project is read: `withConsistentSeating`, `withConsistentGroups` and `withConsistentRules` each return the same project when there is nothing to repair.
+
 ## Export
 
-The Export step builds every file in the browser. `src/domain/planExport.ts` decides what the files contain: the rows of the guest list, the blocks of the tables, the text of the CSV and the checklist of what is unfinished. `src/features/export` adds the words of the current language and produces the files.
+The Export step builds every file in the browser. `src/domain/planExport.ts` decides what the files contain: the rows of the guest list, the blocks of the tables, the catering sheet, the text of the CSV and the checklist of what is unfinished. `src/features/export` adds the words of the current language and produces the files.
 
 The layout on the Export screen is drawn with the same shapes as the venue editor, on white and without the grid. The image and the layout PDF are that drawing rendered at a higher resolution, so the preview is what the file shows.
 

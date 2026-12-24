@@ -17,10 +17,13 @@ export function StepScreen({
   step,
   projectId,
   children,
+  wide = false,
 }: {
   step: Step;
   projectId: string;
   children?: ReactNode;
+  /** A screen with a wide table uses more of the window. */
+  wide?: boolean;
 }) {
   const { t } = useTranslation("project");
   const { t: tCommon } = useTranslation();
@@ -29,7 +32,9 @@ export function StepScreen({
   return (
     <section
       aria-labelledby="step-title"
-      className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-6"
+      className={`mx-auto flex w-full flex-col gap-6 p-6 ${
+        wide ? "max-w-7xl" : "max-w-5xl"
+      }`}
     >
       <header className="flex flex-col gap-2">
         <h1 id="step-title" className="font-heading text-2xl font-semibold">

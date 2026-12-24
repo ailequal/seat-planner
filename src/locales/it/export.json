@@ -30,7 +30,10 @@
     "tightSeating_other": "{{count}} tavoli hanno i posti stretti.",
     "goToGuests": "Vai a Invitati",
     "goToVenue": "Vai a Location",
-    "goToSeating": "Vai a Posti"
+    "goToSeating": "Vai a Posti",
+    "brokenRules_one": "{{count}} regola per i posti non è rispettata.",
+    "brokenRules_many": "{{count}} regole per i posti non sono rispettate.",
+    "brokenRules_other": "{{count}} regole per i posti non sono rispettate."
   },
   "paper": {
     "label": "Formato carta dei file PDF",
@@ -60,7 +63,7 @@
   },
   "spreadsheet": {
     "title": "Foglio di calcolo",
-    "body": "Una riga per ogni invitato con area, tavolo e posto. Si apre in qualsiasi foglio di calcolo e si può importare di nuovo come elenco degli invitati.",
+    "body": "Una riga per ogni invitato con gruppo, menù, note, area, tavolo e posto. Si apre in qualsiasi foglio di calcolo e si può importare di nuovo come elenco degli invitati.",
     "action": "Scarica i posti (CSV)"
   },
   "status": {
@@ -87,11 +90,37 @@
     "totals": "Invitati: {{guests}}   A un tavolo: {{seated}}   Tavoli: {{tables}}   Posti: {{seats}}",
     "noGuests": "Non ci sono invitati.",
     "noTables": "Non ci sono tavoli.",
-    "cardPlace": "{{table}}  ·  Posto {{seat}}"
+    "cardPlace": "{{table}}  ·  Posto {{seat}}",
+    "cateringTitle": "Scheda per il catering",
+    "totalsTitle": "Totali",
+    "withoutMeal": "Nessun menù indicato",
+    "children": "Bambini",
+    "reducedMobility": "Mobilità ridotta",
+    "child": "Bambino",
+    "guest": "Invitato",
+    "meal": "Menù",
+    "notes": "Note",
+    "guestCount_one": "{{count}} invitato",
+    "guestCount_many": "{{count}} invitati",
+    "guestCount_other": "{{count}} invitati",
+    "mealCount": "{{count}} × {{meal}}",
+    "childCount_one": "{{count}} bambino",
+    "childCount_many": "{{count}} bambini",
+    "childCount_other": "{{count}} bambini",
+    "reducedMobilityCount_one": "{{count}} con mobilità ridotta",
+    "reducedMobilityCount_many": "{{count}} con mobilità ridotta",
+    "reducedMobilityCount_other": "{{count}} con mobilità ridotta",
+    "guests": "Invitati"
   },
   "placeCards": {
     "title": "Segnaposto",
-    "body": "Un cartoncino per ogni invitato con nome, tavolo e posto, dieci per pagina, nell'ordine dei tavoli. Ritaglia lungo le linee tratteggiate.",
-    "action": "Scarica i segnaposto (PDF)"
+    "body": "Un cartoncino per ogni invitato con nome, tavolo e posto, dieci per pagina, nell'ordine dei tavoli. Il menù viene stampato in piccolo in fondo al cartoncino. Ritaglia lungo le linee tratteggiate.",
+    "action": "Scarica i segnaposto (PDF)",
+    "withMeal": "Stampa il menù sui segnaposto"
+  },
+  "catering": {
+    "title": "Scheda per il catering",
+    "body": "Quanti menù di ogni tipo, quanti bambini e quanti invitati con mobilità ridotta, poi ogni tavolo con il menù e le note dei suoi invitati.",
+    "action": "Scarica la scheda per il catering (PDF)"
   }
 }

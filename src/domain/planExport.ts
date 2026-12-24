@@ -8,8 +8,15 @@
  */
 import Papa from "papaparse";
 
+import {
+  comparableName,
+  countMeals,
+  guestDetails,
+  type MealCount,
+} from "./guests.ts";
 import { fileNameStem } from "./names.ts";
-import type { Area, Guest, Project, Table } from "./project.ts";
+import type { Area, Group, Guest, Project, Table } from "./project.ts";
+import { brokenRules } from "./rules.ts";
 import { occupancyByTable } from "./seating.ts";
 import {
   areaOfTable,
@@ -21,6 +28,8 @@ import {
 /** One guest with the place they have, if any. */
 export interface GuestPlace {
   guest: Guest;
+  /** The group of the guest, or `null` when the guest is in none. */
+  group: Group | null;
   /** The table the guest sits at, or `null` when unseated. */
   table: Table | null;
   /** The area of that table, or `null` when it stands outside every area. */
@@ -32,6 +41,7 @@ export interface GuestPlace {
 /** The place of every guest, in the order of the guest list. */
 export function guestPlaces(project: Project): GuestPlace[] {
   const tables = new Map(project.tables.map((table) => [table.id, table]));
+  const groups = new Map(project.groups.map((group) => [group.id, group]));
   const assignments = new Map(
     project.assignments.map((assignment) => [assignment.guestId, assignment]),
   );
@@ -40,6 +50,7 @@ export function guestPlaces(project: Project): GuestPlace[] {
     const table = assignment ? (tables.get(assignment.tableId) ?? null) : null;
     return {
       guest,
+      group: groups.get(guest.groupId ?? "") ?? null,
       table,
       area: table ? areaOfTable(project.areas, table) : null,
       seatNumber:
@@ -147,10 +158,18 @@ export function placeCards(project: Project): GuestPlace[] {
   return [...ordered, ...places.values()];
 }
 
+/** What a mark column of the seating CSV holds for a marked guest. */
+export const CSV_YES = "yes";
+
 /** The columns of the seating CSV. They are the same in every language. */
 export const SEATING_CSV_COLUMNS = [
   "first_name",
   "last_name",
+  "group",
+  "meal",
+  "child",
+  "reduced_mobility",
+  "notes",
   "area",
   "table",
   "seat",
@@ -158,29 +177,142 @@ export const SEATING_CSV_COLUMNS = [
 
 /**
  * The seating as CSV text: one row per guest, in the order of the guest
- * list, with the area, the table and the seat number.
+ * list, with the group, the details, the area, the table and the seat
+ * number. A child and a guest with reduced mobility have "yes" in their
+ * column.
  *
  * - The text starts with a byte order mark, which is what makes a
  *   spreadsheet read the accents as UTF-8.
  * - A cell that starts with `=`, `+`, `-` or `@` gets a leading apostrophe,
  *   so a spreadsheet shows it as text and does not run it as a formula.
- * - The file imports again as a guest list: the import reads the two name
- *   columns and ignores the others.
+ * - The file imports again as a guest list: the import reads the names,
+ *   the group and the details, and ignores the place.
  */
 export function seatingCsv(project: Project): string {
-  const rows = guestPlaces(project).map((place) => [
-    place.guest.firstName,
-    place.guest.lastName,
-    place.area?.name ?? "",
-    place.table?.label ?? "",
-    place.seatNumber === null ? "" : String(place.seatNumber),
-  ]);
+  const rows = guestPlaces(project).map((place) => {
+    const details = guestDetails(place.guest);
+    return [
+      place.guest.firstName,
+      place.guest.lastName,
+      place.group?.name ?? "",
+      details.meal,
+      details.child ? CSV_YES : "",
+      details.reducedMobility ? CSV_YES : "",
+      details.notes,
+      place.area?.name ?? "",
+      place.table?.label ?? "",
+      place.seatNumber === null ? "" : String(place.seatNumber),
+    ];
+  });
   const csv = Papa.unparse(
     { fields: [...SEATING_CSV_COLUMNS], data: rows },
     { newline: "\r\n", escapeFormulae: true },
   );
   // The text always ends with exactly one line break.
   return `\uFEFF${csv.replace(/(\r\n)+$/, "")}\r\n`;
+}
+
+/**
+ * A guest on the catering sheet. `meal` is their meal in the spelling the
+ * sheet uses for it everywhere, or empty.
+ */
+export type CateringGuest = GuestPlace & { meal: string };
+
+/** One table of the catering sheet. */
+export interface CateringTable {
+  table: Table;
+  area: Area | null;
+  /** The guests of the table: seat by seat, then those without a seat. */
+  guests: CateringGuest[];
+  meals: MealCount[];
+  children: number;
+  reducedMobility: number;
+}
+
+/** What the kitchen and the service need to know, overall and per table. */
+export interface CateringSheet {
+  guests: number;
+  /** The guests of each meal, over the whole plan. */
+  meals: MealCount[];
+  /** Guests with no meal noted. */
+  withoutMeal: number;
+  children: number;
+  reducedMobility: number;
+  /** The tables with at least one guest, in the order of the areas. */
+  tables: CateringTable[];
+  /** Guests without a table, in the order of the guest list. */
+  unseated: CateringGuest[];
+}
+
+/**
+ * The catering sheet: how many of each meal, how many children and how many
+ * guests with reduced mobility, for the whole plan and for each table, with
+ * the guests of each table and what is noted about them.
+ *
+ * The guests without a table are counted in the totals and listed last, so
+ * the kitchen cooks for everyone who is invited.
+ *
+ * A meal that the guests spell in several ways, such as "vegetarian" and
+ * "Vegetarian", is one meal, and the sheet writes it one way throughout.
+ */
+export function cateringSheet(
+  project: Project,
+  language?: string,
+): CateringSheet {
+  const meals = countMeals(project.guests, language);
+  const spelling = new Map(
+    meals.map((entry) => [comparableName(entry.meal), entry.meal]),
+  );
+  const withMeal = (place: GuestPlace): CateringGuest => ({
+    ...place,
+    meal: spelling.get(comparableName(place.guest.meal ?? "")) ?? "",
+  });
+  const places = new Map(
+    guestPlaces(project).map((place) => [place.guest.id, withMeal(place)]),
+  );
+  const placeOf = (guest: Guest) => places.get(guest.id);
+  const marked = (
+    guests: readonly Guest[],
+    mark: "child" | "reducedMobility",
+  ) => guests.filter((guest) => guest[mark] === true).length;
+
+  const tables: CateringTable[] = [];
+  for (const block of tablesByArea(project)) {
+    for (const { table, seats, withoutSeat } of block.tables) {
+      const guests = [
+        ...seats.filter((guest): guest is Guest => guest !== null),
+        ...withoutSeat,
+      ];
+      if (guests.length === 0) {
+        continue;
+      }
+      tables.push({
+        table,
+        area: block.area,
+        guests: guests
+          .map(placeOf)
+          .filter((place): place is CateringGuest => place !== undefined),
+        meals: countMeals(guests, language).map((entry) => ({
+          ...entry,
+          meal: spelling.get(comparableName(entry.meal)) ?? entry.meal,
+        })),
+        children: marked(guests, "child"),
+        reducedMobility: marked(guests, "reducedMobility"),
+      });
+    }
+  }
+
+  return {
+    guests: project.guests.length,
+    meals,
+    withoutMeal:
+      project.guests.length -
+      meals.reduce((total, entry) => total + entry.count, 0),
+    children: marked(project.guests, "child"),
+    reducedMobility: marked(project.guests, "reducedMobility"),
+    tables,
+    unseated: [...places.values()].filter((place) => place.table === null),
+  };
 }
 
 /** What is still unfinished in a plan. Every count is zero in a finished one. */
@@ -199,6 +331,8 @@ export interface ExportChecklist {
   overlapping: number;
   /** Tables whose seats are closer than the comfortable minimum. */
   tightSeating: number;
+  /** Seating rules that the plan breaks. */
+  brokenRules: number;
 }
 
 /**
@@ -226,6 +360,7 @@ export function exportChecklist(
     outsideAreas: warnings.outsideAreas.size,
     overlapping: warnings.overlapping.size,
     tightSeating: warnings.tightSeating.size,
+    brokenRules: brokenRules(project).length,
   };
 }
 
@@ -239,7 +374,8 @@ export function isPlanComplete(checklist: ExportChecklist): boolean {
     checklist.missingSeats === 0 &&
     checklist.outsideAreas === 0 &&
     checklist.overlapping === 0 &&
-    checklist.tightSeating === 0
+    checklist.tightSeating === 0 &&
+    checklist.brokenRules === 0
   );
 }
 
@@ -307,6 +443,7 @@ export const EXPORT_FILES = {
   guestsPdf: { suffix: "guests", extension: "pdf" },
   tablesPdf: { suffix: "tables", extension: "pdf" },
   placeCardsPdf: { suffix: "place-cards", extension: "pdf" },
+  cateringPdf: { suffix: "catering", extension: "pdf" },
   seatingCsv: { suffix: "seating", extension: "csv" },
 } as const;
 export type ExportFile = keyof typeof EXPORT_FILES;

@@ -216,6 +216,56 @@ test.describe("all projects", () => {
     }
   });
 
+  test("a plan with groups, details and rules comes back as it was", async ({
+    page,
+  }) => {
+    await openProjectList(page);
+    await page.getByRole("button", { name: "Open a sample project" }).click();
+    await expect(openProjectName(page)).toHaveText("Sample wedding");
+    await expectSaved(page);
+    const before = await readStoredProject(
+      page,
+      /#\/projects\/([^/]+)/.exec(page.url())?.[1] ?? "",
+    );
+    expect(before?.groups).toHaveLength(3);
+    expect(before?.rules).toHaveLength(2);
+    await openProjectList(page);
+    const backup = await download(page, () =>
+      page.getByRole("button", { name: "Back up all projects" }).click(),
+    );
+
+    await clearBrowserStorage(page);
+    await restore(page, backup.fileName, backup.text);
+    await expect(page.getByText("1 project restored")).toBeVisible();
+    await projectCard(page, "Sample wedding")
+      .getByRole("link", { name: "Open" })
+      .click();
+    await expect(openProjectName(page)).toHaveText("Sample wedding");
+    await expectSaved(page);
+
+    const after = await readStoredProject(
+      page,
+      /#\/projects\/([^/]+)/.exec(page.url())?.[1] ?? "",
+    );
+    // The groups, the details of the guests, the seating and the rules are
+    // the same, down to their ids.
+    for (const part of [
+      "guests",
+      "groups",
+      "tables",
+      "assignments",
+      "rules",
+    ] as const) {
+      expect(after?.[part]).toEqual(before?.[part]);
+    }
+
+    // The plan still shows its broken rule and its groups.
+    await page.getByRole("link", { name: "3. Seating" }).click();
+    await expect(page.getByTestId("broken-rules")).toHaveText(
+      "1 seating rule is broken",
+    );
+  });
+
   test("the button is disabled when there is nothing to back up", async ({
     page,
   }) => {

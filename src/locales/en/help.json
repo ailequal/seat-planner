@@ -3,7 +3,7 @@
     "title": "Welcome to Seat planner",
     "intro": "Plan the tables and seats of a wedding in four steps.",
     "steps": {
-      "guests": "Guests: import the guest list from a CSV file, or type the names.",
+      "guests": "Guests: import the guest list from a CSV file, or type the names. Add groups, meals and seating rules.",
       "venue": "Venue: draw the areas of the venue to scale and place the tables.",
       "seating": "Seating: give every guest a table and a seat.",
       "export": "Export: download the plan as a PDF or an image to share."
@@ -19,13 +19,13 @@
     "title": "Getting started",
     "intro": "A project is the plan of one wedding. You build it in four steps, shown at the top of the screen. You can move between them freely.",
     "guestsTitle": "1. Guests",
-    "guestsBody": "Import the guest list from a CSV file with first and last names, or type the names.",
+    "guestsBody": "Import the guest list from a CSV file, or type the names. Put the guests who belong together in a group, note a meal, a child or reduced mobility, and say which guests should or should not share a table.",
     "venueTitle": "2. Venue",
     "venueBody": "Draw the areas of the venue to scale. Mark each one as indoor, outdoor or covered. Then place the tables and the fixtures, such as the dance floor and the bar.",
     "seatingTitle": "3. Seating",
-    "seatingBody": "Assign each guest to a table and a seat. A guest can sit at a table first and get a seat later.",
+    "seatingBody": "Assign each guest to a table and a seat. A guest can sit at a table first and get a seat later. Each seat has the color of the guest's group, and a red outline when the plan breaks a seating rule.",
     "exportTitle": "4. Export",
-    "exportBody": "Check what is still unfinished, then download the plan as a PDF or an image.",
+    "exportBody": "Check what is still unfinished, then download the plan as a PDF or an image, with the lists, the place cards and the catering sheet.",
     "guestsImage": "The Guests step with the guest list of the sample project",
     "venueImage": "The Venue step with three areas, six tables and a selected table",
     "seatingImage": "The Seating step with the guest list, the layout and the guests of one table",
@@ -75,7 +75,7 @@
     },
     "csvFormat": {
       "question": "Which CSV format do I need?",
-      "answer": "A file with one guest per row, a column for the first name and a column for the last name. Commas, semicolons and tabs all work as separators, and a header row is optional. The CSV format section above lists the column names that are recognized."
+      "answer": "A file with one guest per row, a column for the first name and a column for the last name. Columns for the group, the meal, a child, reduced mobility and notes are read too. Commas, semicolons and tabs all work as separators, and a header row is optional. The CSV format section above lists the column names that are recognized."
     },
     "rejectedRows": {
       "question": "Why were some rows rejected during import?",
@@ -115,7 +115,7 @@
     },
     "sharePlan": {
       "question": "How do I share the plan with the venue or the caterer?",
-      "answer": "Open the Export step and download the files you need: the layout as a PDF or an image, the guest list, the tables and the spreadsheet. Then send them by email or message. The files are made in your browser and nothing is uploaded."
+      "answer": "Open the Export step and download the files you need: the layout as a PDF or an image, the guest list, the tables, the catering sheet and the spreadsheet. Then send them by email or message. The files are made in your browser and nothing is uploaded."
     },
     "printLarge": {
       "question": "How do I print the layout on a large sheet?",
@@ -127,21 +127,41 @@
     },
     "spreadsheet": {
       "question": "Can I open the seating in a spreadsheet?",
-      "answer": "Yes. Download the seating as CSV from the Export step and open it in Excel, Numbers, LibreOffice or Google Sheets. It has one row for each guest with area, table and seat. The same file imports again as a guest list."
+      "answer": "Yes. Download the seating as CSV from the Export step and open it in Excel, Numbers, LibreOffice or Google Sheets. It has one row for each guest with group, meal, child, reduced mobility, notes, area, table and seat. The same file imports again as a guest list, with the groups and the details."
     },
     "autoSeat": {
       "question": "Can the application seat the guests for me?",
-      "answer": "It can give a first arrangement. On the Seating step, \"Seat the remaining guests\" puts every guest without a table on a free seat, in the order of the guest list and of the tables. Guests you already placed do not move. It does not know who belongs together, so move people afterwards. Undo takes the whole arrangement back."
+      "answer": "It can give a first arrangement. On the Seating step, \"Seat the remaining guests\" puts every guest without a table on a free seat, in the order of the guest list and of the tables. Guests you already placed do not move. It does not look at groups or seating rules, so check the status line for broken rules and move people afterwards. Undo takes the whole arrangement back."
     },
     "placeCards": {
       "question": "How do I print place cards?",
-      "answer": "On the Export step, download the place cards. The file has ten cards to a page, each with the name of a guest and their table and seat, in the order of the tables. Print it on thick paper and cut along the dashed lines."
+      "answer": "On the Export step, download the place cards. The file has ten cards to a page, each with the name of a guest and their table and seat, in the order of the tables. The meal of a guest is printed small at the foot of the card, unless you untick \"Print the meal on the cards\". Print the file on thick paper and cut along the dashed lines."
+    },
+    "groups": {
+      "question": "What are groups for?",
+      "answer": "A group holds guests who belong together, such as a family, friends or colleagues. Make groups with the \"Groups\" button of the Guests step and choose the group of a guest in their row, or select several guests and use \"Move to group\". A guest is in one group or in none. The group gives its color to the seats on the Seating step, and both guest lists can be narrowed to one group."
+    },
+    "seatGroup": {
+      "question": "How do I seat a whole group at a table?",
+      "answer": "On the Seating step, select the table and choose \"Seat a group here\" in the panel on the right. The members of the group who have no table yet get the free seats of that table, in the order of the guest list. Members who already sit somewhere stay there. For a group that is larger than a table, do the same at the next table."
+    },
+    "guestDetails": {
+      "question": "How do I note a meal, a child or reduced mobility?",
+      "answer": "In the table of the Guests step. Type the meal or the dietary need in the Meal column, tick Child or Reduced mobility, and write anything else in Notes. A meal you have typed once is suggested for the next guest. The Seating step shows a small mark for each detail, and the catering sheet prints them table by table."
+    },
+    "rules": {
+      "question": "How do I keep two guests together or apart?",
+      "answer": "Open \"Seating rules\" on the Guests step or \"Rules\" on the Seating step, choose a guest, \"sits with\" or \"does not sit with\", and the other guest. Or select two guests in the guest list and click \"Keep together\" or \"Keep apart\". A rule moves nobody. When the plan breaks one, the Seating step shows a warning on the two guests, a red outline on their seats and a count in the status line, and the Export step lists it before the downloads."
+    },
+    "catering": {
+      "question": "What do I send to the caterer?",
+      "answer": "The catering sheet from the Export step. It starts with the totals: how many of each meal, how many children and how many guests with reduced mobility. Then it lists each table with the seat, the meal and the notes of its guests. Two spellings of one meal, such as \"vegetarian\" and \"Vegetarian\", are counted together."
     }
   },
   "csvFormat": {
     "title": "CSV format",
     "intro": "A CSV file is a plain text table that every spreadsheet can save. Seat planner reads a file with one guest per row.",
-    "columns": "Use one column for the first name and one for the last name. A header row is optional. These column names are recognized, in any order and in upper or lower case:",
+    "columns": "Use one column for the first name and one for the last name. The group, the meal, a child, reduced mobility and notes can have a column each. A header row is optional. These column names are recognized, in any order and in upper or lower case:",
     "firstNames": "First name: first name, firstname, name, nome",
     "lastNames": "Last name: last name, lastname, surname, cognome",
     "fullNames": "Full name: full name, guest, nome completo",
@@ -150,7 +170,15 @@
     "details": "Commas, semicolons and tabs are accepted as separators. Accented letters are kept. Other columns are ignored, and the preview tells you which ones. A file can hold up to 2000 guests.",
     "sample": "Download a sample file",
     "tips": "Show the tips again",
-    "tipsShown": "The tips will be shown again."
+    "tipsShown": "The tips will be shown again.",
+    "groupNames": "Group: group, gruppo, household",
+    "mealNames": "Meal: meal, menu, menù, diet, pasto, dieta",
+    "childNames": "Child: child, kid, bambino, bambina",
+    "mobilityNames": "Reduced mobility: reduced mobility, mobility, accessibility, mobilità ridotta, accessibilità",
+    "notesNames": "Notes: notes, note, comment, comments, commenti",
+    "marks": "In the child and the reduced mobility column, a guest is marked by yes, y, true, 1, x, si, sì, s or vero. Any other value leaves the guest unmarked.",
+    "mapping": "The preview lists the columns of the file with their use. When a column has another name, choose its use there. When the first row holds column names that were not recognized, tick \"The first row holds the column names\".",
+    "groups": "A group that the file names and the project does not have yet is created by the import."
   },
   "keyboardShortcuts": {
     "title": "Keyboard shortcuts",

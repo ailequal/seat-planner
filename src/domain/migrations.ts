@@ -13,6 +13,8 @@ import {
   type Project,
   ProjectSchema,
 } from "./project.ts";
+import { withConsistentGroups } from "./groups.ts";
+import { withConsistentRules } from "./rules.ts";
 import { withConsistentSeating } from "./seating.ts";
 
 /** A stored project whose format is not known yet. */
@@ -22,11 +24,15 @@ type RawProject = Record<string, unknown>;
  * One step per past version. `MIGRATIONS[n]` turns a project of version `n`
  * into a project of version `n + 1`.
  *
- * The list is empty while version 1 is the only format. When the format
- * changes, add the step here, keep a fixture of the old format in
- * `src/domain/fixtures/`, and test that it still opens.
+ * When the format changes, add the step here, keep a fixture of the old
+ * format in `src/domain/fixtures/`, and test that it still opens.
  */
-const MIGRATIONS: Record<number, (project: RawProject) => RawProject> = {};
+const MIGRATIONS: Record<number, (project: RawProject) => RawProject> = {
+  // Version 2 added groups of guests and seating rules. A project of
+  // version 1 has neither. It also added the details of a guest, which are
+  // optional and need no step.
+  1: (project) => ({ ...project, groups: [], rules: [] }),
+};
 
 export type MigrationFailure =
   /** The data is not an object with a usable `schemaVersion`. */
@@ -44,8 +50,9 @@ export type MigrationResult =
  * Upgrades and validates a stored project.
  *
  * Returns the project in the current format, or the reason it cannot be
- * opened. `migrated` is true when an upgrade step ran or the seating had to
- * be made consistent, which tells the caller to save the result.
+ * opened. `migrated` is true when an upgrade step ran, or when the seating,
+ * the groups or the rules had to be made consistent, which tells the caller
+ * to save the result.
  */
 export function migrateProject(raw: unknown): MigrationResult {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
@@ -92,9 +99,12 @@ export function migrateProject(raw: unknown): MigrationResult {
       failure: { kind: "invalid", issues: describeIssues(parsed.error) },
     };
   }
-  // The format is right. The seating may still break its rules in a file
-  // that was edited by hand, and is brought in line here, once.
-  const project = withConsistentSeating(parsed.data);
+  // The format is right. The seating, the groups and the rules may still
+  // point at things that do not exist in a file that was edited by hand,
+  // and are brought in line here, once.
+  const project = withConsistentRules(
+    withConsistentGroups(withConsistentSeating(parsed.data)),
+  );
   return {
     ok: true,
     project,

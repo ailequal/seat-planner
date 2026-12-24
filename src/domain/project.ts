@@ -16,7 +16,7 @@ import { newId } from "./ids.ts";
  * Version of the stored project format. Raise it whenever the shape changes,
  * and add a matching step to `migrations.ts` so older projects still open.
  */
-export const CURRENT_SCHEMA_VERSION = 1;
+export const CURRENT_SCHEMA_VERSION = 2;
 
 export const UnitsSchema = z.enum(["metric", "us"]);
 /** The measurement system a project is shown in. */
@@ -31,12 +31,59 @@ const TimestampSchema = z.iso.datetime();
 const LengthSchema = z.number().finite();
 const PositiveLengthSchema = z.number().finite().positive();
 
+/**
+ * The colors a group can have. The project stores the name of the color.
+ * The screens decide which shade it is, so the shades can change without
+ * touching stored projects.
+ */
+export const GROUP_COLORS = [
+  "red",
+  "orange",
+  "lime",
+  "teal",
+  "purple",
+  "pink",
+  "brown",
+  "gray",
+] as const;
+export const GroupColorSchema = z.enum(GROUP_COLORS);
+/** The name of the color of a group. */
+export type GroupColor = z.infer<typeof GroupColorSchema>;
+
+export const GroupSchema = z.object({
+  id: IdSchema,
+  /** Must contain at least one visible character. */
+  name: z.string().regex(/\S/),
+  color: GroupColorSchema,
+});
+/**
+ * Guests who belong together, such as a family or the colleagues of the
+ * bride. A guest is in one group or in none.
+ */
+export type Group = z.infer<typeof GroupSchema>;
+
 export const GuestSchema = z.object({
   id: IdSchema,
   firstName: z.string(),
   lastName: z.string(),
+  /** The group of the guest. Missing when the guest is in no group. */
+  groupId: IdSchema.optional(),
+  /**
+   * What the guest eats, in the user's own words: a choice of menu such as
+   * "Fish" or a need such as "No gluten". Missing when nothing is noted.
+   */
+  meal: z.string().optional(),
+  /** True for a child. Missing for an adult. */
+  child: z.boolean().optional(),
+  /** True for a guest who needs a place that is easy to reach. */
+  reducedMobility: z.boolean().optional(),
+  /** Anything else worth knowing. Missing when there is nothing. */
+  notes: z.string().optional(),
 });
-/** One person to seat. */
+/**
+ * One person to seat. The details are optional: a guest without them is
+ * stored with the names only.
+ */
 export type Guest = z.infer<typeof GuestSchema>;
 
 export const AreaSchema = z.object({
@@ -104,6 +151,19 @@ export const AssignmentSchema = z.object({
 /** Places one guest at a table, and optionally on one of its seats. */
 export type Assignment = z.infer<typeof AssignmentSchema>;
 
+export const RuleKindSchema = z.enum(["together", "apart"]);
+/** What a rule asks for: the same table, or different tables. */
+export type RuleKind = z.infer<typeof RuleKindSchema>;
+
+export const RuleSchema = z.object({
+  id: IdSchema,
+  kind: RuleKindSchema,
+  /** The two guests the rule is about. Their order means nothing. */
+  guestIds: z.tuple([IdSchema, IdSchema]),
+});
+/** Two guests who should sit at the same table, or who should not. */
+export type Rule = z.infer<typeof RuleSchema>;
+
 export const ProjectSchema = z.object({
   id: IdSchema,
   schemaVersion: z.literal(CURRENT_SCHEMA_VERSION),
@@ -124,10 +184,12 @@ export const ProjectSchema = z.object({
   /** When the user last downloaded an exported file of this project. */
   lastExportAt: TimestampSchema.optional(),
   guests: z.array(GuestSchema),
+  groups: z.array(GroupSchema),
   areas: z.array(AreaSchema),
   tables: z.array(TableSchema),
   fixtures: z.array(FixtureSchema),
   assignments: z.array(AssignmentSchema),
+  rules: z.array(RuleSchema),
 });
 /** The whole plan for one wedding, as it is stored and backed up. */
 export type Project = z.infer<typeof ProjectSchema>;
@@ -148,10 +210,12 @@ export function createProject(input: {
     createdAt: timestamp,
     updatedAt: timestamp,
     guests: [],
+    groups: [],
     areas: [],
     tables: [],
     fixtures: [],
     assignments: [],
+    rules: [],
   };
 }
 

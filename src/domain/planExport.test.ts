@@ -1,8 +1,8 @@
 import * as fc from "fast-check";
 import { describe, expect, test } from "vitest";
 
-import { previewGuestImport } from "./guestImport.ts";
-import { addGuests, cleanName, guestKey } from "./guests.ts";
+import { importGuests, previewGuestImport } from "./guestImport.ts";
+import { cleanName, guestKey } from "./guests.ts";
 import {
   exportChecklist,
   exportFileName,
@@ -14,6 +14,7 @@ import {
   placeCards,
   seatingCsv,
   tablesByArea,
+  cateringSheet,
 } from "./planExport.ts";
 import { createProject, type Project, type Table } from "./project.ts";
 import { trickyName } from "./testing/arbitraries.ts";
@@ -203,14 +204,51 @@ describe("the seating CSV", () => {
   test("has one row per guest in the order of the guest list", () => {
     expect(seatingCsv(party())).toBe(
       [
-        "\uFEFFfirst_name,last_name,area,table,seat",
-        "Zoë,Álvarez,Hall,Table 1,",
-        "Bruno,Sample,,,",
-        "Anna,Sample,Hall,Table 1,3",
-        "Cher,,Garden,Table 2,1",
-        "Dario,Example,,Table 3,2",
+        "\uFEFFfirst_name,last_name,group,meal,child,reduced_mobility,notes,area,table,seat",
+        "Zoë,Álvarez,,,,,,Hall,Table 1,",
+        "Bruno,Sample,,,,,,,,",
+        "Anna,Sample,,,,,,Hall,Table 1,3",
+        "Cher,,,,,,,Garden,Table 2,1",
+        "Dario,Example,,,,,,,Table 3,2",
         "",
       ].join("\r\n"),
+    );
+  });
+
+  test("names the group of each guest who is in one", () => {
+    const project = {
+      ...createProject({ name: "X", units: "metric" as const }),
+      groups: [{ id: "family", name: "Family, close", color: "teal" as const }],
+      guests: [
+        { id: "1", firstName: "Anna", lastName: "Sample", groupId: "family" },
+        { id: "2", firstName: "Bruno", lastName: "Sample" },
+      ],
+    };
+
+    expect(seatingCsv(project)).toContain(
+      'Anna,Sample,"Family, close",,,,,,,\r\nBruno,Sample,,,,,,,,\r\n',
+    );
+  });
+
+  test("holds the meal, the marks and the notes of each guest", () => {
+    const project = {
+      ...createProject({ name: "X", units: "metric" as const }),
+      guests: [
+        {
+          id: "1",
+          firstName: "Anna",
+          lastName: "Sample",
+          meal: "No gluten",
+          child: true,
+          reducedMobility: true,
+          notes: "Arrives late, after the ceremony",
+        },
+        { id: "2", firstName: "Bruno", lastName: "Sample", child: false },
+      ],
+    };
+
+    expect(seatingCsv(project)).toContain(
+      'Anna,Sample,,No gluten,yes,yes,"Arrives late, after the ceremony",,,\r\nBruno,Sample,,,,,,,,\r\n',
     );
   });
 
@@ -223,7 +261,7 @@ describe("the seating CSV", () => {
     };
 
     expect(seatingCsv(project)).toContain(
-      '"Maria ""Mimi""","De Luca, Jr.",,,\r\n',
+      '"Maria ""Mimi""","De Luca, Jr.",,,,,,,,\r\n',
     );
   });
 
@@ -233,54 +271,82 @@ describe("the seating CSV", () => {
       guests: [{ id: "1", firstName: "=SUM(A1)", lastName: "@home" }],
     };
 
-    expect(seatingCsv(project)).toContain(`"'=SUM(A1)","'@home",,,\r\n`);
+    expect(seatingCsv(project)).toContain(`"'=SUM(A1)","'@home",,,,,,,,\r\n`);
   });
 
   test("a project without guests gives the header only", () => {
     expect(seatingCsv(createProject({ name: "X", units: "metric" }))).toBe(
-      "\uFEFFfirst_name,last_name,area,table,seat\r\n",
+      "\uFEFFfirst_name,last_name,group,meal,child,reduced_mobility,notes,area,table,seat\r\n",
     );
   });
 
-  test("imports again as the same guests, for any names the guest list can hold", async () => {
-    // Names as the application stores them: cleaned, with at least one of the
-    // two. The import skips duplicates, so the names are unique here. A name that starts like a formula is left out,
-    // because the export marks it as text on purpose.
-    const name = trickyName
+  test("imports again as the same guests, with their groups and details", async () => {
+    // Names and texts as the application stores them: cleaned. The import
+    // skips duplicates, so the names are unique here. Some start like a
+    // formula, which the export marks as text and the import reads back.
+    const text = fc.oneof(
+      trickyName,
+      fc.constantFrom("=SUM(A1)", "+1 pending", "- no nuts", "@work"),
+    );
+    // One text cannot make the trip: an apostrophe followed by such a
+    // sign. The import cannot tell it from a cell that was marked as text.
+    const name = text
       .map(cleanName)
-      .filter((value) => !/^[=+\-@]/.test(value));
-    const guestName = fc
-      .record({ firstName: name, lastName: name })
-      .filter((guest) => guest.firstName !== "" || guest.lastName !== "");
+      .filter((value) => !/^'[=+\-@]/.test(value));
+    const guest = fc
+      .record({
+        firstName: name,
+        lastName: name,
+        group: name,
+        meal: name,
+        child: fc.boolean(),
+        reducedMobility: fc.boolean(),
+        notes: name,
+      })
+      .filter((each) => each.firstName !== "" || each.lastName !== "");
 
     await fc.assert(
       fc.property(
-        fc.uniqueArray(guestName, {
+        fc.uniqueArray(guest, {
           minLength: 1,
           maxLength: 30,
           selector: guestKey,
         }),
-        (names) => {
+        (guests) => {
           const empty = createProject({ name: "X", units: "metric" });
-          const project = { ...empty, ...addGuests(empty, names) };
+          const rows = guests.map((each, index) => ({
+            row: index + 1,
+            ...each,
+          }));
+          const project = { ...empty, ...importGuests(empty, rows).change };
 
           const result = previewGuestImport(seatingCsv(project), []);
 
           expect(result.ok).toBe(true);
           if (result.ok) {
-            expect(
-              result.preview.rows.map(({ firstName, lastName }) => ({
-                firstName,
-                lastName,
-              })),
-            ).toEqual(
-              project.guests.map(({ firstName, lastName }) => ({
-                firstName,
-                lastName,
-              })),
-            );
             expect(result.preview.rejected).toEqual([]);
             expect(result.preview.duplicates).toEqual([]);
+            const again = {
+              ...empty,
+              ...importGuests(empty, result.preview.rows).change,
+            };
+            // The same guests in the same groups, apart from the ids.
+            const described = (plan: Project) =>
+              plan.guests.map((each) => {
+                const rest: Partial<typeof each> = { ...each };
+                delete rest.id;
+                delete rest.groupId;
+                return {
+                  ...rest,
+                  group:
+                    plan.groups.find((group) => group.id === each.groupId)
+                      ?.name ?? null,
+                };
+              });
+            expect(described(again)).toEqual(described(project));
+            expect(again.groups.map((group) => group.name)).toEqual(
+              project.groups.map((group) => group.name),
+            );
           }
         },
       ),
@@ -299,7 +365,23 @@ describe("the checklist", () => {
       outsideAreas: 1,
       overlapping: 0,
       tightSeating: 0,
+      brokenRules: 0,
     });
+  });
+
+  test("counts the seating rules that the plan breaks", () => {
+    const project: Project = {
+      ...party(),
+      rules: [
+        // Anna and Zoë share Table 1.
+        { id: "1", kind: "apart", guestIds: ["anna", "zoe"] },
+        { id: "2", kind: "together", guestIds: ["anna", "zoe"] },
+        // Bruno has no table, so nothing can be said yet.
+        { id: "3", kind: "together", guestIds: ["anna", "bruno"] },
+      ],
+    };
+
+    expect(exportChecklist(project, 50).brokenRules).toBe(1);
   });
 
   test("counts the seats that are missing", () => {
@@ -321,6 +403,12 @@ describe("the checklist", () => {
 
     expect(isPlanComplete(exportChecklist(project, 50))).toBe(true);
     expect(isPlanComplete(exportChecklist(party(), 50))).toBe(false);
+    // A broken rule is something left to look at.
+    const feud: Project = {
+      ...project,
+      rules: [{ id: "1", kind: "apart", guestIds: ["zoe", "bruno"] }],
+    };
+    expect(isPlanComplete(exportChecklist(feud, 50))).toBe(false);
     expect(
       isPlanComplete(
         exportChecklist(createProject({ name: "X", units: "metric" }), 50),
@@ -378,5 +466,104 @@ describe("file names", () => {
     ["seatingCsv", "citta-alta-seating.csv"],
   ] as const)("%s is named %s", (file, expected) => {
     expect(exportFileName("Città Alta", file)).toBe(expected);
+  });
+});
+
+describe("the catering sheet", () => {
+  /** The party, with meals and marks on some guests. */
+  function fed(): Project {
+    const project = party();
+    const details: Record<string, Partial<Project["guests"][number]>> = {
+      zoe: { meal: "Vegetarian", child: true },
+      anna: { meal: "vegetarian", notes: "Arrives late" },
+      cher: { meal: "Fish", reducedMobility: true },
+      bruno: { meal: "Fish" },
+    };
+    return {
+      ...project,
+      guests: project.guests.map((guest) => ({
+        ...guest,
+        ...details[guest.id],
+      })),
+    };
+  }
+
+  test("counts the meals and the marks of the whole plan", () => {
+    const sheet = cateringSheet(fed());
+
+    expect(sheet).toMatchObject({
+      guests: 5,
+      meals: [
+        { meal: "Fish", count: 2 },
+        { meal: "Vegetarian", count: 2 },
+      ],
+      withoutMeal: 1,
+      children: 1,
+      reducedMobility: 1,
+    });
+  });
+
+  test("lists each table that has guests, with its own counts", () => {
+    const sheet = cateringSheet(fed());
+
+    expect(
+      sheet.tables.map((entry) => [
+        entry.table.label,
+        entry.area?.name ?? null,
+        entry.guests.map((place) => place.guest.id),
+        entry.meals,
+        entry.children,
+        entry.reducedMobility,
+      ]),
+    ).toEqual([
+      [
+        "Table 1",
+        "Hall",
+        ["anna", "zoe"],
+        [{ meal: "Vegetarian", count: 2 }],
+        1,
+        0,
+      ],
+      ["Table 2", "Garden", ["cher"], [{ meal: "Fish", count: 1 }], 0, 1],
+      ["Table 3", null, ["dario"], [], 0, 0],
+    ]);
+  });
+
+  test("gives the seat of each guest, and none for a guest without one", () => {
+    const [first] = cateringSheet(fed()).tables;
+
+    expect(first?.guests.map((place) => place.seatNumber)).toEqual([3, null]);
+  });
+
+  test("writes a meal one way, however the guests spell it", () => {
+    const [first] = cateringSheet(fed()).tables;
+
+    // Anna has "vegetarian". Zoë comes first in the guest list.
+    expect(first?.guests.map((place) => place.meal)).toEqual([
+      "Vegetarian",
+      "Vegetarian",
+    ]);
+    expect(cateringSheet(fed()).tables[2]?.guests[0]?.meal).toBe("");
+  });
+
+  test("lists the guests without a table last, and counts their meals", () => {
+    const sheet = cateringSheet(fed());
+
+    expect(sheet.unseated.map((place) => place.guest.id)).toEqual(["bruno"]);
+    expect(sheet.meals.find((entry) => entry.meal === "Fish")?.count).toBe(2);
+  });
+
+  test("is empty for a project without guests", () => {
+    expect(
+      cateringSheet(createProject({ name: "X", units: "metric" })),
+    ).toEqual({
+      guests: 0,
+      meals: [],
+      withoutMeal: 0,
+      children: 0,
+      reducedMobility: 0,
+      tables: [],
+      unseated: [],
+    });
   });
 });

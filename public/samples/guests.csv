@@ -1,9 +1,9 @@
-first name,last name
-Anna,Example
-Bruno,Sample
-Carla,D'Demo
-José,García Prueba
-Zoë,Müller-Test
-Niccolò,De Prova
-Chloé,Exemple
-Maria Grazia,Esempio
+first name,last name,group,meal,child,reduced mobility,notes
+Anna,Example,Family,,,,
+Bruno,Sample,Family,Vegetarian,,,
+Carla,D'Demo,Family,,yes,,High chair
+José,García Prueba,Friends,,,,
+Zoë,Müller-Test,Friends,No gluten,,,
+Niccolò,De Prova,Friends,,,yes,
+Chloé,Exemple,Colleagues,,,,
+Maria Grazia,Esempio,Colleagues,,,,Arrives after the ceremony
