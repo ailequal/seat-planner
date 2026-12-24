@@ -337,7 +337,23 @@ describe("the checklist", () => {
       outsideAreas: 1,
       overlapping: 0,
       tightSeating: 0,
+      brokenRules: 0,
     });
+  });
+
+  test("counts the seating rules that the plan breaks", () => {
+    const project: Project = {
+      ...party(),
+      rules: [
+        // Anna and Zoë share Table 1.
+        { id: "1", kind: "apart", guestIds: ["anna", "zoe"] },
+        { id: "2", kind: "together", guestIds: ["anna", "zoe"] },
+        // Bruno has no table, so nothing can be said yet.
+        { id: "3", kind: "together", guestIds: ["anna", "bruno"] },
+      ],
+    };
+
+    expect(exportChecklist(project, 50).brokenRules).toBe(1);
   });
 
   test("counts the seats that are missing", () => {
@@ -359,6 +375,12 @@ describe("the checklist", () => {
 
     expect(isPlanComplete(exportChecklist(project, 50))).toBe(true);
     expect(isPlanComplete(exportChecklist(party(), 50))).toBe(false);
+    // A broken rule is something left to look at.
+    const feud: Project = {
+      ...project,
+      rules: [{ id: "1", kind: "apart", guestIds: ["zoe", "bruno"] }],
+    };
+    expect(isPlanComplete(exportChecklist(feud, 50))).toBe(false);
     expect(
       isPlanComplete(
         exportChecklist(createProject({ name: "X", units: "metric" }), 50),

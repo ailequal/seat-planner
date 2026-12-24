@@ -1,6 +1,7 @@
 import {
   EraserIcon,
   ListOrderedIcon,
+  TriangleAlertIcon,
   UserMinusIcon,
   UsersIcon,
 } from "lucide-react";
@@ -17,6 +18,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { fullName } from "@/domain/guests.ts";
 import type { Group, Guest, Project } from "@/domain/project.ts";
+import type { RuleStatus } from "@/domain/rules.ts";
 import {
   clearTable,
   fillSeatsInOrder,
@@ -35,17 +37,20 @@ import { selectGuest, selectTable, unseatGuest } from "./seatingView.ts";
  * The panel on the right of the Seating screen: who sits at the selected
  * table, seat by seat, and the guests who are at the table without a seat.
  * A group with members who have no table yet can be seated here in one
- * step.
+ * step, and the seating rules that the guests of the table break are listed.
  */
 export const TablePanel = memo(function TablePanel({
   project,
   occupancy,
   selectedGuestId,
+  conflicts,
   readOnly,
 }: {
   project: Project;
   occupancy: TableOccupancy | undefined;
   selectedGuestId: string | null;
+  /** The broken rules of each guest who is part of one, by guest id. */
+  conflicts: Map<string, RuleStatus[]>;
   readOnly: boolean;
 }) {
   const { t } = useTranslation("seating");
@@ -72,6 +77,15 @@ export const TablePanel = memo(function TablePanel({
   const area = areaOfTable(project.areas, table);
   const groups = new Map(project.groups.map((group) => [group.id, group]));
   const groupOf = (guest: Guest) => groups.get(guest.groupId ?? "");
+
+  // The broken rules that a guest of this table is part of, each one once.
+  const brokenHere = [
+    ...new Set(
+      [...bySeat.values(), ...withoutSeat].flatMap(
+        (guest) => conflicts.get(guest.id) ?? [],
+      ),
+    ),
+  ];
 
   // The groups that still have members without a table, with how many.
   const placed = new Set(
@@ -155,7 +169,32 @@ export const TablePanel = memo(function TablePanel({
         </p>
       </div>
 
-      {waiting.length > 0 && free > 0 && (
+      {brokenHere.length > 0 && (
+        <section
+          className="grid gap-1 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+          data-testid="table-conflicts"
+        >
+          <h3 className="flex items-center gap-1.5 font-medium">
+            <TriangleAlertIcon aria-hidden className="size-4" />
+            {t("rules.brokenHere", { count: brokenHere.length })}
+          </h3>
+          <ul className="grid gap-1">
+            {brokenHere.map((status) => (
+              <li key={status.rule.id}>
+                {t(`rules.sentence.${status.rule.kind}`, {
+                  first: fullName(status.guests[0]),
+                  second: fullName(status.guests[1]),
+                })}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {project.groups.length > 0 && (
+        // The button stays while the project has groups, so the focus has
+        // a place to return to after the last group is seated. The menu
+        // then says why there is nothing to choose.
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="sm" disabled={readOnly}>
@@ -164,15 +203,28 @@ export const TablePanel = memo(function TablePanel({
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            {waiting.map(({ group, count }) => (
-              <DropdownMenuItem
-                key={group.id}
-                onSelect={() => seatGroup(group)}
-              >
-                <GroupDot color={group.color} />
-                {t("tablePanel.seatGroupOption", { name: group.name, count })}
+            {free === 0 ? (
+              <DropdownMenuItem disabled>
+                {t("tablePanel.seatGroupFull")}
               </DropdownMenuItem>
-            ))}
+            ) : waiting.length === 0 ? (
+              <DropdownMenuItem disabled>
+                {t("tablePanel.seatGroupNone")}
+              </DropdownMenuItem>
+            ) : (
+              waiting.map(({ group, count }) => (
+                <DropdownMenuItem
+                  key={group.id}
+                  onSelect={() => seatGroup(group)}
+                >
+                  <GroupDot color={group.color} />
+                  {t("tablePanel.seatGroupOption", {
+                    name: group.name,
+                    count,
+                  })}
+                </DropdownMenuItem>
+              ))
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       )}

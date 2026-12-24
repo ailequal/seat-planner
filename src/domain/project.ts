@@ -151,6 +151,19 @@ export const AssignmentSchema = z.object({
 /** Places one guest at a table, and optionally on one of its seats. */
 export type Assignment = z.infer<typeof AssignmentSchema>;
 
+export const RuleKindSchema = z.enum(["together", "apart"]);
+/** What a rule asks for: the same table, or different tables. */
+export type RuleKind = z.infer<typeof RuleKindSchema>;
+
+export const RuleSchema = z.object({
+  id: IdSchema,
+  kind: RuleKindSchema,
+  /** The two guests the rule is about. Their order means nothing. */
+  guestIds: z.tuple([IdSchema, IdSchema]),
+});
+/** Two guests who should sit at the same table, or who should not. */
+export type Rule = z.infer<typeof RuleSchema>;
+
 export const ProjectSchema = z.object({
   id: IdSchema,
   schemaVersion: z.literal(CURRENT_SCHEMA_VERSION),
@@ -176,6 +189,7 @@ export const ProjectSchema = z.object({
   tables: z.array(TableSchema),
   fixtures: z.array(FixtureSchema),
   assignments: z.array(AssignmentSchema),
+  rules: z.array(RuleSchema),
 });
 /** The whole plan for one wedding, as it is stored and backed up. */
 export type Project = z.infer<typeof ProjectSchema>;
@@ -201,6 +215,7 @@ export function createProject(input: {
     tables: [],
     fixtures: [],
     assignments: [],
+    rules: [],
   };
 }
 

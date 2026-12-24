@@ -6,7 +6,8 @@
  * every kind of thing the application knows: an indoor, a covered and an
  * outdoor area, round tables and a head table, fixtures, groups of guests,
  * guests with a meal, a child or reduced mobility, guests with a seat,
- * guests at a table without a seat, and guests still to be seated.
+ * guests at a table without a seat, guests still to be seated, a seating
+ * rule that the plan keeps and one that it breaks.
  *
  * It is an ordinary project. The user can change it, export it or delete
  * it, and nothing marks it as special once it is created.
@@ -22,6 +23,7 @@ import {
   type Group,
   type Guest,
   type Project,
+  type Rule,
   type Table,
   type Units,
 } from "./project.ts";
@@ -250,8 +252,19 @@ export function createSampleProject(input: {
     seat(garden, 2, false);
   }
 
+  // Two rules. The first two guests share the head table, as their rule
+  // asks. Two friends who should not share a table do share one, so the
+  // sample shows what a broken rule looks like.
+  const rule = (kind: Rule["kind"], first: number, second: number): Rule[] => {
+    const a = guests[first];
+    const b = guests[second];
+    return a && b ? [{ id: newId(), kind, guestIds: [a.id, b.id] }] : [];
+  };
+  const rules: Rule[] = [...rule("together", 0, 1), ...rule("apart", 13, 15)];
+
   return {
     ...createProject({ name: input.name, units, now: input.now }),
+    rules,
     guests,
     groups,
     areas,

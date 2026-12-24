@@ -31,6 +31,9 @@ import {
 
 import { GroupDot } from "./GroupDot.tsx";
 
+/** The id of the field that takes the name of a new group. */
+const NEW_GROUP_FIELD = "new-group-name";
+
 /**
  * The groups of the project: add one, rename it, change its color or
  * delete it.
@@ -97,10 +100,10 @@ export function GroupsDialog({
         )}
 
         <form onSubmit={add} className="grid gap-2" noValidate>
-          <Label htmlFor="new-group-name">{t("groups.newName")}</Label>
+          <Label htmlFor={NEW_GROUP_FIELD}>{t("groups.newName")}</Label>
           <div className="flex gap-2">
             <Input
-              id="new-group-name"
+              id={NEW_GROUP_FIELD}
               value={name}
               onChange={(event) => {
                 setName(event.target.value);
@@ -221,6 +224,9 @@ function GroupRow({ group, members }: { group: Group; members: number }) {
         onClick={() => {
           if (editProject((current) => removeGroup(current, group.id))) {
             toast.success(t("messages.groupDeleted", { name: group.name }));
+            // The row goes away with its button. The focus moves to the
+            // field for a new group, so the keyboard keeps its place.
+            document.getElementById(NEW_GROUP_FIELD)?.focus();
           }
         }}
       >

@@ -3,7 +3,7 @@
     "title": "Benvenuto in Seat planner",
     "intro": "Organizza i tavoli e i posti di un matrimonio in quattro passaggi.",
     "steps": {
-      "guests": "Invitati: importa l'elenco degli invitati da un file CSV, oppure scrivi i nomi.",
+      "guests": "Invitati: importa l'elenco degli invitati da un file CSV, oppure scrivi i nomi. Aggiungi gruppi, menù e regole per i posti.",
       "venue": "Location: disegna in scala le aree della location e disponi i tavoli.",
       "seating": "Posti: assegna a ogni invitato un tavolo e un posto.",
       "export": "Esporta: scarica il piano come PDF o come immagine da condividere."
@@ -19,13 +19,13 @@
     "title": "Per iniziare",
     "intro": "Un progetto è il piano di un matrimonio. Lo costruisci in quattro passaggi, mostrati in alto nello schermo. Puoi spostarti liberamente da uno all'altro.",
     "guestsTitle": "1. Invitati",
-    "guestsBody": "Importa l'elenco degli invitati da un file CSV con nomi e cognomi, oppure scrivi i nomi.",
+    "guestsBody": "Importa l'elenco degli invitati da un file CSV, oppure scrivi i nomi. Metti in un gruppo gli invitati che stanno insieme, indica un menù, un bambino o la mobilità ridotta, e stabilisci quali invitati devono o non devono sedere allo stesso tavolo.",
     "venueTitle": "2. Location",
     "venueBody": "Disegna in scala le aree della location. Indica per ciascuna se è interna, esterna o coperta. Poi disponi i tavoli e gli elementi, come la pista da ballo e il bar.",
     "seatingTitle": "3. Posti",
-    "seatingBody": "Assegna a ogni invitato un tavolo e un posto. Un invitato può essere prima messo a un tavolo e ricevere il posto in seguito.",
+    "seatingBody": "Assegna a ogni invitato un tavolo e un posto. Un invitato può essere prima messo a un tavolo e ricevere il posto in seguito. Ogni posto ha il colore del gruppo dell'invitato, e un bordo rosso quando il piano non rispetta una regola.",
     "exportTitle": "4. Esporta",
-    "exportBody": "Controlla che cosa manca ancora, poi scarica il piano come PDF o come immagine.",
+    "exportBody": "Controlla che cosa manca ancora, poi scarica il piano come PDF o come immagine, con gli elenchi, i segnaposto e la scheda per il catering.",
     "guestsImage": "Il passaggio Invitati con l'elenco degli invitati del progetto di esempio",
     "venueImage": "Il passaggio Location con tre aree, sei tavoli e un tavolo selezionato",
     "seatingImage": "Il passaggio Posti con l'elenco degli invitati, la disposizione e gli invitati di un tavolo",
@@ -75,7 +75,7 @@
     },
     "csvFormat": {
       "question": "Quale formato CSV mi serve?",
-      "answer": "Un file con un invitato per riga, una colonna per il nome e una per il cognome. Come separatori funzionano virgole, punti e virgola e tabulazioni, e la riga di intestazione è facoltativa. La sezione Formato CSV qui sopra elenca i nomi di colonna riconosciuti."
+      "answer": "Un file con un invitato per riga, una colonna per il nome e una per il cognome. Vengono lette anche le colonne per il gruppo, il menù, i bambini, la mobilità ridotta e le note. Come separatori funzionano virgole, punti e virgola e tabulazioni, e la riga di intestazione è facoltativa. La sezione Formato CSV qui sopra elenca i nomi di colonna riconosciuti."
     },
     "rejectedRows": {
       "question": "Perché alcune righe sono state scartate durante l'importazione?",
@@ -115,7 +115,7 @@
     },
     "sharePlan": {
       "question": "Come condivido il piano con la location o il catering?",
-      "answer": "Apri il passaggio Esporta e scarica i file che ti servono: la disposizione come PDF o immagine, l'elenco degli invitati, i tavoli e il foglio di calcolo. Poi inviali per email o messaggio. I file vengono creati nel tuo browser e non viene caricato nulla."
+      "answer": "Apri il passaggio Esporta e scarica i file che ti servono: la disposizione come PDF o immagine, l'elenco degli invitati, i tavoli, la scheda per il catering e il foglio di calcolo. Poi inviali per email o messaggio. I file vengono creati nel tuo browser e non viene caricato nulla."
     },
     "printLarge": {
       "question": "Come stampo la disposizione su un foglio grande?",
@@ -127,21 +127,41 @@
     },
     "spreadsheet": {
       "question": "Posso aprire i posti in un foglio di calcolo?",
-      "answer": "Sì. Scarica i posti come CSV dal passaggio Esporta e aprilo in Excel, Numbers, LibreOffice o Fogli Google. Contiene una riga per ogni invitato con area, tavolo e posto. Lo stesso file si può importare di nuovo come elenco degli invitati."
+      "answer": "Sì. Scarica i posti come CSV dal passaggio Esporta e aprilo in Excel, Numbers, LibreOffice o Fogli Google. Contiene una riga per ogni invitato con gruppo, menù, bambino, mobilità ridotta, note, area, tavolo e posto. Lo stesso file si può importare di nuovo come elenco degli invitati, con i gruppi e i dettagli."
     },
     "autoSeat": {
       "question": "L'applicazione può assegnare i posti al posto mio?",
-      "answer": "Può darti una prima disposizione. Nel passaggio Posti, \"Assegna un posto agli altri invitati\" mette ogni invitato senza tavolo su un posto libero, nell'ordine dell'elenco degli invitati e dei tavoli. Gli invitati che hai già sistemato non si spostano. Non sa chi deve stare insieme, quindi sposta le persone in seguito. Con Annulla modifica torni indietro in un colpo solo."
+      "answer": "Può darti una prima disposizione. Nel passaggio Posti, \"Assegna un posto agli altri invitati\" mette ogni invitato senza tavolo su un posto libero, nell'ordine dell'elenco degli invitati e dei tavoli. Gli invitati che hai già sistemato non si spostano. Non tiene conto dei gruppi né delle regole, quindi controlla nella barra di stato le regole non rispettate e sposta le persone in seguito. Con Annulla modifica torni indietro in un colpo solo."
     },
     "placeCards": {
       "question": "Come stampo i segnaposto?",
-      "answer": "Nel passaggio Esporta, scarica i segnaposto. Il file ha dieci cartoncini per pagina, ognuno con il nome di un invitato, il tavolo e il posto, nell'ordine dei tavoli. Stampalo su carta spessa e ritaglia lungo le linee tratteggiate."
+      "answer": "Nel passaggio Esporta, scarica i segnaposto. Il file ha dieci cartoncini per pagina, ognuno con il nome di un invitato, il tavolo e il posto, nell'ordine dei tavoli. Il menù dell'invitato viene stampato in piccolo in fondo al cartoncino, a meno che tu non deselezioni \"Stampa il menù sui segnaposto\". Stampa il file su carta spessa e ritaglia lungo le linee tratteggiate."
+    },
+    "groups": {
+      "question": "A che cosa servono i gruppi?",
+      "answer": "Un gruppo riunisce invitati che stanno insieme, come una famiglia, gli amici o i colleghi. Crea i gruppi con il pulsante \"Gruppi\" del passaggio Invitati e scegli il gruppo di un invitato nella sua riga, oppure seleziona più invitati e usa \"Sposta nel gruppo\". Un invitato sta in un gruppo o in nessuno. Il gruppo dà il suo colore ai posti nel passaggio Posti, e i due elenchi degli invitati si possono limitare a un gruppo."
+    },
+    "seatGroup": {
+      "question": "Come faccio sedere un intero gruppo a un tavolo?",
+      "answer": "Nel passaggio Posti, seleziona il tavolo e scegli \"Fai sedere un gruppo qui\" nel pannello a destra. I membri del gruppo che non hanno ancora un tavolo ricevono i posti liberi di quel tavolo, nell'ordine dell'elenco degli invitati. I membri che sono già seduti altrove restano dove sono. Per un gruppo più grande di un tavolo, fai lo stesso al tavolo successivo."
+    },
+    "guestDetails": {
+      "question": "Come indico un menù, un bambino o la mobilità ridotta?",
+      "answer": "Nella tabella del passaggio Invitati. Scrivi il menù o l'esigenza alimentare nella colonna Menù, seleziona Bambino o Mobilità ridotta, e scrivi il resto in Note. Un menù che hai già scritto viene suggerito per l'invitato successivo. Il passaggio Posti mostra un piccolo simbolo per ogni dettaglio, e la scheda per il catering li stampa tavolo per tavolo."
+    },
+    "rules": {
+      "question": "Come tengo due invitati insieme o separati?",
+      "answer": "Apri \"Regole per i posti\" nel passaggio Invitati o \"Regole\" nel passaggio Posti, scegli un invitato, \"siede con\" o \"non siede con\", e l'altro invitato. Oppure seleziona due invitati nell'elenco e fai clic su \"Tieni insieme\" o \"Tieni separati\". Una regola non sposta nessuno. Quando il piano non la rispetta, il passaggio Posti mostra un bordo rosso sui due posti, un avviso sui due invitati e un conteggio nella barra di stato, e il passaggio Esporta la elenca prima dei file da scaricare."
+    },
+    "catering": {
+      "question": "Che cosa invio al catering?",
+      "answer": "La scheda per il catering del passaggio Esporta. Inizia con i totali: quanti menù di ogni tipo, quanti bambini e quanti invitati con mobilità ridotta. Poi elenca ogni tavolo con il posto, il menù e le note dei suoi invitati. Due modi di scrivere lo stesso menù, come \"vegetariano\" e \"Vegetariano\", vengono contati insieme."
     }
   },
   "csvFormat": {
     "title": "Formato CSV",
     "intro": "Un file CSV è una tabella in testo semplice che ogni foglio di calcolo può salvare. Seat planner legge un file con un invitato per riga.",
-    "columns": "Usa una colonna per il nome e una per il cognome. La riga di intestazione è facoltativa. Vengono riconosciuti questi nomi di colonna, in qualsiasi ordine e in maiuscolo o minuscolo:",
+    "columns": "Usa una colonna per il nome e una per il cognome. Il gruppo, il menù, i bambini, la mobilità ridotta e le note possono avere una colonna ciascuno. La riga di intestazione è facoltativa. Vengono riconosciuti questi nomi di colonna, in qualsiasi ordine e in maiuscolo o minuscolo:",
     "firstNames": "Nome: first name, firstname, name, nome",
     "lastNames": "Cognome: last name, lastname, surname, cognome",
     "fullNames": "Nome completo: full name, guest, nome completo",
@@ -150,7 +170,15 @@
     "details": "Come separatori sono accettati virgole, punti e virgola e tabulazioni. Le lettere accentate vengono mantenute. Le altre colonne vengono ignorate, e l'anteprima ti dice quali. Un file può contenere fino a 2000 invitati.",
     "sample": "Scarica un file di esempio",
     "tips": "Mostra di nuovo i suggerimenti",
-    "tipsShown": "I suggerimenti verranno mostrati di nuovo."
+    "tipsShown": "I suggerimenti verranno mostrati di nuovo.",
+    "groupNames": "Gruppo: group, gruppo, household",
+    "mealNames": "Menù: meal, menu, menù, diet, pasto, dieta",
+    "childNames": "Bambino: child, kid, bambino, bambina",
+    "mobilityNames": "Mobilità ridotta: reduced mobility, mobility, accessibility, mobilità ridotta, accessibilità",
+    "notesNames": "Note: notes, note, comment, comments, commenti",
+    "marks": "Nelle colonne dei bambini e della mobilità ridotta, un invitato viene segnato con yes, y, true, 1, x, si o sì. Con qualsiasi altro valore l'invitato non viene segnato.",
+    "mapping": "L'anteprima elenca le colonne del file con il loro uso. Quando una colonna ha un altro nome, scegli lì il suo uso. Quando la prima riga contiene nomi di colonna che non sono stati riconosciuti, seleziona \"La prima riga contiene i nomi delle colonne\".",
+    "groups": "Un gruppo indicato nel file che il progetto non ha ancora viene creato dall'importazione."
   },
   "keyboardShortcuts": {
     "title": "Scorciatoie da tastiera",

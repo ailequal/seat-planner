@@ -50,11 +50,23 @@ describe("a project of version 1", () => {
   );
   const raw = fixtures["./fixtures/project-v1.json"]?.default;
 
-  test("gets an empty list of groups and is marked to be saved", () => {
+  test("gets empty lists of groups and of rules, and is marked to be saved", () => {
     const result = migrateProject(raw);
 
     expect(result).toMatchObject({ ok: true, migrated: true });
     expect(result.ok && result.project.groups).toEqual([]);
+    expect(result.ok && result.project.rules).toEqual([]);
+  });
+
+  test("gets no details on its guests, who are stored as they were", () => {
+    const result = migrateProject(raw);
+    const [guest] = result.ok ? result.project.guests : [];
+
+    expect(Object.keys(guest ?? {}).sort()).toEqual([
+      "firstName",
+      "id",
+      "lastName",
+    ]);
   });
 
   test("keeps its guests, its venue and its seating as they were", () => {
@@ -79,6 +91,7 @@ describe("a project of version 1", () => {
 
     expect(raw).toEqual(before);
     expect(raw).not.toHaveProperty("groups");
+    expect(raw).not.toHaveProperty("rules");
   });
 });
 
@@ -207,6 +220,62 @@ describe("a project whose groups break the rules", () => {
     });
 
     expect(result).toMatchObject({ ok: false, failure: { kind: "invalid" } });
+  });
+});
+
+describe("a project whose rules break their own rules", () => {
+  const base = {
+    ...createProject({ name: "Edited by hand", units: "metric" as const }),
+    guests: ["a", "b"].map((id) => ({ id, firstName: id, lastName: "Guest" })),
+  };
+
+  test("is brought in line when it is read, and marked to be saved", () => {
+    const result = migrateProject({
+      ...base,
+      rules: [
+        { id: "1", kind: "together", guestIds: ["a", "b"] },
+        { id: "2", kind: "apart", guestIds: ["b", "a"] },
+        { id: "3", kind: "apart", guestIds: ["a", "gone"] },
+        { id: "4", kind: "apart", guestIds: ["a", "a"] },
+      ],
+    });
+
+    expect(result).toMatchObject({ ok: true, migrated: true });
+    expect(result.ok && result.project.rules).toEqual([
+      { id: "1", kind: "together", guestIds: ["a", "b"] },
+    ]);
+  });
+
+  test.each([
+    ["a kind that does not exist", { kind: "near" }],
+    ["one guest only", { guestIds: ["a"] }],
+    ["three guests", { guestIds: ["a", "b", "a"] }],
+  ])("a rule with %s is refused", (_label, change) => {
+    const result = migrateProject({
+      ...base,
+      rules: [{ id: "1", kind: "together", guestIds: ["a", "b"], ...change }],
+    });
+
+    expect(result).toMatchObject({ ok: false, failure: { kind: "invalid" } });
+  });
+});
+
+describe("a guest with details in a file", () => {
+  test("keeps them, and a detail of the wrong kind is refused", () => {
+    const base = createProject({ name: "By hand", units: "metric" as const });
+    const guest = { id: "a", firstName: "A", lastName: "Guest" };
+
+    const kept = migrateProject({
+      ...base,
+      guests: [{ ...guest, meal: "", child: false, notes: "Note" }],
+    });
+    const refused = migrateProject({
+      ...base,
+      guests: [{ ...guest, child: "yes" }],
+    });
+
+    expect(kept).toMatchObject({ ok: true, migrated: false });
+    expect(refused).toMatchObject({ ok: false, failure: { kind: "invalid" } });
   });
 });
 

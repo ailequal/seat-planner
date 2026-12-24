@@ -54,6 +54,9 @@ const QUESTIONS = [
   "units",
   "csvFormat",
   "rejectedRows",
+  "groups",
+  "guestDetails",
+  "rules",
   "areaKinds",
   "lShapedRoom",
   "seatCount",
@@ -62,7 +65,9 @@ const QUESTIONS = [
   "seatLater",
   "swapGuests",
   "fullTable",
+  "seatGroup",
   "sharePlan",
+  "catering",
   "printLarge",
   "pdfLetters",
   "spreadsheet",
@@ -177,9 +182,17 @@ export function HelpPage() {
           <li>{t("csvFormat.firstNames")}</li>
           <li>{t("csvFormat.lastNames")}</li>
           <li>{t("csvFormat.fullNames")}</li>
+          <li>{t("csvFormat.groupNames")}</li>
+          <li>{t("csvFormat.mealNames")}</li>
+          <li>{t("csvFormat.childNames")}</li>
+          <li>{t("csvFormat.mobilityNames")}</li>
+          <li>{t("csvFormat.notesNames")}</li>
         </ul>
         <p>{t("csvFormat.noHeader")}</p>
         <p>{t("csvFormat.oneColumn")}</p>
+        <p>{t("csvFormat.marks")}</p>
+        <p>{t("csvFormat.mapping")}</p>
+        <p>{t("csvFormat.groups")}</p>
         <p>{t("csvFormat.details")}</p>
         <div className="flex flex-wrap items-center gap-4">
           <a

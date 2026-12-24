@@ -52,7 +52,7 @@
   "deleteDialog": {
     "title_one": "Delete {{count}} guest?",
     "title_other": "Delete {{count}} guests?",
-    "body": "The guests are removed from the list, and their places at tables become free. You can bring them back with Undo.",
+    "body": "The guests are removed from the list, their places at tables become free, and the seating rules about them are removed. You can bring them back with Undo.",
     "confirm": "Delete"
   },
   "empty": {
@@ -80,7 +80,13 @@
     "removedFromGroup_one": "{{count}} guest is in no group now.",
     "removedFromGroup_other": "{{count}} guests are in no group now.",
     "groupsCreated_one": "{{count}} group was created.",
-    "groupsCreated_other": "{{count}} groups were created."
+    "groupsCreated_other": "{{count}} groups were created.",
+    "ruleAdded": "Rule added.",
+    "ruleRemoved": "Rule removed. Undo brings it back.",
+    "rule": {
+      "together": "{{first}} and {{second}} will sit at the same table.",
+      "apart": "{{first}} and {{second}} will not share a table."
+    }
   },
   "importDialog": {
     "title": "Import guests",
@@ -200,5 +206,36 @@
     "reducedMobility": "Reduced mobility",
     "meal": "Meal: {{meal}}",
     "notes": "Notes: {{notes}}"
+  },
+  "rules": {
+    "manage": "Seating rules ({{count}})",
+    "title": "Seating rules",
+    "description": "A rule says that two guests sit at the same table, or that they do not. It moves nobody: the Seating step and the checklist before an export show the rules that the plan breaks.",
+    "empty": "There are no rules yet.",
+    "new": "New rule",
+    "first": "Guest",
+    "kind": "Rule",
+    "second": "Other guest",
+    "chooseGuest": "Choose a guest",
+    "add": "Add rule",
+    "done": "Done",
+    "kinds": {
+      "together": "sits with",
+      "apart": "does not sit with"
+    },
+    "kindOf": "Rule between {{first}} and {{second}}",
+    "remove": "Remove the rule between {{first}} and {{second}}",
+    "states": {
+      "kept": "Kept",
+      "broken": "Broken",
+      "open": "Not seated yet"
+    },
+    "keepTogether": "Keep together",
+    "keepApart": "Keep apart",
+    "errors": {
+      "choose": "Choose two guests.",
+      "same-guest": "A rule needs two different guests.",
+      "no-change": "These two guests have this rule already."
+    }
   }
 }

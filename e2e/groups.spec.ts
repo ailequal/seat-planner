@@ -505,10 +505,15 @@ test.describe("groups in the Seating step", () => {
     await expect(
       tablePanel(page).getByRole("img", { name: "Family" }),
     ).toHaveCount(4);
-    // Nobody of a group is left without a table, so the button is gone.
-    await expect(
-      tablePanel(page).getByRole("button", { name: "Seat a group here" }),
-    ).toBeHidden();
+    // Nobody of a group is left without a table, and the menu says so.
+    await tablePanel(page)
+      .getByRole("button", { name: "Seat a group here" })
+      .click();
+    await expect(page.getByRole("menuitem")).toHaveText([
+      "Every guest of a group has a table.",
+    ]);
+    await expect(page.getByRole("menuitem")).toBeDisabled();
+    await page.keyboard.press("Escape");
 
     await page.getByRole("button", { name: /^Undo/ }).click();
     expect(await seatingOf(page)).toEqual({});

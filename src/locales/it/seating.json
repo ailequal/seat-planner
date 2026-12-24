@@ -24,7 +24,9 @@
     "seatRemainingHint": "Riempie i posti liberi nell'ordine dell'elenco degli invitati. Con Annulla modifica torni indietro.",
     "group": "Mostra gruppo",
     "allGroups": "Tutti i gruppi",
-    "noGroup": "Nessun gruppo"
+    "noGroup": "Nessun gruppo",
+    "conflicts": "Con una regola non rispettata ({{count}})",
+    "noConflicts": "Nessun invitato infrange una regola."
   },
   "tablePanel": {
     "title": "Tavolo",
@@ -47,7 +49,9 @@
     "seatGroup": "Fai sedere un gruppo qui",
     "seatGroupOption_one": "{{name}} ({{count}} senza tavolo)",
     "seatGroupOption_many": "{{name}} ({{count}} senza tavolo)",
-    "seatGroupOption_other": "{{name}} ({{count}} senza tavolo)"
+    "seatGroupOption_other": "{{name}} ({{count}} senza tavolo)",
+    "seatGroupFull": "Questo tavolo è pieno.",
+    "seatGroupNone": "Ogni invitato di un gruppo ha un tavolo."
   },
   "canvas": {
     "label": "Disposizione dei posti. Usa gli elenchi di tavoli e posti su ogni invitato per assegnarli con la tastiera."
@@ -66,7 +70,10 @@
     "withoutSeat_other": "{{count}} invitati a un tavolo senza posto",
     "allSeated": "Tutti hanno un tavolo",
     "area": "{{name}}: {{seated}} su {{seats}}",
-    "noArea": "Nessuna area: {{seated}} su {{seats}}"
+    "noArea": "Nessuna area: {{seated}} su {{seats}}",
+    "brokenRules_one": "{{count}} regola non rispettata",
+    "brokenRules_many": "{{count}} regole non rispettate",
+    "brokenRules_other": "{{count}} regole non rispettate"
   },
   "drag": {
     "unseat": "Rilascia qui per togliere dal tavolo"
@@ -101,5 +108,19 @@
     "title": "Due modi per assegnare un posto",
     "body": "Trascina un invitato dall'elenco su un tavolo o su un posto. Oppure scegli il tavolo e il posto dagli elenchi sull'invitato. Rilasciare un invitato su un posto occupato scambia i due. Qui la disposizione è bloccata: modificala nel passaggio Location.",
     "dismiss": "Nascondi questo suggerimento"
+  },
+  "rules": {
+    "manage": "Regole ({{count}})",
+    "should": {
+      "together": "Dovrebbe sedere con {{name}}.",
+      "apart": "Non dovrebbe sedere con {{name}}."
+    },
+    "sentence": {
+      "together": "{{first}} e {{second}} dovrebbero sedere allo stesso tavolo.",
+      "apart": "{{first}} e {{second}} non dovrebbero sedere allo stesso tavolo."
+    },
+    "brokenHere_one": "{{count}} regola non rispettata",
+    "brokenHere_many": "{{count}} regole non rispettate",
+    "brokenHere_other": "{{count}} regole non rispettate"
   }
 }

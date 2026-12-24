@@ -16,6 +16,7 @@ import {
 } from "./guests.ts";
 import { fileNameStem } from "./names.ts";
 import type { Area, Group, Guest, Project, Table } from "./project.ts";
+import { brokenRules } from "./rules.ts";
 import { occupancyByTable } from "./seating.ts";
 import {
   areaOfTable,
@@ -330,6 +331,8 @@ export interface ExportChecklist {
   overlapping: number;
   /** Tables whose seats are closer than the comfortable minimum. */
   tightSeating: number;
+  /** Seating rules that the plan breaks. */
+  brokenRules: number;
 }
 
 /**
@@ -357,6 +360,7 @@ export function exportChecklist(
     outsideAreas: warnings.outsideAreas.size,
     overlapping: warnings.overlapping.size,
     tightSeating: warnings.tightSeating.size,
+    brokenRules: brokenRules(project).length,
   };
 }
 
@@ -370,7 +374,8 @@ export function isPlanComplete(checklist: ExportChecklist): boolean {
     checklist.missingSeats === 0 &&
     checklist.outsideAreas === 0 &&
     checklist.overlapping === 0 &&
-    checklist.tightSeating === 0
+    checklist.tightSeating === 0 &&
+    checklist.brokenRules === 0
   );
 }
 

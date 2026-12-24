@@ -1,7 +1,10 @@
 import type { RowSelectionState } from "@tanstack/react-table";
 import {
+  ScaleIcon,
   SearchIcon,
   TagsIcon,
+  UnlinkIcon,
+  UsersRoundIcon,
   Trash2Icon,
   UploadIcon,
   UsersIcon,
@@ -30,12 +33,17 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { groupSizes, setGroupOfGuests } from "@/domain/groups.ts";
-import { removeGuests } from "@/domain/guests.ts";
+import { fullName, removeGuests } from "@/domain/guests.ts";
 import { guestPlaces } from "@/domain/planExport.ts";
-import type { Guest } from "@/domain/project.ts";
+import type { Guest, RuleKind } from "@/domain/project.ts";
+import { setRule } from "@/domain/rules.ts";
 import { Tip } from "@/features/guidance/Tip.tsx";
 import { StepScreen } from "@/features/project/StepScreen.tsx";
-import { editProject, useProject } from "@/store/projectStore.ts";
+import {
+  changeProject,
+  editProject,
+  useProject,
+} from "@/store/projectStore.ts";
 import { useSessionStore } from "@/store/sessionStore.ts";
 import { toast } from "@/features/shell/toast.ts";
 import { SELECT_CLASS } from "@/lib/selectClass.ts";
@@ -45,6 +53,7 @@ import { GroupDot } from "./GroupDot.tsx";
 import { GroupsDialog } from "./GroupsDialog.tsx";
 import { GuestTable } from "./GuestTable.tsx";
 import { ImportGuestsDialog } from "./ImportGuestsDialog.tsx";
+import { RulesDialog } from "./RulesDialog.tsx";
 
 /** The choice of the group filter that shows the guests without a group. */
 const NO_GROUP = "none";
@@ -53,7 +62,8 @@ const NO_GROUP = "none";
  * Step 1: the guest list. Guests come from a CSV file, from pasted names or
  * from the form, and can be searched, sorted, renamed, put in groups and
  * deleted. The meal, the marks and the notes of a guest are edited in the
- * table.
+ * table. Two selected guests can be kept together or apart, and the rules
+ * of the project have their own dialog.
  */
 export function GuestsStep({ projectId }: { projectId: string }) {
   const { t } = useTranslation("guests");
@@ -65,6 +75,7 @@ export function GuestsStep({ projectId }: { projectId: string }) {
   const [selection, setSelection] = useState<RowSelectionState>({});
   const [deleting, setDeleting] = useState<string[] | null>(null);
   const [managingGroups, setManagingGroups] = useState(false);
+  const [managingRules, setManagingRules] = useState(false);
   const [chosenGroup, setChosenGroup] = useState("");
 
   const guests = useMemo(() => project?.guests ?? [], [project?.guests]);
@@ -122,6 +133,27 @@ export function GuestsStep({ projectId }: { projectId: string }) {
     );
   }
 
+  /** Sets a rule between the two selected guests, as one undo step. */
+  function keep(kind: RuleKind) {
+    const [first, second] = selectedIds;
+    if (!project || first === undefined || second === undefined) {
+      return;
+    }
+    const result = setRule(project, first, second, kind);
+    if (!result.ok) {
+      toast.error(t("rules.errors.no-change"));
+      return;
+    }
+    changeProject(result.change);
+    const name = (id: string) => {
+      const guest = guests.find((candidate) => candidate.id === id);
+      return guest ? fullName(guest) : "";
+    };
+    toast.success(
+      t(`messages.rule.${kind}`, { first: name(first), second: name(second) }),
+    );
+  }
+
   function confirmDelete() {
     const ids = deleting ?? [];
     setDeleting(null);
@@ -165,6 +197,14 @@ export function GuestsStep({ projectId }: { projectId: string }) {
           >
             <TagsIcon />
             {t("groups.manage")}
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => setManagingRules(true)}
+            disabled={readOnly || guests.length < 2}
+          >
+            <ScaleIcon />
+            {t("rules.manage", { count: project?.rules.length ?? 0 })}
           </Button>
           <Button onClick={() => setImporting(true)} disabled={readOnly}>
             <UploadIcon />
@@ -239,6 +279,26 @@ export function GuestsStep({ projectId }: { projectId: string }) {
                 <p className="text-sm">
                   {t("selection.selected", { count: selectedIds.length })}
                 </p>
+                {selectedIds.length === 2 && (
+                  <>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => keep("together")}
+                    >
+                      <UsersRoundIcon />
+                      {t("rules.keepTogether")}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => keep("apart")}
+                    >
+                      <UnlinkIcon />
+                      {t("rules.keepApart")}
+                    </Button>
+                  </>
+                )}
                 {groups.length > 0 && (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -299,6 +359,7 @@ export function GuestsStep({ projectId }: { projectId: string }) {
 
       <ImportGuestsDialog open={importing} onOpenChange={setImporting} />
       <GroupsDialog open={managingGroups} onOpenChange={setManagingGroups} />
+      <RulesDialog open={managingRules} onOpenChange={setManagingRules} />
 
       <AlertDialog
         open={deleting !== null}

@@ -253,15 +253,15 @@ export function renameGuest(
 }
 
 /**
- * Removes guests, and with them their places at tables. A seat that a
- * removed guest held becomes free.
+ * Removes guests, and with them their places at tables and the seating
+ * rules about them. A seat that a removed guest held becomes free.
  *
  * Returns `null` when none of the ids belongs to a guest.
  */
 export function removeGuests(
   project: Project,
   guestIds: readonly string[],
-): Pick<Project, "guests" | "assignments"> | null {
+): Pick<Project, "guests" | "assignments" | "rules"> | null {
   const removed = new Set(guestIds);
   const guests = project.guests.filter((guest) => !removed.has(guest.id));
   if (guests.length === project.guests.length) {
@@ -271,6 +271,9 @@ export function removeGuests(
     guests,
     assignments: project.assignments.filter(
       (assignment) => !removed.has(assignment.guestId),
+    ),
+    rules: project.rules.filter(
+      (rule) => !rule.guestIds.some((id) => removed.has(id)),
     ),
   };
 }

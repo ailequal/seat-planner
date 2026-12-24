@@ -574,3 +574,189 @@ test.describe("seating", () => {
     await expect(carla).toBeFocused();
   });
 });
+
+test.describe("groups, details and rules without the pointer", () => {
+  interface Details {
+    firstName: string;
+    groupId?: string;
+    meal?: string;
+    child?: boolean;
+  }
+
+  test.beforeEach(async ({ page }) => {
+    await openProjectList(page);
+    await createProject(page, "Garden party");
+    await use(
+      page,
+      page.getByRole("button", { name: "Import guests" }).first(),
+    );
+    const dialog = page.getByRole("dialog");
+    await tabTo(page, dialog.getByRole("tab", { name: "From a file" }));
+    await page.keyboard.press("ArrowRight");
+    await tabTo(page, dialog.getByRole("textbox", { name: "Names" }));
+    await page.keyboard.type("Ada Sample\nBruno Example\nCarla Test");
+    await use(page, dialog.getByRole("button", { name: "Preview" }));
+    await use(page, dialog.getByRole("button", { name: "Import 3 guests" }));
+    await expect(dialog).toBeHidden();
+  });
+
+  test("a group is made, given to guests and deleted", async ({ page }) => {
+    const opener = page.getByRole("button", { name: "Groups", exact: true });
+    await use(page, opener);
+    const dialog = page.getByRole("dialog", { name: "Groups" });
+    const newGroup = dialog.getByLabel("New group");
+    await expect(newGroup).toBeFocused();
+
+    await page.keyboard.type("Family");
+    await page.keyboard.press("Enter");
+    await expect(dialog.getByLabel("Name of the group Family")).toBeVisible();
+    // The field is empty and still has the focus, ready for the next group.
+    await expect(newGroup).toBeFocused();
+    await expect(newGroup).toHaveValue("");
+    await page.keyboard.type("Friends");
+    await page.keyboard.press("Enter");
+
+    // Deleting a group moves the focus to the field, not out of the dialog.
+    await use(
+      page,
+      dialog.getByRole("button", { name: "Delete the group Friends" }),
+    );
+    await expect(newGroup).toBeFocused();
+
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(opener).toBeFocused();
+
+    // One guest from the list in their row.
+    const groupOfAda = page.getByLabel("Group of Ada Sample", { exact: true });
+    await tabTo(page, groupOfAda);
+    await page.keyboard.press("ArrowDown");
+    await expect(groupOfAda.locator("option:checked")).toHaveText("Family");
+
+    // Two guests from the menu of the selection.
+    await tabTo(
+      page,
+      page.getByRole("checkbox", { name: "Select Bruno Example" }),
+    );
+    await page.keyboard.press("Space");
+    await tabTo(
+      page,
+      page.getByRole("checkbox", { name: "Select Carla Test" }),
+    );
+    await page.keyboard.press("Space");
+    const move = page.getByRole("button", { name: "Move to group" });
+    await use(page, move);
+    await expect(page.getByRole("menuitem", { name: "Family" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(move).toBeFocused();
+
+    const project = (await stored(page)) as unknown as {
+      guests: Details[];
+      groups: { id: string; name: string }[];
+    };
+    expect(project.groups.map((group) => group.name)).toEqual(["Family"]);
+    expect(
+      project.guests.every((guest) => guest.groupId === project.groups[0]?.id),
+    ).toBe(true);
+  });
+
+  test("a meal and a child are noted in the table", async ({ page }) => {
+    await tabTo(page, page.getByLabel("Meal of Ada Sample"));
+    await page.keyboard.type("Vegetarian");
+    await page.keyboard.press("Enter");
+    await tabTo(
+      page,
+      page.getByRole("checkbox", { name: "Ada Sample is a child" }),
+    );
+    await page.keyboard.press("Space");
+
+    const project = (await stored(page)) as unknown as { guests: Details[] };
+    expect(project.guests[0]).toMatchObject({
+      firstName: "Ada",
+      meal: "Vegetarian",
+      child: true,
+    });
+  });
+
+  test("a rule is made in the dialog and from the selection, and removed", async ({
+    page,
+  }) => {
+    const opener = page.getByRole("button", { name: "Seating rules (0)" });
+    await use(page, opener);
+    const dialog = page.getByRole("dialog", { name: "Seating rules" });
+
+    const first = dialog.getByLabel("Guest", { exact: true });
+    await tabTo(page, first);
+    await first.selectOption({ label: "Ada Sample" });
+    const second = dialog.getByLabel("Other guest");
+    await tabTo(page, second);
+    await second.selectOption({ label: "Bruno Example" });
+    await use(page, dialog.getByRole("button", { name: "Add rule" }));
+    await expect(dialog.getByTestId("rule-row")).toHaveCount(1);
+
+    await use(
+      page,
+      dialog.getByRole("button", {
+        name: "Remove the rule between Ada Sample and Bruno Example",
+      }),
+    );
+    await expect(dialog.getByTestId("rule-row")).toHaveCount(0);
+    await expect(first).toBeFocused();
+
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(opener).toBeFocused();
+
+    await tabTo(
+      page,
+      page.getByRole("checkbox", { name: "Select Ada Sample" }),
+    );
+    await page.keyboard.press("Space");
+    await tabTo(
+      page,
+      page.getByRole("checkbox", { name: "Select Carla Test" }),
+    );
+    await page.keyboard.press("Space");
+    await use(page, page.getByRole("button", { name: "Keep apart" }));
+
+    await expect(
+      page.getByRole("button", { name: "Seating rules (1)" }),
+    ).toBeVisible();
+    const project = (await stored(page)) as unknown as {
+      rules: { kind: string }[];
+    };
+    expect(project.rules).toMatchObject([{ kind: "apart" }]);
+  });
+
+  test("a group is seated at a table from the menu of the table panel", async ({
+    page,
+  }) => {
+    await use(page, page.getByRole("button", { name: "Groups", exact: true }));
+    await page.keyboard.type("Family");
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Escape");
+    for (const name of ["Ada Sample", "Bruno Example"]) {
+      await tabTo(page, page.getByLabel(`Group of ${name}`, { exact: true }));
+      await page.keyboard.press("ArrowDown");
+    }
+    await use(page, page.getByRole("link", { name: "2. Venue" }));
+    await use(page, page.getByRole("button", { name: "Add table" }));
+    await page.keyboard.press("Enter");
+    await use(page, page.getByRole("link", { name: "3. Seating" }));
+
+    const chooser = page.getByLabel("Table shown");
+    await tabTo(page, chooser);
+    await page.keyboard.press("ArrowDown");
+    const seatGroup = page.getByRole("button", { name: "Seat a group here" });
+    await use(page, seatGroup);
+    await expect(
+      page.getByRole("menuitem", { name: "Family (2 without a table)" }),
+    ).toBeFocused();
+    await page.keyboard.press("Enter");
+
+    // The focus is back on the button, which is still there.
+    await expect(seatGroup).toBeFocused();
+    await expect(page.getByTestId("seating-status")).toContainText("2 seated");
+    expect((await stored(page)).assignments).toHaveLength(2);
+  });
+});

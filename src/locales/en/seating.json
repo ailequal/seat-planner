@@ -23,7 +23,9 @@
     "seatRemainingHint": "Fills the free seats in the order of the guest list. Undo takes it back.",
     "group": "Show group",
     "allGroups": "All groups",
-    "noGroup": "No group"
+    "noGroup": "No group",
+    "conflicts": "With a broken rule ({{count}})",
+    "noConflicts": "No guest breaks a seating rule."
   },
   "tablePanel": {
     "title": "Table",
@@ -45,7 +47,9 @@
     "clear": "Clear the table",
     "seatGroup": "Seat a group here",
     "seatGroupOption_one": "{{name}} ({{count}} without a table)",
-    "seatGroupOption_other": "{{name}} ({{count}} without a table)"
+    "seatGroupOption_other": "{{name}} ({{count}} without a table)",
+    "seatGroupFull": "This table is full.",
+    "seatGroupNone": "Every guest of a group has a table."
   },
   "canvas": {
     "label": "Seating layout. Use the lists of tables and seats on each guest to seat them with the keyboard."
@@ -61,7 +65,9 @@
     "withoutSeat_other": "{{count}} guests at a table without a seat",
     "allSeated": "Everyone is seated",
     "area": "{{name}}: {{seated}} of {{seats}}",
-    "noArea": "No area: {{seated}} of {{seats}}"
+    "noArea": "No area: {{seated}} of {{seats}}",
+    "brokenRules_one": "{{count}} seating rule is broken",
+    "brokenRules_other": "{{count}} seating rules are broken"
   },
   "drag": {
     "unseat": "Drop here to unseat"
@@ -91,5 +97,18 @@
     "title": "Two ways to seat a guest",
     "body": "Drag a guest from the list onto a table or onto a seat. Or choose the table and the seat from the lists on the guest. Dropping a guest on a taken seat swaps the two. The layout is locked here: change it in the Venue step.",
     "dismiss": "Hide this tip"
+  },
+  "rules": {
+    "manage": "Rules ({{count}})",
+    "should": {
+      "together": "Should sit with {{name}}.",
+      "apart": "Should not sit with {{name}}."
+    },
+    "sentence": {
+      "together": "{{first}} and {{second}} should sit at the same table.",
+      "apart": "{{first}} and {{second}} should not share a table."
+    },
+    "brokenHere_one": "{{count}} broken rule",
+    "brokenHere_other": "{{count}} broken rules"
   }
 }

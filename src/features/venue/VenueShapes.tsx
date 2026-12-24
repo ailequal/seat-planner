@@ -50,6 +50,8 @@ export interface SeatingLayer {
   selectedTableId: string | null;
   /** The color of the group of each guest who is in one, by guest id. */
   groupColors: Map<string, GroupColor>;
+  /** The guests whose seat breaks a seating rule. */
+  conflictGuestIds: Set<string>;
   /** Where the guest being dragged would land, to highlight it. */
   dropTarget: DropTarget;
   onSelectTable: (tableId: string | null) => void;
@@ -222,8 +224,9 @@ function occupiedFill(color: GroupColor | undefined): string {
  * back by the rotation of the table, so they always read upright.
  *
  * On the Seating step an occupied seat shows the initials of its guest in
- * the color of their group, a full table is tinted, and the place where a
- * dragged guest would land is highlighted. The names of the guests are drawn by `TableNames`.
+ * the color of their group, the seat of a guest who breaks a seating rule
+ * has a red outline, a full table is tinted, and the place where a dragged
+ * guest would land is highlighted. The names of the guests are drawn by `TableNames`.
  */
 export function TableShape({
   table,
@@ -303,6 +306,9 @@ export function TableShape({
           target.seatIndex === seat.index;
         const isSelectedGuest =
           guest !== undefined && guest.id === seating?.selectedGuestId;
+        const inConflict =
+          guest !== undefined &&
+          seating?.conflictGuestIds.has(guest.id) === true;
         return (
           <Group
             key={seat.index}
@@ -346,9 +352,13 @@ export function TableShape({
                   ? SEATING_COLOR.targetStroke
                   : isSelectedGuest
                     ? COLOR.selected
-                    : COLOR.seatStroke
+                    : inConflict
+                      ? COLOR.overlap
+                      : COLOR.seatStroke
               }
-              strokeWidth={isSeatTarget || isSelectedGuest ? 3 : 1}
+              strokeWidth={
+                isSeatTarget || isSelectedGuest || inConflict ? 3 : 1
+              }
               strokeScaleEnabled={false}
             />
             <Text

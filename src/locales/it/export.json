@@ -30,7 +30,10 @@
     "tightSeating_other": "{{count}} tavoli hanno i posti stretti.",
     "goToGuests": "Vai a Invitati",
     "goToVenue": "Vai a Location",
-    "goToSeating": "Vai a Posti"
+    "goToSeating": "Vai a Posti",
+    "brokenRules_one": "{{count}} regola per i posti non è rispettata.",
+    "brokenRules_many": "{{count}} regole per i posti non sono rispettate.",
+    "brokenRules_other": "{{count}} regole per i posti non sono rispettate."
   },
   "paper": {
     "label": "Formato carta dei file PDF",

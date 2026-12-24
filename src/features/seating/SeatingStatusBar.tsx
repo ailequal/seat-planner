@@ -5,15 +5,19 @@ import type { SeatingSummary } from "@/domain/seating.ts";
 
 /**
  * The line under the layout: how many guests are seated, how many are not,
- * how many seats are free, and the same count for each area.
+ * how many seats are free, the same count for each area, and how many
+ * seating rules the plan breaks.
  */
 export function SeatingStatusBar({
   summary,
   refusedTable,
+  brokenRules,
 }: {
   summary: SeatingSummary;
   /** The label of the table that just refused a guest because it is full. */
   refusedTable: string | null;
+  /** How many seating rules the plan breaks. */
+  brokenRules: number;
 }) {
   const { t } = useTranslation("seating");
   const everyoneSeated = summary.guests > 0 && summary.unseated === 0;
@@ -55,6 +59,15 @@ export function SeatingStatusBar({
           <span role="alert" className="flex items-center gap-1.5 text-red-700">
             <TriangleAlertIcon aria-hidden className="size-4" />
             {t("messages.tableFull", { label: refusedTable })}
+          </span>
+        )}
+        {brokenRules > 0 && (
+          <span
+            data-testid="broken-rules"
+            className="flex items-center gap-1.5 text-red-700"
+          >
+            <TriangleAlertIcon aria-hidden className="size-4" />
+            {t("status.brokenRules", { count: brokenRules })}
           </span>
         )}
         {summary.withoutSeat > 0 && (

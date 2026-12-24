@@ -316,11 +316,23 @@ test.describe("the sample project", () => {
       "Hall: 37 of 37",
       "Garden: 5 of 8",
     ]);
+    // The sample shows one rule that the plan breaks, and groups.
+    await expect(page.getByTestId("broken-rules")).toHaveText(
+      "1 seating rule is broken",
+    );
+    await expect(page.getByTestId("guest-conflict")).toHaveCount(2);
+    await expect(
+      page
+        .getByTestId("guest-panel")
+        .getByLabel("Show group")
+        .getByRole("option"),
+    ).toHaveText(["All groups", "Family", "Friends", "Colleagues", "No group"]);
 
     await page.getByRole("link", { name: "4. Export" }).click();
     await expect(page.getByTestId("checklist-item")).toHaveText([
       /^2 guests have no table\./,
       /^2 guests are at a table without a seat\./,
+      /^1 seating rule is broken\./,
     ]);
   });
 

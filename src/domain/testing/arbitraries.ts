@@ -19,8 +19,10 @@ import {
   GROUP_COLORS,
   type Guest,
   type Project,
+  type Rule,
   type Table,
 } from "../project.ts";
+import { withConsistentRules } from "../rules.ts";
 import { withConsistentSeating } from "../seating.ts";
 
 const id = fc.uuid();
@@ -70,7 +72,7 @@ const group: fc.Arbitrary<Group> = fc.record({
   color: fc.constantFrom(...GROUP_COLORS),
 });
 
-/** A guest who is in one of the given groups, or in none. */
+/** A guest who is in one of the given groups, or in none, with or without details. */
 function guestOf(groups: readonly Group[]): fc.Arbitrary<Guest> {
   return fc
     .record({
@@ -83,6 +85,17 @@ function guestOf(groups: readonly Group[]): fc.Arbitrary<Guest> {
           : fc.option(fc.constantFrom(...groups.map((each) => each.id)), {
               nil: undefined,
             }),
+      // The details as the application stores them: a text that is not
+      // empty, a mark that is on, or nothing.
+      meal: fc.option(
+        fc.constantFrom("Vegetarian", "No gluten", "Pesce, alla griglia"),
+        { nil: undefined },
+      ),
+      child: fc.option(fc.constant(true), { nil: undefined }),
+      reducedMobility: fc.option(fc.constant(true), { nil: undefined }),
+      notes: fc.option(fc.constantFrom("High chair", 'Says "no" to nuts'), {
+        nil: undefined,
+      }),
     })
     .map(withoutUndefined);
 }
@@ -136,7 +149,8 @@ const fixture: fc.Arbitrary<Fixture> = fc.record({
  * A valid project of any shape: empty or full, in either unit system, with
  * or without the optional fields. Its seating keeps the rules: no guest
  * sits twice, no seat holds two guests and no table is overfilled. Every
- * guest with a group is in a group that exists.
+ * guest with a group is in a group that exists, and every rule is about two
+ * different guests who exist.
  */
 export const project: fc.Arbitrary<Project> = fc
   .uniqueArray(group, { maxLength: 3, selector: (each) => each.id })
@@ -189,16 +203,30 @@ function projectAround(people: {
               }),
               { maxLength: base.guests.length },
             );
-      return assignments.map((list) =>
-        // The random assignments may seat a guest twice or overfill a table.
-        // The rules of the application are applied, as they are to any
-        // project that is read.
-        withConsistentSeating(
-          withoutUndefined({
-            ...base,
-            schemaVersion: CURRENT_SCHEMA_VERSION,
-            assignments: list.map(withoutUndefined),
-          }) as Project,
+      // Rules are about guests. Some name one guest twice or a guest who
+      // does not exist, and are dropped below.
+      const guestId = fc.constantFrom(...base.guests.map((g) => g.id), "gone");
+      const rules: fc.Arbitrary<Rule[]> = fc.array(
+        fc.record({
+          id,
+          kind: fc.constantFrom("together", "apart"),
+          guestIds: fc.tuple(guestId, guestId),
+        }),
+        { maxLength: 4 },
+      );
+      return fc.tuple(assignments, rules).map(([list, pairs]) =>
+        // The random assignments may seat a guest twice or overfill a
+        // table, and a random rule may be about nobody. The rules of the
+        // application are applied, as they are to any project that is read.
+        withConsistentRules(
+          withConsistentSeating(
+            withoutUndefined({
+              ...base,
+              schemaVersion: CURRENT_SCHEMA_VERSION,
+              assignments: list.map(withoutUndefined),
+              rules: pairs,
+            }) as Project,
+          ),
         ),
       );
     });

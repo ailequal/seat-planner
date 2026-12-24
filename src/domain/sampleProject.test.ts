@@ -4,6 +4,7 @@ import { groupSizes, withConsistentGroups } from "./groups.ts";
 import { guestKey } from "./guests.ts";
 import { cateringSheet, exportChecklist } from "./planExport.ts";
 import { ProjectSchema } from "./project.ts";
+import { ruleStatuses, withConsistentRules } from "./rules.ts";
 import { createSampleProject, type SampleTexts } from "./sampleProject.ts";
 import { seatingSummary } from "./seating.ts";
 import { UNIT_SETTINGS } from "./units.ts";
@@ -129,6 +130,16 @@ describe.each(["metric", "us"] as const)(
       expect(
         project.guests.filter((guest) => guest.notes !== undefined),
       ).toMatchObject([{ notes: "High chair", child: true }]);
+    });
+
+    test("has a seating rule that is kept and one that is broken", () => {
+      expect(
+        ruleStatuses(project).map((status) => [status.rule.kind, status.state]),
+      ).toEqual([
+        ["together", "kept"],
+        ["apart", "broken"],
+      ]);
+      expect(withConsistentRules(project)).toBe(project);
     });
 
     test("gives every guest a different name and a fresh id", () => {

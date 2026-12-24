@@ -55,7 +55,7 @@
     "title_one": "Eliminare {{count}} invitato?",
     "title_many": "Eliminare {{count}} invitati?",
     "title_other": "Eliminare {{count}} invitati?",
-    "body": "Gli invitati vengono rimossi dall'elenco e i loro posti ai tavoli tornano liberi. Puoi recuperarli con Annulla modifica.",
+    "body": "Gli invitati vengono rimossi dall'elenco, i loro posti ai tavoli tornano liberi e le regole che li riguardano vengono rimosse. Puoi recuperarli con Annulla modifica.",
     "confirm": "Elimina"
   },
   "empty": {
@@ -88,7 +88,13 @@
     "removedFromGroup_other": "{{count}} invitati non sono più in un gruppo.",
     "groupsCreated_one": "È stato creato {{count}} gruppo.",
     "groupsCreated_many": "Sono stati creati {{count}} gruppi.",
-    "groupsCreated_other": "Sono stati creati {{count}} gruppi."
+    "groupsCreated_other": "Sono stati creati {{count}} gruppi.",
+    "ruleAdded": "Regola aggiunta.",
+    "ruleRemoved": "Regola rimossa. Annulla modifica la recupera.",
+    "rule": {
+      "together": "{{first}} e {{second}} siederanno allo stesso tavolo.",
+      "apart": "{{first}} e {{second}} non siederanno allo stesso tavolo."
+    }
   },
   "importDialog": {
     "title": "Importa invitati",
@@ -214,5 +220,36 @@
     "reducedMobility": "Mobilità ridotta",
     "meal": "Menù: {{meal}}",
     "notes": "Note: {{notes}}"
+  },
+  "rules": {
+    "manage": "Regole per i posti ({{count}})",
+    "title": "Regole per i posti",
+    "description": "Una regola dice che due invitati siedono allo stesso tavolo, oppure no. Non sposta nessuno: il passaggio Posti e l'elenco di controllo prima di un'esportazione mostrano le regole che il piano non rispetta.",
+    "empty": "Ancora nessuna regola.",
+    "new": "Nuova regola",
+    "first": "Invitato",
+    "kind": "Regola",
+    "second": "Altro invitato",
+    "chooseGuest": "Scegli un invitato",
+    "add": "Aggiungi regola",
+    "done": "Fatto",
+    "kinds": {
+      "together": "siede con",
+      "apart": "non siede con"
+    },
+    "kindOf": "Regola tra {{first}} e {{second}}",
+    "remove": "Rimuovi la regola tra {{first}} e {{second}}",
+    "states": {
+      "kept": "Rispettata",
+      "broken": "Non rispettata",
+      "open": "Senza tavolo"
+    },
+    "keepTogether": "Tieni insieme",
+    "keepApart": "Tieni separati",
+    "errors": {
+      "choose": "Scegli due invitati.",
+      "same-guest": "Una regola riguarda due invitati diversi.",
+      "no-change": "Questi due invitati hanno già questa regola."
+    }
   }
 }

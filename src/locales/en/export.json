@@ -24,7 +24,9 @@
     "tightSeating_other": "{{count}} tables have tight seating.",
     "goToGuests": "Go to Guests",
     "goToVenue": "Go to Venue",
-    "goToSeating": "Go to Seating"
+    "goToSeating": "Go to Seating",
+    "brokenRules_one": "{{count}} seating rule is broken.",
+    "brokenRules_other": "{{count}} seating rules are broken."
   },
   "paper": {
     "label": "Paper size of the PDF files",
