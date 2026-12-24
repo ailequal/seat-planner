@@ -1,0 +1,73 @@
+{
+  "welcome": {
+    "title": "Benvenuto in Seat planner",
+    "intro": "Organizza i tavoli e i posti di un matrimonio in quattro passaggi.",
+    "steps": {
+      "guests": "Invitati: importa l'elenco degli invitati da un file CSV, oppure scrivi i nomi.",
+      "venue": "Location: disegna in scala le aree della location e disponi i tavoli.",
+      "seating": "Posti: assegna a ogni invitato un tavolo e un posto.",
+      "export": "Esporta: scarica il piano come PDF o come immagine da condividere."
+    },
+    "privacy": "I tuoi dati restano in questo browser. Nulla viene inviato a un server.",
+    "start": "Inizia un nuovo progetto"
+  },
+  "title": "Aiuto",
+  "purpose": "Come funziona Seat planner, dove si trovano i tuoi dati e le risposte alle domande più comuni.",
+  "contents": "In questa pagina",
+  "version": "Versione {{version}}",
+  "gettingStarted": {
+    "title": "Per iniziare",
+    "intro": "Un progetto è il piano di un matrimonio. Lo costruisci in quattro passaggi, mostrati in alto nello schermo. Puoi spostarti liberamente da uno all'altro.",
+    "guestsTitle": "1. Invitati",
+    "guestsBody": "Importa l'elenco degli invitati da un file CSV con nomi e cognomi, oppure scrivi i nomi.",
+    "venueTitle": "2. Location",
+    "venueBody": "Disegna in scala le aree della location. Indica per ciascuna se è interna, esterna o coperta. Poi disponi i tavoli e gli elementi, come la pista da ballo e il bar.",
+    "seatingTitle": "3. Posti",
+    "seatingBody": "Assegna a ogni invitato un tavolo e un posto. Un invitato può essere prima messo a un tavolo e ricevere il posto in seguito.",
+    "exportTitle": "4. Esporta",
+    "exportBody": "Controlla che cosa manca ancora, poi scarica il piano come PDF o come immagine.",
+    "availability": "In questa versione puoi creare, rinominare, salvare in un backup e ripristinare i progetti. I quattro passaggi arriveranno nelle prossime versioni."
+  },
+  "yourData": {
+    "title": "I tuoi dati",
+    "where": "Tutto quello che inserisci è salvato in questo browser, su questo dispositivo. Seat planner non ha un server né un account, quindi nessun altro può vedere il tuo elenco degli invitati.",
+    "saving": "Il lavoro viene salvato mentre procedi, una frazione di secondo dopo ogni modifica. In alto nello schermo compare \"Salvato\" quando l'ultima modifica è stata memorizzata. Chiudere la scheda o il browser non fa perdere nulla.",
+    "backup": "Un backup è un file che contiene un progetto oppure tutti. Scaricalo dall'elenco dei progetti. Conserva i backup in un posto sicuro, come una cartella cloud o una chiavetta USB, perché i dati che esistono solo in un browser possono andare persi quando i dati del browser vengono cancellati.",
+    "restore": "Per recuperare dei progetti, scegli \"Ripristina da backup\" nell'elenco dei progetti e seleziona il file. Il ripristino non sostituisce mai un progetto esistente: i progetti ripristinati si aggiungono a quelli che hai già."
+  },
+  "faq": {
+    "title": "Domande e risposte",
+    "dataStored": {
+      "question": "Dove sono salvati i miei dati?",
+      "answer": "In questo browser, su questo dispositivo. Non vengono caricati da nessuna parte. Un altro browser, o lo stesso browser su un altro computer, parte vuoto."
+    },
+    "clearData": {
+      "question": "Che cosa succede se cancello i dati del browser?",
+      "answer": "Cancellare i dati dei siti o i cookie di questo sito elimina i tuoi progetti. Scarica prima un backup. Con un file di backup potrai ripristinare tutto in seguito."
+    },
+    "moveComputer": {
+      "question": "Come sposto un progetto su un altro computer?",
+      "answer": "Apri l'elenco dei progetti e scegli \"Backup\" sul progetto, oppure \"Backup di tutti i progetti\". Copia il file scaricato sull'altro computer, apri lì Seat planner e scegli \"Ripristina da backup\"."
+    },
+    "offline": {
+      "question": "L'applicazione funziona senza connessione?",
+      "answer": "Se la esegui sul tuo computer con Docker, sì, non serve nessuna connessione. La copia online ha bisogno della connessione per caricare la pagina. Una volta caricata, non invia nulla in rete."
+    },
+    "twoPeople": {
+      "question": "Due persone possono modificare lo stesso progetto?",
+      "answer": "Non contemporaneamente. Un progetto vive in un solo browser. Per passarlo a qualcuno, inviagli un file di backup. Se apri lo stesso progetto in due schede, la seconda resta in sola lettura finché la prima non viene chiusa."
+    },
+    "browsers": {
+      "question": "Quali browser sono supportati?",
+      "answer": "Seat planner è pensato per i computer desktop ed è testato con Google Chrome. Altri browser desktop recenti potrebbero funzionare, ma non sono testati. Telefoni e tablet piccoli non sono supportati."
+    },
+    "language": {
+      "question": "Come cambio la lingua?",
+      "answer": "Usa il menu della lingua in alto a destra nello schermo. Seat planner è disponibile in inglese e in italiano. La scelta viene ricordata in questo browser."
+    },
+    "units": {
+      "question": "Come passo dalle unità metriche a quelle statunitensi?",
+      "answer": "Apri un progetto, fai clic sul suo nome in alto nello schermo e scegli le unità nelle impostazioni del progetto. Le misure sono memorizzate in modo esatto, quindi il cambio modifica solo il modo in cui sono mostrate. Non si sposta nulla."
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "loading": "Apertura del progetto",
+  "settings": {
+    "open": "Impostazioni del progetto",
+    "title": "Impostazioni del progetto",
+    "description": "Il nome, le unità di misura e la data dell'evento. Puoi cambiarli in qualsiasi momento.",
+    "nameLabel": "Nome del progetto",
+    "nameRequired": "Scrivi un nome per il progetto.",
+    "eventDateLabel": "Data dell'evento",
+    "eventDateHint": "Facoltativa. Viene stampata sui file che esporti."
+  },
+  "notFound": {
+    "title": "Questo progetto non esiste",
+    "body": "Potrebbe essere stato eliminato, oppure è stato creato in un altro browser. I progetti restano nel browser in cui sono stati creati, a meno che tu non li sposti con un file di backup."
+  },
+  "unreadable": {
+    "title": "Questo progetto non si può aprire",
+    "bodyDamaged": "I dati salvati di questo progetto sono danneggiati, quindi non possono essere mostrati. Non sono stati modificati. Scaricali per tenerne una copia.",
+    "bodyNewer": "Questo progetto è stato salvato da una versione più recente di Seat planner. Aggiorna l'applicazione per aprirlo. Non è stato modificato.",
+    "download": "Scarica i dati salvati"
+  },
+  "readOnly": {
+    "title": "Questo progetto è aperto in un'altra scheda",
+    "body": "Qui puoi consultarlo, ma non modificarlo. Chiudi l'altra scheda e questa diventerà modificabile da sola."
+  },
+  "saveError": {
+    "title": "Le ultime modifiche non sono ancora salvate",
+    "body": "Il browser ha rifiutato il salvataggio, di solito perché il disco è pieno. Le modifiche sono ancora qui e il salvataggio viene ritentato ogni pochi secondi. Scarica subito un backup per sicurezza.",
+    "download": "Scarica un backup"
+  },
+  "next": "Avanti: {{step}}",
+  "comingLater": "Questo passaggio non è ancora stato realizzato. Arriverà in una versione successiva.",
+  "guests": {
+    "title": "Invitati",
+    "purpose": "Importa l'elenco degli invitati da un file CSV, oppure scrivi i nomi. Ogni invitato riceve un posto al passaggio 3."
+  },
+  "venue": {
+    "title": "Location",
+    "purpose": "Disegna in scala le aree della location, interne, esterne o coperte, poi disponi i tavoli e gli elementi come la pista da ballo."
+  },
+  "seating": {
+    "title": "Posti",
+    "purpose": "Assegna a ogni invitato un tavolo e un posto, trascinandolo o scegliendo da un elenco. Il piano mostra chi è ancora senza posto."
+  },
+  "export": {
+    "title": "Esporta",
+    "purpose": "Controlla il piano e scaricalo come PDF o come immagine da condividere con la location, il catering e gli invitati."
+  }
+}

@@ -1,8 +1,19 @@
+import { RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import "./index.css";
-import { App } from "./App.tsx";
+// Loads the translations before the first screen renders.
+import "./i18n/index.ts";
+import { router } from "./router.ts";
+import { requestPersistentStorage } from "./storage/persistentStorage.ts";
+import { installPageLifecycle } from "./store/projectSession.ts";
+
+// Save unsaved work whenever the tab is hidden or closed.
+installPageLifecycle();
+
+// Ask the browser not to clear this site's data when the disk runs low.
+void requestPersistentStorage();
 
 const root = document.getElementById("root");
 if (!root) {
@@ -11,6 +22,6 @@ if (!root) {
 
 createRoot(root).render(
   <StrictMode>
-    <App />
+    <RouterProvider router={router} />
   </StrictMode>,
 );

@@ -10,9 +10,10 @@
   },
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "tsc -b && vite build",
-    "typecheck": "tsc -b",
-    "lint": "eslint . && prettier --check .",
+    "routes": "tsr generate",
+    "build": "tsr generate && tsc -b && vite build",
+    "typecheck": "tsr generate && tsc -b",
+    "lint": "tsr generate && eslint . && prettier --check .",
     "format": "prettier --write .",
     "test": "vitest run",
     "e2e": "playwright test"
@@ -44,6 +45,7 @@
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.66.1",
     "@tanstack/eslint-plugin-router": "1.163.1",
+    "@tanstack/router-cli": "1.168.4",
     "@tanstack/router-plugin": "1.170.3",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",

@@ -1,0 +1,86 @@
+{
+  "title": "Progetti",
+  "purpose": "Un progetto contiene gli invitati, la location e i posti di un matrimonio. Tutto viene salvato in questo browser mentre lavori.",
+  "new": "Nuovo progetto",
+  "restore": "Ripristina da backup",
+  "backupAll": "Backup di tutti i progetti",
+  "continue": {
+    "title": "Riprendi da dove eri rimasto",
+    "action": "Continua \"{{name}}\""
+  },
+  "empty": {
+    "title": "Ancora nessun progetto",
+    "body": "Crea il tuo primo progetto per iniziare. Puoi anche ripristinare dei progetti da un file di backup.",
+    "action": "Crea il tuo primo progetto"
+  },
+  "loading": "Caricamento dei progetti",
+  "loadFailed": {
+    "title": "Non è stato possibile leggere i tuoi progetti",
+    "body": "Il browser ha negato l'accesso alla memoria. Controlla che il browser non sia in modalità privata e che i dati dei siti siano consentiti, poi ricarica la pagina."
+  },
+  "card": {
+    "guests_one": "{{count}} invitato",
+    "guests_many": "{{count}} invitati",
+    "guests_other": "{{count}} invitati",
+    "tables_one": "{{count}} tavolo",
+    "tables_many": "{{count}} tavoli",
+    "tables_other": "{{count}} tavoli",
+    "changed": "Modificato il {{date}}",
+    "lastBackup": "Ultimo backup il {{date}}",
+    "neverBackedUp": "Nessun backup",
+    "menu": "Azioni per \"{{name}}\"",
+    "rename": "Rinomina",
+    "duplicate": "Duplica",
+    "backup": "Backup",
+    "delete": "Elimina"
+  },
+  "unreadable": {
+    "title": "Un progetto che non si può aprire",
+    "bodyDamaged": "I dati salvati di questo progetto sono danneggiati. Non sono stati modificati. Puoi scaricarli per tenerne una copia, oppure eliminarli.",
+    "bodyNewer": "Questo progetto è stato salvato da una versione più recente di Seat planner. Aggiorna l'applicazione per aprirlo. Non è stato modificato.",
+    "download": "Scarica i dati salvati"
+  },
+  "newDialog": {
+    "title": "Nuovo progetto",
+    "description": "Dai al progetto un nome che riconoscerai, per esempio i nomi degli sposi.",
+    "nameLabel": "Nome del progetto",
+    "namePlaceholder": "Anna e Marco",
+    "nameRequired": "Scrivi un nome per il progetto."
+  },
+  "renameDialog": {
+    "title": "Rinomina progetto",
+    "description": "Il nuovo nome compare nell'elenco dei progetti e nei file esportati."
+  },
+  "deleteDialog": {
+    "title": "Eliminare \"{{name}}\"?",
+    "titleUnreadable": "Eliminare questo progetto?",
+    "body": "Il progetto e tutto il suo contenuto saranno rimossi da questo browser. L'operazione non si può annullare. Scarica prima un backup se potrebbe servirti ancora.",
+    "confirm": "Elimina progetto"
+  },
+  "messages": {
+    "created": "Progetto creato.",
+    "renamed": "Progetto rinominato.",
+    "duplicated": "Progetto duplicato.",
+    "deleted": "Progetto eliminato.",
+    "backedUp_one": "Backup scaricato con {{count}} progetto.",
+    "backedUp_many": "Backup scaricato con {{count}} progetti.",
+    "backedUp_other": "Backup scaricato con {{count}} progetti.",
+    "nothingToBackUp": "Non c'è nessun progetto di cui fare il backup.",
+    "restored_one": "{{count}} progetto ripristinato dal backup.",
+    "restored_many": "{{count}} progetti ripristinati dal backup.",
+    "restored_other": "{{count}} progetti ripristinati dal backup.",
+    "openElsewhere": "Questo progetto è aperto in un'altra scheda. Chiudilo lì, poi riprova.",
+    "notFound": "Questo progetto non esiste più.",
+    "storageFailed": "Il browser ha rifiutato il salvataggio. Libera spazio su disco, poi riprova."
+  },
+  "restoreErrors": {
+    "title": "Non è stato possibile ripristinare il backup",
+    "nothingChanged": "Non è stato modificato nulla.",
+    "not-json": "Questo file non è un backup di Seat planner. Scegli un file che finisce con .seatplan.json o che inizia con seat-planner-backup.",
+    "not-a-backup": "Questo file non è un backup di Seat planner. Scegli un file che finisce con .seatplan.json o che inizia con seat-planner-backup.",
+    "empty": "Questo backup non contiene nessun progetto.",
+    "newer-version": "Questo backup è stato creato da una versione più recente di Seat planner. Aggiorna l'applicazione, poi ripristinalo di nuovo.",
+    "invalid-project": "Il progetto {{number}} di questo backup è danneggiato, quindi il file non può essere ripristinato.",
+    "unreadableFile": "Non è stato possibile leggere il file. Controlla che esista ancora, poi sceglilo di nuovo."
+  }
+}

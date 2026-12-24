@@ -1,0 +1,49 @@
+{
+  "loading": "Opening the project",
+  "settings": {
+    "open": "Project settings",
+    "title": "Project settings",
+    "description": "The name, the units and the date of the event. You can change them at any time.",
+    "nameLabel": "Project name",
+    "nameRequired": "Type a name for the project.",
+    "eventDateLabel": "Date of the event",
+    "eventDateHint": "Optional. It is printed on the files you export."
+  },
+  "notFound": {
+    "title": "This project does not exist",
+    "body": "It may have been deleted, or it was created in another browser. Projects stay in the browser where they were made, unless you move them with a backup file."
+  },
+  "unreadable": {
+    "title": "This project cannot be opened",
+    "bodyDamaged": "The stored data of this project is damaged, so it cannot be shown. It was left untouched. Download it to keep a copy.",
+    "bodyNewer": "This project was saved by a newer version of Seat planner. Update the application to open it. It was left untouched.",
+    "download": "Download the stored data"
+  },
+  "readOnly": {
+    "title": "This project is open in another tab",
+    "body": "You can look at it here, but not change it. Close the other tab and this one becomes editable by itself."
+  },
+  "saveError": {
+    "title": "Your latest changes are not saved yet",
+    "body": "The browser refused to save, usually because the disk is full. Your changes are still here and saving is tried again every few seconds. Download a backup now to be safe.",
+    "download": "Download a backup"
+  },
+  "next": "Next: {{step}}",
+  "comingLater": "This step is not built yet. It arrives in a later version.",
+  "guests": {
+    "title": "Guests",
+    "purpose": "Import your guest list from a CSV file, or type the names. Every guest gets a seat in step 3."
+  },
+  "venue": {
+    "title": "Venue",
+    "purpose": "Draw the areas of the venue to scale, indoor, outdoor or covered, then place the tables and the fixtures such as the dance floor."
+  },
+  "seating": {
+    "title": "Seating",
+    "purpose": "Assign each guest to a table and a seat, by dragging or from a list. The plan shows who is still without a seat."
+  },
+  "export": {
+    "title": "Export",
+    "purpose": "Check the plan and download it as a PDF or an image to share with the venue, the caterer and your guests."
+  }
+}

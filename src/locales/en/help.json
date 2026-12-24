@@ -1,0 +1,73 @@
+{
+  "welcome": {
+    "title": "Welcome to Seat planner",
+    "intro": "Plan the tables and seats of a wedding in four steps.",
+    "steps": {
+      "guests": "Guests: import the guest list from a CSV file, or type the names.",
+      "venue": "Venue: draw the areas of the venue to scale and place the tables.",
+      "seating": "Seating: give every guest a table and a seat.",
+      "export": "Export: download the plan as a PDF or an image to share."
+    },
+    "privacy": "Your data stays in this browser. Nothing is sent to a server.",
+    "start": "Start a new project"
+  },
+  "title": "Help",
+  "purpose": "How Seat planner works, where your data lives and answers to common questions.",
+  "contents": "On this page",
+  "version": "Version {{version}}",
+  "gettingStarted": {
+    "title": "Getting started",
+    "intro": "A project is the plan of one wedding. You build it in four steps, shown at the top of the screen. You can move between them freely.",
+    "guestsTitle": "1. Guests",
+    "guestsBody": "Import the guest list from a CSV file with first and last names, or type the names.",
+    "venueTitle": "2. Venue",
+    "venueBody": "Draw the areas of the venue to scale. Mark each one as indoor, outdoor or covered. Then place the tables and the fixtures, such as the dance floor and the bar.",
+    "seatingTitle": "3. Seating",
+    "seatingBody": "Assign each guest to a table and a seat. A guest can sit at a table first and get a seat later.",
+    "exportTitle": "4. Export",
+    "exportBody": "Check what is still unfinished, then download the plan as a PDF or an image.",
+    "availability": "In this version you can create, rename, back up and restore projects. The four steps arrive in the next versions."
+  },
+  "yourData": {
+    "title": "Your data",
+    "where": "Everything you enter is stored in this browser, on this device. Seat planner has no server and no account, so nobody else can see your guest list.",
+    "saving": "Your work is saved as you go, a fraction of a second after each change. The top of the screen shows \"Saved\" when the latest change is stored. Closing the tab or the browser does not lose anything.",
+    "backup": "A backup is a file that holds one project or all of them. Download one from the project list. Keep backups somewhere safe, such as a cloud folder or a USB drive, because data that lives only in a browser can be lost when the browser's data is cleared.",
+    "restore": "To bring projects back, choose \"Restore from backup\" in the project list and pick the file. Restoring never replaces an existing project: restored projects are added next to the ones you have."
+  },
+  "faq": {
+    "title": "Questions and answers",
+    "dataStored": {
+      "question": "Where is my data stored?",
+      "answer": "In this browser, on this device. It is not uploaded anywhere. Another browser, or the same browser on another computer, starts empty."
+    },
+    "clearData": {
+      "question": "What happens if I clear my browser data?",
+      "answer": "Clearing site data or cookies for this site deletes your projects. Download a backup first. With a backup file you can restore everything afterwards."
+    },
+    "moveComputer": {
+      "question": "How do I move a project to another computer?",
+      "answer": "Open the project list and choose \"Back up\" on the project, or \"Back up all projects\". Copy the downloaded file to the other computer, open Seat planner there and choose \"Restore from backup\"."
+    },
+    "offline": {
+      "question": "Does the application work offline?",
+      "answer": "If you run it on your own computer with Docker, yes, it needs no internet at all. The online copy needs a connection to load the page. Once loaded, it sends nothing over the network."
+    },
+    "twoPeople": {
+      "question": "Can two people edit the same project?",
+      "answer": "Not at the same time. A project lives in one browser. To hand it over, send the other person a backup file. If you open the same project in two tabs, the second tab is read-only until the first is closed."
+    },
+    "browsers": {
+      "question": "Which browsers are supported?",
+      "answer": "Seat planner is built for desktop computers and tested in Google Chrome. Other recent desktop browsers may work but are not tested. Phones and small tablets are not supported."
+    },
+    "language": {
+      "question": "How do I change the language?",
+      "answer": "Use the language menu at the top right of the screen. Seat planner is available in English and Italian. The choice is remembered in this browser."
+    },
+    "units": {
+      "question": "How do I switch between metric and US units?",
+      "answer": "Open a project, click its name at the top of the screen and choose the units in the project settings. Sizes are stored exactly, so switching changes only how they are shown. Nothing moves."
+    }
+  }
+}

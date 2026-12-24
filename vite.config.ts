@@ -1,9 +1,12 @@
 import { fileURLToPath } from "node:url";
 
 import tailwindcss from "@tailwindcss/vite";
+import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
+
+import packageJson from "./package.json" with { type: "json" };
 
 /**
  * The application talks to no server, so the built page allows only content
@@ -50,7 +53,19 @@ export default defineConfig({
   // Relative asset paths, so one build works at any address: the root of a
   // local server and the /seat-planner/ path of GitHub Pages alike.
   base: "./",
-  plugins: [react(), tailwindcss(), contentSecurityPolicy()],
+  plugins: [
+    // File-based routes from src/routes. Must come before the React plugin.
+    // https://tanstack.com/router/latest/docs/framework/react/installation/with-vite
+    tanstackRouter({ target: "react", autoCodeSplitting: true }),
+    react(),
+    tailwindcss(),
+    contentSecurityPolicy(),
+  ],
+  define: {
+    // The version from package.json, shown on the Help page and written into
+    // backup files.
+    __APP_VERSION__: JSON.stringify(packageJson.version),
+  },
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),

@@ -1,0 +1,82 @@
+{
+  "title": "Projects",
+  "purpose": "A project holds the guests, the venue and the seating of one wedding. Everything is saved in this browser as you work.",
+  "new": "New project",
+  "restore": "Restore from backup",
+  "backupAll": "Back up all projects",
+  "continue": {
+    "title": "Continue where you left off",
+    "action": "Continue \"{{name}}\""
+  },
+  "empty": {
+    "title": "No projects yet",
+    "body": "Create your first project to start planning. You can also restore projects from a backup file.",
+    "action": "Create your first project"
+  },
+  "loading": "Loading your projects",
+  "loadFailed": {
+    "title": "Your projects could not be read",
+    "body": "The browser refused access to its storage. Check that the browser is not in private mode and that site data is allowed, then reload the page."
+  },
+  "card": {
+    "guests_one": "{{count}} guest",
+    "guests_other": "{{count}} guests",
+    "tables_one": "{{count}} table",
+    "tables_other": "{{count}} tables",
+    "changed": "Changed {{date}}",
+    "lastBackup": "Last backup {{date}}",
+    "neverBackedUp": "Never backed up",
+    "menu": "Actions for \"{{name}}\"",
+    "rename": "Rename",
+    "duplicate": "Duplicate",
+    "backup": "Back up",
+    "delete": "Delete"
+  },
+  "unreadable": {
+    "title": "A project that cannot be opened",
+    "bodyDamaged": "The stored data of this project is damaged. It was left untouched. You can download it to keep a copy, or delete it.",
+    "bodyNewer": "This project was saved by a newer version of Seat planner. Update the application to open it. It was left untouched.",
+    "download": "Download the stored data"
+  },
+  "newDialog": {
+    "title": "New project",
+    "description": "Give the project a name you will recognize, such as the names of the couple.",
+    "nameLabel": "Project name",
+    "namePlaceholder": "Anna and Marco",
+    "nameRequired": "Type a name for the project."
+  },
+  "renameDialog": {
+    "title": "Rename project",
+    "description": "The new name appears in the project list and in exported files."
+  },
+  "deleteDialog": {
+    "title": "Delete \"{{name}}\"?",
+    "titleUnreadable": "Delete this project?",
+    "body": "The project and everything in it will be removed from this browser. This cannot be undone. Download a backup first if you may need it again.",
+    "confirm": "Delete project"
+  },
+  "messages": {
+    "created": "Project created.",
+    "renamed": "Project renamed.",
+    "duplicated": "Project duplicated.",
+    "deleted": "Project deleted.",
+    "backedUp_one": "Backup downloaded with {{count}} project.",
+    "backedUp_other": "Backup downloaded with {{count}} projects.",
+    "nothingToBackUp": "There is no project to back up.",
+    "restored_one": "{{count}} project restored from the backup.",
+    "restored_other": "{{count}} projects restored from the backup.",
+    "openElsewhere": "This project is open in another tab. Close it there first, then try again.",
+    "notFound": "This project no longer exists.",
+    "storageFailed": "The browser refused to save. Free some disk space, then try again."
+  },
+  "restoreErrors": {
+    "title": "The backup could not be restored",
+    "nothingChanged": "Nothing was changed.",
+    "not-json": "This file is not a Seat planner backup. Choose a file that ends in .seatplan.json or starts with seat-planner-backup.",
+    "not-a-backup": "This file is not a Seat planner backup. Choose a file that ends in .seatplan.json or starts with seat-planner-backup.",
+    "empty": "This backup contains no project.",
+    "newer-version": "This backup was made by a newer version of Seat planner. Update the application, then restore it again.",
+    "invalid-project": "Project {{number}} in this backup is damaged, so the file cannot be restored.",
+    "unreadableFile": "The file could not be read. Check that it still exists, then choose it again."
+  }
+}

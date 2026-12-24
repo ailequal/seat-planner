@@ -1,0 +1,44 @@
+{
+  "appName": "Seat planner",
+  "actions": {
+    "cancel": "Annulla",
+    "close": "Chiudi",
+    "save": "Salva",
+    "create": "Crea",
+    "delete": "Elimina",
+    "open": "Apri",
+    "undo": "Annulla modifica",
+    "redo": "Ripeti modifica",
+    "help": "Aiuto",
+    "backToProjects": "Torna ai progetti"
+  },
+  "language": {
+    "label": "Lingua",
+    "en": "English",
+    "it": "Italiano"
+  },
+  "units": {
+    "label": "Unità di misura",
+    "metric": "Metriche (cm, m)",
+    "us": "Statunitensi (in, ft)",
+    "hint": "Puoi cambiare le unità in seguito. Cambiandole non si sposta nulla."
+  },
+  "saveState": {
+    "saved": "Salvato",
+    "saving": "Salvataggio",
+    "error": "Non salvato",
+    "readOnly": "Sola lettura"
+  },
+  "steps": {
+    "navigation": "Passaggi",
+    "guests": "Invitati",
+    "venue": "Location",
+    "seating": "Posti",
+    "export": "Esporta",
+    "numbered": "{{number}}. {{name}}"
+  },
+  "errors": {
+    "pageNotFoundTitle": "Questa pagina non esiste",
+    "pageNotFoundBody": "L'indirizzo potrebbe essere sbagliato, oppure la pagina è stata spostata."
+  }
+}
