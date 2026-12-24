@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
 
+import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
@@ -49,7 +50,7 @@ export default defineConfig({
   // Relative asset paths, so one build works at any address: the root of a
   // local server and the /seat-planner/ path of GitHub Pages alike.
   base: "./",
-  plugins: [react(), contentSecurityPolicy()],
+  plugins: [react(), tailwindcss(), contentSecurityPolicy()],
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
