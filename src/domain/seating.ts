@@ -457,3 +457,63 @@ export function seatRemainingGuests(
         seated: added.length,
       };
 }
+
+/**
+ * Returns the project with its seating made consistent, or the same project
+ * when it already is.
+ *
+ * The application keeps these rules whenever it changes a project. A backup
+ * file edited by hand, or written by another program, can break them and
+ * still have the right format. Every part of the application relies on
+ * them, so a project is brought in line once, when it is read:
+ *
+ * - An assignment of a guest or to a table that does not exist is dropped.
+ * - A guest keeps the first of several assignments.
+ * - A table keeps as many guests as it has seats. The others are unseated.
+ * - A seat number past the last seat, or one that another guest already
+ *   has, is dropped. The guest stays at the table without a seat.
+ */
+export function withConsistentSeating(project: Project): Project {
+  const guests = new Set(project.guests.map((guest) => guest.id));
+  const capacity = new Map(
+    project.tables.map((table) => [table.id, table.capacity]),
+  );
+  const seated = new Set<string>();
+  const countAt = new Map<string, number>();
+  const seatsTaken = new Set<string>();
+  let changed = false;
+
+  const assignments: Assignment[] = [];
+  for (const assignment of project.assignments) {
+    const seats = capacity.get(assignment.tableId);
+    const count = countAt.get(assignment.tableId) ?? 0;
+    if (
+      !guests.has(assignment.guestId) ||
+      seats === undefined ||
+      seated.has(assignment.guestId) ||
+      count >= seats
+    ) {
+      changed = true;
+      continue;
+    }
+    seated.add(assignment.guestId);
+    countAt.set(assignment.tableId, count + 1);
+
+    const seatKey = `${assignment.tableId}:${assignment.seatIndex}`;
+    if (
+      assignment.seatIndex !== undefined &&
+      (assignment.seatIndex >= seats || seatsTaken.has(seatKey))
+    ) {
+      changed = true;
+      assignments.push(
+        place(assignment.guestId, assignment.tableId, undefined),
+      );
+      continue;
+    }
+    if (assignment.seatIndex !== undefined) {
+      seatsTaken.add(seatKey);
+    }
+    assignments.push(assignment);
+  }
+  return changed ? { ...project, assignments } : project;
+}

@@ -58,6 +58,20 @@ describe("comparing names", () => {
   });
 });
 
+describe("names in scripts where a mark changes the word", () => {
+  test.each([
+    ["Thai", "กิน", "กัน"],
+    ["Japanese", "が", "か"],
+  ])("%s: two different names stay different", (_script, one, other) => {
+    expect(comparableName(one)).not.toBe(comparableName(other));
+  });
+
+  test("Greek and Cyrillic accents are ignored like Latin ones", () => {
+    expect(comparableName("Αλέξης")).toBe(comparableName("Αλεξης"));
+    expect(comparableName("Андре́й")).toBe(comparableName("Андрей"));
+  });
+});
+
 describe("fullName", () => {
   test.each([
     [{ firstName: "Anna", lastName: "Example" }, "Anna Example"],

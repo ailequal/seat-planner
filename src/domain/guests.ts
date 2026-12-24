@@ -39,10 +39,15 @@ export function hasName(name: GuestName): boolean {
  * and extra spaces are ignored, so "José  GARCÍA" equals "jose garcia".
  */
 export function comparableName(text: string): string {
-  return cleanName(text)
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .toLocaleLowerCase();
+  return (
+    cleanName(text)
+      .normalize("NFD")
+      // The combining accents of Latin, Greek and Cyrillic letters. Marks of
+      // other scripts, such as the vowel signs of Thai, change the word and
+      // are kept.
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLocaleLowerCase()
+  );
 }
 
 /**

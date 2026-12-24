@@ -339,7 +339,8 @@ describe("updating a table", () => {
   test("leaves the guests alone when seats are added", () => {
     const result = updateTable(venue(), "t1", { capacity: 12 });
 
-    expect(result.ok && result.change).not.toHaveProperty("assignments");
+    expect(result.ok).toBe(true);
+    expect(result.ok ? result.change : {}).not.toHaveProperty("assignments");
   });
 
   test("reports an unknown table", () => {

@@ -236,6 +236,19 @@ describe("for any table", () => {
             radius: 1,
           };
           expect(footprintsOverlap(footprint, chair)).toBe(true);
+
+          // Outside the table top: farther from the center than its edge,
+          // seen in the table's own frame.
+          const local = rotatePoint(
+            { x: seat.x - table.x, y: seat.y - table.y },
+            -table.rotation,
+          );
+          const outside =
+            table.shape === "round"
+              ? Math.hypot(local.x, local.y) > table.diameter / 2
+              : Math.abs(local.x) > table.width / 2 ||
+                Math.abs(local.y) > table.depth / 2;
+          expect(outside).toBe(true);
         }
       }),
     );

@@ -92,7 +92,7 @@ const GUEST_NAMES: readonly (readonly [string, string])[] = [
  * Builds the sample project.
  *
  * The venue is laid out on a grid of one meter in metric units and of three
- * feet in US units, so every measure is a round number in the units of the
+ * feet in US units, so the areas have round sizes in the units of the
  * project. Table sizes come from the presets of those units.
  */
 export function createSampleProject(input: {
