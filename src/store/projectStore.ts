@@ -75,6 +75,25 @@ export function changeProject(change: ProjectChange): void {
 }
 
 /**
+ * Applies an edit that is computed from the open project. `compute` returns
+ * the fields to change, or `null` when there is nothing to do.
+ *
+ * Returns whether an edit was made. No project open, or `null`, makes no
+ * edit and therefore no empty undo step.
+ */
+export function editProject(
+  compute: (project: Project) => ProjectChange | null,
+): boolean {
+  const { project } = useProjectStore.getState();
+  const change = project ? compute(project) : null;
+  if (!project || !change) {
+    return false;
+  }
+  useProjectStore.setState({ project: reviseProject(project, change) });
+  return true;
+}
+
+/**
  * Records that a backup containing the open project was downloaded.
  *
  * This is a fact about the past, not an edit, so it is kept out of the undo
