@@ -36,8 +36,9 @@ src/
   features/
     shell/         top bar, step navigation, language switch, save state
     projects/      project list and its dialogs
+    guests/        guest table, add form and import dialog
     project/       frame around the steps, project settings, notices
-    guidance/      welcome dialog
+    guidance/      welcome dialog and tips
     help/          Help page
   components/ui/   shadcn/ui components
   i18n/            i18next setup and the test that compares the languages

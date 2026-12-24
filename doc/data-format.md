@@ -76,6 +76,27 @@ Seat positions are not stored. They are computed from the shape, the size and th
 | `tableId`   | text                   | The table                                                    |
 | `seatIndex` | whole number, optional | The seat, counted from 0. Missing when the guest has no seat |
 
+## Guest import
+
+Guests are imported from CSV or from pasted text. The rules are implemented and commented in `src/domain/guestImport.ts`, and each one has a unit test.
+
+| Rule          | Behavior                                                                                         |
+| ------------- | ------------------------------------------------------------------------------------------------ |
+| Encoding      | UTF-8, with or without a byte order mark. A file that is not valid UTF-8 is read as Windows-1252 |
+| Delimiter     | Comma, semicolon or tab, detected from the content                                               |
+| Header        | The first row is a header when one of its cells is a known column name                           |
+| First name    | `first name`, `firstname`, `name`, `nome`                                                        |
+| Last name     | `last name`, `lastname`, `surname`, `cognome`                                                    |
+| Full name     | `full name`, `guest`, `nome completo`, and `name` or `nome` when there is no last name column    |
+| No header     | Column 1 is the first name and column 2 is the last name                                         |
+| One column    | Each value is a full name. The first word is the first name and the rest is the last name        |
+| Tidying       | Values are trimmed and repeated spaces collapsed. Empty rows are skipped                         |
+| Rejected rows | A row with content but no name                                                                   |
+| Duplicates    | Same first and last name as an existing guest or an earlier row, ignoring case and accents       |
+| Limit         | 2000 data rows per import                                                                        |
+
+Column names are compared in lower case, with `_` read as a space. Other columns are ignored and listed in the preview.
+
 ## The revision
 
 `revision` starts at 0 and goes up by one with every change, including undo and redo. It never goes down.
@@ -146,6 +167,7 @@ Everything is stored under the origin of the page. The same application at anoth
 | `seat-planner:language`             | Chosen interface language, `en` or `it`                       |
 | `seat-planner:last-project`         | Id of the project that was open last                          |
 | `seat-planner:welcome-seen`         | `yes` once the welcome dialog was closed                      |
+| `seat-planner:tips-dismissed`       | JSON list of the tips the user has hidden                     |
 
 The journal entries are temporary. Each one is removed as soon as IndexedDB holds the same change. See [how a change reaches storage](architecture.md#how-a-change-reaches-storage).
 
