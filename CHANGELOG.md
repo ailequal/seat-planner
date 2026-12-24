@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-24
+
+### Added
+
+- Venue editor in step 2, drawn to scale on a canvas with a grid in the units of the project.
+- Areas marked as indoor, outdoor or covered, each drawn in its own style.
+- Round and rectangular tables from presets with real sizes, with numbered seats.
+- Fixtures such as the dance floor, the stage, the bar and the buffet.
+- Properties panel to change the name, size, seats, seating sides, rotation and position of an item.
+- Selection, dragging with snapping, duplication, rotation and deletion of one or several items.
+- Warnings for overlapping tables, tables outside every area and tight seating.
+- Status line with the number of areas, tables and seats against the number of guests.
+- List of all items, which selects them without the pointer.
+- Zoom, pan and fit to view, with the view remembered per project.
+- Keyboard shortcuts for the venue editor, and for undo and redo in every step.
+- Help section with the shortcuts and four answers about the venue.
+
 ## [0.2.0] - 2026-12-24
 
 ### Added
@@ -38,6 +55,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 - Help page with a guide, a section about your data and answers to common questions.
 - Docker setup to run the application on your own computer.
 
-[Unreleased]: https://github.com/ailequal/seat-planner/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/ailequal/seat-planner/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/ailequal/seat-planner/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ailequal/seat-planner/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/ailequal/seat-planner/releases/tag/v0.1.0
