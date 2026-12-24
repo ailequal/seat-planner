@@ -275,6 +275,9 @@ describe("a guest with details in a file", () => {
     });
 
     expect(kept).toMatchObject({ ok: true, migrated: false });
+    expect(kept.ok && kept.project.guests).toEqual([
+      { ...guest, meal: "", child: false, notes: "Note" },
+    ]);
     expect(refused).toMatchObject({ ok: false, failure: { kind: "invalid" } });
   });
 });

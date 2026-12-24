@@ -48,9 +48,28 @@ async function storedNames(): Promise<string[]> {
 
 /** The parts of a project that a backup and a restore must preserve. */
 function content(project: Project) {
-  const { guests, areas, tables, fixtures, assignments, units, eventDate } =
-    project;
-  return { guests, areas, tables, fixtures, assignments, units, eventDate };
+  const {
+    guests,
+    groups,
+    areas,
+    tables,
+    fixtures,
+    assignments,
+    rules,
+    units,
+    eventDate,
+  } = project;
+  return {
+    guests,
+    groups,
+    areas,
+    tables,
+    fixtures,
+    assignments,
+    rules,
+    units,
+    eventDate,
+  };
 }
 
 beforeEach(() => {

@@ -233,6 +233,24 @@ test.describe("the rules dialog", () => {
     ]);
   });
 
+  test("the form is empty again when the dialog is opened a second time", async ({
+    page,
+  }) => {
+    await rulesDialog(page)
+      .getByLabel("Guest", { exact: true })
+      .selectOption({ label: "Ada Sample" });
+    await rulesDialog(page).getByRole("button", { name: "Add rule" }).click();
+    await expect(rulesDialog(page).getByRole("alert")).toBeVisible();
+    await closeRules(page);
+
+    await openRules(page);
+
+    await expect(
+      rulesDialog(page).getByLabel("Guest", { exact: true }),
+    ).toHaveValue("");
+    await expect(rulesDialog(page).getByRole("alert")).toBeHidden();
+  });
+
   test("the rules are still there after a reload", async ({ page }) => {
     await addRule(page, "Carla Test", "does not sit with", "Dario Demo");
     await closeRules(page);

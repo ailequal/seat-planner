@@ -38,7 +38,6 @@ import { setGroupOfGuests } from "@/domain/groups.ts";
 import {
   cleanName,
   comparableName,
-  countMeals,
   fullName,
   guestDetails,
   type GuestName,
@@ -89,6 +88,8 @@ const MEALS_LIST = "guest-meals";
 export function GuestTable({
   guests,
   groups,
+  meals,
+  onActiveGuest,
   search,
   selection,
   onSelectionChange,
@@ -98,6 +99,13 @@ export function GuestTable({
 }: {
   guests: Guest[];
   groups: Group[];
+  /** The meals in use, offered when a meal is typed: one spelling per meal. */
+  meals: string[];
+  /**
+   * Told the id of the guest when the focus enters a row, and `null` when
+   * it leaves the table. Left out when nobody needs to know.
+   */
+  onActiveGuest?: (guestId: string | null) => void;
   /** Where each guest sits, by guest id. */
   places: Map<string, GuestPlace>;
   search: string;
@@ -149,9 +157,6 @@ export function GuestTable({
     enableRowSelection: !readOnly,
   });
 
-  // The meals in use, offered when a meal is typed: one spelling per meal.
-  const meals = useMemo(() => countMeals(guests, language), [guests, language]);
-
   const rows = table.getRowModel().rows;
   const allSelected = table.getIsAllRowsSelected();
   const someSelected = table.getIsSomeRowsSelected();
@@ -169,7 +174,7 @@ export function GuestTable({
   return (
     <div className="rounded-lg border">
       <datalist id={MEALS_LIST}>
-        {meals.map(({ meal }) => (
+        {meals.map((meal) => (
           <option key={meal} value={meal} />
         ))}
       </datalist>
@@ -254,6 +259,15 @@ export function GuestTable({
                 key={row.id}
                 data-testid="guest-row"
                 data-state={row.getIsSelected() ? "selected" : undefined}
+                onFocus={() => onActiveGuest?.(guest.id)}
+                onBlur={(event) => {
+                  // The focus left the table. Moving to another row is
+                  // reported by that row, in one step.
+                  const body = event.currentTarget.parentElement;
+                  if (!body?.contains(event.relatedTarget)) {
+                    onActiveGuest?.(null);
+                  }
+                }}
               >
                 <TableCell>
                   <Checkbox

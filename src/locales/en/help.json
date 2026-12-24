@@ -151,7 +151,7 @@
     },
     "rules": {
       "question": "How do I keep two guests together or apart?",
-      "answer": "Open \"Seating rules\" on the Guests step or \"Rules\" on the Seating step, choose a guest, \"sits with\" or \"does not sit with\", and the other guest. Or select two guests in the guest list and click \"Keep together\" or \"Keep apart\". A rule moves nobody. When the plan breaks one, the Seating step shows a red outline on the two seats, a warning on the two guests and a count in the status line, and the Export step lists it before the downloads."
+      "answer": "Open \"Seating rules\" on the Guests step or \"Rules\" on the Seating step, choose a guest, \"sits with\" or \"does not sit with\", and the other guest. Or select two guests in the guest list and click \"Keep together\" or \"Keep apart\". A rule moves nobody. When the plan breaks one, the Seating step shows a warning on the two guests, a red outline on their seats and a count in the status line, and the Export step lists it before the downloads."
     },
     "catering": {
       "question": "What do I send to the caterer?",
@@ -176,7 +176,7 @@
     "childNames": "Child: child, kid, bambino, bambina",
     "mobilityNames": "Reduced mobility: reduced mobility, mobility, accessibility, mobilità ridotta, accessibilità",
     "notesNames": "Notes: notes, note, comment, comments, commenti",
-    "marks": "In the child and the reduced mobility column, a guest is marked by yes, y, true, 1, x, si or sì. Any other value leaves the guest unmarked.",
+    "marks": "In the child and the reduced mobility column, a guest is marked by yes, y, true, 1, x, si, sì, s or vero. Any other value leaves the guest unmarked.",
     "mapping": "The preview lists the columns of the file with their use. When a column has another name, choose its use there. When the first row holds column names that were not recognized, tick \"The first row holds the column names\".",
     "groups": "A group that the file names and the project does not have yet is created by the import."
   },

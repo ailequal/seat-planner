@@ -50,6 +50,15 @@ export function RulesDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      {/* Mounted only while open, so the form is empty each time. */}
+      {open && <RulesContent onDone={() => onOpenChange(false)} />}
+    </Dialog>
+  );
+}
+
+function RulesContent({ onDone }: { onDone: () => void }) {
   const { t } = useTranslation("guests");
   const project = useProject();
   const language = currentLanguage();
@@ -123,70 +132,68 @@ export function RulesDialog({
   );
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>{t("rules.title")}</DialogTitle>
-          <DialogDescription>{t("rules.description")}</DialogDescription>
-        </DialogHeader>
+    <DialogContent className="sm:max-w-2xl">
+      <DialogHeader>
+        <DialogTitle>{t("rules.title")}</DialogTitle>
+        <DialogDescription>{t("rules.description")}</DialogDescription>
+      </DialogHeader>
 
-        {statuses.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("rules.empty")}</p>
-        ) : (
-          <ul
-            className="grid max-h-[40vh] gap-2 overflow-y-auto pr-1"
-            data-testid="rule-list"
-          >
-            {statuses.map((status) => (
-              <RuleRow key={status.rule.id} status={status} />
-            ))}
-          </ul>
-        )}
+      {statuses.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{t("rules.empty")}</p>
+      ) : (
+        <ul
+          className="grid max-h-[40vh] gap-2 overflow-y-auto pr-1"
+          data-testid="rule-list"
+        >
+          {statuses.map((status) => (
+            <RuleRow key={status.rule.id} status={status} />
+          ))}
+        </ul>
+      )}
 
-        <form onSubmit={add} className="grid gap-2" noValidate>
-          <h3 className="text-sm font-medium">{t("rules.new")}</h3>
-          <div className="flex flex-wrap items-end gap-2">
-            {guestList(FIRST_GUEST_FIELD, t("rules.first"), first, setFirst)}
-            <div className="grid gap-1.5">
-              <Label htmlFor="new-rule-kind">{t("rules.kind")}</Label>
-              <select
-                id="new-rule-kind"
-                value={kind}
-                onChange={(event) => {
-                  setKind(event.target.value as RuleKind);
-                  setProblem(null);
-                }}
-                className={`${SELECT_CLASS} w-44`}
-              >
-                {KINDS.map((each) => (
-                  <option key={each} value={each}>
-                    {t(`rules.kinds.${each}`)}
-                  </option>
-                ))}
-              </select>
-            </div>
-            {guestList("new-rule-second", t("rules.second"), second, setSecond)}
-            <Button type="submit" variant="outline">
-              <PlusIcon />
-              {t("rules.add")}
-            </Button>
-          </div>
-          {problem && (
-            <p
-              id="new-rule-problem"
-              role="alert"
-              className="text-sm text-destructive"
+      <form onSubmit={add} className="grid gap-2" noValidate>
+        <h3 className="text-sm font-medium">{t("rules.new")}</h3>
+        <div className="flex flex-wrap items-end gap-2">
+          {guestList(FIRST_GUEST_FIELD, t("rules.first"), first, setFirst)}
+          <div className="grid gap-1.5">
+            <Label htmlFor="new-rule-kind">{t("rules.kind")}</Label>
+            <select
+              id="new-rule-kind"
+              value={kind}
+              onChange={(event) => {
+                setKind(event.target.value as RuleKind);
+                setProblem(null);
+              }}
+              className={`${SELECT_CLASS} w-44`}
             >
-              {t(`rules.errors.${problem}`)}
-            </p>
-          )}
-        </form>
+              {KINDS.map((each) => (
+                <option key={each} value={each}>
+                  {t(`rules.kinds.${each}`)}
+                </option>
+              ))}
+            </select>
+          </div>
+          {guestList("new-rule-second", t("rules.second"), second, setSecond)}
+          <Button type="submit" variant="outline">
+            <PlusIcon />
+            {t("rules.add")}
+          </Button>
+        </div>
+        {problem && (
+          <p
+            id="new-rule-problem"
+            role="alert"
+            className="text-sm text-destructive"
+          >
+            {t(`rules.errors.${problem}`)}
+          </p>
+        )}
+      </form>
 
-        <DialogFooter>
-          <Button onClick={() => onOpenChange(false)}>{t("rules.done")}</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      <DialogFooter>
+        <Button onClick={onDone}>{t("rules.done")}</Button>
+      </DialogFooter>
+    </DialogContent>
   );
 }
 

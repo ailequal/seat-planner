@@ -108,7 +108,7 @@
       "toImport_one": "{{count}} guest will be added.",
       "toImport_other": "{{count}} guests will be added.",
       "header": "The first row was read as column names.",
-      "noHeader": "No header row was found, so column 1 is the first name and column 2 is the last name.",
+      "noHeader": "The first row was read as a guest, not as column names.",
       "singleColumn": "Each line was read as a full name.",
       "ignoredColumns": "These columns are not used: {{columns}}.",
       "ignoredColumnNumber": "column {{position}}"
@@ -142,10 +142,10 @@
     "group": "Put these guests in a group",
     "groupDefault": "Group for the guests without one in the file",
     "namesMissing": "No column is used as a name. Choose the column that holds the first name, the last name or the full name.",
-    "changeRefused": "With that choice the file holds no guest, so it was not kept.",
+    "changeRefused": "That choice cannot be used with this file, so it was not kept.",
     "mapping": {
       "title": "Columns",
-      "hint": "Each column of the file is used as shown. Change a use if it is wrong.",
+      "hint": "Each column of the file is used as shown. Change a use if it is wrong. Changing the header row finds the uses again.",
       "hasHeader": "The first row holds the column names",
       "column": "Column",
       "example": "First value",

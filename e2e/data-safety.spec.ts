@@ -583,7 +583,7 @@ test.describe("a project saved before groups, details and rules", () => {
     ).toBeEnabled();
   });
 
-  test("is saved in the new format with everything it had, and a higher revision", async ({
+  test("is saved in the new format with everything it had", async ({
     page,
   }) => {
     await page.goto(`/#/projects/${OLD_PROJECT.id}/guests`);

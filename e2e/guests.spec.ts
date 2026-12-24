@@ -225,7 +225,9 @@ test.describe("importing a CSV file", () => {
   }) => {
     await chooseFile(page, "guests.csv", "Anna,Example\nBruno,Sample");
 
-    await expect(importDialog(page)).toContainText("No header row was found");
+    await expect(importDialog(page)).toContainText(
+      "The first row was read as a guest, not as column names.",
+    );
     await confirmImport(page);
 
     await expect

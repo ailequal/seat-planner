@@ -129,7 +129,12 @@ export function setGuestDetails(
     return null;
   }
   const before = guestDetails(guest);
-  const changed = withDetails(guest, { ...before, ...change });
+  const changed = withDetails(guest, {
+    meal: change.meal ?? before.meal,
+    child: change.child ?? before.child,
+    reducedMobility: change.reducedMobility ?? before.reducedMobility,
+    notes: change.notes ?? before.notes,
+  });
   const after = guestDetails(changed);
   const unchanged =
     after.meal === before.meal &&

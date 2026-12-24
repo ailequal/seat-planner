@@ -119,8 +119,10 @@ describe("copyProject", () => {
         expect(copy.id).not.toBe(project.id);
         expect(copy.name).toBe("Copy");
         expect(copy.guests).toEqual(project.guests);
+        expect(copy.groups).toEqual(project.groups);
         expect(copy.tables).toEqual(project.tables);
         expect(copy.assignments).toEqual(project.assignments);
+        expect(copy.rules).toEqual(project.rules);
         expect(ProjectSchema.safeParse(copy).success).toBe(true);
       }),
     );

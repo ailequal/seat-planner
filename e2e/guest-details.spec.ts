@@ -319,6 +319,74 @@ test.describe("importing a file with details", () => {
     });
   });
 
+  test("passing through other uses on the way takes nothing from the other columns", async ({
+    page,
+  }) => {
+    await chooseFile(page, FILE);
+    const email = useOf(page, "email");
+
+    // On some systems each arrow key changes a closed list at once, so the
+    // list passes through every use above the wanted one.
+    await email.focus();
+    for (const use of ["firstName", "lastName", "group", "meal", "child"]) {
+      await email.selectOption(use);
+    }
+    await email.selectOption("");
+    await email.blur();
+
+    await expect(useOf(page, "first name")).toHaveValue("firstName");
+    await expect(useOf(page, "last name")).toHaveValue("lastName");
+    await expect(useOf(page, "group")).toHaveValue("group");
+    await expect(useOf(page, "meal")).toHaveValue("meal");
+    await expect(useOf(page, "child")).toHaveValue("child");
+    await expect(importDialog(page).getByRole("alert")).toBeHidden();
+  });
+
+  test("the summary follows the header choice", async ({ page }) => {
+    await chooseFile(page, FILE);
+    await expect(importDialog(page)).toContainText(
+      "The first row was read as column names.",
+    );
+
+    await importDialog(page)
+      .getByRole("checkbox", { name: "The first row holds the column names" })
+      .click();
+
+    await expect(importDialog(page)).toContainText(
+      "The first row was read as a guest, not as column names.",
+    );
+    await expect(importDialog(page)).toContainText("5 guests will be added.");
+  });
+
+  test("a group chosen for one file is not carried to the next", async ({
+    page,
+  }) => {
+    await page.getByRole("button", { name: "Groups", exact: true }).click();
+    const groups = page.getByRole("dialog", { name: "Groups" });
+    await groups.getByLabel("New group").fill("Family");
+    await groups.getByRole("button", { name: "Add group" }).click();
+    await groups.getByRole("button", { name: "Done" }).click();
+    await chooseFile(page, "Anna,Example");
+    await importDialog(page)
+      .getByLabel("Put these guests in a group")
+      .selectOption({ label: "Family" });
+
+    await importDialog(page)
+      .getByRole("button", { name: "Choose another source" })
+      .click();
+    await importDialog(page)
+      .getByLabel("CSV file")
+      .setInputFiles({
+        name: "other.csv",
+        mimeType: "text/csv",
+        buffer: Buffer.from("Bruno,Sample", "utf8"),
+      });
+
+    await expect(
+      importDialog(page).getByLabel("Put these guests in a group"),
+    ).toHaveValue("");
+  });
+
   test("without a name column nothing can be imported until one is chosen", async ({
     page,
   }) => {
@@ -388,7 +456,7 @@ test.describe("importing a file with details", () => {
       .click();
 
     await expect(
-      page.getByText("With that choice the file holds no guest"),
+      page.getByText("That choice cannot be used with this file"),
     ).toBeVisible();
     await expect(importDialog(page)).toContainText("1 guest will be added.");
   });
@@ -589,6 +657,27 @@ test.describe("details in Seating and in the exported files", () => {
       { firstName: "Dario", lastName: "Demo" },
     ]);
   });
+});
+
+test("a long meal takes two lines on a place card and is marked where it is cut", async ({
+  page,
+}) => {
+  const meal =
+    "No gluten, no lactose, no nuts, no shellfish, no eggs, no soy, no celery, no mustard, no sesame, no sulphites, no lupin and no molluscs at all";
+  await chooseFile(page, `first name,last name,meal\nAda,Sample,"${meal}"`);
+  await confirmImport(page);
+  await page.getByRole("link", { name: "4. Export" }).click();
+
+  const text = pdfText(
+    (await download(page, "Download the place cards (PDF)")).bytes,
+  );
+
+  expect(text[0]).toBe("Ada Sample");
+  // The name, then two lines of the meal.
+  expect(text).toHaveLength(3);
+  expect(text[1]).toMatch(/^No gluten, no lactose/);
+  expect(text[2]).toMatch(/…$/);
+  expect(meal.startsWith(`${text[1]} ${text[2]?.slice(0, -1)}`)).toBe(true);
 });
 
 test("the place cards have no meal option when no guest has a meal", async ({

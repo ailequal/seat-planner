@@ -272,11 +272,18 @@ export const GuestPanel = memo(function GuestPanel({
 
       {shown.length === 0 ? (
         <p className="p-4 text-sm text-muted-foreground">
-          {filter === "unseated" && query === "" && counts.all > 0
-            ? t("guestPanel.allSeated")
-            : filter === "conflicts" && query === ""
-              ? t("guestPanel.noConflicts")
-              : t("guestPanel.none")}
+          {
+            // The two sentences speak of every guest, so they are said only
+            // when they are true of every guest, not of one group.
+            filter === "unseated" &&
+            query === "" &&
+            project.guests.length > 0 &&
+            unseatedInAll === 0
+              ? t("guestPanel.allSeated")
+              : filter === "conflicts" && query === "" && conflicts.size === 0
+                ? t("guestPanel.noConflicts")
+                : t("guestPanel.none")
+          }
         </p>
       ) : (
         <ul

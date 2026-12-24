@@ -187,11 +187,34 @@ test.describe("the groups dialog", () => {
     await name.fill("Something else");
     await name.press("Escape");
     await expect(name).toHaveValue("Friends");
+    // The dialog is still open after its closing animation would have ended.
+    await page.waitForTimeout(400);
     await expect(groupsDialog(page)).toBeVisible();
+    await expect(name).toBeFocused();
+    // With nothing left to bring back, Escape closes the dialog.
+    await name.press("Escape");
+    await expect(groupsDialog(page)).toBeHidden();
+    await page.getByRole("button", { name: "Groups", exact: true }).click();
     expect((await storedGroupList(page)).map((group) => group.name)).toEqual([
       "Family",
       "Friends",
     ]);
+  });
+
+  test("the form is empty again when the dialog is opened a second time", async ({
+    page,
+  }) => {
+    await addGroups(page, ["Family"]);
+    await page.getByRole("button", { name: "Groups", exact: true }).click();
+    await groupsDialog(page).getByLabel("New group").fill("family");
+    await groupsDialog(page).getByRole("button", { name: "Add group" }).click();
+    await expect(groupsDialog(page).getByRole("alert")).toBeVisible();
+    await groupsDialog(page).getByRole("button", { name: "Done" }).click();
+
+    await page.getByRole("button", { name: "Groups", exact: true }).click();
+
+    await expect(groupsDialog(page).getByLabel("New group")).toHaveValue("");
+    await expect(groupsDialog(page).getByRole("alert")).toBeHidden();
   });
 
   test("deleting a group keeps its guests, and Undo brings it back", async ({
@@ -309,6 +332,56 @@ test.describe("guests in groups", () => {
 
     await filter.selectOption({ label: "All groups" });
     await expect(guestRows(page)).toHaveCount(6);
+  });
+
+  test("a guest stays in the filtered list while their group is being chosen", async ({
+    page,
+  }) => {
+    await groupOf(page, "Ada Sample").selectOption({ label: "Family" });
+    await groupOf(page, "Bruno Sample").selectOption({ label: "Family" });
+    await page.getByLabel("Show group").selectOption({ label: "Family (2)" });
+    await expect(guestRows(page)).toHaveCount(2);
+
+    // Ada leaves the group that the list shows, and stays in sight while
+    // the focus is in her row.
+    await groupOf(page, "Ada Sample").focus();
+    await groupOf(page, "Ada Sample").selectOption({ label: "Friends" });
+    await expect(guestRows(page)).toHaveCount(2);
+    await expect(groupOf(page, "Ada Sample")).toBeFocused();
+
+    await page.getByLabel("Search guests").focus();
+    await expect(guestRows(page)).toHaveCount(1);
+    expect((await storedGroups(page))["Ada Sample"]).toBe("Friends");
+  });
+
+  test("the buttons of the selection act only on the guests in sight", async ({
+    page,
+  }) => {
+    await selectGuests(page, ["Ada Sample", "Bruno Sample"]);
+    await page.getByRole("button", { name: "Move to group" }).click();
+    await page.getByRole("menuitem", { name: "Family" }).click();
+    await page.getByLabel("Show group").selectOption({ label: "Family (2)" });
+    const bar = page.getByTestId("selection-bar");
+    await expect(bar).toContainText("2 guests selected");
+
+    // Moved to another group, the two guests leave the list and the
+    // selection with it: nothing can be deleted that is not shown.
+    await page.getByRole("button", { name: "Move to group" }).click();
+    await page.getByRole("menuitem", { name: "Friends" }).click();
+
+    await expect(page.getByText("2 guests moved to Friends.")).toBeVisible();
+    await expect(page.getByText("No guest matches this choice.")).toBeVisible();
+    await expect(bar).toBeHidden();
+  });
+
+  test("a move counts only the guests who change group", async ({ page }) => {
+    await groupOf(page, "Ada Sample").selectOption({ label: "Family" });
+    await selectGuests(page, ["Ada Sample", "Bruno Sample", "Carla Example"]);
+
+    await page.getByRole("button", { name: "Move to group" }).click();
+    await page.getByRole("menuitem", { name: "Family" }).click();
+
+    await expect(page.getByText("2 guests moved to Family.")).toBeVisible();
   });
 
   test("the list sorts by group", async ({ page }) => {

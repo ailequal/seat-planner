@@ -1,5 +1,5 @@
 import { FileUpIcon } from "lucide-react";
-import { type ChangeEvent, type FormEvent, useState } from "react";
+import { type ChangeEvent, type FormEvent, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -82,6 +82,14 @@ function ImportGuestsContent({ onDone }: { onDone: () => void }) {
   /** The group the imported guests go in, or "" for none. */
   const [groupId, setGroupId] = useState("");
   const groups = project?.groups ?? [];
+  /**
+   * The uses of the columns as they were when a list of uses got the focus.
+   * On some systems an arrow key changes a closed list at once, so a list
+   * passes through several uses on its way to the wanted one. Each of them
+   * is applied to this starting point, not on top of the one before, or a
+   * walk through the list would take the use away from every other column.
+   */
+  const usesAtFocus = useRef<(ColumnRole | null)[] | null>(null);
 
   /** Reads the text and shows the preview, or the reason it cannot be used. */
   function read(text: string) {
@@ -89,6 +97,7 @@ function ImportGuestsContent({ onDone }: { onDone: () => void }) {
     if (result.ok) {
       setError(null);
       setIncludeDuplicates(false);
+      setGroupId("");
       setSource(text);
       setPreview(result.preview);
     } else {
@@ -124,13 +133,15 @@ function ImportGuestsContent({ onDone }: { onDone: () => void }) {
     }
     const isName = (candidate: ColumnRole | null) =>
       candidate === "firstName" || candidate === "lastName";
-    const roles = preview.columns.map((column) => {
+    const before =
+      usesAtFocus.current ?? preview.columns.map((column) => column.role);
+    const roles = before.map((used) => {
       const taken =
-        column.role === role ||
+        used === role ||
         // A full name column and a first or last name column exclude each other.
-        (role === "fullName" && isName(column.role)) ||
-        (isName(role) && column.role === "fullName");
-      return taken ? null : column.role;
+        (role === "fullName" && isName(used)) ||
+        (isName(role) && used === "fullName");
+      return taken ? null : used;
     });
     roles[index] = role;
     readAgain({ hasHeader: preview.hasHeader, roles });
@@ -181,7 +192,7 @@ function ImportGuestsContent({ onDone }: { onDone: () => void }) {
         <div className="grid max-h-[55vh] gap-4 overflow-y-auto pr-1">
           <ul className="grid gap-1 text-sm text-muted-foreground">
             <li>
-              {preview.fullNames
+              {preview.columns.length === 1 && preview.fullNames
                 ? t("importDialog.summary.singleColumn")
                 : preview.hasHeader
                   ? t("importDialog.summary.header")
@@ -250,6 +261,14 @@ function ImportGuestsContent({ onDone }: { onDone: () => void }) {
                               column: name,
                             })}
                             value={column.role ?? ""}
+                            onFocus={() => {
+                              usesAtFocus.current = preview.columns.map(
+                                (each) => each.role,
+                              );
+                            }}
+                            onBlur={() => {
+                              usesAtFocus.current = null;
+                            }}
                             onChange={(event) =>
                               setRole(
                                 index,

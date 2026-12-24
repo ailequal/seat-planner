@@ -558,6 +558,8 @@ const CARD_NAME_MIN_SIZE = 12;
 /** The smallest size a name is ever set in. */
 const CARD_NAME_SMALLEST_SIZE = 8;
 const CARD_NAME_LINES = 3;
+/** How many lines the meal gets at the foot of a card. */
+const CARD_MEAL_LINES = 2;
 /** How many lines a name gets when it fits in no other way. */
 const CARD_LAST_RESORT_LINES = 8;
 
@@ -658,8 +660,19 @@ export async function placeCardsPdf(input: {
       doc.setFont(FONT, "normal");
       doc.setFontSize(8);
       doc.setTextColor(...MUTED);
-      const [meal = ""] = doc.splitTextToSize(entry.meal, room) as string[];
-      doc.text(meal, center, top + card.height - 5, { align: "center" });
+      // Two lines at most. A longer meal is marked where it is cut.
+      const all = doc.splitTextToSize(entry.meal, room) as string[];
+      const meal = all.slice(0, CARD_MEAL_LINES);
+      if (all.length > meal.length) {
+        meal[meal.length - 1] = `${meal.at(-1) ?? ""}…`;
+      }
+      const mealLineHeight = 8 * 0.3528 * 1.15;
+      doc.text(
+        meal,
+        center,
+        top + card.height - 5 - (meal.length - 1) * mealLineHeight,
+        { align: "center", lineHeightFactor: 1.15 },
+      );
     }
   });
 

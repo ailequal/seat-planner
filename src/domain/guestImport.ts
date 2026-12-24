@@ -18,7 +18,8 @@
  * 4. When there is a single column of names, each value is a full name: its
  *    first word is the first name and the rest is the last name.
  * 5. Names are tidied, empty rows are skipped, and a row needs at least one
- *    name.
+ *    name. An apostrophe before `=`, `+`, `-` or `@` at the start of a cell
+ *    is removed: it is how a spreadsheet marks a cell as text.
  * 6. A row is a duplicate when the same name, ignoring case and accents, is
  *    already in the project or earlier in the file.
  *
@@ -368,6 +369,19 @@ export function splitFullName(text: string): GuestName {
       };
 }
 
+/**
+ * Removes the apostrophe that marks a cell as text.
+ *
+ * The seating CSV this application exports puts an apostrophe before a cell
+ * that starts with `=`, `+`, `-` or `@`, so a spreadsheet does not run it
+ * as a formula. Without this step, notes such as "- no nuts" would come
+ * back as "'- no nuts", and a guest called "@lex" would not be recognized
+ * as the one already in the list.
+ */
+function withoutTextMark(cell: string): string {
+  return cell.replace(/^'(?=[=+\-@])/, "");
+}
+
 /** True when a cell of a mark column says yes, in English or in Italian. */
 function isYes(cell: string): boolean {
   return YES_WORDS.has(cell.toLocaleLowerCase());
@@ -393,7 +407,7 @@ export function previewGuestImport(
 
   const table = parsed.data.map((cells, index) => ({
     row: index + 1,
-    cells: cells.map((cell) => cleanName(String(cell))),
+    cells: cells.map((cell) => cleanName(withoutTextMark(String(cell)))),
   }));
   const filled = table.filter(({ cells }) => cells.some((cell) => cell !== ""));
   const [first] = filled;

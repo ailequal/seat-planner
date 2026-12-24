@@ -48,6 +48,15 @@ export function GroupsDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      {/* Mounted only while open, so the form is empty each time. */}
+      {open && <GroupsContent onDone={() => onOpenChange(false)} />}
+    </Dialog>
+  );
+}
+
+function GroupsContent({ onDone }: { onDone: () => void }) {
   const { t } = useTranslation("guests");
   const project = useProject();
   const [name, setName] = useState("");
@@ -75,68 +84,76 @@ export function GroupsDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-xl">
-        <DialogHeader>
-          <DialogTitle>{t("groups.title")}</DialogTitle>
-          <DialogDescription>{t("groups.description")}</DialogDescription>
-        </DialogHeader>
+    <DialogContent
+      className="sm:max-w-xl"
+      onEscapeKeyDown={(event) => {
+        // Escape in a name that is being typed brings back the stored
+        // name. The dialog stays open, and the next Escape closes it.
+        if (
+          event.target instanceof HTMLElement &&
+          event.target.dataset.draft === "true"
+        ) {
+          event.preventDefault();
+        }
+      }}
+    >
+      <DialogHeader>
+        <DialogTitle>{t("groups.title")}</DialogTitle>
+        <DialogDescription>{t("groups.description")}</DialogDescription>
+      </DialogHeader>
 
-        {groups.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("groups.empty")}</p>
-        ) : (
-          <ul
-            className="grid max-h-[45vh] gap-2 overflow-y-auto pr-1"
-            data-testid="group-list"
-          >
-            {groups.map((group) => (
-              <GroupRow
-                key={group.id}
-                group={group}
-                members={sizes.get(group.id) ?? 0}
-              />
-            ))}
-          </ul>
-        )}
-
-        <form onSubmit={add} className="grid gap-2" noValidate>
-          <Label htmlFor={NEW_GROUP_FIELD}>{t("groups.newName")}</Label>
-          <div className="flex gap-2">
-            <Input
-              id={NEW_GROUP_FIELD}
-              value={name}
-              onChange={(event) => {
-                setName(event.target.value);
-                setProblem(null);
-              }}
-              placeholder={t("groups.newPlaceholder")}
-              maxLength={40}
-              aria-invalid={problem !== null}
-              aria-describedby={problem ? "new-group-problem" : undefined}
+      {groups.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{t("groups.empty")}</p>
+      ) : (
+        <ul
+          className="grid max-h-[45vh] gap-2 overflow-y-auto pr-1"
+          data-testid="group-list"
+        >
+          {groups.map((group) => (
+            <GroupRow
+              key={group.id}
+              group={group}
+              members={sizes.get(group.id) ?? 0}
             />
-            <Button type="submit" variant="outline">
-              <PlusIcon />
-              {t("groups.add")}
-            </Button>
-          </div>
-          {problem && (
-            <p
-              id="new-group-problem"
-              role="alert"
-              className="text-sm text-destructive"
-            >
-              {t(`groups.errors.${problem}`)}
-            </p>
-          )}
-        </form>
+          ))}
+        </ul>
+      )}
 
-        <DialogFooter>
-          <Button onClick={() => onOpenChange(false)}>
-            {t("groups.done")}
+      <form onSubmit={add} className="grid gap-2" noValidate>
+        <Label htmlFor={NEW_GROUP_FIELD}>{t("groups.newName")}</Label>
+        <div className="flex gap-2">
+          <Input
+            id={NEW_GROUP_FIELD}
+            value={name}
+            onChange={(event) => {
+              setName(event.target.value);
+              setProblem(null);
+            }}
+            placeholder={t("groups.newPlaceholder")}
+            maxLength={40}
+            aria-invalid={problem !== null}
+            aria-describedby={problem ? "new-group-problem" : undefined}
+          />
+          <Button type="submit" variant="outline">
+            <PlusIcon />
+            {t("groups.add")}
           </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </div>
+        {problem && (
+          <p
+            id="new-group-problem"
+            role="alert"
+            className="text-sm text-destructive"
+          >
+            {t(`groups.errors.${problem}`)}
+          </p>
+        )}
+      </form>
+
+      <DialogFooter>
+        <Button onClick={onDone}>{t("groups.done")}</Button>
+      </DialogFooter>
+    </DialogContent>
   );
 }
 
@@ -175,8 +192,8 @@ function GroupRow({ group, members }: { group: Group; members: number }) {
     if (event.key === "Enter") {
       event.currentTarget.blur();
     } else if (event.key === "Escape" && draft !== null) {
-      // The first Escape brings back the stored name. The dialog stays open.
-      event.stopPropagation();
+      // The first Escape brings back the stored name. The dialog sees the
+      // mark on the field and stays open.
       setDraft(null);
     }
   }
@@ -187,6 +204,7 @@ function GroupRow({ group, members }: { group: Group; members: number }) {
       <Input
         aria-label={t("groups.name", { name: group.name })}
         value={draft ?? group.name}
+        data-draft={draft !== null}
         onChange={(event) => setDraft(event.target.value)}
         onBlur={commit}
         onKeyDown={onKeyDown}

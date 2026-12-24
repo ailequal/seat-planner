@@ -118,7 +118,7 @@
       "toImport_many": "Verranno aggiunti {{count}} invitati.",
       "toImport_other": "Verranno aggiunti {{count}} invitati.",
       "header": "La prima riga è stata letta come nomi delle colonne.",
-      "noHeader": "Non è stata trovata una riga di intestazione, quindi la colonna 1 è il nome e la colonna 2 è il cognome.",
+      "noHeader": "La prima riga è stata letta come un invitato, non come nomi di colonna.",
       "singleColumn": "Ogni riga è stata letta come nome completo.",
       "ignoredColumns": "Queste colonne non vengono usate: {{columns}}.",
       "ignoredColumnNumber": "colonna {{position}}"
@@ -155,10 +155,10 @@
     "group": "Metti questi invitati in un gruppo",
     "groupDefault": "Gruppo per gli invitati che nel file non ne hanno uno",
     "namesMissing": "Nessuna colonna è usata come nome. Scegli la colonna che contiene il nome, il cognome o il nome completo.",
-    "changeRefused": "Con questa scelta il file non contiene invitati, quindi non è stata mantenuta.",
+    "changeRefused": "Questa scelta non si può usare con questo file, quindi non è stata mantenuta.",
     "mapping": {
       "title": "Colonne",
-      "hint": "Ogni colonna del file viene usata come indicato. Cambia l'uso se è sbagliato.",
+      "hint": "Ogni colonna del file viene usata come indicato. Cambia l'uso se è sbagliato. Se cambi la riga di intestazione, gli usi vengono trovati di nuovo.",
       "hasHeader": "La prima riga contiene i nomi delle colonne",
       "column": "Colonna",
       "example": "Primo valore",
@@ -181,7 +181,7 @@
   "groups": {
     "manage": "Gruppi",
     "title": "Gruppi",
-    "description": "Un gruppo riunisce invitati che stanno insieme, come una famiglia. Il suo colore segna i loro posti nella piantina. Ogni modifica viene mantenuta subito, e Annulla modifica la toglie.",
+    "description": "Un gruppo riunisce invitati che stanno insieme, come una famiglia. Il suo colore segna i loro posti nella disposizione. Ogni modifica viene mantenuta subito, e Annulla modifica la toglie.",
     "empty": "Ancora nessun gruppo.",
     "name": "Nome del gruppo {{name}}",
     "color": "Colore di {{name}}",

@@ -61,15 +61,18 @@ export function SeatingStatusBar({
             {t("messages.tableFull", { label: refusedTable })}
           </span>
         )}
-        {brokenRules > 0 && (
-          <span
-            data-testid="broken-rules"
-            className="flex items-center gap-1.5 text-red-700"
-          >
-            <TriangleAlertIcon aria-hidden className="size-4" />
-            {t("status.brokenRules", { count: brokenRules })}
-          </span>
-        )}
+        {/* Always there, so a screen reader is told when a rule breaks. */}
+        <span role="status">
+          {brokenRules > 0 && (
+            <span
+              data-testid="broken-rules"
+              className="flex items-center gap-1.5 text-red-700"
+            >
+              <TriangleAlertIcon aria-hidden className="size-4" />
+              {t("status.brokenRules", { count: brokenRules })}
+            </span>
+          )}
+        </span>
         {summary.withoutSeat > 0 && (
           <span className="flex items-center gap-1.5 text-amber-700">
             <TriangleAlertIcon aria-hidden className="size-4" />

@@ -102,8 +102,14 @@ export function changeGroup(
   if (name === group.name && color === group.color) {
     return { ok: false, reason: "no-change" };
   }
-  const other = findGroupByName(project.groups, name);
-  if (other && other.id !== groupId) {
+  // A file edited by hand may hold two groups with one name. Such a group
+  // can still change its color: only a new name is checked.
+  const taken = project.groups.some(
+    (candidate) =>
+      candidate.id !== groupId &&
+      comparableName(candidate.name) === comparableName(name),
+  );
+  if (taken && name !== group.name) {
     return { ok: false, reason: "duplicate" };
   }
   const changed: Group = { ...group, name, color };

@@ -362,6 +362,7 @@ describe("the details of a guest", () => {
     ["an empty meal on a guest without one", "anna", { meal: "  " }],
     ["a mark that is off already", "anna", { reducedMobility: false }],
     ["nothing", "anna", {}],
+    ["a detail that is given as undefined", "bruno", { meal: undefined }],
     ["a guest who does not exist", "nobody", { meal: "Fish" }],
   ])("return null for %s", (_label, guestId, change) => {
     expect(setGuestDetails(project, guestId, change)).toBeNull();

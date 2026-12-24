@@ -1,8 +1,8 @@
 import * as fc from "fast-check";
 import { describe, expect, test } from "vitest";
 
-import { previewGuestImport } from "./guestImport.ts";
-import { addGuests, cleanName, guestKey } from "./guests.ts";
+import { importGuests, previewGuestImport } from "./guestImport.ts";
+import { cleanName, guestKey } from "./guests.ts";
 import {
   exportChecklist,
   exportFileName,
@@ -280,45 +280,73 @@ describe("the seating CSV", () => {
     );
   });
 
-  test("imports again as the same guests, for any names the guest list can hold", async () => {
-    // Names as the application stores them: cleaned, with at least one of the
-    // two. The import skips duplicates, so the names are unique here. A name that starts like a formula is left out,
-    // because the export marks it as text on purpose.
-    const name = trickyName
+  test("imports again as the same guests, with their groups and details", async () => {
+    // Names and texts as the application stores them: cleaned. The import
+    // skips duplicates, so the names are unique here. Some start like a
+    // formula, which the export marks as text and the import reads back.
+    const text = fc.oneof(
+      trickyName,
+      fc.constantFrom("=SUM(A1)", "+1 pending", "- no nuts", "@work"),
+    );
+    // One text cannot make the trip: an apostrophe followed by such a
+    // sign. The import cannot tell it from a cell that was marked as text.
+    const name = text
       .map(cleanName)
-      .filter((value) => !/^[=+\-@]/.test(value));
-    const guestName = fc
-      .record({ firstName: name, lastName: name })
-      .filter((guest) => guest.firstName !== "" || guest.lastName !== "");
+      .filter((value) => !/^'[=+\-@]/.test(value));
+    const guest = fc
+      .record({
+        firstName: name,
+        lastName: name,
+        group: name,
+        meal: name,
+        child: fc.boolean(),
+        reducedMobility: fc.boolean(),
+        notes: name,
+      })
+      .filter((each) => each.firstName !== "" || each.lastName !== "");
 
     await fc.assert(
       fc.property(
-        fc.uniqueArray(guestName, {
+        fc.uniqueArray(guest, {
           minLength: 1,
           maxLength: 30,
           selector: guestKey,
         }),
-        (names) => {
+        (guests) => {
           const empty = createProject({ name: "X", units: "metric" });
-          const project = { ...empty, ...addGuests(empty, names) };
+          const rows = guests.map((each, index) => ({
+            row: index + 1,
+            ...each,
+          }));
+          const project = { ...empty, ...importGuests(empty, rows).change };
 
           const result = previewGuestImport(seatingCsv(project), []);
 
           expect(result.ok).toBe(true);
           if (result.ok) {
-            expect(
-              result.preview.rows.map(({ firstName, lastName }) => ({
-                firstName,
-                lastName,
-              })),
-            ).toEqual(
-              project.guests.map(({ firstName, lastName }) => ({
-                firstName,
-                lastName,
-              })),
-            );
             expect(result.preview.rejected).toEqual([]);
             expect(result.preview.duplicates).toEqual([]);
+            const again = {
+              ...empty,
+              ...importGuests(empty, result.preview.rows).change,
+            };
+            // The same guests in the same groups, apart from the ids.
+            const described = (plan: Project) =>
+              plan.guests.map((each) => {
+                const rest: Partial<typeof each> = { ...each };
+                delete rest.id;
+                delete rest.groupId;
+                return {
+                  ...rest,
+                  group:
+                    plan.groups.find((group) => group.id === each.groupId)
+                      ?.name ?? null,
+                };
+              });
+            expect(described(again)).toEqual(described(project));
+            expect(again.groups.map((group) => group.name)).toEqual(
+              project.groups.map((group) => group.name),
+            );
           }
         },
       ),

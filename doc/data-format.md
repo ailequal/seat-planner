@@ -137,7 +137,7 @@ Guests are imported from CSV or from pasted text. The rules are implemented and 
 | Group            | `group`, `gruppo`, `household`. A group that does not exist yet is created                                        |
 | Meal             | `meal`, `menu`, `menù`, `diet`, `pasto`, `dieta`                                                                  |
 | Child            | `child`, `kid`, `bambino`, `bambina`                                                                              |
-| Reduced mobility | `reduced mobility`, `mobility`, `accessibility`, `mobilità ridotta`, `accessibilità`                              |
+| Reduced mobility | `reduced mobility`, `mobility`, `accessibility`, `mobilità ridotta`, `mobilita ridotta`, `accessibilità`          |
 | Notes            | `notes`, `note`, `comment`, `comments`, `commenti`                                                                |
 | Marks            | In the child and reduced mobility columns, `yes`, `y`, `true`, `1`, `x`, `si`, `sì`, `s` or `vero` mark the guest |
 | No header        | Column 1 is the first name and column 2 is the last name                                                          |
@@ -169,7 +169,7 @@ The Export step downloads these files. They are made in the browser from the ope
 
 The seating CSV has the columns `first_name`, `last_name`, `group`, `meal`, `child`, `reduced_mobility`, `notes`, `area`, `table` and `seat`, whatever the language of the interface. `child` and `reduced_mobility` hold `yes` or nothing. Seats are counted from 1. The text is UTF-8 with a byte order mark and lines end with a carriage return and a line feed, which is what spreadsheets expect. A cell that starts with `=`, `+`, `-` or `@` gets a leading apostrophe, so a spreadsheet shows it as text and does not run it as a formula.
 
-The file imports again as a guest list. The import reads the names, the group and the details and ignores the place, so it brings back the guests with their groups and not their seats or the seating rules. A backup file is the way to move a whole plan.
+The file imports again as a guest list. The import removes the apostrophe that marks a cell as text, reads the names, the group and the details and ignores the place, so it brings back the guests with their groups and not their seats or the seating rules. A backup file is the way to move a whole plan.
 
 On the catering sheet, two spellings of one meal, such as `vegetarian` and `Vegetarian`, are one meal. It is written the way the first guest of the guest list has it.
 

@@ -33,7 +33,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { groupSizes, setGroupOfGuests } from "@/domain/groups.ts";
-import { fullName, removeGuests } from "@/domain/guests.ts";
+import { countMeals, fullName, removeGuests } from "@/domain/guests.ts";
 import { guestPlaces } from "@/domain/planExport.ts";
 import type { Guest, RuleKind } from "@/domain/project.ts";
 import { setRule } from "@/domain/rules.ts";
@@ -46,6 +46,7 @@ import {
 } from "@/store/projectStore.ts";
 import { useSessionStore } from "@/store/sessionStore.ts";
 import { toast } from "@/features/shell/toast.ts";
+import { currentLanguage } from "@/i18n/index.ts";
 import { SELECT_CLASS } from "@/lib/selectClass.ts";
 
 import { AddGuestForm } from "./AddGuestForm.tsx";
@@ -77,6 +78,9 @@ export function GuestsStep({ projectId }: { projectId: string }) {
   const [managingGroups, setManagingGroups] = useState(false);
   const [managingRules, setManagingRules] = useState(false);
   const [chosenGroup, setChosenGroup] = useState("");
+  /** The guest whose row has the keyboard focus, if any. */
+  const [activeGuestId, setActiveGuestId] = useState<string | null>(null);
+  const language = currentLanguage();
 
   const guests = useMemo(() => project?.guests ?? [], [project?.guests]);
   const groups = project?.groups ?? [];
@@ -89,16 +93,26 @@ export function GuestsStep({ projectId }: { projectId: string }) {
     chosenGroup === NO_GROUP || groups.some((group) => group.id === chosenGroup)
       ? chosenGroup
       : "";
+  // The guest whose row is in use stays in the list, whatever the filter
+  // says. Otherwise a guest would vanish the moment their group is changed
+  // in their row, before the wanted group is reached with the arrow keys.
   const shownGuests = useMemo(
     () =>
       groupFilter === ""
         ? guests
-        : guests.filter((guest) =>
-            groupFilter === NO_GROUP
-              ? guest.groupId === undefined
-              : guest.groupId === groupFilter,
+        : guests.filter(
+            (guest) =>
+              guest.id === activeGuestId ||
+              (groupFilter === NO_GROUP
+                ? guest.groupId === undefined
+                : guest.groupId === groupFilter),
           ),
-    [guests, groupFilter],
+    [guests, groupFilter, activeGuestId],
+  );
+  // The meals of every guest, not only of those the filter shows.
+  const meals = useMemo(
+    () => countMeals(guests, language).map((entry) => entry.meal),
+    [guests, language],
   );
   const places = useMemo(
     () =>
@@ -110,16 +124,21 @@ export function GuestsStep({ projectId }: { projectId: string }) {
       ),
     [project],
   );
-  // Ids of selected guests that still exist. A guest can disappear while it
-  // is selected, for example through Undo.
-  const existingIds = new Set(guests.map((guest) => guest.id));
+  // Ids of selected guests that are in the list. A guest can disappear
+  // while it is selected, through Undo or because it left the group that
+  // the filter shows. The buttons of the selection act on what is seen.
+  const shownIds = new Set(shownGuests.map((guest) => guest.id));
   const selectedIds = Object.keys(selection).filter(
-    (id) => selection[id] && existingIds.has(id),
+    (id) => selection[id] && shownIds.has(id),
   );
 
   /** Puts the selected guests in a group, or in none, as one undo step. */
   function moveSelection(groupId: string | null) {
-    const count = selectedIds.length;
+    // The guests who are in that group already do not move.
+    const count = guests.filter(
+      (guest) =>
+        selectedIds.includes(guest.id) && (guest.groupId ?? null) !== groupId,
+    ).length;
     if (
       !editProject((current) => setGroupOfGuests(current, selectedIds, groupId))
     ) {
@@ -247,7 +266,10 @@ export function GuestsStep({ projectId }: { projectId: string }) {
                 <select
                   aria-label={t("groups.filter")}
                   value={groupFilter}
-                  onChange={(event) => setChosenGroup(event.target.value)}
+                  onChange={(event) => {
+                    setChosenGroup(event.target.value);
+                    setActiveGuestId(null);
+                  }}
                   className={`${SELECT_CLASS} w-48`}
                 >
                   <option value="">{t("groups.all")}</option>
@@ -347,6 +369,9 @@ export function GuestsStep({ projectId }: { projectId: string }) {
           <GuestTable
             guests={shownGuests}
             groups={groups}
+            meals={meals}
+            // The row in use matters only while a filter could hide it.
+            onActiveGuest={groupFilter === "" ? undefined : setActiveGuestId}
             places={places}
             search={search}
             selection={selection}

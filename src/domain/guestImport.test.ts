@@ -678,6 +678,41 @@ describe("columns with details", () => {
   });
 });
 
+describe("a cell that a spreadsheet marked as text", () => {
+  test("loses the apostrophe before a sign that starts a formula", () => {
+    const text = [
+      "first name,last name,group,notes",
+      "'@lex,'=Smith,'+Friends,'- no nuts",
+    ].join("\n");
+
+    expect(preview(text).rows[0]).toMatchObject({
+      firstName: "@lex",
+      lastName: "=Smith",
+      group: "+Friends",
+      notes: "- no nuts",
+    });
+  });
+
+  test("is then recognized as a guest who is in the list already", () => {
+    const result = preview("'@lex,Smith", [
+      { firstName: "@lex", lastName: "Smith" },
+    ]);
+
+    expect(result.rows).toEqual([]);
+    expect(result.duplicates).toHaveLength(1);
+  });
+
+  test("keeps an apostrophe that is part of a name", () => {
+    const text = "'t Hooft,Gerard\nD'Angelo,'Ndrina\nAnna,O'-Neil";
+
+    expect(names(preview(text).rows)).toEqual([
+      "'t Hooft|Gerard",
+      "D'Angelo|'Ndrina",
+      "Anna|O'-Neil",
+    ]);
+  });
+});
+
 describe("the list of columns", () => {
   test("gives each column its header, its use and its first value", () => {
     const text =

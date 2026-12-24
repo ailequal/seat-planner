@@ -171,6 +171,29 @@ describe("changing a group", () => {
     });
   });
 
+  test("changes the color of a group whose name a file gave to two groups", () => {
+    const project = party();
+    const twice = apply(project, {
+      groups: [
+        ...project.groups,
+        { id: "again", name: "family", color: "red" },
+      ],
+    });
+
+    const result = changeGroup(twice, "again", { color: "pink" });
+
+    expect(result.ok && result.group).toEqual({
+      id: "again",
+      name: "family",
+      color: "pink",
+    });
+    // A new name is still checked against the other groups.
+    expect(changeGroup(twice, "again", { name: "Friends" })).toEqual({
+      ok: false,
+      reason: "duplicate",
+    });
+  });
+
   test("reports a group that does not exist", () => {
     expect(changeGroup(party(), "nobody", { name: "X" })).toEqual({
       ok: false,

@@ -131,7 +131,7 @@
     },
     "autoSeat": {
       "question": "L'applicazione può assegnare i posti al posto mio?",
-      "answer": "Può darti una prima disposizione. Nel passaggio Posti, \"Assegna un posto agli altri invitati\" mette ogni invitato senza tavolo su un posto libero, nell'ordine dell'elenco degli invitati e dei tavoli. Gli invitati che hai già sistemato non si spostano. Non tiene conto dei gruppi né delle regole, quindi controlla nella barra di stato le regole non rispettate e sposta le persone in seguito. Con Annulla modifica torni indietro in un colpo solo."
+      "answer": "Può darti una prima disposizione. Nel passaggio Posti, \"Assegna un posto agli altri invitati\" mette ogni invitato senza tavolo su un posto libero, nell'ordine dell'elenco degli invitati e dei tavoli. Gli invitati che hai già sistemato non si spostano. Non tiene conto dei gruppi né delle regole, quindi controlla nella riga di stato le regole non rispettate e sposta le persone in seguito. Con Annulla modifica torni indietro in un colpo solo."
     },
     "placeCards": {
       "question": "Come stampo i segnaposto?",
@@ -151,7 +151,7 @@
     },
     "rules": {
       "question": "Come tengo due invitati insieme o separati?",
-      "answer": "Apri \"Regole per i posti\" nel passaggio Invitati o \"Regole\" nel passaggio Posti, scegli un invitato, \"siede con\" o \"non siede con\", e l'altro invitato. Oppure seleziona due invitati nell'elenco e fai clic su \"Tieni insieme\" o \"Tieni separati\". Una regola non sposta nessuno. Quando il piano non la rispetta, il passaggio Posti mostra un bordo rosso sui due posti, un avviso sui due invitati e un conteggio nella barra di stato, e il passaggio Esporta la elenca prima dei file da scaricare."
+      "answer": "Apri \"Regole per i posti\" nel passaggio Invitati o \"Regole\" nel passaggio Posti, scegli un invitato, \"siede con\" o \"non siede con\", e l'altro invitato. Oppure seleziona due invitati nell'elenco e fai clic su \"Tieni insieme\" o \"Tieni separati\". Una regola non sposta nessuno. Quando il piano non la rispetta, il passaggio Posti mostra un avviso sui due invitati, un bordo rosso sui loro posti e un conteggio nella riga di stato, e il passaggio Esporta la elenca prima dei file da scaricare."
     },
     "catering": {
       "question": "Che cosa invio al catering?",
@@ -176,7 +176,7 @@
     "childNames": "Bambino: child, kid, bambino, bambina",
     "mobilityNames": "Mobilità ridotta: reduced mobility, mobility, accessibility, mobilità ridotta, accessibilità",
     "notesNames": "Note: notes, note, comment, comments, commenti",
-    "marks": "Nelle colonne dei bambini e della mobilità ridotta, un invitato viene segnato con yes, y, true, 1, x, si o sì. Con qualsiasi altro valore l'invitato non viene segnato.",
+    "marks": "Nelle colonne dei bambini e della mobilità ridotta, un invitato viene segnato con yes, y, true, 1, x, si, sì, s o vero. Con qualsiasi altro valore l'invitato non viene segnato.",
     "mapping": "L'anteprima elenca le colonne del file con il loro uso. Quando una colonna ha un altro nome, scegli lì il suo uso. Quando la prima riga contiene nomi di colonna che non sono stati riconosciuti, seleziona \"La prima riga contiene i nomi delle colonne\".",
     "groups": "Un gruppo indicato nel file che il progetto non ha ancora viene creato dall'importazione."
   },
