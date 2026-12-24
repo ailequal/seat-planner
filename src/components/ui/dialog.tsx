@@ -3,6 +3,7 @@ import { cn } from "cn";
 import { Dialog as DialogPrimitive } from "radix-ui";
 
 import { Button } from "@/components/ui/button";
+import { useReturnFocus } from "@/components/ui/use-return-focus.ts";
 import { XIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -56,6 +57,7 @@ function DialogContent({
 }) {
   // The close label is the only text in this file, so it is translated here.
   const { t } = useTranslation();
+  const returnFocus = useReturnFocus(props);
   return (
     <DialogPortal>
       <DialogOverlay />
@@ -66,6 +68,7 @@ function DialogContent({
           className,
         )}
         {...props}
+        {...returnFocus}
       >
         {children}
         {showCloseButton && (

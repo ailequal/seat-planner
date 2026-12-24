@@ -1,5 +1,4 @@
 import { useTranslation } from "react-i18next";
-import { toast } from "sonner";
 
 import {
   Accordion,
@@ -11,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { ShortcutsList } from "@/features/venue/ShortcutsList.tsx";
 import { APP_VERSION } from "@/lib/appVersion.ts";
 import { resetDismissedTips } from "@/storage/settings.ts";
+import { toast } from "@/features/shell/toast.ts";
 
 /** The questions of the FAQ, in the order they are shown. */
 const QUESTIONS = [

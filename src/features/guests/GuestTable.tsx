@@ -21,7 +21,6 @@ import {
 } from "lucide-react";
 import { type KeyboardEvent, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -45,6 +44,7 @@ import {
 import type { Guest } from "@/domain/project.ts";
 import { currentLanguage } from "@/i18n/index.ts";
 import { editProject } from "@/store/projectStore.ts";
+import { toast } from "@/features/shell/toast.ts";
 
 // The table features this screen uses. TanStack Table 9 includes only what
 // is registered here.

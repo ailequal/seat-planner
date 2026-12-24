@@ -17,6 +17,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 - Dragging a guest stays smooth with a long guest list.
 - The Seating step stays fast with hundreds of guests: assigning a table takes a few milliseconds with 400 guests and 50 tables.
 
+### Fixed
+
+- The Tab key no longer gets stuck at the bottom of a screen while a message is showing.
+- Closing a dialog returns the keyboard focus to the control that opened it.
+- When a guest leaves the filtered guest list after getting a table, the keyboard focus moves to the next guest.
+
 ## [0.5.0] - 2026-12-24
 
 ### Added

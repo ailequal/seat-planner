@@ -9,7 +9,6 @@ import {
 } from "lucide-react";
 import { type ChangeEvent, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import type { Units } from "@/domain/project.ts";
@@ -18,6 +17,7 @@ import { WelcomeDialog } from "@/features/guidance/WelcomeDialog.tsx";
 import { StatusScreen } from "@/features/project/StatusScreen.tsx";
 import { APP_VERSION } from "@/lib/appVersion.ts";
 import { getLastProjectId } from "@/storage/settings.ts";
+import { toast } from "@/features/shell/toast.ts";
 import {
   backupProjects,
   createNewProject,
