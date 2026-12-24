@@ -37,6 +37,7 @@ src/
     shell/         top bar, step navigation, language switch, save state
     projects/      project list and its dialogs
     guests/        guest table, add form and import dialog
+    venue/         canvas, toolbar, item list, properties panel, shortcuts
     project/       frame around the steps, project settings, notices
     guidance/      welcome dialog and tips
     help/          Help page
@@ -139,6 +140,24 @@ Undo never brings back an earlier `revision`. The restored content is stamped wi
 A stored project is validated every time it is read. A record that breaks the format, or that a newer version of the application wrote, is never changed or removed by the application.
 
 The project list shows such a record with two actions: download it exactly as it is stored, or delete it.
+
+## The venue editor
+
+The venue is drawn on a canvas with Konva. One unit of the drawing is one centimeter, and the view scales and moves the stage. The reasons are in [ADR 8](adr/0008-konva-canvas-with-a-dom-path-for-every-action.md).
+
+| Part             | File in `src/features/venue` | Role                                                                 |
+| ---------------- | ---------------------------- | -------------------------------------------------------------------- |
+| Canvas           | `VenueCanvas.tsx`            | Draws the grid, areas, fixtures, tables and seats, and handles drags |
+| View store       | `venueView.ts`               | Zoom, scroll position, selection and snap. Not part of the project   |
+| Actions          | `venueActions.ts`            | Add, duplicate, rotate, move and delete, shared by every entry point |
+| Toolbar          | `VenueToolbar.tsx`           | Buttons for the actions, the zoom and the snap setting               |
+| Item list        | `ItemsList.tsx`              | Names every item and selects it without the pointer                  |
+| Properties panel | `PropertiesPanel.tsx`        | Changes the selected item through form fields                        |
+| Shortcuts        | `shortcuts.ts`               | One list that registers the shortcuts and fills the help             |
+
+The geometry lives in `src/domain/venueGeometry.ts`. Seat positions are computed from the shape, the size, the capacity and the rotation of a table, and are never stored. The same module finds overlaps, the area of a table and the layout warnings.
+
+A canvas cannot be reached with the keyboard or inspected by a test. Every action therefore also exists as an ordinary control, and the canvas publishes its zoom and scroll position as `data-` attributes so that a test can compute where an item is on screen.
 
 ## Translations
 

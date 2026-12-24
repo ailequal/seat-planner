@@ -60,13 +60,13 @@ Seat positions are not stored. They are computed from the shape, the size and th
 
 ### Fixture
 
-| Field            | Type            | Meaning             |
-| ---------------- | --------------- | ------------------- |
-| `id`             | text            | Random identifier   |
-| `label`          | text            | Name shown on it    |
-| `x`, `y`         | number          | Position            |
-| `width`, `depth` | number, above 0 | Size                |
-| `rotation`       | number          | Rotation in degrees |
+| Field            | Type            | Meaning                |
+| ---------------- | --------------- | ---------------------- |
+| `id`             | text            | Random identifier      |
+| `label`          | text            | Name shown on it       |
+| `x`, `y`         | number          | Position of the center |
+| `width`, `depth` | number, above 0 | Size                   |
+| `rotation`       | number          | Rotation in degrees    |
 
 ### Assignment
 
@@ -75,6 +75,14 @@ Seat positions are not stored. They are computed from the shape, the size and th
 | `guestId`   | text                   | The guest                                                    |
 | `tableId`   | text                   | The table                                                    |
 | `seatIndex` | whole number, optional | The seat, counted from 0. Missing when the guest has no seat |
+
+## Coordinates
+
+The venue uses one coordinate system, in centimeters. `x` grows to the right and `y` grows downwards, so a positive rotation turns clockwise on screen.
+
+- An area is positioned by its top left corner and is never rotated.
+- A table and a fixture are positioned by their center, which is the point they rotate around.
+- A table belongs to the area that contains its center. When areas overlap, the first one in the list wins.
 
 ## Guest import
 
@@ -168,6 +176,7 @@ Everything is stored under the origin of the page. The same application at anoth
 | `seat-planner:last-project`         | Id of the project that was open last                          |
 | `seat-planner:welcome-seen`         | `yes` once the welcome dialog was closed                      |
 | `seat-planner:tips-dismissed`       | JSON list of the tips the user has hidden                     |
+| `seat-planner:view:<project id>`    | Zoom and scroll position of the venue canvas for that project |
 
 The journal entries are temporary. Each one is removed as soon as IndexedDB holds the same change. See [how a change reaches storage](architecture.md#how-a-change-reaches-storage).
 

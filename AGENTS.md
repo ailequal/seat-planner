@@ -6,7 +6,7 @@ Instructions for coding agents that work on this repository. People should start
 
 Seat planner is a web application for planning the tables and seats of a wedding. It is a static single-page application with no backend: every project is stored in the user's browser, and sharing happens through exported files and backup files.
 
-**Tech stack:** TypeScript 6, React 19, Vite 8, TanStack Router with hash routes, Zustand with zundo, Zod 4, idb-keyval, i18next, Tailwind CSS 4, shadcn/ui on Radix, Vitest, fast-check, Playwright, nginx, Docker.
+**Tech stack:** TypeScript 6, React 19, Vite 8, TanStack Router with hash routes, TanStack Table, TanStack Hotkeys, Konva with react-konva, Papa Parse, Zustand with zundo, Zod 4, idb-keyval, i18next, Tailwind CSS 4, shadcn/ui on Radix, Vitest, fast-check, Playwright, nginx, Docker.
 
 **Languages of the interface:** English and Italian. Every text must exist in both.
 
@@ -40,6 +40,7 @@ Run `just` to see all available commands.
 - **Every change to a project goes through `reviseProject`.** It raises the revision that storage uses to order copies. A change that skips it can be lost on recovery.
 - **Never modify or delete a stored record that fails validation.**
 - **Every text on a screen comes from `src/locales`,** in English and in Italian.
+- **Every canvas action needs a control.** Anything the pointer can do on the venue canvas must also be possible through the item list, the properties panel or a button.
 - **Official documentation first.** Set up and use each library, tool and GitHub feature the way its current official documentation describes. Read it before you rely on memory. Record a departure in a decision record.
 - **No personal details.** No personal email and no path from a personal machine in any file, commit message, issue or pull request. Sample data and screenshots use made-up names.
 - **`temp/` is ignored by Git.** Never commit it.
@@ -154,6 +155,7 @@ Lasting technical decisions are recorded in [doc/adr](doc/adr/), in the Nygard f
 - [5. Journal and revisions for saving](doc/adr/0005-journal-and-revisions-for-saving.md): every change is journaled synchronously, then written to IndexedDB, and copies are ordered by a revision that only goes up.
 - [6. ESLint with TypeScript 6](doc/adr/0006-eslint-with-typescript-6.md): the project lints with ESLint and stays on TypeScript 6 until typescript-eslint supports TypeScript 7.
 - [7. i18next with bundled translations](doc/adr/0007-i18next-with-bundled-translations.md): English and Italian texts are JSON files bundled into the build.
+- [8. Konva canvas with a DOM path for every action](doc/adr/0008-konva-canvas-with-a-dom-path-for-every-action.md): the venue is drawn on a canvas, and every canvas action also exists as an ordinary control.
 
 ## Important Rules
 
