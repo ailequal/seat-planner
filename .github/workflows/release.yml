@@ -1,7 +1,8 @@
 # Publishes what is merged to `main`.
 #
 # 1. `check` runs every check again, on the merged code.
-# 2. `pages` builds the static files and deploys them to GitHub Pages.
+# 2. `site` builds the static files, and `pages` deploys them to GitHub
+#    Pages.
 # 3. `release` creates the Git tag and the GitHub release when the version
 #    in package.json has none yet. Most merges do not change the version,
 #    and then this job does nothing.
@@ -30,20 +31,11 @@ jobs:
   check:
     uses: ./.github/workflows/ci.yml
 
-  pages:
-    name: Deploy GitHub Pages
+  site:
+    name: Build the site
     needs: check
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    permissions:
-      contents: read
-      # To deploy to Pages, and to prove that the deployment comes from this
-      # repository.
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Check out the code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -63,6 +55,22 @@ jobs:
         with:
           path: dist/
 
+  # A job of its own, as the action recommends. In the same job as the
+  # upload, the deployment asked for the files before GitHub listed them.
+  pages:
+    name: Deploy GitHub Pages
+    needs: site
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      # To deploy to Pages, and to prove that the deployment comes from this
+      # repository.
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
