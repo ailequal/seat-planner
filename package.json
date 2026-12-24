@@ -1,6 +1,6 @@
 {
   "name": "seat-planner",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Plan wedding tables and seats in the browser",
   "private": true,
   "license": "MIT",
