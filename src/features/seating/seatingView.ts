@@ -132,6 +132,15 @@ function targetAt(pointer: Point): GuestDrag["target"] {
   );
 }
 
+function sameTarget(a: GuestDrag["target"], b: GuestDrag["target"]): boolean {
+  if (a === null || b === null || a === "unseat" || b === "unseat") {
+    return a === b;
+  }
+  const seatOf = (target: NonNullable<DropTarget>) =>
+    "seatIndex" in target ? target.seatIndex : undefined;
+  return a.tableId === b.tableId && seatOf(a) === seatOf(b);
+}
+
 let stopListening: (() => void) | null = null;
 
 /**
@@ -155,12 +164,15 @@ export function startGuestDrag(guestId: string, pointer: Point): void {
       drag.active ||
       Math.hypot(position.x - start.x, position.y - start.y) >=
         DRAG_THRESHOLD_PX;
+    const target = active ? targetAt(position) : null;
     useSeatingView.setState({
       drag: {
         guestId,
         pointer: position,
         active,
-        target: active ? targetAt(position) : null,
+        // The same object while the target stays the same, so only the
+        // label that follows the pointer is drawn again on each move.
+        target: sameTarget(drag.target, target) ? drag.target : target,
       },
     });
   };

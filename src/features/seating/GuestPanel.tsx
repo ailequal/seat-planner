@@ -1,5 +1,5 @@
 import { GripVerticalIcon, SearchIcon } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, memo } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Input } from "@/components/ui/input";
@@ -31,7 +31,7 @@ const SELECT_CLASS =
  *
  * Dropping a guest on this panel unseats them.
  */
-export function GuestPanel({
+export const GuestPanel = memo(function GuestPanel({
   project,
   occupancy,
   readOnly,
@@ -150,7 +150,7 @@ export function GuestPanel({
       )}
     </aside>
   );
-}
+});
 
 function GuestRow({
   guest,
