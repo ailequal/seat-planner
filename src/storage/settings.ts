@@ -1,0 +1,51 @@
+/**
+ * Small preferences of this browser, kept in `localStorage`.
+ *
+ * They belong to the browser, not to a project: which project was open last,
+ * whether the welcome dialog was seen, and where the canvas of each project
+ * was scrolled to. Losing them costs the user nothing but a click, so every
+ * read falls back to a default and every write may fail silently.
+ *
+ * The interface language is stored by the i18next language detector under
+ * its own key, see `src/i18n/index.ts`.
+ */
+
+const KEY_PREFIX = "seat-planner:";
+
+function read(key: string): string | null {
+  try {
+    return localStorage.getItem(`${KEY_PREFIX}${key}`);
+  } catch {
+    return null;
+  }
+}
+
+function write(key: string, value: string | null): void {
+  try {
+    if (value === null) {
+      localStorage.removeItem(`${KEY_PREFIX}${key}`);
+    } else {
+      localStorage.setItem(`${KEY_PREFIX}${key}`, value);
+    }
+  } catch {
+    // Storage is full or disabled. The preference is simply not remembered.
+  }
+}
+
+/** The project that was open last, offered as "Continue" in the project list. */
+export function getLastProjectId(): string | null {
+  return read("last-project");
+}
+
+export function setLastProjectId(projectId: string | null): void {
+  write("last-project", projectId);
+}
+
+/** Whether the welcome dialog was already shown and closed in this browser. */
+export function hasSeenWelcome(): boolean {
+  return read("welcome-seen") === "yes";
+}
+
+export function markWelcomeSeen(): void {
+  write("welcome-seen", "yes");
+}
