@@ -1,0 +1,60 @@
+# Runs every check of the project on each pushed branch, and again as the
+# first job of the release workflow.
+#
+# The job calls `just check`, the same recipe a developer runs before a
+# commit, so a branch that passes on a development machine passes here. It
+# runs on an x64 runner and on an arm64 runner, because the image is
+# supported on both and each one builds, starts and tests it natively.
+#
+# Actions are pinned to a full commit hash, with the version in a comment.
+# They are updated by hand: see doc/development.md.
+name: CI
+
+on:
+  push:
+    branches-ignore:
+      - main
+  # Lets release.yml run the same job before it deploys.
+  workflow_call:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch replaces the run of the older one.
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: check (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        runner:
+          - ubuntu-24.04
+          - ubuntu-24.04-arm
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install just
+        uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
+        with:
+          just-version: "1.60.0"
+
+      - name: Run every check
+        run: just check
+
+      - name: Keep the traces of failed end-to-end tests
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results-${{ matrix.runner }}
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: ignore

@@ -698,7 +698,8 @@ test.describe("a wedding with 150 guests and 15 tables", () => {
   );
 
   test.beforeEach(async ({ page }) => {
-    test.slow();
+    // 150 guests take 300 actions. A slow runner needs more than the usual time.
+    test.setTimeout(240_000);
     await pasteGuests(page, guests);
     await addTables(page, ROUND_10, 15);
     await openSeatingLayout(page);

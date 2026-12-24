@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { fullName } from "@/domain/guests.ts";
+import type { Project } from "@/domain/project.ts";
 import { occupancyByTable, seatingSummary } from "@/domain/seating.ts";
 import { UNIT_SETTINGS } from "@/domain/units.ts";
 import { venueBounds, venueWarnings } from "@/domain/venueGeometry.ts";
@@ -48,7 +49,14 @@ export function SeatingStep({ projectId }: { projectId: string }) {
   const selectedGuestId = useSeatingView((state) => state.selectedGuestId);
   const selectedTableId = useSeatingView((state) => state.selectedTableId);
   const refusedTableId = useSeatingView((state) => state.refusedTableId);
-  const drag = useSeatingView((state) => state.drag);
+  // Only what changes rarely is read here. The position of the pointer
+  // changes on every move, and `DragGhost` alone follows it.
+  const dropTarget = useSeatingView((state) =>
+    state.drag?.active && state.drag.target !== "unseat"
+      ? state.drag.target
+      : null,
+  );
+  const dragging = useSeatingView((state) => state.drag?.active === true);
 
   const occupancy = useMemo(
     () => (project ? occupancyByTable(project) : new Map()),
@@ -140,7 +148,7 @@ export function SeatingStep({ projectId }: { projectId: string }) {
     occupancy,
     selectedGuestId,
     selectedTableId,
-    dropTarget: drag?.active && drag.target !== "unseat" ? drag.target : null,
+    dropTarget,
     onSelectTable: selectTable,
     onGuestPointerDown: (guest, pointer) => {
       selectGuest(guest.id);
@@ -149,16 +157,13 @@ export function SeatingStep({ projectId }: { projectId: string }) {
       }
     },
   };
-  const dragged = drag?.active
-    ? project.guests.find((guest) => guest.id === drag.guestId)
-    : undefined;
   const refusedTable =
     project.tables.find((table) => table.id === refusedTableId)?.label ?? null;
 
   return (
     <section
       aria-labelledby="step-title"
-      className={`flex min-h-0 flex-1 flex-col ${dragged ? "cursor-grabbing select-none" : ""}`}
+      className={`flex min-h-0 flex-1 flex-col ${dragging ? "cursor-grabbing select-none" : ""}`}
       data-testid="seating-step"
     >
       {header}
@@ -207,17 +212,29 @@ export function SeatingStep({ projectId }: { projectId: string }) {
 
       <SeatingStatusBar summary={summary} refusedTable={refusedTable} />
 
-      {dragged && drag && (
-        <div
-          aria-hidden
-          data-testid="drag-ghost"
-          className="pointer-events-none fixed z-50 rounded-md border bg-background px-2 py-1 text-sm font-medium shadow-md"
-          style={{ left: drag.pointer.x + 12, top: drag.pointer.y + 12 }}
-        >
-          {fullName(dragged)}
-        </div>
-      )}
+      <DragGhost project={project} />
     </section>
+  );
+}
+
+/** The name of the guest being dragged, next to the pointer. */
+function DragGhost({ project }: { project: Project }) {
+  const drag = useSeatingView((state) => state.drag);
+  const guest = drag?.active
+    ? project.guests.find((each) => each.id === drag.guestId)
+    : undefined;
+  if (!drag || !guest) {
+    return null;
+  }
+  return (
+    <div
+      aria-hidden
+      data-testid="drag-ghost"
+      className="pointer-events-none fixed z-50 rounded-md border bg-background px-2 py-1 text-sm font-medium shadow-md"
+      style={{ left: drag.pointer.x + 12, top: drag.pointer.y + 12 }}
+    >
+      {fullName(guest)}
+    </div>
   );
 }
 

@@ -1,4 +1,5 @@
 import { ListOrderedIcon, UserMinusIcon } from "lucide-react";
+import { memo } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
@@ -16,7 +17,7 @@ import { selectGuest, selectTable, unseatGuest } from "./seatingView.ts";
  * The panel on the right of the Seating screen: who sits at the selected
  * table, seat by seat, and the guests who are at the table without a seat.
  */
-export function TablePanel({
+export const TablePanel = memo(function TablePanel({
   project,
   occupancy,
   selectedGuestId,
@@ -147,7 +148,7 @@ export function TablePanel({
       </section>
     </aside>
   );
-}
+});
 
 /**
  * Chooses the table the panel shows. It does what a click on a table of the

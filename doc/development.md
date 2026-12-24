@@ -128,12 +128,40 @@ To update one, replace its version and digest in the `ARG` line at the top of th
 
 ## Platforms
 
-| Platform      | How it is checked                                                  |
-| ------------- | ------------------------------------------------------------------ |
-| `linux/arm64` | Built and run natively on Apple silicon by `just smoke`            |
-| `linux/amd64` | Built and run under emulation on Apple silicon by `just smoke-all` |
+| Platform      | On a development machine with Apple silicon | On GitHub                                 |
+| ------------- | ------------------------------------------- | ----------------------------------------- |
+| `linux/arm64` | Built and run natively by `just smoke`      | Natively on the `ubuntu-24.04-arm` runner |
+| `linux/amd64` | Under emulation by `just smoke-all`         | Natively on the `ubuntu-24.04` runner     |
 
 The build stage runs once, on the machine that builds, because its output is static files. The image of each platform only copies them into nginx.
+
+## Branches and pull requests
+
+`main` holds what is published. A ruleset on GitHub accepts changes to it only through a pull request whose checks are green, and it blocks force pushes and deletion.
+
+1. Open an issue that says what is wrong or missing.
+2. Create a branch named `<type>/<issue>-<short-description>`, for example `feat/12-place-cards`. The types are those of the commits.
+3. Commit, run `just check` and push the branch. The push starts the checks on GitHub.
+4. Open a pull request. Its title follows Conventional Commits, and its description names the issue.
+5. Merge with a squash when both checks are green, and delete the branch.
+
+## Checks and releases on GitHub
+
+Two workflows live in `.github/workflows`.
+
+| Workflow      | Runs on                            | Does                                                             |
+| ------------- | ---------------------------------- | ---------------------------------------------------------------- |
+| `ci.yml`      | A push to any branch except `main` | `just check` on an x64 runner and on an arm64 runner             |
+| `release.yml` | A push to `main`, which is a merge | The same checks, then GitHub Pages, then the tag and the release |
+
+- The workflows install `just` and call the recipes, so GitHub runs the same commands as a development machine.
+- A failed check stops the release workflow. Nothing is deployed and no tag is created.
+- The Pages job runs `just site` and deploys the `dist` folder to <https://ailequal.github.io/seat-planner/>.
+- The release job runs `just release`. It does nothing unless `package.json` holds a version without a release.
+- When an end-to-end test fails, its traces are kept for seven days as an artifact of the run.
+- A workflow runs only when someone pushes. There is no schedule and no bot.
+
+Every action is pinned to a full commit hash, with its version in a comment next to it. To update one, read its release notes, look up the hash of the new tag with `gh api repos/<owner>/<action>/commits/<tag> --jq .sha` and change the hash and the comment in both workflows.
 
 ## Commits
 
@@ -149,12 +177,13 @@ The types are `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `build`, `ci` 
 
 A release is a version in `package.json` with an entry in `CHANGELOG.md`, a Git tag and a GitHub release.
 
-1. Set the version in `package.json` and `package-lock.json`: `just npm version <version> --no-git-tag-version`.
+1. On a branch, set the version in `package.json` and `package-lock.json`: `just npm version <version> --no-git-tag-version`.
 2. Move the entries under `## [Unreleased]` in `CHANGELOG.md` to a new `## [<version>] - <date>` section, and update the links at the bottom.
 3. Run `just check` and `just smoke-all`.
-4. Commit and push `main`.
-5. Run `just release`.
+4. Open a pull request titled `chore: release <version>` and merge it when its checks are green.
 
-`just release` reads the version from `package.json`, takes the notes from its changelog entry and creates the tag `v<version>` and the GitHub release. It does nothing when the tag exists. It needs the [GitHub CLI](https://cli.github.com/).
+The merge starts the release workflow. After the checks and the deployment, it runs `just release`, which reads the version from `package.json`, takes the notes from its changelog entry and creates the tag `v<version>` and the GitHub release.
+
+`just release` also works on a development machine with the [GitHub CLI](https://cli.github.com/), on a clean and pushed `main`. It does nothing when the release exists.
 
 The changelog follows [Keep a Changelog](https://keepachangelog.com/en/2.0.0/). Write each entry for a user of the application, one change per line.
