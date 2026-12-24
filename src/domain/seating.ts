@@ -1,0 +1,396 @@
+/**
+ * Seating: who sits at which table and on which seat.
+ *
+ * An assignment places a guest at a table. It may also name a seat. A guest
+ * without an assignment is unseated. The rules:
+ *
+ * - A table never holds more guests than it has seats.
+ * - A seat holds one guest. Placing a guest on an occupied seat swaps the
+ *   two: the other guest takes the place the first one came from.
+ * - A guest can sit at a table without a seat, and get a seat later.
+ *
+ * Each function returns the fields of the project that change, or a reason
+ * why nothing changes. The caller applies the change as one edit.
+ */
+import type { Assignment, Guest, Project, Table } from "./project.ts";
+import {
+  areaOfTable,
+  type Point,
+  rotatePoint,
+  SEAT_RADIUS_CM,
+  seatsOfTable,
+} from "./venueGeometry.ts";
+
+type SeatingChange = Pick<Project, "assignments">;
+
+export type AssignResult =
+  | { ok: true; change: SeatingChange }
+  /** The guest or the table does not exist, or the seat number is too high. */
+  | { ok: false; reason: "not-found" }
+  /** Every place at the table is taken. */
+  | { ok: false; reason: "table-full" }
+  /** The guest is already exactly there. */
+  | { ok: false; reason: "no-change" };
+
+function assignmentOf(
+  project: Project,
+  guestId: string,
+): Assignment | undefined {
+  return project.assignments.find(
+    (assignment) => assignment.guestId === guestId,
+  );
+}
+
+function place(
+  guestId: string,
+  tableId: string,
+  seatIndex: number | undefined,
+): Assignment {
+  return seatIndex === undefined
+    ? { guestId, tableId }
+    : { guestId, tableId, seatIndex };
+}
+
+/**
+ * Places a guest at a table, on a seat when `seatIndex` is given.
+ *
+ * - On a free seat, the guest takes it.
+ * - On an occupied seat, the two guests swap: the other guest goes where the
+ *   first one was, or becomes unseated if the first one was unseated.
+ * - Without a seat, the guest joins the table if it has a free place. A
+ *   guest who already sits at that table keeps the seat they have.
+ */
+export function assignGuest(
+  project: Project,
+  guestId: string,
+  tableId: string,
+  seatIndex?: number,
+): AssignResult {
+  const table = project.tables.find((candidate) => candidate.id === tableId);
+  const guestExists = project.guests.some((guest) => guest.id === guestId);
+  if (!table || !guestExists) {
+    return { ok: false, reason: "not-found" };
+  }
+  if (
+    seatIndex !== undefined &&
+    (seatIndex < 0 || seatIndex >= table.capacity)
+  ) {
+    return { ok: false, reason: "not-found" };
+  }
+
+  const current = assignmentOf(project, guestId);
+  const others = project.assignments.filter(
+    (assignment) => assignment.guestId !== guestId,
+  );
+
+  if (seatIndex === undefined) {
+    if (current?.tableId === tableId) {
+      return { ok: false, reason: "no-change" };
+    }
+    const taken = others.filter(
+      (assignment) => assignment.tableId === tableId,
+    ).length;
+    if (taken >= table.capacity) {
+      return { ok: false, reason: "table-full" };
+    }
+    return {
+      ok: true,
+      change: { assignments: [...others, place(guestId, tableId, undefined)] },
+    };
+  }
+
+  if (current?.tableId === tableId && current.seatIndex === seatIndex) {
+    return { ok: false, reason: "no-change" };
+  }
+
+  const occupant = others.find(
+    (assignment) =>
+      assignment.tableId === tableId && assignment.seatIndex === seatIndex,
+  );
+  if (occupant) {
+    // Swap: the occupant takes the place the guest comes from.
+    const rest = others.filter((assignment) => assignment !== occupant);
+    const swapped = current
+      ? [place(occupant.guestId, current.tableId, current.seatIndex)]
+      : [];
+    return {
+      ok: true,
+      change: {
+        assignments: [...rest, ...swapped, place(guestId, tableId, seatIndex)],
+      },
+    };
+  }
+
+  // A free seat. The table must have room unless the guest already sits there.
+  const taken = others.filter(
+    (assignment) => assignment.tableId === tableId,
+  ).length;
+  if (taken >= table.capacity) {
+    return { ok: false, reason: "table-full" };
+  }
+  return {
+    ok: true,
+    change: { assignments: [...others, place(guestId, tableId, seatIndex)] },
+  };
+}
+
+/**
+ * Takes a guest's seat away while keeping them at their table. Returns
+ * `null` when the guest has no seat.
+ */
+export function clearSeat(
+  project: Project,
+  guestId: string,
+): SeatingChange | null {
+  const current = assignmentOf(project, guestId);
+  if (current?.seatIndex === undefined) {
+    return null;
+  }
+  return {
+    assignments: project.assignments.map((assignment) =>
+      assignment === current
+        ? place(guestId, current.tableId, undefined)
+        : assignment,
+    ),
+  };
+}
+
+/** Unseats guests: they stay in the guest list and lose their place. */
+export function unassignGuests(
+  project: Project,
+  guestIds: readonly string[],
+): SeatingChange | null {
+  const unseated = new Set(guestIds);
+  const assignments = project.assignments.filter(
+    (assignment) => !unseated.has(assignment.guestId),
+  );
+  return assignments.length === project.assignments.length
+    ? null
+    : { assignments };
+}
+
+/** The seat numbers of a table that nobody sits on, counted from 0. */
+export function freeSeats(project: Project, tableId: string): number[] {
+  const table = project.tables.find((candidate) => candidate.id === tableId);
+  if (!table) {
+    return [];
+  }
+  const taken = new Set(
+    project.assignments
+      .filter((assignment) => assignment.tableId === tableId)
+      .map((assignment) => assignment.seatIndex),
+  );
+  return Array.from({ length: table.capacity }, (_, index) => index).filter(
+    (index) => !taken.has(index),
+  );
+}
+
+/**
+ * Gives a seat to every guest of a table who has none, in the order they
+ * joined the table, starting from the lowest free seat. Returns `null` when
+ * everyone at the table has a seat already.
+ */
+export function fillSeatsInOrder(
+  project: Project,
+  tableId: string,
+): SeatingChange | null {
+  const free = freeSeats(project, tableId);
+  let changed = false;
+  const assignments = project.assignments.map((assignment) => {
+    if (assignment.tableId !== tableId || assignment.seatIndex !== undefined) {
+      return assignment;
+    }
+    const seat = free.shift();
+    if (seat === undefined) {
+      return assignment;
+    }
+    changed = true;
+    return place(assignment.guestId, tableId, seat);
+  });
+  return changed ? { assignments } : null;
+}
+
+/** Who sits at one table. */
+export interface TableOccupancy {
+  table: Table;
+  /** Guests with a seat, by seat number. */
+  bySeat: Map<number, Guest>;
+  /** Guests at the table who have no seat yet, in the order they joined. */
+  withoutSeat: Guest[];
+  /** Number of guests at the table, with or without a seat. */
+  seated: number;
+  /** Places still free. */
+  free: number;
+}
+
+/** Who sits at every table, by table id. Built once per render. */
+export function occupancyByTable(
+  project: Project,
+): Map<string, TableOccupancy> {
+  const guests = new Map(project.guests.map((guest) => [guest.id, guest]));
+  const result = new Map<string, TableOccupancy>(
+    project.tables.map((table) => [
+      table.id,
+      {
+        table,
+        bySeat: new Map<number, Guest>(),
+        withoutSeat: [],
+        seated: 0,
+        free: table.capacity,
+      },
+    ]),
+  );
+  for (const assignment of project.assignments) {
+    const occupancy = result.get(assignment.tableId);
+    const guest = guests.get(assignment.guestId);
+    if (!occupancy || !guest) {
+      continue;
+    }
+    if (assignment.seatIndex === undefined) {
+      occupancy.withoutSeat.push(guest);
+    } else {
+      occupancy.bySeat.set(assignment.seatIndex, guest);
+    }
+    occupancy.seated += 1;
+    occupancy.free = Math.max(0, occupancy.table.capacity - occupancy.seated);
+  }
+  return result;
+}
+
+/** Totals for a group of tables. */
+export interface SeatingTotals {
+  tables: number;
+  seats: number;
+  seated: number;
+  freeSeats: number;
+}
+
+/** The numbers shown in the status line of the Seating step. */
+export interface SeatingSummary {
+  guests: number;
+  seated: number;
+  unseated: number;
+  /** Guests at a table who have no seat yet. */
+  withoutSeat: number;
+  total: SeatingTotals;
+  /** One entry per area that has tables, in the order of the areas. */
+  areas: { id: string; name: string; totals: SeatingTotals }[];
+  /** Tables outside every area, or `null` when there are none. */
+  noArea: SeatingTotals | null;
+}
+
+function emptyTotals(): SeatingTotals {
+  return { tables: 0, seats: 0, seated: 0, freeSeats: 0 };
+}
+
+/** Counts guests, seats and free seats, overall and per area. */
+export function seatingSummary(project: Project): SeatingSummary {
+  const occupancy = occupancyByTable(project);
+  const total = emptyTotals();
+  const perArea = new Map<string, SeatingTotals>();
+  let noArea: SeatingTotals | null = null;
+  let withoutSeat = 0;
+
+  for (const table of project.tables) {
+    const seated = occupancy.get(table.id)?.seated ?? 0;
+    withoutSeat += occupancy.get(table.id)?.withoutSeat.length ?? 0;
+    const area = areaOfTable(project.areas, table);
+    let group: SeatingTotals;
+    if (area) {
+      group = perArea.get(area.id) ?? emptyTotals();
+      perArea.set(area.id, group);
+    } else {
+      noArea ??= emptyTotals();
+      group = noArea;
+    }
+    for (const totals of [total, group]) {
+      totals.tables += 1;
+      totals.seats += table.capacity;
+      totals.seated += seated;
+      totals.freeSeats += Math.max(0, table.capacity - seated);
+    }
+  }
+
+  const guestIds = new Set(project.guests.map((guest) => guest.id));
+  const seatedGuests = new Set(
+    project.assignments
+      .filter((assignment) => guestIds.has(assignment.guestId))
+      .map((assignment) => assignment.guestId),
+  ).size;
+
+  return {
+    guests: project.guests.length,
+    seated: seatedGuests,
+    unseated: project.guests.length - seatedGuests,
+    withoutSeat,
+    total,
+    areas: project.areas
+      .filter((area) => perArea.has(area.id))
+      .map((area) => ({
+        id: area.id,
+        name: area.name,
+        totals: perArea.get(area.id) ?? emptyTotals(),
+      })),
+    noArea,
+  };
+}
+
+/** Where a guest dropped on the layout lands. */
+export type DropTarget =
+  { tableId: string; seatIndex: number } | { tableId: string } | null;
+
+/** How far from the center of a chair a drop still counts as on the chair. */
+const SEAT_DROP_RADIUS_CM = SEAT_RADIUS_CM * 1.4;
+
+/**
+ * Finds what lies under a point of the venue: a seat, a table top, or
+ * nothing. A seat wins over the table it belongs to, and the nearest seat
+ * wins over the others.
+ *
+ * The seating screen uses this to place a guest who is dragged from the
+ * list and dropped on the layout. It works on the geometry alone, so it
+ * needs no canvas.
+ */
+export function dropTargetAt(project: Project, point: Point): DropTarget {
+  let nearest: { tableId: string; seatIndex: number; distance: number } | null =
+    null;
+  for (const table of project.tables) {
+    for (const seat of seatsOfTable(table)) {
+      const distance = Math.hypot(seat.x - point.x, seat.y - point.y);
+      if (
+        distance <= SEAT_DROP_RADIUS_CM &&
+        (!nearest || distance < nearest.distance)
+      ) {
+        nearest = { tableId: table.id, seatIndex: seat.index, distance };
+      }
+    }
+  }
+  if (nearest) {
+    return { tableId: nearest.tableId, seatIndex: nearest.seatIndex };
+  }
+
+  // The last table in the list is drawn on top, so it is checked first.
+  for (const table of [...project.tables].reverse()) {
+    // The point in the table's own frame, where the table is not rotated.
+    const local = rotatePoint(
+      { x: point.x - table.x, y: point.y - table.y },
+      -table.rotation,
+    );
+    const inside =
+      table.shape === "round"
+        ? Math.hypot(local.x, local.y) <= table.diameter / 2
+        : Math.abs(local.x) <= table.width / 2 &&
+          Math.abs(local.y) <= table.depth / 2;
+    if (inside) {
+      return { tableId: table.id };
+    }
+  }
+  return null;
+}
+
+/** The first letters of a guest's names, such as "AE", shown on a seat. */
+export function initials(guest: Pick<Guest, "firstName" | "lastName">): string {
+  const first = [...guest.firstName.trim()][0] ?? "";
+  const last = [...guest.lastName.trim()][0] ?? "";
+  return (first + last).toLocaleUpperCase() || "?";
+}
