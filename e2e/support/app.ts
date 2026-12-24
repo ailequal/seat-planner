@@ -2,7 +2,12 @@
  * Helpers shared by the end-to-end tests. Each one does what a user would
  * do, through the same controls, and waits for the result a user would see.
  */
-import { type BrowserContext, expect, type Page } from "@playwright/test";
+import {
+  type BrowserContext,
+  expect,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 
 /** Where the browser remembers the interface language. */
 export const LANGUAGE_KEY = "seat-planner:language";
@@ -163,4 +168,16 @@ export function writeStoredRecord(
       }),
     [projectId, record] as const,
   );
+}
+
+/**
+ * Chooses from one of the lists of a guest. The list fills when the user
+ * reaches for it, so it is focused first, as a click or the Tab key does.
+ */
+export async function choose(
+  list: Locator,
+  option: Parameters<Locator["selectOption"]>[0],
+): Promise<void> {
+  await list.focus();
+  await list.selectOption(option);
 }

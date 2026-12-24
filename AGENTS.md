@@ -142,7 +142,7 @@ GitHub Actions runs two workflows from `.github/workflows`. Both install `just` 
 
 ### Safe (run autonomously)
 
-- `just`, `just lint`, `just format`, `just typecheck`, `just test`, `just e2e`, `just docker-lint`, `just build`, `just smoke`, `just smoke-all`, `just check`, `just site`, `just outdated`, `just release-notes <version>`, `just logs`
+- `just`, `just lint`, `just format`, `just typecheck`, `just test`, `just e2e`, `just docker-lint`, `just build`, `just smoke`, `just smoke-all`, `just check`, `just site`, `just outdated`, `just release-notes <version>`, `just logs`, `just perf`
 - `just dev`, `just up`, `just down`
 - `git status`, `git log`, `git diff`, `git add`, `git commit`, `git switch`, `git push` of a work branch
 - `gh pr checks`, `gh run list`, `gh run view`, `gh run watch` and other `gh` commands that only read

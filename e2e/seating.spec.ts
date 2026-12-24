@@ -10,6 +10,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 import {
   asReturningUser,
+  choose,
   createProject,
   expectSaved,
   openProjectList,
@@ -247,13 +248,13 @@ test.describe("with four guests and two tables", () => {
     test("a guest gets a table, then a seat", async ({ page }) => {
       const first = await table(page, "Table 1");
 
-      await tableOf(page, "Ada Sample").selectOption(first.id);
+      await choose(tableOf(page, "Ada Sample"), first.id);
       expect(await seating(page)).toEqual({ "Ada Sample": "Table 1, no seat" });
       await expect(status(page)).toContainText(
         "1 guest at a table without a seat",
       );
 
-      await seatOfGuest(page, "Ada Sample").selectOption("2");
+      await choose(seatOfGuest(page, "Ada Sample"), "2");
 
       expect(await seating(page)).toEqual({ "Ada Sample": "Table 1, seat 3" });
       await expect(status(page)).toContainText("1 seated");
@@ -264,9 +265,9 @@ test.describe("with four guests and two tables", () => {
 
     test("a taken seat is not offered to another guest", async ({ page }) => {
       const first = await table(page, "Table 1");
-      await tableOf(page, "Ada Sample").selectOption(first.id);
-      await seatOfGuest(page, "Ada Sample").selectOption("0");
-      await tableOf(page, "Bruno Example").selectOption(first.id);
+      await choose(tableOf(page, "Ada Sample"), first.id);
+      await choose(seatOfGuest(page, "Ada Sample"), "0");
+      await choose(tableOf(page, "Bruno Example"), first.id);
 
       const offered = await seatOfGuest(page, "Bruno Example")
         .locator("option")
@@ -282,39 +283,66 @@ test.describe("with four guests and two tables", () => {
     }) => {
       const first = await table(page, "Table 1");
       const second = await table(page, "Table 2");
-      await tableOf(page, "Ada Sample").selectOption(first.id);
-      await seatOfGuest(page, "Ada Sample").selectOption("4");
+      await choose(tableOf(page, "Ada Sample"), first.id);
+      await choose(seatOfGuest(page, "Ada Sample"), "4");
 
-      await tableOf(page, "Ada Sample").selectOption(second.id);
+      await choose(tableOf(page, "Ada Sample"), second.id);
 
       expect(await seating(page)).toEqual({ "Ada Sample": "Table 2, no seat" });
     });
 
     test("the seat is given up while the table is kept", async ({ page }) => {
       const first = await table(page, "Table 1");
-      await tableOf(page, "Ada Sample").selectOption(first.id);
-      await seatOfGuest(page, "Ada Sample").selectOption("4");
+      await choose(tableOf(page, "Ada Sample"), first.id);
+      await choose(seatOfGuest(page, "Ada Sample"), "4");
 
-      await seatOfGuest(page, "Ada Sample").selectOption("");
+      await choose(seatOfGuest(page, "Ada Sample"), "");
 
       expect(await seating(page)).toEqual({ "Ada Sample": "Table 1, no seat" });
     });
 
     test("choosing Unseated takes the place away", async ({ page }) => {
       const first = await table(page, "Table 1");
-      await tableOf(page, "Ada Sample").selectOption(first.id);
+      await choose(tableOf(page, "Ada Sample"), first.id);
       await expect(status(page)).toContainText("1 seated");
 
-      await tableOf(page, "Ada Sample").selectOption("");
+      await choose(tableOf(page, "Ada Sample"), "");
 
       expect(await seating(page)).toEqual({});
       await expect(status(page)).toContainText("0 seated");
     });
 
+    test("a list holds only its choice until the user reaches for it", async ({
+      page,
+    }) => {
+      const first = await table(page, "Table 1");
+      await choose(tableOf(page, "Ada Sample"), first.id);
+      await choose(seatOfGuest(page, "Ada Sample"), "4");
+
+      // Another row takes the focus, and Ada's lists shrink to her choices.
+      await tableOf(page, "Bruno Example").focus();
+      await expect(tableOf(page, "Ada Sample").locator("option")).toHaveText([
+        "Unseated",
+        "Table 1",
+      ]);
+      await expect(
+        seatOfGuest(page, "Ada Sample").locator("option"),
+      ).toHaveText(["No seat", "Seat 5"]);
+      await expect(tableOf(page, "Ada Sample")).toHaveValue(first.id);
+      await expect(seatOfGuest(page, "Ada Sample")).toHaveValue("4");
+
+      // A click fills them again.
+      await tableOf(page, "Ada Sample").click();
+      await expect(tableOf(page, "Ada Sample").locator("option")).toHaveCount(
+        3,
+      );
+    });
+
     test("each table says how many places are free", async ({ page }) => {
       const first = await table(page, "Table 1");
-      await tableOf(page, "Ada Sample").selectOption(first.id);
+      await choose(tableOf(page, "Ada Sample"), first.id);
 
+      await tableOf(page, "Bruno Example").focus();
       await expect(tableOf(page, "Bruno Example").locator("option")).toHaveText(
         ["Unseated", "Table 1 (7 free)", "Table 2 (8 free)"],
       );
@@ -478,7 +506,7 @@ test.describe("with four guests and two tables", () => {
 
     test("selecting a guest shows their table", async ({ page }) => {
       const second = await table(page, "Table 2");
-      await tableOf(page, "Dario Demo").selectOption(second.id);
+      await choose(tableOf(page, "Dario Demo"), second.id);
       await tablePanel(page).getByLabel("Table shown").selectOption("");
 
       await page
@@ -495,10 +523,10 @@ test.describe("with four guests and two tables", () => {
       page,
     }) => {
       const first = await table(page, "Table 1");
-      await tableOf(page, "Ada Sample").selectOption(first.id);
-      await seatOfGuest(page, "Ada Sample").selectOption("0");
-      await tableOf(page, "Carla Test").selectOption(first.id);
-      await tableOf(page, "Bruno Example").selectOption(first.id);
+      await choose(tableOf(page, "Ada Sample"), first.id);
+      await choose(seatOfGuest(page, "Ada Sample"), "0");
+      await choose(tableOf(page, "Carla Test"), first.id);
+      await choose(tableOf(page, "Bruno Example"), first.id);
       await expect(tablePanel(page)).toContainText(
         "At the table, without a seat",
       );
@@ -522,7 +550,7 @@ test.describe("with four guests and two tables", () => {
       page,
     }) => {
       const first = await table(page, "Table 1");
-      await tableOf(page, "Ada Sample").selectOption(first.id);
+      await choose(tableOf(page, "Ada Sample"), first.id);
 
       await tablePanel(page)
         .getByRole("button", { name: "Unseat Ada Sample" })
@@ -535,7 +563,7 @@ test.describe("with four guests and two tables", () => {
   test.describe("finding guests", () => {
     test.beforeEach(async ({ page }) => {
       const first = await table(page, "Table 1");
-      await tableOf(page, "Ada Sample").selectOption(first.id);
+      await choose(tableOf(page, "Ada Sample"), first.id);
     });
 
     test("the filters show the unseated or the seated guests, with counts", async ({
@@ -576,10 +604,11 @@ test.describe("with four guests and two tables", () => {
     await seats.press("Enter");
     await openSeatingLayout(page);
     const first = await table(page, "Table 1");
-    await tableOf(page, "Ada Sample").selectOption(first.id);
-    await tableOf(page, "Bruno Example").selectOption(first.id);
+    await choose(tableOf(page, "Ada Sample"), first.id);
+    await choose(tableOf(page, "Bruno Example"), first.id);
 
     // The list does not offer the table any more.
+    await tableOf(page, "Carla Test").focus();
     await expect(
       tableOf(page, "Carla Test").locator("option").nth(1),
     ).toHaveText("Table 1 (full)");
@@ -601,8 +630,8 @@ test.describe("with four guests and two tables", () => {
 
   test("undo and redo work on seating", async ({ page }) => {
     const first = await table(page, "Table 1");
-    await tableOf(page, "Ada Sample").selectOption(first.id);
-    await seatOfGuest(page, "Ada Sample").selectOption("3");
+    await choose(tableOf(page, "Ada Sample"), first.id);
+    await choose(seatOfGuest(page, "Ada Sample"), "3");
 
     await page.getByRole("button", { name: /^Undo/ }).click();
     expect(await seating(page)).toEqual({ "Ada Sample": "Table 1, no seat" });
@@ -618,7 +647,7 @@ test.describe("with four guests and two tables", () => {
   test("the seating is still there after a reload", async ({ page }) => {
     const first = await table(page, "Table 1");
     await dragGuestTo(page, "Ada Sample", seatOf(first, 6));
-    await tableOf(page, "Dario Demo").selectOption(first.id);
+    await choose(tableOf(page, "Dario Demo"), first.id);
     await expectSaved(page);
 
     await page.reload();
@@ -657,8 +686,8 @@ test.describe("with four guests and two tables", () => {
 
   test("removing a guest from the list frees their seat", async ({ page }) => {
     const first = await table(page, "Table 1");
-    await tableOf(page, "Ada Sample").selectOption(first.id);
-    await seatOfGuest(page, "Ada Sample").selectOption("0");
+    await choose(tableOf(page, "Ada Sample"), first.id);
+    await choose(seatOfGuest(page, "Ada Sample"), "0");
     await expectSaved(page);
 
     await page.getByRole("link", { name: "1. Guests" }).click();
@@ -683,7 +712,7 @@ test.describe("areas", () => {
     await openSeating(page);
     const first = await table(page, "Table 1");
 
-    await tableOf(page, "Ada Sample").selectOption(first.id);
+    await choose(tableOf(page, "Ada Sample"), first.id);
 
     await expect(page.getByTestId("area-count")).toHaveText(["Hall: 1 of 8"]);
     await tablePanel(page).getByLabel("Table shown").selectOption(first.id);
@@ -730,8 +759,8 @@ test.describe("a wedding with 150 guests and 15 tables", () => {
 
     for (const [index, name] of guests.entries()) {
       const target = tables[Math.floor(index / 10)];
-      await tableOf(page, name).selectOption(target?.id ?? "");
-      await seatOfGuest(page, name).selectOption(String(index % 10));
+      await choose(tableOf(page, name), target?.id ?? "");
+      await choose(seatOfGuest(page, name), String(index % 10));
     }
 
     await expectEveryoneSeated(page);
