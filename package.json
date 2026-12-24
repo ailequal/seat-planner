@@ -19,6 +19,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@expo-google-fonts/noto-sans": "0.4.2",
     "@fontsource-variable/geist": "5.3.1",
     "@tailwindcss/vite": "4.3.5",
     "@tanstack/react-hotkeys": "1.0.1",
@@ -29,6 +30,8 @@
     "i18next": "27.2.15",
     "i18next-browser-languagedetector": "8.3.2",
     "idb-keyval": "6.3.0",
+    "jspdf": "4.2.1",
+    "jspdf-autotable": "5.0.9",
     "konva": "10.14.0",
     "lucide-react": "1.94.0",
     "next-themes": "0.4.6",
