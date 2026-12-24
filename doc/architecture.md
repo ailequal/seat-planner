@@ -1,0 +1,155 @@
+# Architecture
+
+Seat planner is a static single-page application. A web server hands the browser a set of files, and everything else happens in the browser: the screens, the data and the storage. There is no backend.
+
+This page describes the parts of the application and how they work together. The reasons behind the main choices are in the [decision records](adr/).
+
+## The layers
+
+The code under `src` is split into layers. Each layer may use the ones below it and never the ones above.
+
+| Layer   | Folder               | What it holds                                                            | May use             |
+| ------- | -------------------- | ------------------------------------------------------------------------ | ------------------- |
+| Screens | `routes`, `features` | React components: what the user sees and does                            | Every layer below   |
+| Store   | `store`              | The open project, undo and redo, opening and saving, the project list    | `storage`, `domain` |
+| Storage | `storage`            | Reading and writing in the browser: IndexedDB, `localStorage`, Web Locks | `domain`            |
+| Domain  | `domain`             | What a project is and the rules about it, as plain functions             | Nothing             |
+
+Three more folders sit beside the layers:
+
+- `components/ui` holds the interface components from shadcn/ui, copied into the repository as source.
+- `i18n` and `locales` hold the translation setup and the English and Italian texts.
+- `lib` holds small helpers with no knowledge of the application, such as date formatting.
+
+The `domain` folder has no dependency on React or on the browser. Its functions take values and return values, which is why most of the unit tests live there.
+
+## Folder layout
+
+```text
+src/
+  domain/          project schema, migrations, backup format, units, steps
+    fixtures/      one stored project per past schema version
+    testing/       generators of random projects for property tests
+  storage/         IndexedDB repository, journal, recovery, save queue, lock
+  store/           project store, editing session, project library
+  routes/          one file per address, kept thin
+  features/
+    shell/         top bar, step navigation, language switch, save state
+    projects/      project list and its dialogs
+    project/       frame around the steps, project settings, notices
+    guidance/      welcome dialog
+    help/          Help page
+  components/ui/   shadcn/ui components
+  i18n/            i18next setup and the test that compares the languages
+  locales/         en/ and it/, one JSON file per part of the application
+  lib/             small helpers
+  test/            setup shared by the unit tests
+e2e/               end-to-end tests and their helpers
+docker/            nginx configuration of the production image
+scripts/           shell scripts used by the just recipes
+doc/               this documentation
+```
+
+A route file only connects an address to a component from `features`. A feature folder owns everything about one part of the interface.
+
+## Addresses
+
+The application uses hash routes. The route is the part of the address after `#`, so the server only ever serves `index.html`.
+
+| Address                   | Screen          |
+| ------------------------- | --------------- |
+| `#/`                      | Project list    |
+| `#/projects/<id>/guests`  | Step 1, guests  |
+| `#/projects/<id>/venue`   | Step 2, venue   |
+| `#/projects/<id>/seating` | Step 3, seating |
+| `#/projects/<id>/export`  | Step 4, export  |
+| `#/help`                  | Help and FAQ    |
+
+The route files live in `src/routes`. The TanStack Router command line tool turns them into `src/routeTree.gen.ts`, which is committed and never edited by hand.
+
+## How a change reaches storage
+
+This is the path of a single edit, for example a new project name.
+
+```mermaid
+sequenceDiagram
+    participant Screen
+    participant Store as Project store
+    participant Session as Editing session
+    participant Journal as Journal (localStorage)
+    participant Queue as Save queue
+    participant DB as IndexedDB
+
+    Screen->>Store: changeProject({ name })
+    Store->>Store: replace the project, revision + 1
+    Store-->>Session: the project changed
+    Session->>Journal: write the project (synchronous)
+    Session->>Queue: schedule(project)
+    Note over Queue: at most 300 ms later
+    Queue->>DB: write the project
+    DB-->>Queue: committed
+    Queue-->>Session: saved
+    Session->>Journal: remove the copy
+```
+
+1. A screen calls an action of the project store. The store replaces the project with a revised copy whose `revision` is one higher.
+2. The editing session notices the change and writes the project to the journal at once. The journal is `localStorage`, which is synchronous, so from this moment the change survives a closed tab or a closed browser.
+3. The session hands the project to the save queue. The queue writes it to IndexedDB at most 300 ms later. Only one write runs at a time, and a change made during a write is written right after it.
+4. When the write is committed, the session removes the journal copy.
+5. The top bar shows "Saving" from step 1 and "Saved" after step 4.
+
+IndexedDB is the lasting home of a project. The journal holds a change only for the fraction of a second before IndexedDB has it.
+
+### When the page goes away
+
+When the tab is hidden or closed, the session starts the IndexedDB write without waiting for the 300 ms. Nothing depends on that write finishing, because the journal already holds the change.
+
+### When the application starts
+
+Before a project is opened or listed, recovery compares the journal copy of each project with the stored copy. The copy with the higher `revision` wins. A journal copy that is not newer is removed.
+
+### When the browser refuses to save
+
+A refused write, usually a full disk, leaves the change in memory and in the journal. The save queue tries again every 5 seconds. A notice explains what happened and offers a backup file of the project as it is in memory.
+
+## One editing tab per project
+
+Two tabs that edit the same project would overwrite each other. The application prevents this with the Web Locks API.
+
+- A tab takes a lock named after the project when it opens it for editing.
+- A second tab cannot take the lock, so it shows the project read-only.
+- The browser releases the lock when the first tab closes. The second tab then reads the project again and becomes editable.
+- The project list takes the same lock before it renames or deletes a project.
+
+## Opening and closing in order
+
+Opening a project reads storage, takes a lock and runs recovery. Closing one saves and releases the lock. Each of these waits on the browser several times.
+
+The editing session therefore runs open and close calls strictly one after another, in the order they were made. Without that, a close could release a lock that the next open already counts on.
+
+## Undo and redo
+
+The project store keeps the last 100 versions of the project. Undo brings back the content of an earlier version.
+
+Undo never brings back an earlier `revision`. The restored content is stamped with a new, higher revision, because storage orders two copies of a project by revision. The time of the last backup is also kept through undo, since it is a fact about the past and not an edit.
+
+## Stored data that cannot be opened
+
+A stored project is validated every time it is read. A record that breaks the format, or that a newer version of the application wrote, is never changed or removed by the application.
+
+The project list shows such a record with two actions: download it exactly as it is stored, or delete it.
+
+## Translations
+
+Every text on a screen comes from a translation file in `src/locales`. Two checks keep the languages complete:
+
+- The lint fails when a component contains text that is not translated.
+- A unit test fails when English and Italian have different keys, an empty text or different placeholders.
+
+## Build and hosting
+
+The build produces static files with relative asset paths. Together with hash routes, this makes one build work at any address.
+
+- The production image is nginx serving those files as a non-root user on port 8080.
+- The same image also serves the files under `/seat-planner/`, the path the application has on GitHub Pages. The tests use it to catch path problems.
+- A content security policy in a `meta` tag allows only the application's own origin. It is in the page, not in a server header, so it applies on every host.

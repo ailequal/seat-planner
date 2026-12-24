@@ -1,0 +1,156 @@
+# Data format
+
+This page describes the data Seat planner stores and exchanges: the project, the backup file and what the browser holds. The schemas in `src/domain/project.ts` and `src/domain/backup.ts` are the source of truth. This page explains them.
+
+## The project
+
+A project is one JSON document. All lengths and positions are in centimeters, whatever units the user sees.
+
+| Field           | Type                 | Meaning                                                       |
+| --------------- | -------------------- | ------------------------------------------------------------- |
+| `id`            | text                 | Random identifier, unique across browsers                     |
+| `schemaVersion` | number               | Version of this format. Currently `1`                         |
+| `revision`      | number               | Counts the changes made to the project. Higher means newer    |
+| `name`          | text                 | Name of the project. Must contain a visible character         |
+| `units`         | `"metric"` or `"us"` | Units the project is shown in                                 |
+| `eventDate`     | text, optional       | Date of the event as `YYYY-MM-DD`                             |
+| `createdAt`     | text                 | Time of creation, ISO 8601 in UTC                             |
+| `updatedAt`     | text                 | Time of the last change, ISO 8601 in UTC                      |
+| `lastBackupAt`  | text, optional       | Time of the last downloaded backup that contains the project  |
+| `guests`        | list                 | The people to seat                                            |
+| `areas`         | list                 | The rectangular parts of the venue                            |
+| `tables`        | list                 | The tables                                                    |
+| `fixtures`      | list                 | Labeled rectangles that hold no guests, such as a dance floor |
+| `assignments`   | list                 | Which guest sits at which table and seat                      |
+
+### Guest
+
+| Field       | Type | Meaning           |
+| ----------- | ---- | ----------------- |
+| `id`        | text | Random identifier |
+| `firstName` | text | First name        |
+| `lastName`  | text | Last name         |
+
+### Area
+
+| Field           | Type                                   | Meaning                         |
+| --------------- | -------------------------------------- | ------------------------------- |
+| `id`            | text                                   | Random identifier               |
+| `name`          | text                                   | Name shown on the area          |
+| `kind`          | `"indoor"`, `"outdoor"` or `"covered"` | What kind of space it is        |
+| `x`, `y`        | number                                 | Position of the top left corner |
+| `width`,`depth` | number, above 0                        | Size                            |
+
+### Table
+
+Every table has these fields:
+
+| Field      | Type                         | Meaning                           |
+| ---------- | ---------------------------- | --------------------------------- |
+| `id`       | text                         | Random identifier                 |
+| `label`    | text                         | Name shown on the table           |
+| `capacity` | whole number, 1 or more      | Number of seats                   |
+| `x`, `y`   | number                       | Position of the center            |
+| `rotation` | number                       | Rotation in degrees               |
+| `shape`    | `"round"` or `"rectangular"` | Decides which fields follow below |
+
+A round table adds `diameter`. A rectangular table adds `width`, `depth`, `seatedSides` (`"both"` or `"one"` long side) and `endSeats` (`true` when each end has a seat).
+
+Seat positions are not stored. They are computed from the shape, the size and the capacity.
+
+### Fixture
+
+| Field            | Type            | Meaning             |
+| ---------------- | --------------- | ------------------- |
+| `id`             | text            | Random identifier   |
+| `label`          | text            | Name shown on it    |
+| `x`, `y`         | number          | Position            |
+| `width`, `depth` | number, above 0 | Size                |
+| `rotation`       | number          | Rotation in degrees |
+
+### Assignment
+
+| Field       | Type                   | Meaning                                                      |
+| ----------- | ---------------------- | ------------------------------------------------------------ |
+| `guestId`   | text                   | The guest                                                    |
+| `tableId`   | text                   | The table                                                    |
+| `seatIndex` | whole number, optional | The seat, counted from 0. Missing when the guest has no seat |
+
+## The revision
+
+`revision` starts at 0 and goes up by one with every change, including undo and redo. It never goes down.
+
+Storage uses it to decide which of two copies of a project is newer. A clock cannot do that reliably, because the time on a computer can jump.
+
+## Schema versions and migrations
+
+`schemaVersion` says which version of the format a project was saved with. When the format changes:
+
+1. `CURRENT_SCHEMA_VERSION` in `src/domain/project.ts` goes up by one.
+2. A step in `src/domain/migrations.ts` turns a project of the old version into the new one.
+3. A file `src/domain/fixtures/project-v<N>.json` keeps a project of the old version. A test checks that every fixture still opens.
+
+A project is upgraded one version at a time when it is opened. A project from a newer version of the application is refused and left untouched.
+
+## The backup file
+
+A backup is a JSON file with one or more projects.
+
+```json
+{
+  "format": "seat-planner-backup",
+  "formatVersion": 1,
+  "appVersion": "0.1.0",
+  "exportedAt": "2026-12-24T10:00:00.000Z",
+  "projects": []
+}
+```
+
+| Field           | Meaning                                                     |
+| --------------- | ----------------------------------------------------------- |
+| `format`        | Always `seat-planner-backup`. Marks the file as a backup    |
+| `formatVersion` | Version of this envelope, separate from the project version |
+| `appVersion`    | Version of the application that wrote the file              |
+| `exportedAt`    | Time the file was written                                   |
+| `projects`      | The projects, each in the format described above            |
+
+The file names are:
+
+| Backup       | File name                               |
+| ------------ | --------------------------------------- |
+| One project  | `<project-name>.seatplan.json`          |
+| All projects | `seat-planner-backup-<YYYY-MM-DD>.json` |
+
+### Restore rules
+
+- **All or nothing.** The whole file is validated before anything is written. One damaged project refuses the file.
+- **Never a replacement.** Every restored project gets a new `id`. An existing project is never changed.
+- **Numbered names.** A restored project whose name is taken becomes `Name (2)`, `Name (3)` and so on.
+- **Newer files are refused.** A backup from a newer version of the application asks the user to update.
+
+## What the browser stores
+
+Everything is stored under the origin of the page. The same application at another address, for example `localhost` and GitHub Pages, has its own separate data.
+
+### IndexedDB
+
+| Database       | Object store | Key        | Value       |
+| -------------- | ------------ | ---------- | ----------- |
+| `seat-planner` | `projects`   | Project id | The project |
+
+### localStorage
+
+| Key                                 | Value                                                         |
+| ----------------------------------- | ------------------------------------------------------------- |
+| `seat-planner:journal:<project id>` | Copy of a project whose latest change is not in IndexedDB yet |
+| `seat-planner:language`             | Chosen interface language, `en` or `it`                       |
+| `seat-planner:last-project`         | Id of the project that was open last                          |
+| `seat-planner:welcome-seen`         | `yes` once the welcome dialog was closed                      |
+
+The journal entries are temporary. Each one is removed as soon as IndexedDB holds the same change. See [how a change reaches storage](architecture.md#how-a-change-reaches-storage).
+
+### Web Locks
+
+| Lock name                           | Held while                          |
+| ----------------------------------- | ----------------------------------- |
+| `seat-planner:project:<project id>` | A tab edits or changes that project |

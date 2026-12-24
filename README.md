@@ -1,0 +1,63 @@
+# Seat planner
+
+Seat planner is a web application for planning the tables and seats of a wedding. It runs in the browser, needs no account and keeps your data on your own device.
+
+> [!NOTE]
+> Version 0.1.0 lays the foundations. You can create projects, back them up and restore them. The four planning steps arrive in the next versions. See the [changelog](CHANGELOG.md).
+
+## What it does
+
+A project is the plan of one wedding. You build it in four steps:
+
+1. **Guests.** Import the guest list from a CSV file, or type the names.
+2. **Venue.** Draw the areas of the venue to scale, indoor, outdoor or covered, and place the tables.
+3. **Seating.** Give every guest a table and a seat.
+4. **Export.** Download the plan as a PDF or an image to share.
+
+The interface is available in English and Italian. Each project works in metric or US units.
+
+## Your data
+
+- **Everything stays in your browser.** The application has no server. Nothing you type is sent anywhere.
+- **Your work is saved as you go.** Closing the tab or the browser does not lose anything.
+- **Backups are files.** Download a backup of one project or all of them, and restore it in any browser.
+- **Clearing the browser's site data deletes your projects.** Keep a backup file somewhere safe.
+
+## Run it on your computer
+
+You need [Docker](https://docs.docker.com/get-docker/), [just](https://just.systems/man/en/) and Git.
+
+```bash
+git clone https://github.com/ailequal/seat-planner.git
+cd seat-planner
+just up
+```
+
+Open <http://localhost:8080>. Stop it with `just down`.
+
+The image runs on macOS with Apple silicon and on Linux x64.
+
+## Develop
+
+Every command runs in a container through `just`. Nothing else has to be installed.
+
+```bash
+just          # list every command
+just dev      # development server on http://localhost:5173
+just check    # lint, type check, unit tests, end-to-end tests, image checks
+```
+
+Read more in the `doc` folder:
+
+- [Development guide](doc/development.md): setup, commands, tests and how to release.
+- [Architecture](doc/architecture.md): the parts of the application and how a change reaches storage.
+- [Data format](doc/data-format.md): the project, the backup file and what the browser stores.
+- [Decision records](doc/adr/): why the main technical choices were made.
+
+## Supported browsers
+
+Seat planner is built for desktop computers and tested in Google Chrome. Other recent desktop browsers may work but are not tested. Phones are not supported.
+
+## License
+
+[MIT](LICENSE)

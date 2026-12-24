@@ -1,0 +1,156 @@
+# Development guide
+
+Everything runs in containers. The only tools you need on your machine are [Docker](https://docs.docker.com/get-docker/), [just](https://just.systems/man/en/), Git and curl.
+
+## Start
+
+```bash
+just dev
+```
+
+The development server runs on <http://localhost:5173> and reloads when you save a file.
+
+To try the production image instead:
+
+```bash
+just up      # http://localhost:8080
+just down
+```
+
+## Commands
+
+Run `just` to list every recipe with its description.
+
+| Recipe             | What it does                                                             |
+| ------------------ | ------------------------------------------------------------------------ |
+| `just dev`         | Starts the development server on `http://localhost:5173`                 |
+| `just up`          | Builds and starts the production image on `http://localhost:8080`        |
+| `just down`        | Stops the containers of this project                                     |
+| `just logs`        | Follows the container logs                                               |
+| `just lint`        | Runs ESLint, the Prettier check and the check for home directory paths   |
+| `just format`      | Formats the code and the Markdown files                                  |
+| `just typecheck`   | Runs the TypeScript compiler without output                              |
+| `just test`        | Runs the unit tests                                                      |
+| `just e2e`         | Runs the end-to-end tests against the production image                   |
+| `just docker-lint` | Runs `docker build --check` and hadolint                                 |
+| `just build`       | Builds the production image for the current platform                     |
+| `just smoke`       | Starts the image of the current platform and requests `/healthz` and `/` |
+| `just smoke-all`   | Does the same for `linux/arm64` and `linux/amd64`                        |
+| `just check`       | Runs `lint`, `typecheck`, `test`, `e2e`, `docker-lint` and `smoke`       |
+| `just site`        | Builds the static files into `dist/`                                     |
+| `just release`     | Creates the tag and the GitHub release of the current version            |
+| `just outdated`    | Lists newer npm packages and base images whose pinned digest changed     |
+| `just npm *args`   | Runs an `npm` command in the development container                       |
+| `just clean`       | Removes the containers, volumes and build output of this project         |
+
+Extra arguments go to the tool. For example:
+
+```bash
+just test src/domain            # only the unit tests of one folder
+just e2e e2e/backup.spec.ts     # only one end-to-end file
+```
+
+## Before every commit
+
+```bash
+just check
+```
+
+It must pass. It runs the same checks on every machine, because it runs them in containers.
+
+## Tests
+
+| Level      | Tool                     | Where                 | Covers                                                      |
+| ---------- | ------------------------ | --------------------- | ----------------------------------------------------------- |
+| Unit       | Vitest                   | `src/**/*.test.ts`    | The `domain`, `storage` and `store` layers                  |
+| Property   | fast-check               | Inside the unit tests | Rules that must hold for any project, such as a round trip  |
+| End-to-end | Playwright with Chromium | `e2e/*.spec.ts`       | Whole flows in a real browser, against the production image |
+
+### Data safety tests
+
+Saving, recovery, backup and restore are the part of the application that must not fail. Their tests are a gate.
+
+- `src/storage/*.test.ts` and `src/store/*.test.ts` cover the save queue, the journal, recovery, undo and the project library.
+- `e2e/data-safety.spec.ts` covers a reload, a closed tab, a closed browser, two tabs, a refused write and unreadable data.
+- `e2e/backup.spec.ts` covers backup, restore and every kind of file that must be refused.
+
+A change to `src/storage` or `src/store` needs a test that fails without it.
+
+### End-to-end tests run on localhost
+
+The end-to-end container shares the network of the production container, so the tests reach the application on `http://localhost:8080`. Browsers treat `localhost` as a secure origin. The Web Locks API and persistent storage exist only on secure origins.
+
+## Adding a dependency
+
+```bash
+just npm install <package>
+just npm install --save-dev <package>
+```
+
+- Versions are pinned exactly in `package.json`, and `package-lock.json` is committed.
+- `.npmrc` sets `min-release-age=5`. npm refuses a release that is younger than 5 days, which gives the community time to notice a compromised package.
+- Check a package on the registry before you add it: its latest version, its last release date and its weekly downloads.
+- Dependencies are updated by hand. `just outdated` lists what is behind. No bot opens pull requests.
+
+## Adding an interface component
+
+The components in `src/components/ui` come from [shadcn/ui](https://ui.shadcn.com/docs/installation/vite) and are part of the repository.
+
+```bash
+docker compose run --rm dev npx shadcn@latest add <component>
+```
+
+## Adding a text
+
+1. Add the key to the English file in `src/locales/en`.
+2. Add the same key to the Italian file in `src/locales/it`.
+3. Use it with `useTranslation`.
+
+The type check knows the keys. The lint fails on text typed directly into a component, and a unit test fails when the two languages differ.
+
+## Adding a route
+
+Add a file to `src/routes`. Its name is the address, with `.` for `/` and `$` for a parameter, as [TanStack Router describes](https://tanstack.com/router/latest/docs/framework/react/routing/file-based-routing). The route tree in `src/routeTree.gen.ts` is regenerated by `just typecheck`, `just lint` and the build. Commit it with your change.
+
+## Changing the project format
+
+Follow [schema versions and migrations](data-format.md#schema-versions-and-migrations). Old projects must keep opening.
+
+## Base images
+
+The Dockerfile pins each base image by version and digest. `just outdated` reports a digest that changed in the registry.
+
+To update one, replace its version and digest in the `ARG` line at the top of the `Dockerfile`, then run `just check` and `just smoke-all`.
+
+## Platforms
+
+| Platform      | How it is checked                                                  |
+| ------------- | ------------------------------------------------------------------ |
+| `linux/arm64` | Built and run natively on Apple silicon by `just smoke`            |
+| `linux/amd64` | Built and run under emulation on Apple silicon by `just smoke-all` |
+
+The build stage runs once, on the machine that builds, because its output is static files. The image of each platform only copies them into nginx.
+
+## Commits
+
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/):
+
+```text
+<type>(<scope>): <description>
+```
+
+The types are `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `build`, `ci` and `perf`. The description is lowercase and imperative, with no period. A commit that belongs to an issue names it in a `Refs:` trailer.
+
+## Releasing
+
+A release is a version in `package.json` with an entry in `CHANGELOG.md`, a Git tag and a GitHub release.
+
+1. Set the version in `package.json` and `package-lock.json`: `just npm version <version> --no-git-tag-version`.
+2. Move the entries under `## [Unreleased]` in `CHANGELOG.md` to a new `## [<version>] - <date>` section, and update the links at the bottom.
+3. Run `just check` and `just smoke-all`.
+4. Commit and push `main`.
+5. Run `just release`.
+
+`just release` reads the version from `package.json`, takes the notes from its changelog entry and creates the tag `v<version>` and the GitHub release. It does nothing when the tag exists. It needs the [GitHub CLI](https://cli.github.com/).
+
+The changelog follows [Keep a Changelog](https://keepachangelog.com/en/2.0.0/). Write each entry for a user of the application, one change per line.
