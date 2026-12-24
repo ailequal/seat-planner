@@ -36,6 +36,7 @@ Run `just` to list every recipe with its description.
 | `just build`       | Builds the production image for the current platform                     |
 | `just smoke`       | Starts the image of the current platform and requests `/healthz` and `/` |
 | `just smoke-all`   | Does the same for `linux/arm64` and `linux/amd64`                        |
+| `just perf`        | Prints how long interactions take with 400 guests and 50 tables          |
 | `just check`       | Runs `lint`, `typecheck`, `test`, `e2e`, `docker-lint` and `smoke`       |
 | `just site`        | Builds the static files into `dist/`                                     |
 | `just release`     | Creates the tag and the GitHub release of the current version            |
@@ -79,6 +80,12 @@ A change to `src/storage` or `src/store` needs a test that fails without it.
 ### Tests of exported files
 
 `e2e/export.spec.ts` downloads each file and reads it back. `e2e/support/files.ts` extracts the text a PDF prints by applying the glyph table of its embedded font, so a test can ask whether an accented name is in the file. The downloaded files are also copied to `test-results/`, where they can be opened and looked at.
+
+### Measuring a large plan
+
+`just perf` opens a plan with 400 guests and 50 tables in a real browser and prints how many milliseconds the common interactions take. It is a measuring tool, not a test, and it is not part of `just check`: a time limit would fail on a slow machine for no fault of the code.
+
+Run it before and after a change to a list, the canvas or the stores, and compare the numbers. An interaction should stay under 100 ms.
 
 ### End-to-end tests run on localhost
 

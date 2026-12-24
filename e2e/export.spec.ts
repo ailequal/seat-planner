@@ -10,6 +10,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 import {
   asReturningUser,
+  choose,
   createProject,
   expectSaved,
   openProjectList,
@@ -130,6 +131,7 @@ test.describe("a plan with guests, tables and seats", () => {
     await pasteGuests(page, GUESTS);
     await drawVenue(page);
     await openStep(page, "Seating");
+    await page.getByLabel("Table of Zoë Álvarez", { exact: true }).focus();
     const tables = await page
       .getByLabel("Table of Zoë Álvarez", { exact: true })
       .locator("option")
@@ -138,13 +140,15 @@ test.describe("a plan with guests, tables and seats", () => {
       );
     const [, first = "", second = ""] = tables;
     const place = async (name: string, tableId: string, seatIndex?: number) => {
-      await page
-        .getByLabel(`Table of ${name}`, { exact: true })
-        .selectOption(tableId);
+      await choose(
+        page.getByLabel(`Table of ${name}`, { exact: true }),
+        tableId,
+      );
       if (seatIndex !== undefined) {
-        await page
-          .getByLabel(`Seat of ${name}`, { exact: true })
-          .selectOption(String(seatIndex));
+        await choose(
+          page.getByLabel(`Seat of ${name}`, { exact: true }),
+          String(seatIndex),
+        );
       }
     };
     await place("Zoë Álvarez", first, 0);
@@ -175,18 +179,18 @@ test.describe("a plan with guests, tables and seats", () => {
 
   test("the checklist says so when the plan is complete", async ({ page }) => {
     await openStep(page, "Seating");
-    await page
-      .getByLabel("Seat of Anna D'Angelo", { exact: true })
-      .selectOption("6");
+    await choose(
+      page.getByLabel("Seat of Anna D'Angelo", { exact: true }),
+      "6",
+    );
     const tableOfAnna = await page
       .getByLabel("Table of Anna D'Angelo", { exact: true })
       .inputValue();
-    await page
-      .getByLabel("Table of Bruno Sample", { exact: true })
-      .selectOption(tableOfAnna);
-    await page
-      .getByLabel("Seat of Bruno Sample", { exact: true })
-      .selectOption("7");
+    await choose(
+      page.getByLabel("Table of Bruno Sample", { exact: true }),
+      tableOfAnna,
+    );
+    await choose(page.getByLabel("Seat of Bruno Sample", { exact: true }), "7");
     await openStep(page, "Export");
 
     await expect(checklist(page)).toContainText(

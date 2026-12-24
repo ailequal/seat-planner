@@ -62,6 +62,14 @@ e2e *args:
     {{ e2e_compose }} up --build --detach --wait web
     {{ e2e_compose }} run --rm --build e2e npx playwright test {{ args }}
 
+# Print how long interactions take with 400 guests and 50 tables
+perf:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    trap '{{ e2e_compose }} down --remove-orphans >/dev/null 2>&1' EXIT
+    {{ e2e_compose }} up --build --detach --wait web
+    {{ e2e_compose }} run --rm --build --env PERF=1 e2e npx playwright test --workers 1
+
 # Run `docker build --check` and hadolint on the Dockerfile
 docker-lint:
     docker build --check .

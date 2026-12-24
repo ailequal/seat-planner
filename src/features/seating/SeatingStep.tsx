@@ -183,11 +183,7 @@ export function SeatingStep({ projectId }: { projectId: string }) {
       </div>
 
       <div className="flex min-h-0 flex-1">
-        <GuestPanel
-          project={project}
-          occupancy={occupancy}
-          readOnly={readOnly}
-        />
+        <GuestPanel project={project} readOnly={readOnly} />
         <div
           className="relative min-w-0 flex-1"
           {...{ [DROP_ZONE_ATTRIBUTE]: "layout" }}

@@ -1,12 +1,12 @@
 import { GripVerticalIcon, SearchIcon } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, memo } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Input } from "@/components/ui/input";
 import { comparableName, fullName } from "@/domain/guests.ts";
 import type { Guest, Project } from "@/domain/project.ts";
-import { clearSeat, freeSeats, type TableOccupancy } from "@/domain/seating.ts";
-import { editProject } from "@/store/projectStore.ts";
+import { clearSeat, freeSeats } from "@/domain/seating.ts";
+import { editProject, useProject } from "@/store/projectStore.ts";
 
 import {
   DROP_ZONE_ATTRIBUTE,
@@ -33,11 +33,9 @@ const SELECT_CLASS =
  */
 export const GuestPanel = memo(function GuestPanel({
   project,
-  occupancy,
   readOnly,
 }: {
   project: Project;
-  occupancy: Map<string, TableOccupancy>;
   readOnly: boolean;
 }) {
   const { t } = useTranslation("seating");
@@ -57,6 +55,10 @@ export const GuestPanel = memo(function GuestPanel({
         ]),
       ),
     [project.assignments],
+  );
+  const tableLabels = useMemo(
+    () => new Map(project.tables.map((table) => [table.id, table.label])),
+    [project.tables],
   );
   const seatedCount = project.guests.filter((guest) =>
     placeByGuest.has(guest.id),
@@ -138,9 +140,10 @@ export const GuestPanel = memo(function GuestPanel({
             <GuestRow
               key={guest.id}
               guest={guest}
-              project={project}
-              occupancy={occupancy}
               tableId={placeByGuest.get(guest.id)?.tableId}
+              tableLabel={tableLabels.get(
+                placeByGuest.get(guest.id)?.tableId ?? "",
+              )}
               seatIndex={placeByGuest.get(guest.id)?.seatIndex}
               selected={guest.id === selectedGuestId}
               readOnly={readOnly}
@@ -152,19 +155,30 @@ export const GuestPanel = memo(function GuestPanel({
   );
 });
 
-function GuestRow({
+/**
+ * One guest with the handle, the name and the two lists.
+ *
+ * A long guest list has hundreds of rows, and a venue has dozens of tables.
+ * Filling the lists of every row would build tens of thousands of options
+ * that nobody looks at, and would build them again after every change. So
+ * a list holds only its current choice until the user reaches for it. The
+ * row then fills both lists, and empties them again when the focus leaves.
+ *
+ * The row is drawn again only when its own guest changes, which keeps an
+ * assignment fast however long the list is.
+ */
+const GuestRow = memo(function GuestRow({
   guest,
-  project,
-  occupancy,
   tableId,
+  tableLabel,
   seatIndex,
   selected,
   readOnly,
 }: {
   guest: Guest;
-  project: Project;
-  occupancy: Map<string, TableOccupancy>;
   tableId: string | undefined;
+  /** The label of the guest's table, shown while the list is not filled. */
+  tableLabel: string | undefined;
   seatIndex: number | undefined;
   selected: boolean;
   readOnly: boolean;
@@ -172,6 +186,9 @@ function GuestRow({
   const { t } = useTranslation("seating");
   const name = fullName(guest);
   const row = useRef<HTMLLIElement>(null);
+  /** Whether the user is working with the lists of this row. */
+  const [active, setActive] = useState(false);
+  const activate = () => setActive(true);
 
   // Bring the guest into view when they are selected on the layout.
   useEffect(() => {
@@ -180,19 +197,17 @@ function GuestRow({
     }
   }, [selected]);
 
-  // The seats this guest can take: the free ones and their own.
-  const seatOptions = tableId
-    ? [
-        ...freeSeats(project, tableId),
-        ...(seatIndex === undefined ? [] : [seatIndex]),
-      ].sort((a, b) => a - b)
-    : [];
-
   return (
     <li
       ref={row}
       data-testid="seating-guest"
       data-selected={selected}
+      onBlur={(event) => {
+        // The focus left the row, not only one of its lists.
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setActive(false);
+        }
+      }}
       className={`grid gap-1 border-b px-2 py-1.5 ${
         selected ? "bg-accent" : ""
       }`}
@@ -227,11 +242,15 @@ function GuestRow({
           {name}
         </button>
       </div>
+
       <div className="flex items-center gap-2 pl-7">
         <select
           aria-label={t("guestPanel.table", { name })}
           value={tableId ?? ""}
           disabled={readOnly}
+          // Before the list opens, by pointer or by keyboard.
+          onFocus={activate}
+          onPointerDown={activate}
           onChange={(event) => {
             if (event.target.value === "") {
               unseatGuest(guest.id);
@@ -242,30 +261,19 @@ function GuestRow({
           className={`${SELECT_CLASS} flex-1`}
         >
           <option value="">{t("guestPanel.unseatedOption")}</option>
-          {project.tables.map((table) => {
-            const free = occupancy.get(table.id)?.free ?? table.capacity;
-            const isOwn = table.id === tableId;
-            return (
-              <option
-                key={table.id}
-                value={table.id}
-                disabled={free === 0 && !isOwn}
-              >
-                {free === 0
-                  ? t("guestPanel.tableOptionFull", { label: table.label })
-                  : t("guestPanel.tableOption", {
-                      label: table.label,
-                      count: free,
-                    })}
-              </option>
-            );
-          })}
+          {active ? (
+            <TableOptions ownTableId={tableId} />
+          ) : (
+            tableId && <option value={tableId}>{tableLabel}</option>
+          )}
         </select>
 
         <select
           aria-label={t("guestPanel.seat", { name })}
           value={seatIndex ?? ""}
           disabled={readOnly || !tableId}
+          onFocus={activate}
+          onPointerDown={activate}
           onChange={(event) => {
             if (!tableId) {
               return;
@@ -279,13 +287,68 @@ function GuestRow({
           className={`${SELECT_CLASS} w-32`}
         >
           <option value="">{t("guestPanel.noSeatOption")}</option>
-          {seatOptions.map((index) => (
-            <option key={index} value={index}>
-              {t("guestPanel.seatOption", { number: index + 1 })}
-            </option>
-          ))}
+          {active && tableId ? (
+            <SeatOptions tableId={tableId} ownSeatIndex={seatIndex} />
+          ) : (
+            seatIndex !== undefined && (
+              <option value={seatIndex}>
+                {t("guestPanel.seatOption", { number: seatIndex + 1 })}
+              </option>
+            )
+          )}
         </select>
       </div>
     </li>
   );
+});
+
+/** Every table, with the number of free places. A full table cannot be chosen. */
+function TableOptions({ ownTableId }: { ownTableId: string | undefined }) {
+  const { t } = useTranslation("seating");
+  const project = useProject();
+  if (!project) {
+    return null;
+  }
+  const taken = new Map<string, number>();
+  for (const assignment of project.assignments) {
+    taken.set(assignment.tableId, (taken.get(assignment.tableId) ?? 0) + 1);
+  }
+  return project.tables.map((table) => {
+    const free = Math.max(0, table.capacity - (taken.get(table.id) ?? 0));
+    return (
+      <option
+        key={table.id}
+        value={table.id}
+        disabled={free === 0 && table.id !== ownTableId}
+      >
+        {free === 0
+          ? t("guestPanel.tableOptionFull", { label: table.label })
+          : t("guestPanel.tableOption", { label: table.label, count: free })}
+      </option>
+    );
+  });
+}
+
+/** The seats a guest can take at their table: the free ones and their own. */
+function SeatOptions({
+  tableId,
+  ownSeatIndex,
+}: {
+  tableId: string;
+  ownSeatIndex: number | undefined;
+}) {
+  const { t } = useTranslation("seating");
+  const project = useProject();
+  if (!project) {
+    return null;
+  }
+  const seats = [
+    ...freeSeats(project, tableId),
+    ...(ownSeatIndex === undefined ? [] : [ownSeatIndex]),
+  ].sort((a, b) => a - b);
+  return seats.map((index) => (
+    <option key={index} value={index}>
+      {t("guestPanel.seatOption", { number: index + 1 })}
+    </option>
+  ));
 }
