@@ -76,6 +76,8 @@ Seat positions are not stored. They are computed from the shape, the size and th
 | `tableId`   | text                   | The table                                                    |
 | `seatIndex` | whole number, optional | The seat, counted from 0. Missing when the guest has no seat |
 
+A guest has at most one assignment, and a guest without one is unseated. A table has at most as many assignments as it has seats, and two assignments of one table never name the same seat. The application keeps these rules whenever it changes a project. Validation does not check them, and an assignment that names a missing guest or table is ignored.
+
 ## Coordinates
 
 The venue uses one coordinate system, in centimeters. `x` grows to the right and `y` grows downwards, so a positive rotation turns clockwise on screen.

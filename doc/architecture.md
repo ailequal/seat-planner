@@ -38,6 +38,7 @@ src/
     projects/      project list and its dialogs
     guests/        guest table, add form and import dialog
     venue/         canvas, toolbar, item list, properties panel, shortcuts
+    seating/       guest panel, table panel, status line, guest dragging
     project/       frame around the steps, project settings, notices
     guidance/      welcome dialog and tips
     help/          Help page
@@ -158,6 +159,16 @@ The venue is drawn on a canvas with Konva. One unit of the drawing is one centim
 The geometry lives in `src/domain/venueGeometry.ts`. Seat positions are computed from the shape, the size, the capacity and the rotation of a table, and are never stored. The same module finds overlaps, the area of a table and the layout warnings.
 
 A canvas cannot be reached with the keyboard or inspected by a test. Every action therefore also exists as an ordinary control, and the canvas publishes its zoom and scroll position as `data-` attributes so that a test can compute where an item is on screen.
+
+## Seating
+
+The Seating step shows the same canvas as the venue editor with a seating layer on top. With that layer the layout is locked: nothing can be moved, occupied seats show the initials of their guest, and the pointer selects tables and drags guests.
+
+The rules are in `src/domain/seating.ts`. A table never holds more guests than it has seats, a seat holds one guest, and placing a guest on a taken seat swaps the two. A guest can sit at a table without a seat.
+
+A guest is dragged from the list, which is made of page elements, onto the canvas, or from a seat on the canvas to another place. `seatingView.ts` tracks that drag with pointer events on the window and asks the domain layer which seat or table lies under the pointer. The reasons are in [ADR 9](adr/0009-pointer-events-and-geometry-for-dragging-guests.md).
+
+Every guest also has a list of tables and a list of seats. They do everything a drag does, and they are how seating works with the keyboard.
 
 ## Translations
 

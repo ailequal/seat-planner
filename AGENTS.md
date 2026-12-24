@@ -156,6 +156,7 @@ Lasting technical decisions are recorded in [doc/adr](doc/adr/), in the Nygard f
 - [6. ESLint with TypeScript 6](doc/adr/0006-eslint-with-typescript-6.md): the project lints with ESLint and stays on TypeScript 6 until typescript-eslint supports TypeScript 7.
 - [7. i18next with bundled translations](doc/adr/0007-i18next-with-bundled-translations.md): English and Italian texts are JSON files bundled into the build.
 - [8. Konva canvas with a DOM path for every action](doc/adr/0008-konva-canvas-with-a-dom-path-for-every-action.md): the venue is drawn on a canvas, and every canvas action also exists as an ordinary control.
+- [9. Pointer events and geometry for dragging guests](doc/adr/0009-pointer-events-and-geometry-for-dragging-guests.md): a guest is dragged onto the canvas with plain pointer events, and the drop target comes from the venue geometry, without a drag and drop library.
 
 ## Important Rules
 
