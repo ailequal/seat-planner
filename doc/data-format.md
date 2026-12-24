@@ -6,23 +6,23 @@ This page describes the data Seat planner stores and exchanges: the project, the
 
 A project is one JSON document. All lengths and positions are in centimeters, whatever units the user sees.
 
-| Field           | Type                 | Meaning                                                       |
-| --------------- | -------------------- | ------------------------------------------------------------- |
-| `id`            | text                 | Random identifier, unique across browsers                     |
-| `schemaVersion` | number               | Version of this format. Currently `1`                         |
-| `revision`      | number               | Counts the changes made to the project. Higher means newer    |
-| `name`          | text                 | Name of the project. Must contain a visible character         |
-| `units`         | `"metric"` or `"us"` | Units the project is shown in                                 |
-| `eventDate`     | text, optional       | Date of the event as `YYYY-MM-DD`                             |
-| `createdAt`     | text                 | Time of creation, ISO 8601 in UTC                             |
-| `updatedAt`     | text                 | Time of the last change, ISO 8601 in UTC                      |
-| `lastBackupAt`  | text, optional       | Time of the last downloaded backup that contains the project  |
-| `lastExportAt`  | text, optional       | Time of the last downloaded export of the project             |
-| `guests`        | list                 | The people to seat                                            |
-| `areas`         | list                 | The rectangular parts of the venue                            |
-| `tables`        | list                 | The tables                                                    |
-| `fixtures`      | list                 | Labeled rectangles that hold no guests, such as a dance floor |
-| `assignments`   | list                 | Which guest sits at which table and seat                      |
+| Field           | Type                 | Meaning                                                                                              |
+| --------------- | -------------------- | ---------------------------------------------------------------------------------------------------- |
+| `id`            | text                 | Random identifier, unique across browsers                                                            |
+| `schemaVersion` | number               | Version of this format. Currently `1`                                                                |
+| `revision`      | number               | Counts the changes made to the project. Higher means newer                                           |
+| `name`          | text                 | Name of the project. Must contain a visible character                                                |
+| `units`         | `"metric"` or `"us"` | Units the project is shown in                                                                        |
+| `eventDate`     | text, optional       | Date of the event as `YYYY-MM-DD`                                                                    |
+| `createdAt`     | text                 | Time of creation, ISO 8601 in UTC                                                                    |
+| `updatedAt`     | text                 | Time of the last change of the plan, ISO 8601 in UTC. Recording a backup or an export does not count |
+| `lastBackupAt`  | text, optional       | Time of the last downloaded backup that contains the project                                         |
+| `lastExportAt`  | text, optional       | Time of the last downloaded export of the project                                                    |
+| `guests`        | list                 | The people to seat                                                                                   |
+| `areas`         | list                 | The rectangular parts of the venue                                                                   |
+| `tables`        | list                 | The tables                                                                                           |
+| `fixtures`      | list                 | Labeled rectangles that hold no guests, such as a dance floor                                        |
+| `assignments`   | list                 | Which guest sits at which table and seat                                                             |
 
 ### Guest
 
@@ -77,7 +77,9 @@ Seat positions are not stored. They are computed from the shape, the size and th
 | `tableId`   | text                   | The table                                                    |
 | `seatIndex` | whole number, optional | The seat, counted from 0. Missing when the guest has no seat |
 
-A guest has at most one assignment, and a guest without one is unseated. A table has at most as many assignments as it has seats, and two assignments of one table never name the same seat. The application keeps these rules whenever it changes a project. Validation does not check them, and an assignment that names a missing guest or table is ignored.
+A guest has at most one assignment, and a guest without one is unseated. A table has at most as many assignments as it has seats, and two assignments of one table never name the same seat.
+
+The application keeps these rules whenever it changes a project. A file edited by hand can break them and still have the right format, so a project is brought in line when it is read: an assignment of a missing guest or to a missing table is dropped, a guest keeps the first of several assignments, a table keeps as many guests as it has seats, and a seat number that is too high or taken twice is removed while the guest stays at the table.
 
 ## Coordinates
 
@@ -112,13 +114,14 @@ Column names are compared in lower case, with `_` read as a space. Other columns
 
 The Export step downloads these files. They are made in the browser from the open project and are not stored.
 
-| File           | Name                    | Content                                                                 |
-| -------------- | ----------------------- | ----------------------------------------------------------------------- |
-| Layout image   | `<project>-layout.png`  | The whole venue with a margin, at up to three pixels per centimeter     |
-| Layout PDF     | `<project>-layout.pdf`  | The same drawing on one page, with the name, date, legend and totals    |
-| Guest list PDF | `<project>-guests.pdf`  | Guests by last name with area, table and seat. Unseated guests are last |
-| Tables PDF     | `<project>-tables.pdf`  | One block per table, grouped by area, with seat numbers and names       |
-| Seating CSV    | `<project>-seating.csv` | One row per guest, in the order of the guest list                       |
+| File            | Name                        | Content                                                                                 |
+| --------------- | --------------------------- | --------------------------------------------------------------------------------------- |
+| Layout image    | `<project>-layout.png`      | The whole venue with a margin, at up to three pixels per centimeter                     |
+| Layout PDF      | `<project>-layout.pdf`      | The same drawing on one page, with the name, date, legend and totals                    |
+| Guest list PDF  | `<project>-guests.pdf`      | Guests by last name with area, table and seat. Unseated guests are last                 |
+| Tables PDF      | `<project>-tables.pdf`      | One block per table, grouped by area, with seat numbers and names                       |
+| Place cards PDF | `<project>-place-cards.pdf` | One card per guest with name, table and seat, ten to a page, in the order of the tables |
+| Seating CSV     | `<project>-seating.csv`     | One row per guest, in the order of the guest list                                       |
 
 `<project>` is the name of the project in lowercase letters, digits and hyphens, without accents.
 

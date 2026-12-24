@@ -1,11 +1,13 @@
-import { GripVerticalIcon, SearchIcon } from "lucide-react";
+import { GripVerticalIcon, SearchIcon, WandSparklesIcon } from "lucide-react";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { comparableName, fullName } from "@/domain/guests.ts";
 import type { Guest, Project } from "@/domain/project.ts";
-import { clearSeat, freeSeats } from "@/domain/seating.ts";
+import { clearSeat, freeSeats, seatRemainingGuests } from "@/domain/seating.ts";
+import { toast } from "@/features/shell/toast.ts";
 import { editProject, useProject } from "@/store/projectStore.ts";
 
 import {
@@ -101,6 +103,24 @@ export const GuestPanel = memo(function GuestPanel({
     (controls.find((control) => control) ?? searchField.current)?.focus();
   });
 
+  const freePlaces = project.tables.reduce(
+    (total, table) => total + table.capacity,
+    -project.assignments.length,
+  );
+
+  /** Gives the free seats to the guests without a table, as one undo step. */
+  function seatTheRest() {
+    let seated = 0;
+    editProject((current) => {
+      const result = seatRemainingGuests(current);
+      seated = result?.seated ?? 0;
+      return result?.change ?? null;
+    });
+    if (seated > 0) {
+      toast.success(t("messages.seatedRemaining", { count: seated }));
+    }
+  }
+
   const query = comparableName(search);
   const shown = project.guests.filter((guest) => {
     const isSeated = placeByGuest.has(guest.id);
@@ -163,6 +183,23 @@ export const GuestPanel = memo(function GuestPanel({
           ))}
         </div>
       </div>
+
+      {counts.unseated > 0 && freePlaces > 0 && (
+        <div className="grid gap-1 border-b p-3">
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={readOnly}
+            onClick={seatTheRest}
+          >
+            <WandSparklesIcon />
+            {t("guestPanel.seatRemaining")}
+          </Button>
+          <p className="text-xs text-muted-foreground">
+            {t("guestPanel.seatRemainingHint")}
+          </p>
+        </div>
+      )}
 
       {shown.length === 0 ? (
         <p className="p-4 text-sm text-muted-foreground">

@@ -29,7 +29,7 @@ The two designs pull in opposite directions on reach and on responsibility. The 
 
 ## Decision
 
-We will store all data in the user's browser. Projects live in IndexedDB, and small preferences live in `localStorage`. The application will have no server component, no account and no network request after the page has loaded.
+We will store all data in the user's browser. Projects live in IndexedDB, and small preferences live in `localStorage`. The application will have no server component, no account and no request to any other origin. The parts of the application itself, such as a step or the PDF code, are fetched from its own address when they are first needed.
 
 We will give the user files as the way to move and protect data. A backup file holds one project or all of them, and restoring it works in any browser that runs the application.
 
@@ -37,7 +37,7 @@ We will not build sharing links, synchronization between devices or simultaneous
 
 ## Consequences
 
-No guest data ever leaves the user's device, so the project stores no personal data and has nothing to secure or to disclose in a breach. Hosting costs nothing and needs no maintenance, and the same build runs on a laptop without a connection.
+No guest data ever leaves the user's device, so the project stores no personal data and has nothing to secure or to disclose in a breach. Hosting costs nothing and needs no maintenance, and the same build runs from a container on a laptop without a connection to the internet.
 
 The user carries the risk of losing data. Clearing site data, a broken browser profile or a lost computer removes the projects. The application has to make backups easy and has to say plainly where the data lives, which is why the Help page, the welcome dialog and the backup actions exist. Saving also has to be dependable without a server to fall back on, which led to the design in [ADR 5](0005-journal-and-revisions-for-saving.md).
 

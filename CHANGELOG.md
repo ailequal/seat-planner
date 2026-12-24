@@ -12,17 +12,48 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 - Notice when the window is narrower than 1280 pixels.
 - Sample project, a small finished plan to look around in, offered in the welcome dialog, in the empty project list and in the Help page.
 - Pictures of the four steps in the "Getting started" help, in English and in Italian.
+- Place cards as a PDF, ten to a page, with the name of each guest and their table and seat.
+- "Seat the remaining guests", which gives the free seats to the guests without a table in one step.
+- "Clear the table", which unseats everyone at the selected table.
+- Table and seat of each guest in the guest list.
+- Screen that says so when a project cannot be read from the browser, in place of an endless "opening".
+- Two answers in the Help page, about seating the remaining guests and about place cards.
 
 ### Changed
 
 - Dragging a guest stays smooth with a long guest list.
 - The Seating step stays fast with hundreds of guests: assigning a table takes a few milliseconds with 400 guests and 50 tables.
+- A copy of a table or of a group lands in a free place beside the original, inside the same area when there is room.
+- A guest stays in the filtered guest list while their row is in use, so the table and the seat can be chosen in one go.
+- The mouse wheel zooms by the size of the scroll, so a trackpad no longer jumps between the smallest and the largest zoom.
+- Recording a backup or an export no longer counts as a change of the plan. The project list keeps its order after "Back up all projects".
+- The application reloads itself once when a newer version was published while a tab was open.
+- The Italian texts say "tavolo" where a guest has a table and "posto" where a guest has a seat.
 
 ### Fixed
 
+- Work kept only in the journal could be overwritten when the browser storage was still full on the next start.
+- Renaming, backing up or duplicating a project from the list could drop work that a closed tab had not saved yet.
+- An event date with a five-digit year made a project impossible to open.
+- A short CSV file with semicolons or tabs that ended with a line break was read as a list of single names.
+- A comma in one pasted name split the whole list into two columns.
+- A file saved as "Unicode Text" by a spreadsheet was imported as garbled names.
+- A label or a size typed in the properties panel was lost when the next click was on the layout.
+- Keyboard shortcuts acted on the venue behind an open dialog or menu.
+- Undo did nothing while the keyboard focus was in a list of tables or seats.
+- A drag started with another mouse button could stay attached to the pointer.
+- A position left of or above the origin could not be edited in feet and inches.
+- A project name that ended with a year in brackets, such as "(2026)", was renamed to "(2027)" when duplicated.
+- The backup reminder appeared right after a restore or a duplicate, and after an export without any change.
+- Deleting one guest with its own button cleared the selection of the others.
+- The venue status said "1 guests".
 - The Tab key no longer gets stuck at the bottom of a screen while a message is showing.
 - Closing a dialog returns the keyboard focus to the control that opened it.
-- When a guest leaves the filtered guest list after getting a table, the keyboard focus moves to the next guest.
+- When a guest leaves the guest list, the keyboard focus moves to the next guest.
+
+### Security
+
+- The Docker image sends headers that keep the application out of another site's frame.
 
 ## [0.5.0] - 2026-12-24
 

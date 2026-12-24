@@ -19,7 +19,9 @@
     "noSeatOption": "Nessun posto",
     "seatOption": "Posto {{number}}",
     "drag": "Trascina {{name}} su un tavolo o su un posto",
-    "select": "Mostra {{name}} nella disposizione"
+    "select": "Mostra {{name}} nella disposizione",
+    "seatRemaining": "Assegna un posto agli altri invitati",
+    "seatRemainingHint": "Riempie i posti liberi nell'ordine dell'elenco degli invitati. Con Annulla modifica torni indietro."
   },
   "tablePanel": {
     "title": "Tavolo",
@@ -37,7 +39,8 @@
     "fill": "Assegna i posti in ordine",
     "fillHint": "Dà un posto a ogni invitato di questo tavolo che non ne ha.",
     "unseat": "Togli {{name}} dal tavolo",
-    "noGuests": "Qui non siede ancora nessuno."
+    "noGuests": "Qui non siede ancora nessuno.",
+    "clear": "Svuota il tavolo"
   },
   "canvas": {
     "label": "Disposizione dei posti. Usa gli elenchi di tavoli e posti su ogni invitato per assegnarli con la tastiera."
@@ -65,7 +68,13 @@
     "tableFull": "{{label}} è completo. Togli un invitato o aggiungi un posto.",
     "filled_one": "{{count}} invitato ha ricevuto un posto.",
     "filled_many": "{{count}} invitati hanno ricevuto un posto.",
-    "filled_other": "{{count}} invitati hanno ricevuto un posto."
+    "filled_other": "{{count}} invitati hanno ricevuto un posto.",
+    "seatedRemaining_one": "{{count}} invitato ha ricevuto un posto. Con Annulla modifica torni indietro.",
+    "seatedRemaining_many": "{{count}} invitati hanno ricevuto un posto. Con Annulla modifica torni indietro.",
+    "seatedRemaining_other": "{{count}} invitati hanno ricevuto un posto. Con Annulla modifica torni indietro.",
+    "cleared_one": "{{count}} invitato ha lasciato {{label}}.",
+    "cleared_many": "{{count}} invitati hanno lasciato {{label}}.",
+    "cleared_other": "{{count}} invitati hanno lasciato {{label}}."
   },
   "empty": {
     "noGuestsTitle": "Non ci sono ancora invitati",

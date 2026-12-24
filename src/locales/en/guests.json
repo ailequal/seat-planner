@@ -28,7 +28,10 @@
     "sortAscending": "Sorted from A to Z. Click to sort from Z to A.",
     "sortDescending": "Sorted from Z to A. Click to remove the sorting.",
     "sortNone": "Click to sort from A to Z.",
-    "needsName": "A guest needs a first name or a last name. The change was not kept."
+    "needsName": "A guest needs a first name or a last name. The change was not kept.",
+    "place": "Table",
+    "placeSeat": "{{table}}, seat {{seat}}",
+    "placeNone": "No table yet"
   },
   "selection": {
     "selected_one": "{{count}} guest selected",

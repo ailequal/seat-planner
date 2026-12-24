@@ -1,4 +1,4 @@
-import { ListOrderedIcon, UserMinusIcon } from "lucide-react";
+import { EraserIcon, ListOrderedIcon, UserMinusIcon } from "lucide-react";
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -6,7 +6,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { fullName } from "@/domain/guests.ts";
 import type { Guest, Project } from "@/domain/project.ts";
-import { fillSeatsInOrder, type TableOccupancy } from "@/domain/seating.ts";
+import {
+  clearTable,
+  fillSeatsInOrder,
+  type TableOccupancy,
+} from "@/domain/seating.ts";
 import { areaOfTable } from "@/domain/venueGeometry.ts";
 import { editProject } from "@/store/projectStore.ts";
 import { toast } from "@/features/shell/toast.ts";
@@ -50,6 +54,15 @@ export const TablePanel = memo(function TablePanel({
 
   const { table, bySeat, withoutSeat, seated, free } = occupancy;
   const area = areaOfTable(project.areas, table);
+
+  /** Unseats everyone at this table, as one undo step. */
+  function clear() {
+    if (editProject((current) => clearTable(current, table.id))) {
+      toast.success(
+        t("messages.cleared", { count: seated, label: table.label }),
+      );
+    }
+  }
 
   function fill() {
     const count = withoutSeat.length;
@@ -115,7 +128,20 @@ export const TablePanel = memo(function TablePanel({
       )}
 
       <section className="grid gap-1">
-        <h3 className="text-sm font-medium">{t("tablePanel.seats")}</h3>
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-sm font-medium">{t("tablePanel.seats")}</h3>
+          {seated > 0 && (
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={readOnly}
+              onClick={clear}
+            >
+              <EraserIcon />
+              {t("tablePanel.clear")}
+            </Button>
+          )}
+        </div>
         {seated === 0 && (
           <p className="text-sm text-muted-foreground">
             {t("tablePanel.noGuests")}

@@ -29,7 +29,10 @@
     "sortAscending": "Ordinato dalla A alla Z. Fai clic per ordinare dalla Z alla A.",
     "sortDescending": "Ordinato dalla Z alla A. Fai clic per togliere l'ordinamento.",
     "sortNone": "Fai clic per ordinare dalla A alla Z.",
-    "needsName": "Un invitato deve avere un nome o un cognome. La modifica non è stata mantenuta."
+    "needsName": "Un invitato deve avere un nome o un cognome. La modifica non è stata mantenuta.",
+    "place": "Tavolo",
+    "placeSeat": "{{table}}, posto {{seat}}",
+    "placeNone": "Ancora nessun tavolo"
   },
   "selection": {
     "selected_one": "{{count}} invitato selezionato",

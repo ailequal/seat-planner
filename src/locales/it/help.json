@@ -128,6 +128,14 @@
     "spreadsheet": {
       "question": "Posso aprire i posti in un foglio di calcolo?",
       "answer": "Sì. Scarica i posti come CSV dal passaggio Esporta e aprilo in Excel, Numbers, LibreOffice o Fogli Google. Contiene una riga per ogni invitato con area, tavolo e posto. Lo stesso file si può importare di nuovo come elenco degli invitati."
+    },
+    "autoSeat": {
+      "question": "L'applicazione può assegnare i posti al posto mio?",
+      "answer": "Può darti una prima disposizione. Nel passaggio Posti, \"Assegna un posto agli altri invitati\" mette ogni invitato senza tavolo su un posto libero, nell'ordine dell'elenco degli invitati e dei tavoli. Gli invitati che hai già sistemato non si spostano. Non sa chi deve stare insieme, quindi sposta le persone in seguito. Con Annulla modifica torni indietro in un colpo solo."
+    },
+    "placeCards": {
+      "question": "Come stampo i segnaposto?",
+      "answer": "Nel passaggio Esporta, scarica i segnaposto. Il file ha dieci cartoncini per pagina, ognuno con il nome di un invitato, il tavolo e il posto, nell'ordine dei tavoli. Stampalo su carta spessa e ritaglia lungo le linee tratteggiate."
     }
   },
   "csvFormat": {

@@ -390,3 +390,140 @@ export async function tableListPdf(input: {
   drawFooters(doc, input.footer);
   return doc.output("blob");
 }
+
+/**
+ * Breaks a name into lines no wider than `room`, at the current font size.
+ * A line ends at a space or after a hyphen, never inside a word. `fits` is
+ * false when one word alone is wider than the room.
+ */
+function wrapName(
+  doc: jsPDF,
+  name: string,
+  room: number,
+): { lines: string[]; fits: boolean } {
+  // "Anna-Maria De Luca" gives "Anna-", "Maria ", "De ", "Luca".
+  const parts = name.split(/(?<=[ -])/);
+  const lines: string[] = [];
+  let line = "";
+  for (const part of parts) {
+    if (line !== "" && doc.getTextWidth((line + part).trimEnd()) > room) {
+      lines.push(line.trimEnd());
+      line = part;
+    } else {
+      line += part;
+    }
+  }
+  if (line.trim() !== "") {
+    lines.push(line.trimEnd());
+  }
+  return {
+    lines,
+    fits: lines.every((each) => doc.getTextWidth(each) <= room),
+  };
+}
+
+/** One place card: the name of a guest and where they sit. */
+export interface PlaceCard {
+  name: string;
+  /** Such as "Table 4 · Seat 2". Empty for a guest without a table. */
+  place: string;
+}
+
+const CARD_COLUMNS = 2;
+const CARD_ROWS = 5;
+const CARD_MARGIN = 10;
+/** The name starts at this size, in points, and shrinks to fit the card. */
+const CARD_NAME_SIZE = 20;
+/** Below this size a name may take several lines. */
+const CARD_NAME_MIN_SIZE = 12;
+/** The smallest size a name is ever set in. */
+const CARD_NAME_SMALLEST_SIZE = 8;
+const CARD_NAME_LINES = 3;
+
+/**
+ * Place cards, ten to a page, with dashed lines to cut along. Each card
+ * holds the name of a guest and, under it, their table and seat.
+ *
+ * A name that is too wide for the card is set smaller, and on up to three
+ * lines when it is still too wide.
+ */
+export async function placeCardsPdf(input: {
+  paper: PaperSize;
+  cards: PlaceCard[];
+  /** Printed in place of the cards when there are no guests. */
+  emptyText: string;
+}): Promise<Blob> {
+  const { doc } = await newDocument(input.paper, "portrait");
+  const { width, height } = pageSize(doc);
+  const card = {
+    width: (width - CARD_MARGIN * 2) / CARD_COLUMNS,
+    height: (height - CARD_MARGIN * 2) / CARD_ROWS,
+  };
+  const perPage = CARD_COLUMNS * CARD_ROWS;
+
+  if (input.cards.length === 0) {
+    doc.setFontSize(10);
+    doc.setTextColor(...INK);
+    doc.text(input.emptyText, MARGIN, MARGIN + 5);
+  }
+
+  input.cards.forEach((entry, index) => {
+    if (index > 0 && index % perPage === 0) {
+      doc.addPage();
+    }
+    const slot = index % perPage;
+    const left = CARD_MARGIN + (slot % CARD_COLUMNS) * card.width;
+    const top = CARD_MARGIN + Math.floor(slot / CARD_COLUMNS) * card.height;
+    const center = left + card.width / 2;
+
+    doc.setDrawColor(190, 185, 180);
+    doc.setLineWidth(0.2);
+    doc.setLineDashPattern([1.5, 1.5], 0);
+    doc.rect(left, top, card.width, card.height);
+    doc.setLineDashPattern([], 0);
+
+    // The largest size at which the name fits on one line. A long name
+    // goes on up to three lines at the smaller sizes, so no part of it is
+    // ever left off the card.
+    const room = card.width - 14;
+    doc.setFont(FONT, "bold");
+    let size = CARD_NAME_SIZE;
+    let lines: string[] = [];
+    for (; size >= CARD_NAME_SMALLEST_SIZE; size -= 1) {
+      doc.setFontSize(size);
+      const wrapped = wrapName(doc, entry.name, room);
+      lines = wrapped.lines;
+      if (
+        wrapped.fits &&
+        (lines.length === 1 ||
+          (size <= CARD_NAME_MIN_SIZE && lines.length <= CARD_NAME_LINES))
+      ) {
+        break;
+      }
+    }
+    size = Math.max(size, CARD_NAME_SMALLEST_SIZE);
+    doc.setFontSize(size);
+    lines = lines.slice(0, CARD_NAME_LINES);
+    // Points to millimeters, with the line spacing.
+    const lineHeight = size * 0.3528 * 1.15;
+    const blockHeight = (lines.length - 1) * lineHeight;
+    const nameTop =
+      top + card.height / 2 - blockHeight / 2 - (entry.place ? 2 : -2);
+    doc.setTextColor(...INK);
+    doc.text(lines, center, nameTop, {
+      align: "center",
+      lineHeightFactor: 1.15,
+    });
+
+    if (entry.place) {
+      doc.setFont(FONT, "normal");
+      doc.setFontSize(10);
+      doc.setTextColor(...MUTED);
+      doc.text(entry.place, center, nameTop + blockHeight + 8, {
+        align: "center",
+      });
+    }
+  });
+
+  return doc.output("blob");
+}

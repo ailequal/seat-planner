@@ -701,6 +701,97 @@ test.describe("with four guests and two tables", () => {
     await expect(status(page).getByRole("alert")).toBeHidden();
   });
 
+  test("the remaining guests are seated in one step, and Undo takes them back", async ({
+    page,
+  }) => {
+    const first = await table(page, "Table 1");
+    await choose(tableOf(page, "Carla Test"), first.id);
+    await choose(seatOfGuest(page, "Carla Test"), "1");
+    const seatTheRest = page.getByRole("button", {
+      name: "Seat the remaining guests",
+    });
+
+    await seatTheRest.click();
+
+    // Carla keeps her seat, and the others take the free ones in order.
+    expect(await seating(page)).toEqual({
+      "Carla Test": "Table 1, seat 2",
+      "Ada Sample": "Table 1, seat 1",
+      "Bruno Example": "Table 1, seat 3",
+      "Dario Demo": "Table 1, seat 4",
+    });
+    await expect(page.getByText("3 guests got a seat.")).toBeVisible();
+    await expect(status(page)).toContainText("Everyone is seated");
+    await expect(seatTheRest).toBeHidden();
+
+    await page.getByRole("button", { name: /^Undo/ }).click();
+    expect(await seating(page)).toEqual({ "Carla Test": "Table 1, seat 2" });
+    await expect(seatTheRest).toBeVisible();
+  });
+
+  test("the remaining guests stop where the seats run out", async ({
+    page,
+  }) => {
+    await page.getByRole("link", { name: "2. Venue" }).click();
+    for (const [name, seats] of [
+      ["Table 1", "1"],
+      ["Table 2", "2"],
+    ] as const) {
+      await page
+        .getByTestId("items-list")
+        .getByRole("button", { name: `Select ${name}` })
+        .click();
+      const field = page.getByTestId("properties-panel").getByLabel("Seats");
+      await field.fill(seats);
+      await field.press("Enter");
+    }
+    await openSeatingLayout(page);
+
+    await page
+      .getByRole("button", { name: "Seat the remaining guests" })
+      .click();
+
+    expect(await seating(page)).toEqual({
+      "Ada Sample": "Table 1, seat 1",
+      "Bruno Example": "Table 2, seat 1",
+      "Carla Test": "Table 2, seat 2",
+    });
+    await expect(status(page)).toContainText("1 unseated");
+    // No seat is left, so the offer is gone.
+    await expect(
+      page.getByRole("button", { name: "Seat the remaining guests" }),
+    ).toBeHidden();
+  });
+
+  test("a table is cleared in one step, and Undo brings its guests back", async ({
+    page,
+  }) => {
+    const first = await table(page, "Table 1");
+    const second = await table(page, "Table 2");
+    await choose(tableOf(page, "Ada Sample"), first.id);
+    await choose(seatOfGuest(page, "Ada Sample"), "0");
+    await choose(tableOf(page, "Bruno Example"), first.id);
+    await choose(tableOf(page, "Carla Test"), second.id);
+    await tablePanel(page).getByLabel("Table shown").selectOption(first.id);
+
+    await tablePanel(page)
+      .getByRole("button", { name: "Clear the table" })
+      .click();
+
+    expect(await seating(page)).toEqual({ "Carla Test": "Table 2, no seat" });
+    await expect(page.getByText("2 guests left Table 1.")).toBeVisible();
+    await expect(
+      tablePanel(page).getByRole("button", { name: "Clear the table" }),
+    ).toBeHidden();
+
+    await page.getByRole("button", { name: /^Undo/ }).click();
+    expect(await seating(page)).toEqual({
+      "Ada Sample": "Table 1, seat 1",
+      "Bruno Example": "Table 1, no seat",
+      "Carla Test": "Table 2, no seat",
+    });
+  });
+
   test("undo and redo work on seating", async ({ page }) => {
     const first = await table(page, "Table 1");
     await choose(tableOf(page, "Ada Sample"), first.id);
@@ -755,6 +846,23 @@ test.describe("with four guests and two tables", () => {
         name: "Drag Ada Sample to a table or a seat",
       }),
     ).toBeDisabled();
+  });
+
+  test("the guest list shows where each guest sits", async ({ page }) => {
+    const first = await table(page, "Table 1");
+    await choose(tableOf(page, "Ada Sample"), first.id);
+    await choose(seatOfGuest(page, "Ada Sample"), "2");
+    await choose(tableOf(page, "Bruno Example"), first.id);
+    await expectSaved(page);
+
+    await page.getByRole("link", { name: "1. Guests" }).click();
+
+    await expect(page.getByTestId("guest-place")).toHaveText([
+      "Table 1, seat 3",
+      "Table 1",
+      "No table yet",
+      "No table yet",
+    ]);
   });
 
   test("removing a guest from the list frees their seat", async ({ page }) => {

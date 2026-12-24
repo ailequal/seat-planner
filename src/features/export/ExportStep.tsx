@@ -2,6 +2,7 @@ import {
   DownloadIcon,
   FileSpreadsheetIcon,
   FileTextIcon,
+  IdCardIcon,
   ImageIcon,
   LoaderCircleIcon,
 } from "lucide-react";
@@ -32,6 +33,7 @@ import {
   guestListDocument,
   layoutDocument,
   layoutImage,
+  placeCardsDocument,
   seatingSpreadsheet,
   tableListDocument,
 } from "./exportFiles.ts";
@@ -48,8 +50,9 @@ const PDF_PIXELS = 5000;
 
 /**
  * Step 4: export. A checklist says what is still unfinished, then each file
- * has its own download: the layout as an image and as a PDF, the guest list
- * and the tables as PDF, and the seating as a spreadsheet.
+ * has its own download: the layout as an image and as a PDF, the guest
+ * list, the tables and the place cards as PDF, and the seating as a
+ * spreadsheet.
  *
  * Every file is made in the browser. A read-only tab can export too, since
  * exporting changes nothing in the plan.
@@ -213,7 +216,7 @@ export function ExportStep({ projectId }: { projectId: string }) {
         )}
       </ExportCard>
 
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-2">
         <ExportCard
           icon={<FileTextIcon />}
           title={t("guestList.title")}
@@ -243,6 +246,23 @@ export function ExportStep({ projectId }: { projectId: string }) {
               onClick={() =>
                 void download("tablesPdf", () =>
                   tableListDocument(project, paper, context),
+                )
+              }
+            />
+          }
+        />
+        <ExportCard
+          icon={<IdCardIcon />}
+          title={t("placeCards.title")}
+          body={t("placeCards.body")}
+          actions={
+            <DownloadButton
+              label={t("placeCards.action")}
+              working={busy === "placeCardsPdf"}
+              blocked={busy !== null}
+              onClick={() =>
+                void download("placeCardsPdf", () =>
+                  placeCardsDocument(project, paper, context),
                 )
               }
             />

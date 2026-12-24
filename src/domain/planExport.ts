@@ -117,6 +117,36 @@ export function tablesByArea(project: Project): AreaBlock[] {
   return outside ? [...blocks, { area: null, tables: outside }] : blocks;
 }
 
+/**
+ * The guests in the order their place cards are laid out: table by table as
+ * the tables are listed, seat by seat, then the guests of that table without
+ * a seat. Guests without a table come last, in the order of the guest list.
+ *
+ * A person who sets the tables walks from one to the next with the cards in
+ * this order.
+ */
+export function placeCards(project: Project): GuestPlace[] {
+  const places = new Map(
+    guestPlaces(project).map((place) => [place.guest.id, place]),
+  );
+  const ordered: GuestPlace[] = [];
+  const take = (guest: Guest) => {
+    const place = places.get(guest.id);
+    if (place) {
+      ordered.push(place);
+      places.delete(guest.id);
+    }
+  };
+  for (const block of tablesByArea(project)) {
+    for (const table of block.tables) {
+      table.seats.forEach((guest) => guest && take(guest));
+      table.withoutSeat.forEach(take);
+    }
+  }
+  // What is left has no table.
+  return [...ordered, ...places.values()];
+}
+
 /** The columns of the seating CSV. They are the same in every language. */
 export const SEATING_CSV_COLUMNS = [
   "first_name",
@@ -276,6 +306,7 @@ export const EXPORT_FILES = {
   layoutPdf: { suffix: "layout", extension: "pdf" },
   guestsPdf: { suffix: "guests", extension: "pdf" },
   tablesPdf: { suffix: "tables", extension: "pdf" },
+  placeCardsPdf: { suffix: "place-cards", extension: "pdf" },
   seatingCsv: { suffix: "seating", extension: "csv" },
 } as const;
 export type ExportFile = keyof typeof EXPORT_FILES;

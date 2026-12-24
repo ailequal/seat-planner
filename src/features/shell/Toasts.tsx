@@ -9,7 +9,8 @@ const ICONS = {
 } as const;
 
 /**
- * Draws the current messages in the bottom right corner.
+ * Draws the current messages in the bottom right corner, above the status
+ * line of the venue and seating screens, which they must not cover.
  *
  * Confirmations go into a status region that is always in the page, empty
  * or not, because a screen reader announces what is added to a live region
@@ -25,7 +26,7 @@ export function Toasts() {
   const confirmations = toasts.filter((toast) => toast.kind !== "error");
 
   return (
-    <div className="pointer-events-none fixed right-4 bottom-4 z-[60] flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2">
+    <div className="pointer-events-none fixed right-4 bottom-12 z-[60] flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2">
       <div role="status" className="flex flex-col gap-2">
         {confirmations.map((toast) => (
           <ToastCard key={toast.id} toast={toast} />

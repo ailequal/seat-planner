@@ -43,6 +43,9 @@ Run `just` to see all available commands.
 - **Every canvas action needs a control.** Anything the pointer can do on the venue canvas must also be possible through the item list, the properties panel or a button.
 - **Every control works with the keyboard.** A control must be reachable with the Tab key and usable with Enter, Space or the arrow keys, and a dialog must return the focus to what opened it. `e2e/keyboard.spec.ts` checks this.
 - **Messages come from `toast`** in `src/features/shell/toast.ts`. They are plain text that the Tab key skips. Do not add a toast library.
+- **Shortcuts go through `useShortcuts`** in `src/features/shell/useShortcuts.ts`, which keeps them from acting behind a dialog or a menu.
+- **The store refuses an edit that breaks the project format.** Validate what the user typed in the screen, and treat a refused edit as a bug in that screen.
+- **A fact that is not an edit goes through `recordProjectFact`,** such as the time of a backup or an export. It raises the revision and leaves the modification time alone.
 - **Official documentation first.** Set up and use each library, tool and GitHub feature the way its current official documentation describes. Read it before you rely on memory. Record a departure in a decision record.
 - **No personal details.** No personal email and no path from a personal machine in any file, commit message, issue or pull request. Sample data and screenshots use made-up names.
 - **`temp/` is ignored by Git.** Never commit it.
