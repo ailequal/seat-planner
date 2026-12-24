@@ -19,6 +19,7 @@ import {
   seatingSummary,
   seatRemainingGuests,
   unassignGuests,
+  withConsistentSeating,
 } from "./seating.ts";
 import { seatsOfTable } from "./venueGeometry.ts";
 
@@ -263,6 +264,8 @@ describe("for any sequence of assignments", () => {
           expect(seats.every((index) => index < table.capacity)).toBe(true);
         }
         expect(ProjectSchema.safeParse(project).success).toBe(true);
+        // What the application produces needs no repair when it is read.
+        expect(withConsistentSeating(project)).toBe(project);
       }),
     );
   });
@@ -600,6 +603,7 @@ describe("seating the remaining guests", () => {
         }
         // Six guests and six places: everyone has a table in the end.
         expect(project.assignments).toHaveLength(6);
+        expect(withConsistentSeating(project)).toBe(project);
       }),
     );
   });

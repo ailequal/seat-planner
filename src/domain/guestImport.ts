@@ -137,9 +137,11 @@ function countOutsideQuotes(line: string, character: string): number {
  * Finds the character that separates the cells: a comma, a semicolon or a
  * tab.
  *
- * A character is the delimiter when more than half of the lines contain it.
- * Among several, the one found in the most lines wins. Blank lines are
- * left out, so a file that ends with an empty line is read like any other.
+ * A character is the delimiter when the lines that contain it outnumber the
+ * lines that speak against it: lines without it that hold several words,
+ * which look like full names. Among several characters, the one found in
+ * the most lines wins. Blank lines are left out, so a file that ends with
+ * an empty line is read like any other.
  *
  * When no character qualifies, the text is a plain list with one name per
  * line. A comma in one of the names, as in "John Smith, Jr.", is then part
@@ -156,8 +158,14 @@ function detectDelimiter(text: string): string {
     const counts = lines.map((line) => countOutsideQuotes(line, delimiter));
     const linesWith = counts.filter((count) => count > 0).length;
     const total = counts.reduce((sum, count) => sum + count, 0);
+    // A line without the delimiter that holds several words looks like a
+    // full name, and speaks against a table. A single word, such as
+    // "Cher", fits a table whose second cell is empty.
+    const linesAgainst = lines.filter(
+      (line, index) => counts[index] === 0 && /\S\s+\S/.test(line),
+    ).length;
     if (
-      linesWith * 2 > lines.length &&
+      linesWith > linesAgainst &&
       (!best ||
         linesWith > best.linesWith ||
         (linesWith === best.linesWith && total > best.total))

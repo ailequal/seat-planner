@@ -402,7 +402,7 @@ function wrapName(
   room: number,
 ): { lines: string[]; fits: boolean } {
   // "Anna-Maria De Luca" gives "Anna-", "Maria ", "De ", "Luca".
-  const parts = name.split(/(?<=[ -])/);
+  const parts = name.match(/[^ -]*[ -]?/g)?.filter((part) => part !== "") ?? [];
   const lines: string[] = [];
   let line = "";
   for (const part of parts) {
@@ -439,6 +439,8 @@ const CARD_NAME_MIN_SIZE = 12;
 /** The smallest size a name is ever set in. */
 const CARD_NAME_SMALLEST_SIZE = 8;
 const CARD_NAME_LINES = 3;
+/** How many lines a name gets when it fits in no other way. */
+const CARD_LAST_RESORT_LINES = 8;
 
 /**
  * Place cards, ten to a page, with dashed lines to cut along. Each card
@@ -483,8 +485,7 @@ export async function placeCardsPdf(input: {
     doc.setLineDashPattern([], 0);
 
     // The largest size at which the name fits on one line. A long name
-    // goes on up to three lines at the smaller sizes, so no part of it is
-    // ever left off the card.
+    // goes on up to three lines at the smaller sizes.
     const room = card.width - 14;
     doc.setFont(FONT, "bold");
     let size = CARD_NAME_SIZE;
@@ -501,9 +502,18 @@ export async function placeCardsPdf(input: {
         break;
       }
     }
-    size = Math.max(size, CARD_NAME_SMALLEST_SIZE);
-    doc.setFontSize(size);
-    lines = lines.slice(0, CARD_NAME_LINES);
+    if (size < CARD_NAME_SMALLEST_SIZE) {
+      // Nothing fits: one word is wider than the card, or the name is very
+      // long. At the smallest size it is broken wherever the line ends, on
+      // as many lines as the card holds, and marked when it is cut.
+      size = CARD_NAME_SMALLEST_SIZE;
+      doc.setFontSize(size);
+      const all = doc.splitTextToSize(entry.name, room) as string[];
+      lines = all.slice(0, CARD_LAST_RESORT_LINES);
+      if (all.length > lines.length) {
+        lines[lines.length - 1] = `${lines.at(-1) ?? ""}…`;
+      }
+    }
     // Points to millimeters, with the line spacing.
     const lineHeight = size * 0.3528 * 1.15;
     const blockHeight = (lines.length - 1) * lineHeight;

@@ -71,7 +71,9 @@ export function ProjectListPage() {
       toast.error(
         result.reason === "open-elsewhere"
           ? t("messages.openElsewhere")
-          : t("messages.notFound"),
+          : result.reason === "newer-version"
+            ? t("messages.newerVersion")
+            : t("messages.notFound"),
       );
     }
     await refresh();

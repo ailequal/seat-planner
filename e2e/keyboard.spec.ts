@@ -525,20 +525,30 @@ test.describe("seating", () => {
     await expect(page.getByTestId("seating-guest")).toHaveCount(1);
   });
 
-  test("undo works while the focus is in a list of tables", async ({
+  test("undo takes back one step while the focus is in a list", async ({
     page,
   }) => {
     const tableOfAda = page.getByLabel("Table of Ada Sample", { exact: true });
+    const seatOfAda = page.getByLabel("Seat of Ada Sample", { exact: true });
     await tabTo(page, tableOfAda);
     await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("ArrowDown");
+    await expect(seatOfAda).toHaveValue("0");
+
+    // One press takes back the seat and leaves the table.
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect(seatOfAda).toHaveValue("");
+    await expect(tableOfAda).not.toHaveValue("");
     await expect(page.getByTestId("seating-status")).toContainText("1 seated");
 
     await page.keyboard.press("ControlOrMeta+z");
-    await expect(page.getByTestId("seating-status")).toContainText("0 seated");
     await expect(tableOfAda).toHaveValue("");
 
+    // And one press of redo brings back the table only.
     await page.keyboard.press("ControlOrMeta+Shift+z");
-    await expect(page.getByTestId("seating-status")).toContainText("1 seated");
+    await expect(tableOfAda).not.toHaveValue("");
+    await expect(seatOfAda).toHaveValue("");
   });
 
   test("when a guest is removed by undo, the focus moves to the next guest", async ({

@@ -10,6 +10,7 @@ import {
 } from "@/domain/project.ts";
 import { project as anyProject } from "@/domain/testing/arbitraries.ts";
 import { readJournal, writeJournal } from "@/storage/journal.ts";
+import * as repository from "@/storage/projectRepository.ts";
 import {
   readAllRawProjects,
   readRawProject,
@@ -294,6 +295,60 @@ describe("work that a crashed tab left in the journal", () => {
     expect(after.guests).toHaveLength(1);
     expect(after.revision).toBe(stored.revision + 2);
     expect(readJournal(stored.id)).toBeUndefined();
+  });
+
+  test("is not written over by a rename when storage refuses to take it", async () => {
+    const stored = await crashedWithUnsavedGuest();
+    // The recovery write is refused. A later write would go through.
+    const refusal = vi
+      .spyOn(repository, "writeProject")
+      .mockRejectedValueOnce(new Error("The disk is full."));
+
+    await expect(renameProject(stored.id, "Garden wedding")).rejects.toThrow(
+      "The disk is full.",
+    );
+
+    refusal.mockRestore();
+    // Nothing was changed, and the journal still holds the guest.
+    expect(await readRawProject(stored.id)).toEqual(stored);
+    expect(readJournal(stored.id)).toMatchObject({
+      guests: [{ firstName: "Anna" }],
+    });
+  });
+
+  test("is in the backup file even when storage refuses to take it", async () => {
+    const stored = await crashedWithUnsavedGuest();
+    const refusal = vi
+      .spyOn(repository, "writeProject")
+      .mockRejectedValue(new Error("The disk is full."));
+
+    expect(await backupProjects("1.0.0", stored.id)).toBe(1);
+
+    refusal.mockRestore();
+    const result = parseBackup(downloads[0]?.text ?? "");
+    expect(result.ok && result.projects[0]?.guests).toHaveLength(1);
+    expect(readJournal(stored.id)).toBeDefined();
+  });
+
+  test("from a newer version blocks a rename and is left untouched", async () => {
+    const stored = createProject({ name: "Garden party", units: "metric" });
+    await writeProject(stored);
+    const fromTheFuture = {
+      ...reviseProject(stored, { name: "Newer" }),
+      schemaVersion: 99,
+    };
+    localStorage.setItem(
+      `seat-planner:journal:${stored.id}`,
+      JSON.stringify(fromTheFuture),
+    );
+
+    expect(await renameProject(stored.id, "Garden wedding")).toEqual({
+      ok: false,
+      reason: "newer-version",
+    });
+
+    expect(await readRawProject(stored.id)).toEqual(stored);
+    expect(readJournal(stored.id)).toEqual(fromTheFuture);
   });
 
   test("is in the backup file", async () => {

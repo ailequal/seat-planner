@@ -31,7 +31,7 @@ import {
   type SampleTexts,
 } from "@/domain/sampleProject.ts";
 import { downloadTextFile } from "@/storage/download.ts";
-import { clearJournal } from "@/storage/journal.ts";
+import { clearJournal, readJournal } from "@/storage/journal.ts";
 import { tryAcquireProjectLock } from "@/storage/projectLock.ts";
 import {
   readAllRawProjects,
@@ -39,7 +39,11 @@ import {
   removeProject,
   writeProject,
 } from "@/storage/projectRepository.ts";
-import { recoverAllProjects, recoverProject } from "@/storage/recovery.ts";
+import {
+  decideJournal,
+  recoverAllProjects,
+  recoverProject,
+} from "@/storage/recovery.ts";
 import { getLastProjectId, setLastProjectId } from "@/storage/settings.ts";
 
 import { whenProjectClosed } from "./projectSession.ts";
@@ -64,7 +68,9 @@ export type LibraryResult =
   /** Storage holds no such project, or it cannot be read. */
   | { ok: false; reason: "not-found" }
   /** Another tab is editing the project. */
-  | { ok: false; reason: "open-elsewhere" };
+  | { ok: false; reason: "open-elsewhere" }
+  /** A newer version of the application left unsaved work for the project. */
+  | { ok: false; reason: "newer-version" };
 
 /**
  * Lists every stored project, the most recently changed first.
@@ -163,25 +169,44 @@ export async function createSample(input: {
 }
 
 /**
- * Brings the journal of a project into storage, if it holds newer work. The
- * caller holds the lock.
+ * The newest copy of a project that this browser holds: the journal copy
+ * when it is ahead of the stored one, otherwise the stored one. Nothing is
+ * written.
  *
- * Every function that reads a project to change or copy it calls this
- * first. A tab that crashed may have left work in the journal after the
- * list was loaded. Changing the stored copy without it would give two
- * copies the same revision, and recovery would then drop one of them.
+ * A backup and a duplicate are made from it, so they hold the latest work
+ * even when storage refuses to take the journal.
  */
-async function recoverQuietly(projectId: string): Promise<void> {
-  try {
-    await recoverProject(projectId);
-  } catch {
-    // Storage refused the write. The journal stays for the next start.
+function newestCopy(
+  projectId: string,
+  raw: unknown,
+):
+  | { ok: true; project: Project }
+  | { ok: false; reason: "not-found" | "newer-version" } {
+  const journal = readJournal(projectId);
+  const decision = journal === undefined ? null : decideJournal(raw, journal);
+  if (decision?.action === "apply") {
+    return { ok: true, project: decision.project };
   }
+  if (decision?.action === "keep-journal") {
+    return { ok: false, reason: "newer-version" };
+  }
+  const result = migrateProject(raw);
+  return result.ok
+    ? { ok: true, project: result.project }
+    : { ok: false, reason: "not-found" };
 }
 
 /**
  * Runs a change on one stored project while holding its lock.
  * The change receives the validated project and returns what to store.
+ *
+ * The journal of the project is brought into storage first. A tab that
+ * crashed may have left work there after the list was loaded, and changing
+ * the stored copy without it would give two copies the same revision, of
+ * which recovery keeps only one. For the same reason nothing is changed
+ * when the journal cannot be brought in: when storage refuses the write,
+ * the error reaches the caller, and when the journal comes from a newer
+ * version, the change is refused.
  */
 async function changeStoredProject(
   projectId: string,
@@ -193,7 +218,15 @@ async function changeStoredProject(
     return { ok: false, reason: "open-elsewhere" };
   }
   try {
-    await recoverQuietly(projectId);
+    const journal = readJournal(projectId);
+    if (
+      journal !== undefined &&
+      decideJournal(await readRawProject(projectId), journal).action ===
+        "keep-journal"
+    ) {
+      return { ok: false, reason: "newer-version" };
+    }
+    await recoverProject(projectId);
     const result = migrateProject(await readRawProject(projectId));
     if (!result.ok) {
       return { ok: false, reason: "not-found" };
@@ -222,18 +255,8 @@ export function renameProject(
 export async function duplicateProject(
   projectId: string,
 ): Promise<{ ok: true; id: string } | { ok: false; reason: "not-found" }> {
-  await whenProjectClosed();
-  // Copy the latest work, also when it is still in the journal. A project
-  // that another tab is editing is copied as it is stored.
-  const lock = await tryAcquireProjectLock(projectId);
-  if (lock) {
-    try {
-      await recoverQuietly(projectId);
-    } finally {
-      lock.release();
-    }
-  }
-  const result = migrateProject(await readRawProject(projectId));
+  // The latest work, also when it is still in the journal.
+  const result = newestCopy(projectId, await readRawProject(projectId));
   if (!result.ok) {
     return { ok: false, reason: "not-found" };
   }
@@ -283,9 +306,17 @@ export async function backupProjects(
   projectId?: string,
 ): Promise<number> {
   await whenProjectClosed();
-  // A backup must hold the latest work, also when it is still in a journal.
+  // A backup must hold the latest work. Journals are brought into storage
+  // where that is possible, and where storage refuses, the journal copy
+  // itself goes into the file.
   await recoverAllProjects();
-  const all = await readValidProjects();
+  const all: Project[] = [];
+  for (const [id, raw] of await readAllRawProjects()) {
+    const newest = newestCopy(id, raw);
+    if (newest.ok) {
+      all.push(newest.project);
+    }
+  }
   const projects = projectId
     ? all.filter((project) => project.id === projectId)
     : all;
@@ -304,9 +335,14 @@ export async function backupProjects(
   for (const project of projects) {
     // A project that another tab is editing keeps its old backup time. The
     // file was downloaded all the same.
-    await changeStoredProject(project.id, (stored) =>
-      recordProjectFact(stored, { lastBackupAt: now.toISOString() }),
-    );
+    try {
+      await changeStoredProject(project.id, (stored) =>
+        recordProjectFact(stored, { lastBackupAt: now.toISOString() }),
+      );
+    } catch {
+      // Storage refused. The file was downloaded all the same, and the
+      // project only keeps its old backup time.
+    }
   }
   return projects.length;
 }

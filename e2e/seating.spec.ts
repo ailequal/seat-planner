@@ -478,14 +478,14 @@ test.describe("with four guests and two tables", () => {
       const seat = await onScreen(page, seatOf(first, 1));
       const elsewhere = await onScreen(page, seatOf(second, 3));
 
+      // The right button is held and the pointer moves: this would be a
+      // drag with the main button.
       await page.mouse.move(seat.x, seat.y);
       await page.mouse.down({ button: "right" });
+      await page.mouse.move(elsewhere.x, elsewhere.y, { steps: 4 });
+      await expect(page.getByTestId("drag-ghost")).toBeHidden();
       await page.mouse.up({ button: "right" });
       await page.keyboard.press("Escape");
-      // The pointer moves with no button held, then clicks somewhere else.
-      await page.mouse.move(elsewhere.x, elsewhere.y, { steps: 3 });
-      await expect(page.getByTestId("drag-ghost")).toBeHidden();
-      await page.mouse.click(elsewhere.x, elsewhere.y);
 
       expect(await seating(page)).toEqual({ "Ada Sample": "Table 1, seat 1" });
     });

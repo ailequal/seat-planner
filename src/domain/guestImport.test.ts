@@ -96,6 +96,25 @@ describe("finding the delimiter", () => {
     ]);
   });
 
+  test.each([
+    [
+      "two rows, one of them a single name",
+      "Mario,Rossi\nCher",
+      ["Mario|Rossi", "Cher|"],
+    ],
+    ["a header and a single name", "Nome,Cognome\nCher", ["Cher|"]],
+    ["one row", "Anna;Rossi", ["Anna|Rossi"]],
+  ])("a table is still a table with %s", (_label, text, expected) => {
+    expect(names(text)).toEqual(expected);
+  });
+
+  test("two pasted names, one with a comma, stay a list", () => {
+    expect(names("Anna Rossi\nJohn Smith, Jr.")).toEqual([
+      "Anna|Rossi",
+      "John|Smith, Jr.",
+    ]);
+  });
+
   test("a stray delimiter at the end of each line keeps full names whole", () => {
     const result = previewGuestImport("Anna Rossi;\nMario Bianchi;", []);
 
