@@ -43,9 +43,10 @@ import {
   type GuestName,
   renameGuest,
   setGuestDetails,
+  setReplyOfGuests,
 } from "@/domain/guests.ts";
 import type { GuestPlace } from "@/domain/planExport.ts";
-import type { Group, Guest } from "@/domain/project.ts";
+import type { Group, Guest, GuestReply } from "@/domain/project.ts";
 import { useCommitOnLeave } from "@/features/shell/pendingInput.ts";
 import { toast } from "@/features/shell/toast.ts";
 import { currentLanguage } from "@/i18n/index.ts";
@@ -83,8 +84,8 @@ const MEALS_LIST = "guest-meals";
 
 /**
  * The guest list as a table: sortable by either name and by group,
- * searchable, with selection, and with names, groups and details that are
- * edited in place, like the cells of a spreadsheet.
+ * searchable, with selection, and with names, groups, replies and details
+ * that are edited in place, like the cells of a spreadsheet.
  */
 export function GuestTable({
   guests,
@@ -234,14 +235,15 @@ export function GuestTable({
                 </TableHead>
               );
             })}
-            <TableHead>{t("table.meal")}</TableHead>
+            <TableHead>{t("table.reply")}</TableHead>
+            <TableHead className="min-w-36">{t("table.meal")}</TableHead>
             <TableHead className="w-16 text-center">
               {t("table.child")}
             </TableHead>
             <TableHead className="w-20 text-center leading-tight whitespace-normal">
               {t("table.reducedMobility")}
             </TableHead>
-            <TableHead>{t("table.notes")}</TableHead>
+            <TableHead className="min-w-28">{t("table.notes")}</TableHead>
             <TableHead>{t("table.place")}</TableHead>
             <TableHead className="w-12" />
           </TableRow>
@@ -259,6 +261,7 @@ export function GuestTable({
               <TableRow
                 key={row.id}
                 data-testid="guest-row"
+                data-reply={details.reply || "none"}
                 data-state={row.getIsSelected() ? "selected" : undefined}
                 onFocus={() => onActiveGuest?.(guest.id)}
                 onBlur={(event) => {
@@ -333,6 +336,35 @@ export function GuestTable({
                     </div>
                   )}
                 </TableCell>
+                <TableCell data-testid="guest-reply">
+                  <select
+                    aria-label={t("table.replyOf", { name })}
+                    value={details.reply}
+                    disabled={readOnly}
+                    onChange={(event) => {
+                      const reply = event.target.value as GuestReply | "";
+                      // A guest who says no leaves their table, which the
+                      // user should hear about: the seat is free again.
+                      const table = place?.table;
+                      if (
+                        editProject((project) =>
+                          setReplyOfGuests(project, [guest.id], reply),
+                        ) &&
+                        reply === "no" &&
+                        table
+                      ) {
+                        toast.success(
+                          t("messages.leftTable", { name, table: table.label }),
+                        );
+                      }
+                    }}
+                    className={`${SELECT_CLASS} w-40 border-transparent hover:border-input`}
+                  >
+                    <option value="">{t("replies.none")}</option>
+                    <option value="yes">{t("replies.yes")}</option>
+                    <option value="no">{t("replies.no")}</option>
+                  </select>
+                </TableCell>
                 <TableCell>
                   <TextCell
                     value={details.meal}
@@ -392,14 +424,16 @@ export function GuestTable({
                   data-testid="guest-place"
                   className={place?.table ? "" : "text-muted-foreground"}
                 >
-                  {place?.table
-                    ? place.seatNumber === null
-                      ? place.table.label
-                      : t("table.placeSeat", {
-                          table: place.table.label,
-                          seat: place.seatNumber,
-                        })
-                    : t("table.placeNone")}
+                  {details.reply === "no"
+                    ? t("table.placeNotComing")
+                    : place?.table
+                      ? place.seatNumber === null
+                        ? place.table.label
+                        : t("table.placeSeat", {
+                            table: place.table.label,
+                            seat: place.seatNumber,
+                          })
+                      : t("table.placeNone")}
                 </TableCell>
                 <TableCell>
                   <Button

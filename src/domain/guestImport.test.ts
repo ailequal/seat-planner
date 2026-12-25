@@ -431,6 +431,7 @@ describe("a realistic file", () => {
       child: false,
       reducedMobility: false,
       notes: "",
+      reply: "",
     });
     expect(result.rows[199]).toMatchObject({
       firstName: "Zoë",
@@ -589,6 +590,7 @@ describe("columns with details", () => {
         child: false,
         reducedMobility: true,
         notes: "Arrives late",
+        reply: "",
       },
       {
         row: 3,
@@ -599,6 +601,7 @@ describe("columns with details", () => {
         child: true,
         reducedMobility: false,
         notes: "",
+        reply: "",
       },
     ]);
     expect(preview(text).ignoredColumns).toEqual([]);
@@ -1015,5 +1018,85 @@ describe("a very long file", () => {
       ok: false,
       failure: { kind: "too-many-rows", count: 200_000 },
     });
+  });
+});
+
+describe("a column with the reply to the invitation", () => {
+  test.each([
+    "reply",
+    "RSVP",
+    "Answer",
+    "attending",
+    "Risposta",
+    "conferma",
+    "presenza",
+  ])("is found under the name %s", (header) => {
+    const text = [`name,surname,${header}`, "Anna,Example,yes"].join("\n");
+
+    expect(preview(text).columns.map((column) => column.role)).toEqual([
+      "firstName",
+      "lastName",
+      "reply",
+    ]);
+    expect(preview(text).rows[0]?.reply).toBe("yes");
+  });
+
+  test.each([
+    ["yes", "yes"],
+    ["Y", "yes"],
+    ["Sì", "yes"],
+    ["si", "yes"],
+    ["x", "yes"],
+    ["1", "yes"],
+    ["Coming", "yes"],
+    ["confirmed", "yes"],
+    ["Viene", "yes"],
+    ["Confermata", "yes"],
+    ["no", "no"],
+    ["N", "no"],
+    ["0", "no"],
+    ["false", "no"],
+    ["Declined", "no"],
+    ["not coming", "no"],
+    ["Non viene", "no"],
+    ["assente", "no"],
+    ["", ""],
+    ["maybe", ""],
+    ["?", ""],
+    ["asked twice", ""],
+  ])("reads %j as the reply %j", (cell, reply) => {
+    const text = ["first name,last name,reply", `Anna,Example,${cell}`].join(
+      "\n",
+    );
+
+    expect(preview(text).rows[0]?.reply).toBe(reply);
+  });
+
+  test("is stored on the guests the import adds", () => {
+    const text = [
+      "first name,last name,reply",
+      "Anna,Example,yes",
+      "Bruno,Sample,no",
+      "Carla,Test,",
+    ].join("\n");
+    const empty = createProject({ name: "X", units: "metric" });
+
+    const { change } = importGuests(empty, preview(text).rows);
+
+    expect(change.guests.map((guest) => guest.reply)).toEqual([
+      "yes",
+      "no",
+      undefined,
+    ]);
+  });
+
+  test("can be chosen for a column with another name", () => {
+    const text = ["first name,last name,invite", "Anna,Example,no"].join("\n");
+
+    expect(preview(text).rows[0]?.reply).toBe("");
+    expect(
+      preview(text, [], { roles: ["firstName", "lastName", "reply"] }).rows[0]
+        ?.reply,
+    ).toBe("no");
   });
 });

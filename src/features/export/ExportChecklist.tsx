@@ -33,6 +33,13 @@ export function ExportChecklist({
   if (checklist.tables === 0) {
     add("noTables", t("checklist.noTables"), "venue");
   }
+  if (checklist.withoutReply > 0) {
+    add(
+      "withoutReply",
+      t("checklist.withoutReply", { count: checklist.withoutReply }),
+      "guests",
+    );
+  }
   if (checklist.missingSeats > 0 && checklist.tables > 0) {
     add(
       "missingSeats",

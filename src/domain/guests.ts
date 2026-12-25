@@ -5,7 +5,7 @@
  * caller passes them to the project store, which applies them as one edit.
  */
 import { newId } from "./ids.ts";
-import type { Guest, Project } from "./project.ts";
+import type { Guest, GuestReply, Project } from "./project.ts";
 
 /** The two names of a guest. Either one may be empty, but not both. */
 export interface GuestName {
@@ -72,6 +72,8 @@ export interface GuestDetails {
   child: boolean;
   reducedMobility: boolean;
   notes: string;
+  /** Empty while the guest has not replied to the invitation. */
+  reply: GuestReply | "";
 }
 
 /** The details of a guest, with a value for those that are not stored. */
@@ -81,6 +83,78 @@ export function guestDetails(guest: Guest): GuestDetails {
     child: guest.child === true,
     reducedMobility: guest.reducedMobility === true,
     notes: guest.notes ?? "",
+    reply: guest.reply ?? "",
+  };
+}
+
+/**
+ * True for a guest the plan has to seat and to cook for: everyone who has
+ * not said no. A guest who has not replied yet is expected, so the plan is
+ * never short of a seat when the answer is yes.
+ */
+export function isExpected(guest: Guest): boolean {
+  return guest.reply !== "no";
+}
+
+/** The guests the plan has to seat, in the order of the guest list. */
+export function expectedGuests(project: Pick<Project, "guests">): Guest[] {
+  return project.guests.filter(isExpected);
+}
+
+/** How many guests gave each reply. */
+export interface ReplyCounts {
+  yes: number;
+  no: number;
+  /** Guests who have not replied yet. */
+  none: number;
+}
+
+/** Counts the replies of the guests. */
+export function countReplies(guests: readonly Guest[]): ReplyCounts {
+  const counts: ReplyCounts = { yes: 0, no: 0, none: 0 };
+  for (const guest of guests) {
+    counts[guest.reply ?? "none"] += 1;
+  }
+  return counts;
+}
+
+/**
+ * Sets the reply of some guests to the invitation. An empty reply means
+ * that the guest has not replied.
+ *
+ * A guest who says no leaves their table and their seat: the place is free
+ * for someone else at once. The guest stays in the list, so the plan still
+ * knows who was invited.
+ *
+ * Returns `null` when nothing would change: no guest of the list exists,
+ * or all of them have that reply already.
+ */
+export function setReplyOfGuests(
+  project: Project,
+  guestIds: readonly string[],
+  reply: GuestReply | "",
+): Pick<Project, "guests" | "assignments"> | null {
+  const ids = new Set(guestIds);
+  const changed = new Set(
+    project.guests
+      .filter((guest) => ids.has(guest.id) && (guest.reply ?? "") !== reply)
+      .map((guest) => guest.id),
+  );
+  if (changed.size === 0) {
+    return null;
+  }
+  return {
+    guests: project.guests.map((guest) =>
+      changed.has(guest.id)
+        ? withDetails(guest, { ...guestDetails(guest), reply })
+        : guest,
+    ),
+    assignments:
+      reply === "no"
+        ? project.assignments.filter(
+            (assignment) => !changed.has(assignment.guestId),
+          )
+        : project.assignments,
   };
 }
 
@@ -95,6 +169,7 @@ function withDetails(guest: Guest, details: GuestDetails): Guest {
   delete next.child;
   delete next.reducedMobility;
   delete next.notes;
+  delete next.reply;
   const meal = cleanName(details.meal);
   const notes = cleanName(details.notes);
   if (meal !== "") {
@@ -109,12 +184,17 @@ function withDetails(guest: Guest, details: GuestDetails): Guest {
   if (notes !== "") {
     next.notes = notes;
   }
+  if (details.reply !== "") {
+    next.reply = details.reply;
+  }
   return next;
 }
 
 /**
  * Changes details of one guest: the meal, the child mark, the reduced
- * mobility mark or the notes.
+ * mobility mark or the notes. The reply to the invitation is not changed
+ * here but with `setReplyOfGuests`, because a guest who says no also
+ * leaves their table.
  *
  * Returns `null` when nothing would change: the guest does not exist, or
  * the details are the same after tidying.
@@ -122,7 +202,7 @@ function withDetails(guest: Guest, details: GuestDetails): Guest {
 export function setGuestDetails(
   project: Project,
   guestId: string,
-  change: Partial<GuestDetails>,
+  change: Partial<Omit<GuestDetails, "reply">>,
 ): Pick<Project, "guests"> | null {
   const guest = project.guests.find((candidate) => candidate.id === guestId);
   if (!guest) {
@@ -134,6 +214,7 @@ export function setGuestDetails(
     child: change.child ?? before.child,
     reducedMobility: change.reducedMobility ?? before.reducedMobility,
     notes: change.notes ?? before.notes,
+    reply: before.reply,
   });
   const after = guestDetails(changed);
   const unchanged =
@@ -218,6 +299,7 @@ export function addGuests(
         child: entry.child === true,
         reducedMobility: entry.reducedMobility === true,
         notes: entry.notes ?? "",
+        reply: entry.reply ?? "",
       }),
     );
   }

@@ -26,7 +26,10 @@
     "allGroups": "Tutti i gruppi",
     "noGroup": "Nessun gruppo",
     "conflicts": "Con una regola non rispettata ({{count}})",
-    "noConflicts": "Nessun invitato infrange una regola."
+    "noConflicts": "Nessun invitato infrange una regola.",
+    "notComing_one": "{{count}} invitato non viene e non è in questo elenco.",
+    "notComing_many": "{{count}} invitati non vengono e non sono in questo elenco.",
+    "notComing_other": "{{count}} invitati non vengono e non sono in questo elenco."
   },
   "tablePanel": {
     "title": "Tavolo",
@@ -73,7 +76,10 @@
     "noArea": "Nessuna area: {{seated}} su {{seats}}",
     "brokenRules_one": "{{count}} regola non rispettata",
     "brokenRules_many": "{{count}} regole non rispettate",
-    "brokenRules_other": "{{count}} regole non rispettate"
+    "brokenRules_other": "{{count}} regole non rispettate",
+    "notComing_one": "{{count}} non viene",
+    "notComing_many": "{{count}} non vengono",
+    "notComing_other": "{{count}} non vengono"
   },
   "drag": {
     "unseat": "Rilascia qui per togliere dal tavolo"

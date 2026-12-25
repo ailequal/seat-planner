@@ -11,9 +11,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 - Seating chart for the entrance as a PDF: every table with the names of its guests on one page of the chosen paper size, with the text as large as the page allows.
 - Table cards as a PDF, two to a page, which fold in half to stand on the table and show its name on both sides.
 - Answer in the help about printing the table cards and the seating chart.
+- Reply of each guest to the invitation: no reply yet, coming or not coming, set in the guest list for one guest or for a selection, with a filter by reply.
+- Column `reply` in the seating spreadsheet, and import of a reply column.
+- Count of the guests who have not replied in the checklist of the Export step, in a plan that notes replies.
+- Answer in the help about noting who is coming.
 
 ### Changed
 
+- **Breaking:** A project or a backup file that this version saved cannot be opened by an earlier version, which asks for an update. Projects and backup files of earlier versions open as before.
+- A guest who is not coming stays in the guest list, leaves their table, and is left out of the counts, the printed lists, the cards and the catering sheet.
 - The layout PDF holds the drawing as shapes and texts: it stays sharp at any size, its names can be searched, and the file is smaller. A layout with a letter that the font of the PDF does not have keeps the picture.
 
 ## [0.8.0] - 2026-12-25

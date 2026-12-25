@@ -4,6 +4,7 @@
  * The step navigation shows a check mark on a complete step. It guides the
  * user and blocks nothing: every step can be opened at any time.
  */
+import { expectedGuests } from "./guests.ts";
 import type { Project } from "./project.ts";
 
 /** The steps, in the order the user takes them. */
@@ -17,9 +18,12 @@ export type Step = (typeof STEPS)[number];
  * - Venue: there is a table, and the seats are at least as many as the guests.
  * - Seating: there is a guest, and every guest is at a table.
  * - Export: a file was downloaded.
+ *
+ * A guest who said no to the invitation needs no seat and no table, so the
+ * Venue and the Seating step count the other guests only.
  */
 export function completedSteps(project: Project): Record<Step, boolean> {
-  const guestCount = project.guests.length;
+  const expected = expectedGuests(project);
   const seatCount = project.tables.reduce(
     (total, table) => total + table.capacity,
     0,
@@ -27,14 +31,14 @@ export function completedSteps(project: Project): Record<Step, boolean> {
   const seatedGuestIds = new Set(
     project.assignments.map((assignment) => assignment.guestId),
   );
-  const everyGuestSeated = project.guests.every((guest) =>
+  const everyGuestSeated = expected.every((guest) =>
     seatedGuestIds.has(guest.id),
   );
 
   return {
-    guests: guestCount > 0,
-    venue: project.tables.length > 0 && seatCount >= guestCount,
-    seating: guestCount > 0 && everyGuestSeated,
+    guests: project.guests.length > 0,
+    venue: project.tables.length > 0 && seatCount >= expected.length,
+    seating: expected.length > 0 && everyGuestSeated,
     export: project.lastExportAt !== undefined,
   };
 }

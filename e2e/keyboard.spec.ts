@@ -159,7 +159,9 @@ test("a plan is made from the first guest to the exported file without the point
   );
   const file = await downloadFrom(page, () => page.keyboard.press("Enter"));
   expect(file.fileName).toBe("keyboard-wedding-seating.csv");
-  expect(file.bytes.toString("utf8")).toContain("Ada,Sample,,,,,,Hall,Family,");
+  expect(file.bytes.toString("utf8")).toContain(
+    "Ada,Sample,,,,,,,Hall,Family,",
+  );
 });
 
 test.describe("dialogs and menus", () => {

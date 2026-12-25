@@ -26,7 +26,9 @@
     "goToVenue": "Go to Venue",
     "goToSeating": "Go to Seating",
     "brokenRules_one": "{{count}} seating rule is broken.",
-    "brokenRules_other": "{{count}} seating rules are broken."
+    "brokenRules_other": "{{count}} seating rules are broken.",
+    "withoutReply_one": "{{count}} guest has not replied yet.",
+    "withoutReply_other": "{{count}} guests have not replied yet."
   },
   "paper": {
     "label": "Paper size of the PDF files",

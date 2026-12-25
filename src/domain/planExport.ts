@@ -11,7 +11,10 @@ import Papa from "papaparse";
 import {
   comparableName,
   countMeals,
+  countReplies,
+  expectedGuests,
   guestDetails,
+  isExpected,
   type MealCount,
 } from "./guests.ts";
 import { fileNameStem } from "./names.ts";
@@ -38,7 +41,10 @@ export interface GuestPlace {
   seatNumber: number | null;
 }
 
-/** The place of every guest, in the order of the guest list. */
+/**
+ * The place of every guest, in the order of the guest list. A guest who is
+ * not coming is in the list too, without a place.
+ */
 export function guestPlaces(project: Project): GuestPlace[] {
   const tables = new Map(project.tables.map((table) => [table.id, table]));
   const groups = new Map(project.groups.map((group) => [group.id, group]));
@@ -62,9 +68,18 @@ export function guestPlaces(project: Project): GuestPlace[] {
 }
 
 /**
+ * The place of every guest the plan has to seat: everyone who has not said
+ * no to the invitation. The printed files are made from these.
+ */
+function expectedPlaces(project: Project): GuestPlace[] {
+  return guestPlaces(project).filter((place) => isExpected(place.guest));
+}
+
+/**
  * The rows of the printed guest list: guests by last name, then by first
  * name, in the alphabet of the given language. Guests without a place come
- * last, so the list ends with what is still to do.
+ * last, so the list ends with what is still to do. Guests who are not
+ * coming are left out.
  *
  * A guest with one name only, such as "Cher", is sorted by that name.
  */
@@ -73,7 +88,7 @@ export function guestListRows(
   language?: string,
 ): GuestPlace[] {
   const byName = nameOrder(language);
-  return guestPlaces(project).sort((a, b) => {
+  return expectedPlaces(project).sort((a, b) => {
     if ((a.table === null) !== (b.table === null)) {
       return a.table === null ? 1 : -1;
     }
@@ -140,13 +155,14 @@ export function tablesByArea(project: Project): AreaBlock[] {
  * The guests in the order their place cards are laid out: table by table as
  * the tables are listed, seat by seat, then the guests of that table without
  * a seat. Guests without a table come last, in the order of the guest list.
+ * A guest who is not coming gets no card.
  *
  * A person who sets the tables walks from one to the next with the cards in
  * this order.
  */
 export function placeCards(project: Project): GuestPlace[] {
   const places = new Map(
-    guestPlaces(project).map((place) => [place.guest.id, place]),
+    expectedPlaces(project).map((place) => [place.guest.id, place]),
   );
   const ordered: GuestPlace[] = [];
   const take = (guest: Guest) => {
@@ -234,6 +250,7 @@ export const SEATING_CSV_COLUMNS = [
   "child",
   "reduced_mobility",
   "notes",
+  "reply",
   "area",
   "table",
   "seat",
@@ -243,7 +260,8 @@ export const SEATING_CSV_COLUMNS = [
  * The seating as CSV text: one row per guest, in the order of the guest
  * list, with the group, the details, the area, the table and the seat
  * number. A child and a guest with reduced mobility have "yes" in their
- * column.
+ * column. The reply to the invitation is "yes", "no" or nothing, and a
+ * guest who is not coming has a row like everyone else.
  *
  * - The text starts with a byte order mark, which is what makes a
  *   spreadsheet read the accents as UTF-8.
@@ -263,6 +281,7 @@ export function seatingCsv(project: Project): string {
       details.child ? CSV_YES : "",
       details.reducedMobility ? CSV_YES : "",
       details.notes,
+      details.reply,
       place.area?.name ?? "",
       place.table?.label ?? "",
       place.seatNumber === null ? "" : String(place.seatNumber),
@@ -317,7 +336,8 @@ export interface CateringSheet {
  * the guests of each table and what is noted about them.
  *
  * The guests without a table are counted in the totals and listed last, so
- * the kitchen cooks for everyone who is invited.
+ * the kitchen cooks for everyone who may come. A guest who said no to the
+ * invitation is not on the sheet.
  *
  * A meal that the guests spell in several ways, such as "vegetarian" and
  * "Vegetarian", is one meal, and the sheet writes it one way throughout.
@@ -326,7 +346,8 @@ export function cateringSheet(
   project: Project,
   language?: string,
 ): CateringSheet {
-  const meals = countMeals(project.guests, language);
+  const expected = expectedGuests(project);
+  const meals = countMeals(expected, language);
   const spelling = new Map(
     meals.map((entry) => [comparableName(entry.meal), entry.meal]),
   );
@@ -335,7 +356,7 @@ export function cateringSheet(
     meal: spelling.get(comparableName(place.guest.meal ?? "")) ?? "",
   });
   const places = new Map(
-    guestPlaces(project).map((place) => [place.guest.id, withMeal(place)]),
+    expectedPlaces(project).map((place) => [place.guest.id, withMeal(place)]),
   );
   const placeOf = (guest: Guest) => places.get(guest.id);
   const marked = (
@@ -370,13 +391,12 @@ export function cateringSheet(
   }
 
   return {
-    guests: project.guests.length,
+    guests: expected.length,
     meals,
     withoutMeal:
-      project.guests.length -
-      meals.reduce((total, entry) => total + entry.count, 0),
-    children: marked(project.guests, "child"),
-    reducedMobility: marked(project.guests, "reducedMobility"),
+      expected.length - meals.reduce((total, entry) => total + entry.count, 0),
+    children: marked(expected, "child"),
+    reducedMobility: marked(expected, "reducedMobility"),
     tables,
     unseated: [...places.values()].filter((place) => place.table === null),
   };
@@ -384,8 +404,14 @@ export function cateringSheet(
 
 /** What is still unfinished in a plan. Every count is zero in a finished one. */
 export interface ExportChecklist {
+  /** The guests to seat: everyone who has not said no to the invitation. */
   guests: number;
   tables: number;
+  /**
+   * Guests who have not replied to the invitation. Counted only in a plan
+   * that notes replies at all: without any reply, nobody is waiting for one.
+   */
+  withoutReply: number;
   /** Guests at no table. */
   unseated: number;
   /** Guests at a table who have no seat yet. */
@@ -411,19 +437,21 @@ export function exportChecklist(
   tightSeatingCm: number,
 ): ExportChecklist {
   const warnings = venueWarnings(project, tightSeatingCm);
-  const places = guestPlaces(project);
+  const places = expectedPlaces(project);
+  const replies = countReplies(project.guests);
   const seats = project.tables.reduce(
     (total, table) => total + table.capacity,
     0,
   );
   return {
-    guests: project.guests.length,
+    guests: places.length,
     tables: project.tables.length,
+    withoutReply: replies.yes + replies.no > 0 ? replies.none : 0,
     unseated: places.filter((place) => place.table === null).length,
     withoutSeat: places.filter(
       (place) => place.table !== null && place.seatNumber === null,
     ).length,
-    missingSeats: Math.max(0, project.guests.length - seats),
+    missingSeats: Math.max(0, places.length - seats),
     outsideAreas: warnings.outsideAreas.size,
     overlapping: warnings.overlapping.size,
     tightSeating: warnings.tightSeating.size,
@@ -436,6 +464,7 @@ export function isPlanComplete(checklist: ExportChecklist): boolean {
   return (
     checklist.guests > 0 &&
     checklist.tables > 0 &&
+    checklist.withoutReply === 0 &&
     checklist.unseated === 0 &&
     checklist.withoutSeat === 0 &&
     checklist.missingSeats === 0 &&

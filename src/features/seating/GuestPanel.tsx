@@ -9,7 +9,7 @@ import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { comparableName, fullName } from "@/domain/guests.ts";
+import { comparableName, fullName, isExpected } from "@/domain/guests.ts";
 import type { Group, Guest, Project } from "@/domain/project.ts";
 import type { RuleStatus } from "@/domain/rules.ts";
 import { clearSeat, freeSeats, seatRemainingGuests } from "@/domain/seating.ts";
@@ -97,7 +97,13 @@ export const GuestPanel = memo(function GuestPanel({
     (groupFilter === NO_GROUP
       ? guest.groupId === undefined
       : guest.groupId === groupFilter);
-  const ofGroup = project.guests.filter(inGroup);
+  // A guest who is not coming is no guest to seat, and is not listed.
+  const expected = useMemo(
+    () => project.guests.filter(isExpected),
+    [project.guests],
+  );
+  const notComing = project.guests.length - expected.length;
+  const ofGroup = expected.filter(inGroup);
   const seatedCount = ofGroup.filter((guest) =>
     placeByGuest.has(guest.id),
   ).length;
@@ -125,7 +131,7 @@ export const GuestPanel = memo(function GuestPanel({
         });
       })
       .join(" ");
-  const unseatedInAll = project.guests.length - placeByGuest.size;
+  const unseatedInAll = expected.length - placeByGuest.size;
 
   /** The guest whose row has the keyboard focus, if any. */
   const [activeGuestId, setActiveGuestId] = useState<string | null>(null);
@@ -283,7 +289,7 @@ export const GuestPanel = memo(function GuestPanel({
             // when they are true of every guest, not of one group.
             filter === "unseated" &&
             query === "" &&
-            project.guests.length > 0 &&
+            expected.length > 0 &&
             unseatedInAll === 0
               ? t("guestPanel.allSeated")
               : filter === "conflicts" && query === "" && conflicts.size === 0
@@ -335,6 +341,14 @@ export const GuestPanel = memo(function GuestPanel({
             />
           ))}
         </ul>
+      )}
+      {notComing > 0 && (
+        <p
+          data-testid="not-coming-note"
+          className="border-t px-4 py-2 text-xs text-muted-foreground"
+        >
+          {t("guestPanel.notComing", { count: notComing })}
+        </p>
       )}
     </aside>
   );

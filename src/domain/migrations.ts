@@ -68,6 +68,11 @@ const MIGRATIONS: Record<number, (project: RawProject) => RawProject> = {
   // version 1 has neither. It also added the details of a guest, which are
   // optional and need no step.
   1: (project) => ({ ...project, groups: [], rules: [] }),
+  // Version 3 added the reply of a guest to the invitation, which is
+  // optional: a guest of version 2 has not replied. The version went up so
+  // that a copy of the application from before refuses the project and
+  // does not save it without the replies.
+  2: (project) => project,
 };
 
 export type MigrationFailure =

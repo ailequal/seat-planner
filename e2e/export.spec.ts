@@ -226,13 +226,13 @@ test.describe("a plan with guests, tables and seats", () => {
     // A byte order mark, which makes a spreadsheet read the accents.
     expect([...file.bytes.subarray(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
     expect(file.bytes.toString("utf8").slice(1).split("\r\n")).toEqual([
-      "first_name,last_name,group,meal,child,reduced_mobility,notes,area,table,seat",
-      "Zoë,Álvarez,,,,,,Hall,Table 1,1",
-      "José,García,,,,,,Hall,Table 1,3",
-      "Łukasz,Nowak,,,,,,Hall,Table 2,5",
-      "Anna,D'Angelo,,,,,,Hall,Table 2,",
-      "Дмитрий,Иванов,,,,,,Hall,Table 2,1",
-      "Bruno,Sample,,,,,,,,",
+      "first_name,last_name,group,meal,child,reduced_mobility,notes,reply,area,table,seat",
+      "Zoë,Álvarez,,,,,,,Hall,Table 1,1",
+      "José,García,,,,,,,Hall,Table 1,3",
+      "Łukasz,Nowak,,,,,,,Hall,Table 2,5",
+      "Anna,D'Angelo,,,,,,,Hall,Table 2,",
+      "Дмитрий,Иванов,,,,,,,Hall,Table 2,1",
+      "Bruno,Sample,,,,,,,,,",
       "",
     ]);
   });
@@ -561,7 +561,7 @@ test.describe("a plan with guests, tables and seats", () => {
     );
 
     expect(file.bytes.toString("utf8")).toContain(
-      "Zoë,Álvarez,,,,,,Hall,Table 1,1",
+      "Zoë,Álvarez,,,,,,,Hall,Table 1,1",
     );
     const after = await readStoredProject(page, projectIdFromAddress(page));
     expect(after?.revision).toBe(before?.revision);

@@ -25,7 +25,9 @@
     "allGroups": "All groups",
     "noGroup": "No group",
     "conflicts": "With a broken rule ({{count}})",
-    "noConflicts": "No guest breaks a seating rule."
+    "noConflicts": "No guest breaks a seating rule.",
+    "notComing_one": "{{count}} guest is not coming and is not listed here.",
+    "notComing_other": "{{count}} guests are not coming and are not listed here."
   },
   "tablePanel": {
     "title": "Table",
@@ -67,7 +69,9 @@
     "area": "{{name}}: {{seated}} of {{seats}}",
     "noArea": "No area: {{seated}} of {{seats}}",
     "brokenRules_one": "{{count}} seating rule is broken",
-    "brokenRules_other": "{{count}} seating rules are broken"
+    "brokenRules_other": "{{count}} seating rules are broken",
+    "notComing_one": "{{count}} not coming",
+    "notComing_other": "{{count}} not coming"
   },
   "drag": {
     "unseat": "Drop here to unseat"

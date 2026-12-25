@@ -12,6 +12,7 @@
  * Each function returns the fields of the project that change, or a reason
  * why nothing changes. The caller applies the change as one edit.
  */
+import { expectedGuests, isExpected } from "./guests.ts";
 import type { Assignment, Guest, Project, Table } from "./project.ts";
 import {
   areaOfTable,
@@ -25,7 +26,10 @@ type SeatingChange = Pick<Project, "assignments">;
 
 export type AssignResult =
   | { ok: true; change: SeatingChange }
-  /** The guest or the table does not exist, or the seat number is too high. */
+  /**
+   * The guest or the table does not exist, the guest is not coming, or the
+   * seat number is too high.
+   */
   | { ok: false; reason: "not-found" }
   /** Every place at the table is taken. */
   | { ok: false; reason: "table-full" }
@@ -67,7 +71,10 @@ export function assignGuest(
   seatIndex?: number,
 ): AssignResult {
   const table = project.tables.find((candidate) => candidate.id === tableId);
-  const guestExists = project.guests.some((guest) => guest.id === guestId);
+  // A guest who is not coming is no guest to seat.
+  const guestExists = project.guests.some(
+    (guest) => guest.id === guestId && isExpected(guest),
+  );
   if (!table || !guestExists) {
     return { ok: false, reason: "not-found" };
   }
@@ -267,7 +274,10 @@ export interface SeatingTotals {
 
 /** The numbers shown in the status line of the Seating step. */
 export interface SeatingSummary {
+  /** The guests to seat: everyone who has not said no to the invitation. */
   guests: number;
+  /** Guests who said no. They are in none of the other numbers. */
+  notComing: number;
   seated: number;
   unseated: number;
   /** Guests at a table who have no seat yet. */
@@ -311,7 +321,8 @@ export function seatingSummary(project: Project): SeatingSummary {
     }
   }
 
-  const guestIds = new Set(project.guests.map((guest) => guest.id));
+  const expected = expectedGuests(project);
+  const guestIds = new Set(expected.map((guest) => guest.id));
   const seatedGuests = new Set(
     project.assignments
       .filter((assignment) => guestIds.has(assignment.guestId))
@@ -319,9 +330,10 @@ export function seatingSummary(project: Project): SeatingSummary {
   ).size;
 
   return {
-    guests: project.guests.length,
+    guests: expected.length,
+    notComing: project.guests.length - expected.length,
     seated: seatedGuests,
-    unseated: project.guests.length - seatedGuests,
+    unseated: expected.length - seatedGuests,
     withoutSeat,
     total,
     areas: project.areas
@@ -418,8 +430,9 @@ export function clearTable(
  * It is a quick first arrangement, not a judgment about who belongs
  * together: the guests are taken in the order of the guest list and the
  * free seats in the order of the tables, lowest seat first. Guests who are
- * already placed do not move. A table keeps a place for each of its guests
- * without a seat, so it is never filled past its number of seats.
+ * already placed do not move, and guests who are not coming get no seat. A
+ * table keeps a place for each of its guests without a seat, so it is never
+ * filled past its number of seats.
  *
  * Returns the change and how many guests were seated, or `null` when there
  * is no unseated guest or no free seat.
@@ -430,7 +443,9 @@ export function seatRemainingGuests(
   const placed = new Set(
     project.assignments.map((assignment) => assignment.guestId),
   );
-  const waiting = project.guests.filter((guest) => !placed.has(guest.id));
+  const waiting = expectedGuests(project).filter(
+    (guest) => !placed.has(guest.id),
+  );
   const added: Assignment[] = [];
 
   for (const table of project.tables) {
@@ -465,7 +480,7 @@ export function seatRemainingGuests(
  * The members are taken in the order of the guest list and get the lowest
  * free seats. Members who are already placed do not move, here or at
  * another table: a large group is spread over several tables by seating it
- * at one table after the other.
+ * at one table after the other. Members who are not coming get no seat.
  *
  * Returns the change, how many members were seated and how many are still
  * without a table. Returns `null` when the table does not exist, no member
@@ -483,7 +498,7 @@ export function seatGroupAtTable(
   const placed = new Set(
     project.assignments.map((assignment) => assignment.guestId),
   );
-  const waiting = project.guests.filter(
+  const waiting = expectedGuests(project).filter(
     (guest) => guest.groupId === groupId && !placed.has(guest.id),
   );
   const taken = project.assignments.filter(
@@ -514,14 +529,15 @@ export function seatGroupAtTable(
  * still have the right format. Every part of the application relies on
  * them, so a project is brought in line once, when it is read:
  *
- * - An assignment of a guest or to a table that does not exist is dropped.
+ * - An assignment of a guest or to a table that does not exist is dropped,
+ *   and so is the assignment of a guest who is not coming.
  * - A guest keeps the first of several assignments.
  * - A table keeps as many guests as it has seats. The others are unseated.
  * - A seat number past the last seat, or one that another guest already
  *   has, is dropped. The guest stays at the table without a seat.
  */
 export function withConsistentSeating(project: Project): Project {
-  const guests = new Set(project.guests.map((guest) => guest.id));
+  const guests = new Set(expectedGuests(project).map((guest) => guest.id));
   const capacity = new Map(
     project.tables.map((table) => [table.id, table.capacity]),
   );

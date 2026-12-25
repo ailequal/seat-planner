@@ -494,9 +494,9 @@ test.describe("guests in groups", () => {
     expect(
       file.bytes.toString("utf8").slice(1).split("\r\n").slice(0, 3),
     ).toEqual([
-      "first_name,last_name,group,meal,child,reduced_mobility,notes,area,table,seat",
-      "Ada,Sample,Family,,,,,,,",
-      "Bruno,Sample,,,,,,,,",
+      "first_name,last_name,group,meal,child,reduced_mobility,notes,reply,area,table,seat",
+      "Ada,Sample,Family,,,,,,,,",
+      "Bruno,Sample,,,,,,,,,",
     ]);
   });
 });

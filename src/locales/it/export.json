@@ -33,7 +33,10 @@
     "goToSeating": "Vai a Posti",
     "brokenRules_one": "{{count}} regola per i posti non è rispettata.",
     "brokenRules_many": "{{count}} regole per i posti non sono rispettate.",
-    "brokenRules_other": "{{count}} regole per i posti non sono rispettate."
+    "brokenRules_other": "{{count}} regole per i posti non sono rispettate.",
+    "withoutReply_one": "{{count}} invitato non ha ancora risposto.",
+    "withoutReply_many": "{{count}} invitati non hanno ancora risposto.",
+    "withoutReply_other": "{{count}} invitati non hanno ancora risposto."
   },
   "paper": {
     "label": "Formato carta dei file PDF",

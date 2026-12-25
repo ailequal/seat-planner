@@ -622,11 +622,11 @@ test.describe("details in Seating and in the exported files", () => {
     const file = await download(page, "Download the seating (CSV)");
 
     expect(file.bytes.toString("utf8").slice(1).split("\r\n")).toEqual([
-      "first_name,last_name,group,meal,child,reduced_mobility,notes,area,table,seat",
-      "Ada,Sample,,Vegetarian,,,,,Table 1,1",
-      "Bruno,Example,,vegetarian,yes,,High chair,,Table 1,2",
-      "Carla,Test,,Fish,,yes,,,Table 1,3",
-      "Dario,Demo,,,,,,,,",
+      "first_name,last_name,group,meal,child,reduced_mobility,notes,reply,area,table,seat",
+      "Ada,Sample,,Vegetarian,,,,,,Table 1,1",
+      "Bruno,Example,,vegetarian,yes,,High chair,,,Table 1,2",
+      "Carla,Test,,Fish,,yes,,,,Table 1,3",
+      "Dario,Demo,,,,,,,,,",
       "",
     ]);
 
