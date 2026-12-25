@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-25
+
 ### Added
 
 - Download of the layout as an SVG drawing, which stays sharp at any size and which a design program can open to change texts, colors and shapes.
@@ -247,7 +249,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 - Help page with a guide, a section about your data and answers to common questions.
 - Docker setup to run the application on your own computer.
 
-[Unreleased]: https://github.com/ailequal/seat-planner/compare/v0.7.2...HEAD
+[Unreleased]: https://github.com/ailequal/seat-planner/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/ailequal/seat-planner/compare/v0.7.2...v0.8.0
 [0.7.2]: https://github.com/ailequal/seat-planner/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/ailequal/seat-planner/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/ailequal/seat-planner/compare/v0.6.0...v0.7.0
