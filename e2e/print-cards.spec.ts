@@ -124,6 +124,32 @@ test.describe("the seating chart", () => {
     expect(size(large.bytes)).toBeGreaterThan(size(small.bytes) * 1.3);
   });
 
+  test("never breaks a name of usual length to make the text larger", async ({
+    page,
+  }) => {
+    const first = ["Anna", "Marco", "Lucia", "Paolo", "Giulia", "Hugo"];
+    const last = ["Ferri", "Conti", "Dubois", "Martin", "Lang", "Costa"];
+    const plan = hallPlan({
+      tables: 6,
+      guestsPerTable: 6,
+      tableLabel: (index) => (index === 0 ? "Head table" : `Table ${index}`),
+      guestName: (index) => ({
+        firstName: first[index % 6] ?? "",
+        lastName: `${last[Math.floor(index / 6)] ?? ""} ${index}`,
+      }),
+    });
+    await openExportOf(page, plan);
+
+    const file = await download(page, CHART_BUTTON);
+
+    const text = pdfText(file.bytes);
+    // The title, six tables and thirty-six names, each on one line.
+    expect(text).toHaveLength(1 + 6 + 36);
+    expect(text).toContain("Head table");
+    expect(text).toContain("Anna Ferri 0");
+    expect(guestRuns(file.bytes, plan)).toHaveLength(36);
+  });
+
   test("puts a very long name on several lines, and keeps the chart large", async ({
     page,
   }) => {

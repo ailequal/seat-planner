@@ -982,6 +982,12 @@ const CHART_MOST_COLUMNS = 12;
 /** How many lines a long name and a long name of a table may take. */
 const CHART_NAME_LINES = 3;
 const CHART_HEADING_LINES = 2;
+/**
+ * A text of the chart may take several lines only when it is this much
+ * wider than the usual one of its kind. Without the limit the largest text
+ * would win by breaking every name in two.
+ */
+const CHART_LONG_TEXT = 1.8;
 
 /** One table of the chart with its texts broken into lines. */
 interface ChartBlock {
@@ -1011,9 +1017,9 @@ interface ChartGrid {
  * every table with the names of its guests, in columns.
  *
  * The chart takes one page. The names are as large as the page allows, and
- * the number of columns follows from that size. A name that is wider than
- * its column goes on up to three lines, so one long name does not make the
- * whole chart small. Only a plan that does not fit at the smallest readable
+ * the number of columns follows from that size. A name that is much longer
+ * than the others goes on up to three lines, so one long name does not make
+ * the whole chart small. A name of usual length is never broken. Only a plan that does not fit at the smallest readable
  * size continues on more pages.
  */
 export async function seatingChartPdf(input: {
@@ -1089,6 +1095,17 @@ export async function seatingChartPdf(input: {
   const widestHeading = Math.max(
     ...input.blocks.map((block) => unitsOf(block.heading, "bold")),
   );
+  /** The width in the middle of a list of widths. */
+  const usual = (widths: number[]) =>
+    [...widths].sort((a, b) => a - b)[Math.floor(widths.length / 2)] ?? 0;
+  const usualName = usual(
+    input.blocks.flatMap((block) =>
+      block.names.map((name) => unitsOf(name, "normal")),
+    ),
+  );
+  const usualHeading = usual(
+    input.blocks.map((block) => unitsOf(block.heading, "bold")),
+  );
 
   const grid = (size: number, columns: number): ChartGrid => {
     const gutter = size * MM_PER_POINT * 2.5;
@@ -1130,6 +1147,13 @@ export async function seatingChartPdf(input: {
   ): string[] | null => {
     if (unitsOf(text, style) <= width) {
       return [text];
+    }
+    // A text of usual length stays on one line: the column is too narrow.
+    const long =
+      unitsOf(text, style) >
+      (style === "bold" ? usualHeading : usualName) * CHART_LONG_TEXT;
+    if (!long) {
+      return null;
     }
     const parts =
       text.match(/[^ -]*[ -]?/g)?.filter((part) => part !== "") ?? [];

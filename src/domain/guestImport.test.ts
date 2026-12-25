@@ -766,11 +766,11 @@ describe("the list of columns", () => {
 });
 
 describe("what the user chooses in the preview", () => {
-  const file = "Vorname,Nachname,Essen\nAnna,Example,Fish\nBruno,Sample,";
+  const file = "Voornaam,Achternaam,Essen\nAnna,Example,Fish\nBruno,Sample,";
 
   test("an unknown header row is read as a guest until the user says it is a header", () => {
     expect(names(preview(file).rows)).toEqual([
-      "Vorname|Nachname",
+      "Voornaam|Achternaam",
       "Anna|Example",
       "Bruno|Sample",
     ]);
@@ -779,8 +779,8 @@ describe("what the user chooses in the preview", () => {
 
     expect(names(result.rows)).toEqual(["Anna|Example", "Bruno|Sample"]);
     expect(result.columns.map((column) => column.header)).toEqual([
-      "Vorname",
-      "Nachname",
+      "Voornaam",
+      "Achternaam",
       "Essen",
     ]);
   });
@@ -1099,4 +1099,117 @@ describe("a column with the reply to the invitation", () => {
         ?.reply,
     ).toBe("no");
   });
+});
+
+describe("column names in French, German and Spanish", () => {
+  test.each([
+    ["Prénom;Nom;Groupe;Repas;Enfant;Mobilité réduite;Remarques;Réponse"],
+    [
+      "Vorname;Nachname;Gruppe;Essen;Kind;Eingeschränkte Mobilität;Notizen;Antwort",
+    ],
+    ["Nombre;Apellidos;Grupo;Menú;Niño;Movilidad reducida;Notas;Respuesta"],
+    ["Nome;Cognome;Gruppo;Menù;Bambino;Mobilità ridotta;Note;Risposta"],
+  ])("%s", (header) => {
+    const text = [header, "Anna;Example;A;B;x;x;C;x"].join("\n");
+
+    expect(preview(text).columns.map((column) => column.role)).toEqual([
+      "firstName",
+      "lastName",
+      "group",
+      "meal",
+      "child",
+      "reducedMobility",
+      "notes",
+      "reply",
+    ]);
+    expect(preview(text).rows[0]).toMatchObject({
+      firstName: "Anna",
+      lastName: "Example",
+      child: true,
+      reducedMobility: true,
+      reply: "yes",
+    });
+  });
+
+  test.each([
+    // German lists often have the last name first, under "Name".
+    ["Name;Vorname", "lastName", "firstName"],
+    ["Vorname;Name", "firstName", "lastName"],
+    ["Nom;Prénom", "lastName", "firstName"],
+    ["Prénom;Nom", "firstName", "lastName"],
+    ["Nombre;Apellido", "firstName", "lastName"],
+    ["Apellidos;Nombre", "lastName", "firstName"],
+    ["Name;Surname", "firstName", "lastName"],
+    ["Cognome;Nome", "lastName", "firstName"],
+    ["First name;Name", "firstName", "lastName"],
+  ])("%s gives the name its place by the column next to it", (header, a, b) => {
+    const text = [header, "One;Two"].join("\n");
+
+    expect(preview(text).columns.map((column) => column.role)).toEqual([a, b]);
+  });
+
+  test.each(["Name", "Nom", "Nombre", "Nome"])(
+    "%s alone holds the whole name",
+    (header) => {
+      const text = [`${header};Gruppe`, "Anna Maria Example;Family"].join("\n");
+
+      expect(preview(text).columns.map((column) => column.role)).toEqual([
+        "fullName",
+        "group",
+      ]);
+      expect(preview(text).rows[0]).toMatchObject({
+        firstName: "Anna",
+        lastName: "Maria Example",
+      });
+    },
+  );
+
+  test("a name of either kind next to both a first and a last name is not used", () => {
+    const text = ["Vorname;Nachname;Name", "Anna;Example;Other"].join("\n");
+
+    expect(preview(text).columns.map((column) => column.role)).toEqual([
+      "firstName",
+      "lastName",
+      null,
+    ]);
+  });
+
+  test.each([
+    ["Oui", "yes"],
+    ["vient", "yes"],
+    ["Confirmée", "yes"],
+    ["Ja", "yes"],
+    ["kommt", "yes"],
+    ["Zugesagt", "yes"],
+    ["Sí", "yes"],
+    ["asiste", "yes"],
+    ["Confirmado", "yes"],
+    ["Non", "no"],
+    ["Ne vient pas", "no"],
+    ["Absente", "no"],
+    ["Nein", "no"],
+    ["Kommt nicht", "no"],
+    ["Abgesagt", "no"],
+    ["No viene", "no"],
+    ["No asiste", "no"],
+    ["Rechazada", "no"],
+    ["peut-être", ""],
+    ["vielleicht", ""],
+    ["quizás", ""],
+  ])("the reply %j is read as %j", (cell, reply) => {
+    const text = ["Vorname;Nachname;Antwort", `Anna;Example;${cell}`].join(
+      "\n",
+    );
+
+    expect(preview(text).rows[0]?.reply).toBe(reply);
+  });
+
+  test.each(["oui", "Vrai", "ja", "J", "wahr", "sí", "Verdadero"])(
+    "%j marks a child",
+    (cell) => {
+      const text = ["Prénom;Nom;Enfant", `Anna;Example;${cell}`].join("\n");
+
+      expect(preview(text).rows[0]?.child).toBe(true);
+    },
+  );
 });

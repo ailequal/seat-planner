@@ -1,0 +1,168 @@
+{
+  "toolbar": {
+    "label": "Werkzeuge für die Location",
+    "addArea": "Bereich hinzufügen",
+    "addTable": "Tisch hinzufügen",
+    "addFixture": "Objekt hinzufügen",
+    "snap": "Am Raster ausrichten",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "fit": "Alles anzeigen",
+    "zoomLevel": "{{percent}}%",
+    "shortcuts": "Tastenkürzel"
+  },
+  "areaKinds": {
+    "indoor": "Innen",
+    "outdoor": "Außen",
+    "covered": "Überdacht"
+  },
+  "areaKindHints": {
+    "indoor": "Ein Raum in einem Gebäude",
+    "outdoor": "Unter freiem Himmel, zum Beispiel ein Garten oder eine Terrasse",
+    "covered": "Im Freien unter einem Dach, zum Beispiel eine Veranda oder ein Zelt"
+  },
+  "defaultNames": {
+    "indoor": "Saal",
+    "outdoor": "Garten",
+    "covered": "Veranda",
+    "table": "Tisch",
+    "headTable": "Brauttisch"
+  },
+  "tablePresets": {
+    "round": "Rund, {{size}}",
+    "rectangular": "Rechteckig, {{width}} × {{depth}}",
+    "head": "Brauttisch, {{width}} × {{depth}}",
+    "seats_one": "{{count}} Platz",
+    "seats_other": "{{count}} Plätze"
+  },
+  "fixtures": {
+    "dance-floor": "Tanzfläche",
+    "stage": "Bühne",
+    "bar": "Bar",
+    "buffet": "Buffet",
+    "dj": "DJ",
+    "cake": "Tortentisch",
+    "entrance": "Eingang",
+    "other": "Sonstiges"
+  },
+  "canvas": {
+    "label": "Raumplan der Location. Über die Liste der Elemente oder die Eigenschaften kannst du ihn mit der Tastatur ändern.",
+    "empty": {
+      "title": "Die Location ist leer",
+      "body": "Beginne mit einem Bereich: dem Saal, dem Garten oder der Veranda, wo die Tische stehen sollen. Füge dann Tische und Objekte hinzu.",
+      "action": "Innenbereich hinzufügen"
+    },
+    "areaLabel": "{{name}} · {{kind}} · {{width}} × {{depth}}",
+    "occupancy": "{{seated}}/{{capacity}}"
+  },
+  "items": {
+    "title": "Elemente",
+    "areas": "Bereiche",
+    "tables": "Tische",
+    "fixtures": "Objekte",
+    "none": "Noch nichts",
+    "select": "{{name}} auswählen"
+  },
+  "panel": {
+    "title": "Eigenschaften",
+    "nothingSelected": "Wähle im Raumplan oder in der Liste ein Element aus, um es zu ändern.",
+    "multiple_one": "{{count}} Element ausgewählt",
+    "multiple_other": "{{count}} Elemente ausgewählt",
+    "area": "Bereich",
+    "table": "Tisch",
+    "fixture": "Objekt",
+    "name": "Name",
+    "label": "Beschriftung",
+    "kind": "Art",
+    "width": "Breite",
+    "depth": "Tiefe",
+    "diameter": "Durchmesser",
+    "seats": "Plätze",
+    "moreSeats": "Ein Platz mehr",
+    "fewerSeats": "Ein Platz weniger",
+    "seatedSides": "Seiten mit Plätzen",
+    "bothSides": "Beide Längsseiten",
+    "oneSide": "Eine Längsseite",
+    "endSeats": "Ein Platz an jeder Stirnseite",
+    "rotation": "Drehung",
+    "degrees": "Grad",
+    "positionX": "Abstand von links",
+    "positionY": "Abstand von oben",
+    "inArea": "Im Bereich {{name}}",
+    "noArea": "Außerhalb aller Bereiche",
+    "edgePerSeat": "{{length}} Tischkante pro Platz",
+    "duplicate": "Duplizieren",
+    "rotate": "Um 15° drehen",
+    "delete": "Löschen",
+    "feet": "ft",
+    "inches": "in",
+    "feetOf": "{{label}}, Fuß",
+    "inchesOf": "{{label}}, Zoll"
+  },
+  "warnings": {
+    "overlap": "Überschneidet sich mit einem anderen Tisch oder einem Objekt.",
+    "outside": "Steht außerhalb aller Bereiche.",
+    "tight": "Die Plätze sind eng. Jeder Gast braucht etwa {{limit}} Tischkante.",
+    "summaryOverlap_one": "{{count}} Element überschneidet sich",
+    "summaryOverlap_other": "{{count}} Elemente überschneiden sich",
+    "summaryOutside_one": "{{count}} Tisch außerhalb aller Bereiche",
+    "summaryOutside_other": "{{count}} Tische außerhalb aller Bereiche",
+    "summaryTight_one": "{{count}} Tisch mit engen Plätzen",
+    "summaryTight_other": "{{count}} Tische mit engen Plätzen"
+  },
+  "status": {
+    "areas_one": "{{count}} Bereich",
+    "areas_other": "{{count}} Bereiche",
+    "tables_one": "{{count}} Tisch",
+    "tables_other": "{{count}} Tische",
+    "seatCount_one": "{{count}} Platz",
+    "seatCount_other": "{{count}} Plätze",
+    "guestCount_one": "{{count}} Gast",
+    "guestCount_other": "{{count}} Gäste",
+    "seats": "{{seats}} für {{guests}}",
+    "seatsMissing_one": "{{count}} Platz fehlt",
+    "seatsMissing_other": "{{count}} Plätze fehlen",
+    "noWarnings": "Keine Warnungen zum Raumplan"
+  },
+  "messages": {
+    "invalidNumber": "Gib eine Zahl ein, zum Beispiel {{example}}.",
+    "guestsSeated_one": "An diesem Tisch sitzt {{count}} Gast. Nimm zuerst einen Gast vom Tisch und entferne dann den Platz.",
+    "guestsSeated_other": "An diesem Tisch sitzen {{count}} Gäste. Nimm zuerst einen Gast vom Tisch und entferne dann den Platz."
+  },
+  "deleteDialog": {
+    "title_one": "Löschen, obwohl {{count}} Gast dort sitzt?",
+    "title_other": "Löschen, obwohl {{count}} Gäste dort sitzen?",
+    "body": "Die Gäste bleiben in der Gästeliste und verlieren ihren Tisch. Mit „Rückgängig“ holst du alles zurück.",
+    "confirm": "Löschen"
+  },
+  "tip": {
+    "title": "Maßstabsgetreu zeichnen",
+    "body": "Du zeichnest in echten Maßen. Gib jedem Bereich die Größe des echten Raums, dann stimmt auch das Größenverhältnis der Tische. Ziehe ein Element, um es zu verschieben, scrolle, um zu zoomen, und ziehe den Hintergrund, um die Ansicht zu verschieben.",
+    "dismiss": "Diesen Tipp ausblenden"
+  },
+  "shortcuts": {
+    "title": "Tastenkürzel",
+    "description": "Sie funktionieren im Schritt Location, wenn der Cursor nicht in einem Textfeld steht.",
+    "undo": "Rückgängig",
+    "redo": "Wiederholen",
+    "delete": "Auswahl löschen",
+    "duplicate": "Auswahl duplizieren",
+    "rotate": "Auswahl um 15 Grad drehen",
+    "rotateBack": "Auswahl um 15 Grad zurückdrehen",
+    "nudge": "Auswahl um einen Schritt verschieben",
+    "nudgeLarge": "Auswahl um einen großen Schritt verschieben",
+    "selectAll": "Alle Tische auswählen",
+    "deselect": "Auswahl aufheben",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "fit": "Ganze Location anzeigen",
+    "help": "Diese Liste anzeigen",
+    "arrowKeys": "Pfeiltasten",
+    "shiftArrowKeys": "Umschalttaste und Pfeiltasten",
+    "mouse": "Mit der Maus",
+    "mouseSelect": "Klicke, um auszuwählen. Halte die Umschalttaste gedrückt, um mehr auszuwählen.",
+    "mouseMove": "Ziehe ein Element, um es zu verschieben. Alles andere, was ausgewählt ist, bewegt sich mit.",
+    "mousePan": "Ziehe den Hintergrund, um die Ansicht zu verschieben.",
+    "mouseZoom": "Scrolle, um an der Stelle des Mauszeigers zu vergrößern und zu verkleinern."
+  }
+}

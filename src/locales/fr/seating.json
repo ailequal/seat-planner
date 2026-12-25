@@ -1,0 +1,132 @@
+{
+  "guestPanel": {
+    "title": "Invités",
+    "search": "Rechercher des invités",
+    "searchPlaceholder": "Rechercher par nom",
+    "filter": "Afficher",
+    "all": "Tous ({{count}})",
+    "unseated": "Sans table ({{count}})",
+    "seated": "Placés ({{count}})",
+    "none": "Aucun invité ne correspond.",
+    "allSeated": "Tous les invités ont une table.",
+    "table": "Table pour {{name}}",
+    "seat": "Place pour {{name}}",
+    "unseatedOption": "Sans table",
+    "tableOption_one": "{{label}} ({{count}} libre)",
+    "tableOption_many": "{{label}} ({{count}} libres)",
+    "tableOption_other": "{{label}} ({{count}} libres)",
+    "tableOptionFull": "{{label}} (complète)",
+    "noSeatOption": "Sans place",
+    "seatOption": "Place {{number}}",
+    "drag": "Faire glisser {{name}} vers une table ou une place",
+    "select": "Afficher {{name}} sur le plan de salle",
+    "seatRemaining": "Placer les invités restants",
+    "seatRemainingHint": "Remplit les places libres dans l'ordre de la liste des invités. « Annuler la modification » permet de revenir en arrière.",
+    "group": "Afficher le groupe",
+    "allGroups": "Tous les groupes",
+    "noGroup": "Sans groupe",
+    "conflicts": "Règle non respectée ({{count}})",
+    "noConflicts": "Aucun invité n'enfreint une règle de placement.",
+    "notComing_one": "{{count}} invité ne vient pas et n'apparaît pas ici.",
+    "notComing_many": "{{count}} invités ne viennent pas et n'apparaissent pas ici.",
+    "notComing_other": "{{count}} invités ne viennent pas et n'apparaissent pas ici."
+  },
+  "tablePanel": {
+    "title": "Table",
+    "nothingSelected": "Sélectionnez une table sur le plan de salle pour voir qui y est placé.",
+    "choose": "Table affichée",
+    "chooseNone": "Choisir une table",
+    "occupancy": "Places occupées : {{seated}} sur {{capacity}}",
+    "full": "Complète",
+    "inArea": "Zone : {{name}}",
+    "noArea": "Hors de toute zone",
+    "seats": "Places",
+    "seatNumber": "{{number}}",
+    "emptySeat": "Libre",
+    "withoutSeat": "À la table, sans place",
+    "fill": "Attribuer les places dans l'ordre",
+    "fillHint": "Donne une place à chaque invité de cette table qui n'en a pas.",
+    "unseat": "Retirer {{name}} de la table",
+    "noGuests": "Personne n'est encore à cette table.",
+    "clear": "Vider la table",
+    "seatGroup": "Placer un groupe ici",
+    "seatGroupOption_one": "{{name}} ({{count}} sans table)",
+    "seatGroupOption_many": "{{name}} ({{count}} sans table)",
+    "seatGroupOption_other": "{{name}} ({{count}} sans table)",
+    "seatGroupFull": "Cette table est complète.",
+    "seatGroupNone": "Dans chaque groupe, tous les invités ont une table."
+  },
+  "canvas": {
+    "label": "Plan de salle avec les invités. Pour placer un invité au clavier, utilisez ses listes de tables et de places."
+  },
+  "status": {
+    "guests_one": "{{count}} invité",
+    "guests_many": "{{count}} invités",
+    "guests_other": "{{count}} invités",
+    "seated": "Placés : {{count}}",
+    "unseated": "Sans table : {{count}}",
+    "freeSeats_one": "{{count}} place libre",
+    "freeSeats_many": "{{count}} places libres",
+    "freeSeats_other": "{{count}} places libres",
+    "withoutSeat_one": "{{count}} invité avec une table mais sans place",
+    "withoutSeat_many": "{{count}} invités avec une table mais sans place",
+    "withoutSeat_other": "{{count}} invités avec une table mais sans place",
+    "allSeated": "Tout le monde a une table",
+    "area": "{{name}} : {{seated}} sur {{seats}}",
+    "noArea": "Hors zone : {{seated}} sur {{seats}}",
+    "brokenRules_one": "{{count}} règle de placement non respectée",
+    "brokenRules_many": "{{count}} règles de placement non respectées",
+    "brokenRules_other": "{{count}} règles de placement non respectées",
+    "notComing_one": "{{count}} ne vient pas",
+    "notComing_many": "{{count}} ne viennent pas",
+    "notComing_other": "{{count}} ne viennent pas"
+  },
+  "drag": {
+    "unseat": "Déposez ici pour retirer de la table"
+  },
+  "messages": {
+    "tableFull": "{{label}} : la table est complète. Retirez un invité ou ajoutez une place.",
+    "filled_one": "{{count}} invité a reçu une place.",
+    "filled_many": "{{count}} invités ont reçu une place.",
+    "filled_other": "{{count}} invités ont reçu une place.",
+    "seatedRemaining_one": "{{count}} invité a reçu une place. « Annuler la modification » permet de revenir en arrière.",
+    "seatedRemaining_many": "{{count}} invités ont reçu une place. « Annuler la modification » permet de revenir en arrière.",
+    "seatedRemaining_other": "{{count}} invités ont reçu une place. « Annuler la modification » permet de revenir en arrière.",
+    "cleared_one": "{{label}} : {{count}} invité a quitté la table.",
+    "cleared_many": "{{label}} : {{count}} invités ont quitté la table.",
+    "cleared_other": "{{label}} : {{count}} invités ont quitté la table.",
+    "groupSeated_one": "{{label}} : {{count}} invité du groupe {{name}} a reçu une place.",
+    "groupSeated_many": "{{label}} : {{count}} invités du groupe {{name}} ont reçu une place.",
+    "groupSeated_other": "{{label}} : {{count}} invités du groupe {{name}} ont reçu une place.",
+    "groupLeft_one": "{{count}} autre n'a pas trouvé de place.",
+    "groupLeft_many": "{{count}} autres n'ont pas trouvé de place.",
+    "groupLeft_other": "{{count}} autres n'ont pas trouvé de place."
+  },
+  "empty": {
+    "noGuestsTitle": "Il n'y a pas encore d'invités",
+    "noGuestsBody": "Ajoutez d'abord les invités. Revenez ensuite ici pour les placer.",
+    "noGuestsAction": "Aller à l'étape Invités",
+    "noTablesTitle": "Il n'y a pas encore de tables",
+    "noTablesBody": "Dessinez d'abord le lieu et disposez les tables. Revenez ensuite ici pour placer les invités.",
+    "noTablesAction": "Aller à l'étape Lieu"
+  },
+  "tip": {
+    "title": "Deux façons de placer un invité",
+    "body": "Faites glisser un invité de la liste vers une table ou vers une place. Ou choisissez la table et la place dans les listes de l'invité. Déposer un invité sur une place occupée échange les deux. Le plan de salle est verrouillé ici : modifiez-le à l'étape Lieu.",
+    "dismiss": "Masquer ce conseil"
+  },
+  "rules": {
+    "manage": "Règles ({{count}})",
+    "should": {
+      "together": "Devrait être à la même table que {{name}}.",
+      "apart": "Ne devrait pas être à la même table que {{name}}."
+    },
+    "sentence": {
+      "together": "{{first}} et {{second}} devraient être à la même table.",
+      "apart": "{{first}} et {{second}} ne devraient pas être à la même table."
+    },
+    "brokenHere_one": "{{count}} règle non respectée",
+    "brokenHere_many": "{{count}} règles non respectées",
+    "brokenHere_other": "{{count}} règles non respectées"
+  }
+}

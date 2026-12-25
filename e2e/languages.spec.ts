@@ -1,9 +1,10 @@
 /**
- * English and Italian, and the units a new project starts with.
+ * The languages of the interface, and the units a new project starts with.
  */
 import { expect, test } from "@playwright/test";
 
 import { WELCOME_SEEN_KEY } from "./support/app.ts";
+import { LANGUAGE_CODES, LANGUAGES, step, text } from "./support/texts.ts";
 
 /** Skips the welcome dialog without choosing a language. */
 test.beforeEach(async ({ context }) => {
@@ -236,3 +237,91 @@ test.describe("a narrow window", () => {
     await expect(notice).toBeHidden();
   });
 });
+
+for (const language of LANGUAGE_CODES) {
+  const { name, locale } = LANGUAGES[language];
+
+  test.describe(`a browser set to ${name}`, () => {
+    test.use({ locale });
+
+    test("starts in that language, with metric units for a new project", async ({
+      page,
+    }) => {
+      await page.goto("/");
+
+      await expect(
+        page.getByRole("heading", {
+          level: 1,
+          name: text(language, "projects", "title"),
+        }),
+      ).toBeVisible();
+      await expect(page.locator("html")).toHaveAttribute("lang", language);
+      await page
+        .getByRole("button", { name: text(language, "projects", "new") })
+        .click();
+      await expect(
+        page.getByLabel(text(language, "common", "units.label")),
+      ).toHaveText(text(language, "common", "units.metric"));
+    });
+
+    test("offers every language by its own name, whatever the interface says", async ({
+      page,
+    }) => {
+      await page.goto("/");
+
+      await page
+        .getByRole("button", {
+          name: text(language, "common", "language.label"),
+        })
+        .click();
+
+      await expect(page.getByRole("menuitemradio")).toHaveText(
+        LANGUAGE_CODES.map((code) => LANGUAGES[code].name),
+      );
+      await expect(
+        page.getByRole("menuitemradio", { name, exact: true }),
+      ).toHaveAttribute("aria-checked", "true");
+    });
+  });
+
+  test.describe(`a person who chooses ${name}`, () => {
+    // A browser in a language the interface does not have.
+    test.use({ locale: "nl-NL" });
+
+    test("gets every screen in it, and keeps it after a reload", async ({
+      page,
+    }) => {
+      await page.goto("/");
+      await expect(page.locator("html")).toHaveAttribute("lang", "en");
+
+      await page.getByRole("button", { name: "Language" }).click();
+      await page.getByRole("menuitemradio", { name, exact: true }).click();
+      await expect(page.locator("html")).toHaveAttribute("lang", language);
+      await page.reload();
+      await expect(page.locator("html")).toHaveAttribute("lang", language);
+
+      await page
+        .getByRole("button", {
+          name: text(language, "projects", "sample.action"),
+        })
+        .click();
+      for (const name of ["guests", "venue", "seating", "export"] as const) {
+        await page
+          .getByRole("link", {
+            name: new RegExp(`^${step(language, name).replace(".", "\\.")}`),
+          })
+          .click();
+        await expect(
+          page.getByRole("heading", {
+            level: 1,
+            name: text(language, "common", `steps.${name}`),
+          }),
+        ).toBeVisible();
+        // A key that has no text would be shown as it is, with its dots.
+        await expect(page.locator("body")).not.toContainText(
+          /\b[a-z][A-Za-z]+\.[a-z][A-Za-z]+\.[a-zA-Z_.]+\b(?<!\.json)(?<!\.pdf)(?<!\.csv)/,
+        );
+      }
+    });
+  });
+}

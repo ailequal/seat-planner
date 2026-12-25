@@ -1,0 +1,202 @@
+{
+  "welcome": {
+    "title": "Te damos la bienvenida a Seat planner",
+    "intro": "Organiza las mesas y los asientos de una boda en cuatro pasos.",
+    "steps": {
+      "guests": "Invitados: importa la lista de invitados desde un archivo CSV o escribe los nombres. Añade grupos, menús y reglas de asientos.",
+      "venue": "Lugar: dibuja a escala las zonas del lugar y coloca las mesas.",
+      "seating": "Asientos: da a cada invitado una mesa y un asiento.",
+      "export": "Exportar: descarga el plan en PDF o como imagen para compartirlo."
+    },
+    "privacy": "Tus datos se quedan en este navegador. No se envía nada a ningún servidor.",
+    "start": "Empezar un proyecto nuevo"
+  },
+  "title": "Ayuda",
+  "purpose": "Cómo funciona Seat planner, dónde están tus datos y respuestas a las preguntas más habituales.",
+  "contents": "En esta página",
+  "version": "Versión {{version}}",
+  "gettingStarted": {
+    "title": "Primeros pasos",
+    "intro": "Un proyecto es el plan de una boda. Lo preparas en cuatro pasos, que se muestran en la parte superior de la pantalla. Puedes pasar de uno a otro cuando quieras.",
+    "guestsTitle": "1. Invitados",
+    "guestsBody": "Importa la lista de invitados desde un archivo CSV o escribe los nombres. Pon en un grupo a los invitados que van juntos, anota quién viene, el menú, si es un niño o si tiene movilidad reducida, e indica qué invitados deben o no deben compartir mesa.",
+    "venueTitle": "2. Lugar",
+    "venueBody": "Dibuja a escala las zonas del lugar. Marca cada una como interior, exterior o cubierta. Después coloca las mesas y los objetos, como la pista de baile y la barra.",
+    "seatingTitle": "3. Asientos",
+    "seatingBody": "Asigna a cada invitado una mesa y un asiento. Un invitado puede tener primero una mesa y recibir el asiento más tarde. Cada asiento tiene el color del grupo del invitado, y un borde rojo cuando el plan incumple una regla de asientos.",
+    "exportTitle": "4. Exportar",
+    "exportBody": "Revisa lo que falta por terminar y descarga el plan en PDF o como imagen, con las listas, el cartel de mesas, las tarjetas de asiento, las tarjetas de mesa y la hoja para el catering.",
+    "guestsImage": "El paso Invitados con la lista de invitados del proyecto de ejemplo",
+    "venueImage": "El paso Lugar con tres zonas, seis mesas y una mesa seleccionada",
+    "seatingImage": "El paso Asientos con la lista de invitados, el plano y los invitados de una mesa",
+    "exportImage": "El paso Exportar con la lista de comprobación y la vista previa del plano",
+    "sample": "Las imágenes muestran el proyecto de ejemplo. Ábrelo para probar cada paso con un plan ya completo."
+  },
+  "yourData": {
+    "title": "Tus datos",
+    "where": "Todo lo que introduces se guarda en este navegador, en este dispositivo. Seat planner no tiene servidor ni cuentas, así que nadie más puede ver tu lista de invitados.",
+    "saving": "Tu trabajo se guarda sobre la marcha, una fracción de segundo después de cada cambio. En la parte superior de la pantalla aparece «Guardado» cuando el último cambio ya está guardado. Al cerrar la pestaña o el navegador no se pierde nada.",
+    "backup": "Una copia de seguridad es un archivo que contiene un proyecto o todos. Descárgala desde la lista de proyectos. Guarda las copias de seguridad en un sitio seguro, como una carpeta en la nube o una memoria USB, porque los datos que solo están en un navegador se pueden perder si se borran los datos del navegador.",
+    "restore": "Para recuperar proyectos, elige «Restaurar copia de seguridad» en la lista de proyectos y selecciona el archivo. Restaurar nunca sustituye un proyecto existente: los proyectos restaurados se añaden a los que ya tienes. El archivo que Seat planner ofrece para un proyecto que no puede abrir se restaura de la misma forma, una vez actualizada la aplicación."
+  },
+  "faq": {
+    "title": "Preguntas y respuestas",
+    "dataStored": {
+      "question": "¿Dónde se guardan mis datos?",
+      "answer": "En este navegador, en este dispositivo. No se suben a ningún sitio. Otro navegador, o el mismo navegador en otro dispositivo, empieza vacío."
+    },
+    "clearData": {
+      "question": "¿Qué pasa si borro los datos del navegador?",
+      "answer": "Borrar los datos de sitios o las cookies de este sitio elimina tus proyectos. Descarga antes una copia de seguridad. Con ese archivo podrás restaurarlo todo después."
+    },
+    "moveComputer": {
+      "question": "¿Cómo paso un proyecto a otro dispositivo?",
+      "answer": "Abre la lista de proyectos y elige «Hacer copia de seguridad» en el proyecto, o «Hacer copia de seguridad de todo». Copia el archivo descargado al otro dispositivo, abre allí Seat planner y elige «Restaurar copia de seguridad»."
+    },
+    "offline": {
+      "question": "¿La aplicación funciona sin conexión?",
+      "answer": "Si la ejecutas en tu propio dispositivo con Docker, sí: no necesita internet para nada. La copia en línea necesita conexión para cargar la página. Una vez cargada, no envía nada por la red."
+    },
+    "twoPeople": {
+      "question": "¿Pueden dos personas editar el mismo proyecto?",
+      "answer": "No al mismo tiempo. Cada proyecto está en un solo navegador. Para pasárselo a otra persona, envíale un archivo de copia de seguridad. Si abres el mismo proyecto en dos pestañas, la segunda es de solo lectura hasta que se cierra la primera."
+    },
+    "browsers": {
+      "question": "¿Qué navegadores son compatibles?",
+      "answer": "Seat planner está pensado para usarse en un navegador de escritorio y se prueba en Google Chrome. Otros navegadores de escritorio recientes pueden funcionar, pero no se prueban. No es compatible con teléfonos ni con tabletas pequeñas."
+    },
+    "language": {
+      "question": "¿Cómo cambio el idioma?",
+      "answer": "Usa el menú de idioma, arriba a la derecha de la pantalla. Seat planner está disponible en inglés, italiano, francés, alemán y español. La elección se recuerda en este navegador."
+    },
+    "units": {
+      "question": "¿Cómo cambio entre unidades métricas y estadounidenses?",
+      "answer": "Abre un proyecto, haz clic en su nombre en la parte superior de la pantalla y elige las unidades en los ajustes del proyecto. Las medidas se guardan con exactitud, así que el cambio solo afecta a cómo se muestran. Nada se mueve de su sitio."
+    },
+    "csvFormat": {
+      "question": "¿Qué formato CSV necesito?",
+      "answer": "Un archivo con un invitado por fila, una columna para el nombre y otra para los apellidos. También se leen las columnas del grupo, el menú, los niños, la movilidad reducida, las notas y la respuesta a la invitación. Como separadores sirven comas, puntos y coma y tabuladores, y la fila de encabezados es opcional. La sección Formato CSV, más arriba, enumera los nombres de columna que se reconocen."
+    },
+    "rejectedRows": {
+      "question": "¿Por qué se han descartado algunas filas al importar?",
+      "answer": "Una fila se descarta cuando tiene contenido pero no tiene nombre ni apellidos. Las filas cuyo nombre ya está en la lista se muestran como duplicados y se omiten, salvo que elijas añadirlas. La vista previa muestra unas y otras antes de importar nada."
+    },
+    "areaKinds": {
+      "question": "¿Qué significan interior, exterior y cubierta?",
+      "answer": "Indican qué tipo de espacio es una zona. Interior es una sala dentro de un edificio. Exterior es al aire libre, como un jardín o una terraza. Cubierta es en el exterior bajo techo, como un porche o una carpa. Cada tipo se dibuja con su propio estilo, así que el plano muestra de un vistazo qué mesas quedan a la intemperie."
+    },
+    "lShapedRoom": {
+      "question": "¿Cómo dibujo una sala en forma de L?",
+      "answer": "Añade dos zonas y colócalas de modo que se toquen. Elige el mismo tipo para las dos. Una mesa pertenece a la zona que contiene su centro."
+    },
+    "seatCount": {
+      "question": "¿Cómo cambio el número de asientos de una mesa?",
+      "answer": "Selecciona la mesa en el paso Lugar y usa los botones de más y menos junto a Asientos en el panel de propiedades, o escribe un número. Una mesa no puede tener menos asientos que invitados sentados en ella."
+    },
+    "tableWarning": {
+      "question": "¿Por qué una mesa aparece con un aviso?",
+      "answer": "Un borde rojo significa que la mesa, con sus sillas, se superpone a otra mesa o a un objeto. Un borde naranja discontinuo significa que está fuera de todas las zonas. Los asientos amarillos significan que quedan apretados para el tamaño de la mesa. El panel de propiedades y la barra que hay bajo el plano indican de qué caso se trata. Un aviso nunca te impide seguir."
+    },
+    "seatGuest": {
+      "question": "¿Cómo siento a un invitado?",
+      "answer": "Abre el paso Asientos. Arrastra al invitado desde el icono que hay junto a su nombre hasta una mesa o un asiento. O elige la mesa en la primera lista que hay bajo el nombre y después el asiento en la segunda. Las listas también funcionan con el teclado."
+    },
+    "seatLater": {
+      "question": "¿Puede un invitado estar en una mesa sin tener asiento?",
+      "answer": "Sí. Suelta al invitado sobre la mesa en lugar de sobre un asiento, o elige solo la mesa en la lista. La barra de estado indica cuántos invitados tienen mesa pero no asiento. Selecciona la mesa y elige «Asignar asientos en orden» para dar a cada uno el siguiente asiento libre."
+    },
+    "swapGuests": {
+      "question": "¿Cómo intercambio a dos invitados?",
+      "answer": "Arrastra a un invitado hasta el asiento del otro. Los dos cambian de sitio. Si el invitado que arrastras aún no tenía mesa, el otro se queda sin mesa."
+    },
+    "fullTable": {
+      "question": "¿Por qué no puedo añadir a un invitado a una mesa?",
+      "answer": "La mesa está completa: todos los sitios están ocupados, contando a los invitados que están en ella sin asiento. Quita a un invitado de la mesa, o ve al paso Lugar y añade un asiento a la mesa."
+    },
+    "sharePlan": {
+      "question": "¿Cómo comparto el plan con el lugar de la celebración o con el catering?",
+      "answer": "Abre el paso Exportar y descarga los archivos que necesites: el plano del lugar en PDF, como imagen o como dibujo, la lista de invitados, las mesas, la hoja para el catering y la hoja de cálculo. Después envíalos por correo electrónico o por mensaje. Los archivos se crean en tu navegador y no se sube nada a internet."
+    },
+    "printLarge": {
+      "question": "¿Cómo imprimo el plano del lugar en una hoja grande?",
+      "answer": "Elige el tamaño de papel en el paso Exportar antes de descargar el PDF del plano. Con A3 y Tabloide obtienes un plano en tamaño póster. La página se orienta sola para adaptarse a un lugar ancho o profundo. El dibujo del PDF está hecho de formas y textos, así que una imprenta puede ampliarlo a cualquier tamaño y se sigue viendo nítido. Lo mismo ocurre con el dibujo SVG. La imagen es para una aplicación de fotos."
+    },
+    "pdfLetters": {
+      "question": "¿Por qué faltan algunas letras en un PDF?",
+      "answer": "Los archivos PDF usan una fuente que contiene letras latinas, griegas y cirílicas. Un nombre en otra escritura, como el chino o el árabe, no se puede imprimir con ella: en las listas, en las tarjetas y en el cartel de mesas su hueco queda vacío. El plano del lugar muestra todas las letras: en ese caso su PDF contiene el dibujo como imagen, que es menos nítida al ampliarla, y la imagen y el dibujo SVG no se ven afectados."
+    },
+    "spreadsheet": {
+      "question": "¿Puedo abrir la asignación de asientos en una hoja de cálculo?",
+      "answer": "Sí. Descarga la asignación de asientos en CSV desde el paso Exportar y abre el archivo en Excel, Numbers, LibreOffice o Hojas de cálculo de Google. Tiene una fila por cada invitado con grupo, menú, niño, movilidad reducida, notas, respuesta, zona, mesa y asiento. El mismo archivo se puede volver a importar como lista de invitados, con los grupos, los detalles y las respuestas."
+    },
+    "autoSeat": {
+      "question": "¿Puede la aplicación sentar a los invitados por mí?",
+      "answer": "Puede darte una primera distribución. En el paso Asientos, «Sentar al resto de invitados» pone a cada invitado sin mesa que no haya dicho que no en un asiento libre, siguiendo el orden de la lista de invitados y de las mesas. Los invitados que ya has colocado no se mueven. No tiene en cuenta los grupos ni las reglas de asientos, así que revisa en la barra de estado las reglas incumplidas y mueve después a quien haga falta. Deshacer revierte toda la distribución de una vez."
+    },
+    "placeCards": {
+      "question": "¿Cómo imprimo las tarjetas de asiento?",
+      "answer": "En el paso Exportar, descarga las tarjetas de asiento. El archivo tiene diez tarjetas por página, cada una con el nombre de un invitado, su mesa y su asiento, en el orden de las mesas. El menú del invitado se imprime en pequeño al pie de la tarjeta, salvo que desmarques «Imprimir el menú en las tarjetas». Imprime el archivo en papel grueso y recorta por las líneas discontinuas."
+    },
+    "tableCards": {
+      "question": "¿Cómo imprimo las tarjetas de mesa y el cartel de mesas para la entrada?",
+      "answer": "Los dos están en el paso Exportar. Las tarjetas de mesa llevan el nombre de cada mesa, dos tarjetas por página: recorta por la línea discontinua y dobla cada tarjeta por la mitad en las marcas, para que se sostenga de pie sobre la mesa y se lea por los dos lados. El cartel de mesas reúne todas las mesas que tienen algún invitado, con los nombres de sus invitados en orden alfabético dentro de cada mesa. Ocupa una página del tamaño de papel que elijas, y el texto es tan grande como permite esa página, así que elige A3 o Tabloide para una boda grande. Un plan demasiado grande para una página continúa en más páginas."
+    },
+    "groups": {
+      "question": "¿Para qué sirven los grupos?",
+      "answer": "Un grupo reúne a invitados que van juntos, como una familia, los amigos o los compañeros de trabajo. Crea grupos con el botón «Grupos» del paso Invitados y elige el grupo de un invitado en su fila, o selecciona varios invitados y usa «Mover al grupo». Un invitado está en un grupo o en ninguno. El grupo da su color a los asientos en el paso Asientos, y las dos listas de invitados se pueden limitar a un grupo."
+    },
+    "seatGroup": {
+      "question": "¿Cómo siento a un grupo entero en una mesa?",
+      "answer": "En el paso Asientos, selecciona la mesa y elige «Sentar aquí a un grupo» en el panel de la derecha. Los miembros del grupo que aún no tienen mesa ocupan los asientos libres de esa mesa, siguiendo el orden de la lista de invitados. Los miembros que ya están sentados en otra mesa se quedan donde están. Si el grupo es más grande que la mesa, haz lo mismo en la mesa siguiente."
+    },
+    "guestDetails": {
+      "question": "¿Cómo anoto el menú, si es un niño o si tiene movilidad reducida?",
+      "answer": "En la tabla del paso Invitados. Escribe el menú o la necesidad alimentaria en la columna Menú, marca Niño o Movilidad reducida y escribe todo lo demás en Notas. Un menú que ya has escrito una vez se sugiere para el siguiente invitado. El paso Asientos muestra una pequeña marca por cada detalle, y la hoja para el catering los imprime mesa por mesa."
+    },
+    "replies": {
+      "question": "¿Cómo anoto quién viene?",
+      "answer": "Cada invitado tiene una respuesta en la lista de invitados: «Sin respuesta», «Viene» o «No viene». Elígela en la fila del invitado, o selecciona varios invitados y usa «Indicar respuesta». La lista se puede limitar a una respuesta, lo que muestra de un vistazo quién falta por contestar. Quien no viene sigue en la lista, deja su mesa y ya no cuenta entre los invitados por sentar. Las listas impresas, las tarjetas y la hoja para el catering no lo incluyen. Quien no ha respondido cuenta como si viniera, así que se le guarda un asiento. La hoja de cálculo recoge la respuesta en su propia columna, y la importación lee una columna llamada respuesta o rsvp."
+    },
+    "rules": {
+      "question": "¿Cómo hago que dos invitados se sienten juntos o separados?",
+      "answer": "Abre «Reglas de asientos» en el paso Invitados o «Reglas» en el paso Asientos, elige un invitado, «se sienta con» o «no se sienta con», y el otro invitado. O selecciona dos invitados en la lista de invitados y haz clic en «Sentar juntos» o «Sentar separados». Una regla no mueve a nadie. Cuando el plan la incumple, el paso Asientos muestra un aviso en los dos invitados, un borde rojo en sus asientos y un recuento en la barra de estado, y el paso Exportar la indica antes de las descargas."
+    },
+    "editLayout": {
+      "question": "¿Puedo cambiar el aspecto del plano en un programa de diseño?",
+      "answer": "Sí. Descarga el dibujo (SVG) en el paso Exportar y ábrelo en un programa que edite archivos SVG, como Inkscape. Cada zona, mesa, asiento y nombre es una forma o un texto independiente, así que puedes cambiar fuentes, colores y tamaños para un cartel de bienvenida. Los textos usan la fuente Arial; si no está instalada, se muestra una fuente parecida."
+    },
+    "catering": {
+      "question": "¿Qué le envío al catering?",
+      "answer": "La hoja para el catering del paso Exportar. Empieza con los totales: cuántos menús de cada tipo, cuántos niños y cuántos invitados con movilidad reducida. Después enumera cada mesa con el asiento, el menú y las notas de sus invitados. Dos formas de escribir el mismo menú, como «vegetariano» y «Vegetariano», se cuentan juntas."
+    }
+  },
+  "csvFormat": {
+    "title": "Formato CSV",
+    "intro": "Un archivo CSV es una tabla de texto sin formato que cualquier programa de hojas de cálculo puede guardar. Seat planner lee un archivo con un invitado por fila.",
+    "columns": "Usa una columna para el nombre y otra para los apellidos. El grupo, el menú, los niños, la movilidad reducida, las notas y la respuesta a la invitación pueden tener una columna cada uno. La fila de encabezados es opcional. Se reconocen estos nombres de columna en inglés, italiano, francés, alemán y español, en cualquier orden y en mayúsculas o minúsculas:",
+    "firstNames": "Nombre: {{names}}",
+    "lastNames": "Apellidos: {{names}}",
+    "fullNames": "Nombre completo: {{names}}",
+    "eitherNames": "{{names}}: se lee como apellidos junto a una columna para el nombre, como nombre junto a una columna para los apellidos, y como nombre completo cuando está sola.",
+    "noHeader": "Sin fila de encabezados, la columna 1 es el nombre y la columna 2 son los apellidos.",
+    "oneColumn": "Un archivo con una sola columna de nombres se lee como nombres completos: la primera palabra es el nombre y el resto son los apellidos.",
+    "details": "Se aceptan comas, puntos y coma y tabuladores como separadores. Las letras acentuadas se conservan. Las demás columnas se ignoran, y la vista previa te dice cuáles. Un archivo puede contener hasta 2000 invitados.",
+    "sample": "Descargar un archivo de ejemplo",
+    "tips": "Mostrar de nuevo los consejos",
+    "tipsShown": "Los consejos se volverán a mostrar.",
+    "groupNames": "Grupo: {{names}}",
+    "mealNames": "Menú: {{names}}",
+    "childNames": "Niño: {{names}}",
+    "mobilityNames": "Movilidad reducida: {{names}}",
+    "notesNames": "Notas: {{names}}",
+    "marks": "En las columnas de niño y de movilidad reducida, un invitado queda marcado con uno de estos valores: {{words}}. Con cualquier otro valor, el invitado queda sin marcar.",
+    "mapping": "La vista previa muestra las columnas del archivo con su uso. Cuando una columna tiene otro nombre, elige allí su uso. Cuando la primera fila contiene nombres de columna que no se han reconocido, marca «La primera fila contiene los nombres de las columnas».",
+    "groups": "Si el archivo nombra un grupo que el proyecto aún no tiene, la importación lo crea.",
+    "replyNames": "Respuesta: {{names}}",
+    "replies": "En la columna de la respuesta, un invitado viene con uno de esos valores, o con uno de estos: {{coming}}. Un invitado no viene con uno de estos: {{notComing}}. Cualquier otro valor significa que el invitado aún no ha respondido."
+  },
+  "keyboardShortcuts": {
+    "title": "Atajos de teclado",
+    "intro": "Estos atajos funcionan en el paso Lugar cuando el cursor no está en un campo de texto. Deshacer y rehacer funcionan en todos los pasos."
+  }
+}

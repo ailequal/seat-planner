@@ -1,0 +1,265 @@
+{
+  "count_one": "{{count}} Gast",
+  "count_other": "{{count}} Gäste",
+  "import": "Gäste importieren",
+  "search": {
+    "label": "Gäste suchen",
+    "placeholder": "Nach Namen suchen",
+    "noMatch": "Kein Gast passt zu „{{query}}“."
+  },
+  "add": {
+    "title": "Gast hinzufügen",
+    "firstName": "Vorname",
+    "lastName": "Nachname",
+    "submit": "Gast hinzufügen",
+    "nameRequired": "Gib einen Vornamen oder einen Nachnamen ein.",
+    "duplicate": "{{name}} steht schon in der Liste. Noch einmal hinzufügen?",
+    "addAnyway": "Trotzdem hinzufügen",
+    "group": "Gruppe"
+  },
+  "table": {
+    "caption": "Gästeliste",
+    "firstName": "Vorname",
+    "lastName": "Nachname",
+    "selectAll": "Alle Gäste auswählen",
+    "select": "{{name}} auswählen",
+    "editFirstName": "Vorname von {{name}}",
+    "editLastName": "Nachname von {{name}}",
+    "delete": "{{name}} löschen",
+    "sortAscending": "Von A bis Z sortiert. Klicke, um von Z bis A zu sortieren.",
+    "sortDescending": "Von Z bis A sortiert. Klicke, um die Sortierung aufzuheben.",
+    "sortNone": "Klicke, um von A bis Z zu sortieren.",
+    "needsName": "Ein Gast braucht einen Vornamen oder einen Nachnamen. Die Änderung wurde nicht übernommen.",
+    "place": "Tisch",
+    "placeSeat": "{{table}}, Platz {{seat}}",
+    "placeNone": "Noch kein Tisch",
+    "placeNotComing": "Kommt nicht",
+    "group": "Gruppe",
+    "reply": "Antwort",
+    "meal": "Essen",
+    "child": "Kind",
+    "reducedMobility": "Barrierefrei",
+    "notes": "Notizen",
+    "mealOf": "Essen von {{name}}",
+    "childOf": "{{name}} ist ein Kind",
+    "reducedMobilityOf": "{{name}} ist in der Mobilität eingeschränkt",
+    "notesOf": "Notizen zu {{name}}",
+    "replyOf": "Antwort von {{name}}"
+  },
+  "selection": {
+    "selected_one": "{{count}} Gast ausgewählt",
+    "selected_other": "{{count}} Gäste ausgewählt",
+    "delete": "Auswahl löschen",
+    "clear": "Auswahl aufheben"
+  },
+  "deleteDialog": {
+    "title_one": "{{count}} Gast löschen?",
+    "title_other": "{{count}} Gäste löschen?",
+    "body": "Die Gäste werden aus der Liste entfernt, ihre Plätze an den Tischen werden frei, und die Sitzregeln, die sie betreffen, entfallen. Mit „Rückgängig“ holst du sie zurück.",
+    "confirm": "Löschen"
+  },
+  "empty": {
+    "title": "Noch keine Gäste",
+    "body": "Importiere deine Liste aus einer Tabelle, füge Namen ein oder trage die Gäste einzeln mit dem Formular oben ein.",
+    "action": "Gäste importieren"
+  },
+  "tip": {
+    "title": "Hast du schon eine Tabelle?",
+    "body": "Speichere sie als CSV-Datei mit einer Spalte für die Vornamen und einer für die Nachnamen und importiere sie hier. Spalten für die Gruppe, das Essen, die Notizen und die Antwort auf die Einladung werden ebenfalls gelesen. Bevor etwas hinzugefügt wird, siehst du eine Vorschau.",
+    "sample": "Beispieldatei herunterladen",
+    "dismiss": "Diesen Tipp ausblenden"
+  },
+  "readOnly": "Die Gästeliste kann in diesem Tab nicht geändert werden.",
+  "messages": {
+    "added": "{{name}} hinzugefügt.",
+    "imported_one": "{{count}} Gast importiert.",
+    "imported_other": "{{count}} Gäste importiert.",
+    "deleted_one": "{{count}} Gast gelöscht.",
+    "deleted_other": "{{count}} Gäste gelöscht.",
+    "groupAdded": "Gruppe {{name}} hinzugefügt.",
+    "groupDeleted": "Gruppe {{name}} gelöscht. Mit „Rückgängig“ holst du sie zurück.",
+    "movedToGroup_one": "{{count}} Gast der Gruppe {{name}} zugeordnet.",
+    "movedToGroup_other": "{{count}} Gäste der Gruppe {{name}} zugeordnet.",
+    "removedFromGroup_one": "{{count}} Gast ist jetzt in keiner Gruppe.",
+    "removedFromGroup_other": "{{count}} Gäste sind jetzt in keiner Gruppe.",
+    "groupsCreated_one": "{{count}} Gruppe wurde erstellt.",
+    "groupsCreated_other": "{{count}} Gruppen wurden erstellt.",
+    "ruleAdded": "Regel hinzugefügt.",
+    "ruleRemoved": "Regel entfernt. Mit „Rückgängig“ holst du sie zurück.",
+    "rule": {
+      "together": "Regel hinzugefügt: {{first}} und {{second}} sollen am selben Tisch sitzen.",
+      "apart": "Regel hinzugefügt: {{first}} und {{second}} sollen nicht am selben Tisch sitzen."
+    },
+    "replySet_one": "Die Antwort von {{count}} Gast ist jetzt „{{reply}}“.",
+    "replySet_other": "Die Antwort von {{count}} Gästen ist jetzt „{{reply}}“.",
+    "leftTable": "{{name}} kommt nicht und hat {{table}} verlassen.",
+    "leftTables_one": "{{count}} Gast hat seinen Tisch verlassen.",
+    "leftTables_other": "{{count}} Gäste haben ihren Tisch verlassen."
+  },
+  "importDialog": {
+    "title": "Gäste importieren",
+    "description": "Wähle eine CSV-Datei oder füge Namen ein. Es wird nichts hinzugefügt, bis du die Vorschau bestätigst.",
+    "fileTab": "Aus einer Datei",
+    "pasteTab": "Namen einfügen",
+    "fileLabel": "CSV-Datei",
+    "fileHint": "Eine Datei mit einer Spalte für den Vornamen und einer für den Nachnamen, getrennt durch Kommas, Semikolons oder Tabulatoren. Eine Kopfzeile ist nicht nötig. Spalten für die Gruppe, das Essen, ein Kind, eingeschränkte Mobilität, Notizen und die Antwort auf die Einladung werden ebenfalls gelesen.",
+    "sample": "Beispieldatei herunterladen",
+    "pasteLabel": "Namen",
+    "pasteHint": "Ein Gast pro Zeile. Das erste Wort ist der Vorname, der Rest ist der Nachname.",
+    "pastePlaceholder": "Anna Beispiel\nBruno Muster",
+    "preview": "Vorschau",
+    "back": "Andere Quelle wählen",
+    "confirm_one": "{{count}} Gast importieren",
+    "confirm_other": "{{count}} Gäste importieren",
+    "nothingToImport": "Es gibt nichts Neues zu importieren.",
+    "summary": {
+      "toImport_one": "{{count}} Gast wird hinzugefügt.",
+      "toImport_other": "{{count}} Gäste werden hinzugefügt.",
+      "header": "Die erste Zeile wurde als Spaltennamen gelesen.",
+      "noHeader": "Die erste Zeile wurde als Gast gelesen, nicht als Spaltennamen.",
+      "singleColumn": "Jede Zeile wurde als vollständiger Name gelesen.",
+      "ignoredColumns": "Diese Spalten werden nicht verwendet: {{columns}}.",
+      "ignoredColumnNumber": "Spalte {{position}}"
+    },
+    "duplicates": {
+      "title_one": "{{count}} doppelter Eintrag",
+      "title_other": "{{count}} doppelte Einträge",
+      "body": "Diese Namen stehen schon in der Liste oder kommen weiter oben in der Datei vor. Sie werden übersprungen.",
+      "include": "Doppelte Einträge auch hinzufügen",
+      "bodyIncluded": "Diese Namen stehen schon in der Liste oder kommen weiter oben in der Datei vor. Sie werden trotzdem hinzugefügt."
+    },
+    "rejected": {
+      "title_one": "{{count}} Zeile wurde nicht übernommen",
+      "title_other": "{{count}} Zeilen wurden nicht übernommen",
+      "body": "Diese Zeilen haben weder einen Vornamen noch einen Nachnamen."
+    },
+    "columns": {
+      "row": "Zeile",
+      "firstName": "Vorname",
+      "lastName": "Nachname",
+      "content": "Inhalt",
+      "details": "Angaben"
+    },
+    "more_one": "und {{count}} weitere",
+    "more_other": "und {{count}} weitere",
+    "errors": {
+      "empty": "Es wurde kein Gast gefunden. Prüfe, ob die Datei Namen enthält, und versuche es noch einmal.",
+      "too-many-rows": "Die Datei hat {{count}} Zeilen. Erlaubt sind höchstens {{limit}}. Teile sie in kleinere Dateien auf.",
+      "unreadableFile": "Die Datei konnte nicht gelesen werden. Prüfe, ob es sie noch gibt, und wähle sie erneut aus.",
+      "pasteRequired": "Füge mindestens einen Namen ein."
+    },
+    "group": "Diese Gäste einer Gruppe zuordnen",
+    "groupDefault": "Gruppe für die Gäste, die in der Datei keine haben",
+    "namesMissing": "Keine Spalte wird als Name verwendet. Wähle die Spalte, die den Vornamen, den Nachnamen oder den vollständigen Namen enthält.",
+    "changeRefused": "Diese Auswahl passt nicht zu dieser Datei und wurde deshalb nicht übernommen.",
+    "mapping": {
+      "title": "Spalten",
+      "hint": "Jede Spalte der Datei wird wie angezeigt verwendet. Ändere eine Verwendung, wenn sie nicht stimmt. Wenn du die Angabe zur Kopfzeile änderst, werden die Verwendungen neu ermittelt.",
+      "hasHeader": "Die erste Zeile enthält die Spaltennamen",
+      "column": "Spalte",
+      "example": "Erster Wert",
+      "use": "Verwendet als",
+      "useOf": "Verwendung von {{column}}",
+      "number": "Spalte {{position}}",
+      "roles": {
+        "none": "Nicht verwendet",
+        "firstName": "Vorname",
+        "lastName": "Nachname",
+        "fullName": "Vollständiger Name",
+        "group": "Gruppe",
+        "meal": "Essen",
+        "child": "Kind",
+        "reducedMobility": "Eingeschränkte Mobilität",
+        "notes": "Notizen",
+        "reply": "Antwort"
+      }
+    }
+  },
+  "groups": {
+    "manage": "Gruppen",
+    "title": "Gruppen",
+    "description": "In einer Gruppe sind Gäste, die zusammengehören, zum Beispiel eine Familie. Die Farbe der Gruppe kennzeichnet die Plätze dieser Gäste im Raumplan. Jede Änderung wird sofort übernommen, und mit „Rückgängig“ nimmst du sie zurück.",
+    "empty": "Es gibt noch keine Gruppen.",
+    "name": "Name der Gruppe {{name}}",
+    "color": "Farbe der Gruppe {{name}}",
+    "members_one": "{{count}} Gast",
+    "members_other": "{{count}} Gäste",
+    "delete": "Gruppe {{name}} löschen",
+    "newName": "Neue Gruppe",
+    "newPlaceholder": "Familie",
+    "add": "Gruppe hinzufügen",
+    "done": "Fertig",
+    "none": "Keine Gruppe",
+    "all": "Alle Gruppen",
+    "filter": "Gruppe anzeigen",
+    "filterOption": "{{name}} ({{count}})",
+    "of": "Gruppe von {{name}}",
+    "moveTo": "Gruppe zuordnen",
+    "noMatch": "Kein Gast passt zu dieser Auswahl.",
+    "errors": {
+      "no-name": "Eine Gruppe braucht einen Namen.",
+      "duplicate": "Es gibt schon eine Gruppe mit diesem Namen."
+    },
+    "colors": {
+      "red": "Rot",
+      "orange": "Orange",
+      "lime": "Grün",
+      "teal": "Türkis",
+      "purple": "Lila",
+      "pink": "Rosa",
+      "brown": "Braun",
+      "gray": "Grau"
+    },
+    "readOnly": "Die Gruppen dieses Projekts. In diesem Tab können sie nicht geändert werden."
+  },
+  "replies": {
+    "none": "Keine Antwort",
+    "yes": "Kommt",
+    "no": "Kommt nicht",
+    "filter": "Antwort anzeigen",
+    "all": "Alle Antworten",
+    "filterOption": "{{label}} ({{count}})",
+    "set": "Antwort festlegen",
+    "notComingCount_one": "{{count}} kommt nicht",
+    "notComingCount_other": "{{count}} kommen nicht"
+  },
+  "marks": {
+    "child": "Kind",
+    "reducedMobility": "Eingeschränkte Mobilität",
+    "meal": "Essen: {{meal}}",
+    "notes": "Notizen: {{notes}}"
+  },
+  "rules": {
+    "manage": "Sitzregeln ({{count}})",
+    "title": "Sitzregeln",
+    "description": "Eine Regel legt fest, dass zwei Gäste am selben Tisch sitzen sollen oder gerade nicht. Sie verschiebt niemanden: Der Schritt Sitzordnung und die Checkliste vor dem Export zeigen die Regeln, die der Plan nicht erfüllt.",
+    "empty": "Es gibt noch keine Regeln.",
+    "new": "Neue Regel",
+    "first": "Gast",
+    "kind": "Regel",
+    "second": "Anderer Gast",
+    "chooseGuest": "Gast wählen",
+    "add": "Regel hinzufügen",
+    "done": "Fertig",
+    "kinds": {
+      "together": "sitzt bei",
+      "apart": "sitzt nicht bei"
+    },
+    "kindOf": "Regel zwischen {{first}} und {{second}}",
+    "remove": "Regel zwischen {{first}} und {{second}} entfernen",
+    "states": {
+      "kept": "Erfüllt",
+      "broken": "Nicht erfüllt",
+      "open": "Ohne Tisch",
+      "absent": "Kommt nicht"
+    },
+    "keepTogether": "Regel: zusammen",
+    "keepApart": "Regel: getrennt",
+    "errors": {
+      "choose": "Wähle zwei Gäste.",
+      "same-guest": "Eine Regel braucht zwei verschiedene Gäste.",
+      "no-change": "Für diese beiden Gäste gibt es diese Regel schon."
+    },
+    "readOnly": "Die Sitzregeln dieses Projekts und der Stand jeder Regel. In diesem Tab können sie nicht geändert werden."
+  }
+}

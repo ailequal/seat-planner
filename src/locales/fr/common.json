@@ -1,0 +1,56 @@
+{
+  "appName": "Seat planner",
+  "actions": {
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "save": "Enregistrer",
+    "create": "Créer",
+    "delete": "Supprimer",
+    "open": "Ouvrir",
+    "undo": "Annuler la modification",
+    "redo": "Rétablir la modification",
+    "help": "Aide",
+    "backToProjects": "Retour aux projets"
+  },
+  "language": {
+    "label": "Langue",
+    "en": "English",
+    "it": "Italiano",
+    "fr": "Français",
+    "de": "Deutsch",
+    "es": "Español"
+  },
+  "units": {
+    "label": "Unités",
+    "metric": "Métriques (cm, m)",
+    "us": "Américaines (in, ft)",
+    "hint": "Vous pourrez changer d'unités plus tard. Ce changement ne déplace rien."
+  },
+  "saveState": {
+    "saved": "Enregistré",
+    "saving": "Enregistrement",
+    "error": "Non enregistré",
+    "readOnly": "Lecture seule"
+  },
+  "steps": {
+    "navigation": "Étapes",
+    "guests": "Invités",
+    "venue": "Lieu",
+    "seating": "Placement",
+    "export": "Export",
+    "numbered": "{{number}}. {{name}}",
+    "complete": ", terminée"
+  },
+  "errors": {
+    "pageNotFoundTitle": "Cette page n'existe pas",
+    "pageNotFoundBody": "L'adresse contient peut-être une erreur, ou la page a été déplacée.",
+    "screenFailedTitle": "Cet écran n'a pas pu s'afficher",
+    "screenFailedBody": "Une partie de l'application ne s'est pas chargée, ou une erreur s'est produite pendant l'affichage. Votre travail est enregistré. Rechargez la page pour continuer.",
+    "reload": "Recharger la page"
+  },
+  "narrowWindow": {
+    "title": "Cette fenêtre est étroite.",
+    "body": "Seat planner est conçu pour des fenêtres d'au moins {{width}} pixels de large : certaines parties des écrans Lieu et Placement risquent d'être coupées. Élargissez la fenêtre, ou réduisez le zoom du navigateur.",
+    "hide": "Masquer ce message"
+  }
+}

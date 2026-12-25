@@ -1,0 +1,134 @@
+{
+  "tip": {
+    "title": "Den Plan als Dateien weitergeben",
+    "body": "Lade den Raumplan und die Listen herunter und schicke sie an die Location, den Caterer oder deine Gäste. Die Dateien entstehen in diesem Browser. Es wird nichts hochgeladen.",
+    "dismiss": "Diesen Tipp ausblenden"
+  },
+  "checklist": {
+    "title": "Vor dem Export",
+    "intro": "Nichts davon verhindert einen Download. Behebe, was dir wichtig ist, oder exportiere den Plan so, wie er ist.",
+    "complete": "Der Plan ist vollständig. Jeder Gast hat einen Platz.",
+    "noGuests": "Es gibt noch keine Gäste.",
+    "nobodyComing": "Alle Gäste haben abgesagt.",
+    "noTables": "Es gibt noch keine Tische.",
+    "unseated_one": "{{count}} Gast hat keinen Tisch.",
+    "unseated_other": "{{count}} Gäste haben keinen Tisch.",
+    "withoutSeat_one": "{{count}} Gast sitzt an einem Tisch, hat aber keinen Platz.",
+    "withoutSeat_other": "{{count}} Gäste sitzen an einem Tisch, haben aber keinen Platz.",
+    "missingSeats_one": "Es fehlt {{count}} Platz, damit alle Gäste unterkommen.",
+    "missingSeats_other": "Es fehlen {{count}} Plätze, damit alle Gäste unterkommen.",
+    "outsideAreas_one": "{{count}} Tisch steht außerhalb aller Bereiche.",
+    "outsideAreas_other": "{{count}} Tische stehen außerhalb aller Bereiche.",
+    "overlapping_one": "{{count}} Tisch oder Objekt überschneidet sich mit einem anderen.",
+    "overlapping_other": "{{count}} Tische oder Objekte überschneiden sich.",
+    "tightSeating_one": "An {{count}} Tisch sind die Plätze eng.",
+    "tightSeating_other": "An {{count}} Tischen sind die Plätze eng.",
+    "goToGuests": "Zu den Gästen",
+    "goToVenue": "Zur Location",
+    "goToSeating": "Zur Sitzordnung",
+    "brokenRules_one": "{{count}} Sitzregel ist nicht erfüllt.",
+    "brokenRules_other": "{{count}} Sitzregeln sind nicht erfüllt.",
+    "withoutReply_one": "{{count}} Gast hat noch nicht geantwortet.",
+    "withoutReply_other": "{{count}} Gäste haben noch nicht geantwortet."
+  },
+  "paper": {
+    "label": "Papierformat der PDF-Dateien",
+    "hint": "Der Raumplan und der Sitzplan werden in diesem Format gedruckt. Die Listen und die Karten werden in A4 oder Letter gedruckt.",
+    "a4": "A4",
+    "a3": "A3",
+    "letter": "Letter",
+    "tabloid": "Tabloid"
+  },
+  "layout": {
+    "title": "Raumplan",
+    "body": "Die Location mit allen Tischen und dem Namen jedes Gastes neben seinem Platz.",
+    "preview": "Vorschau des exportierten Raumplans",
+    "empty": "Die Location ist leer, deshalb gibt es noch keinen Raumplan zum Exportieren.",
+    "image": "Bild herunterladen (PNG)",
+    "svg": "Zeichnung herunterladen (SVG)",
+    "formats": "Das PDF ist zum Drucken gedacht: Die Zeichnung bleibt in jeder Größe scharf, und die Namen lassen sich durchsuchen. Das Bild eignet sich zum Weitergeben. Die SVG-Zeichnung lässt sich in einem Grafikprogramm öffnen, um Texte, Farben und Formen zu ändern.",
+    "pdf": "Raumplan herunterladen (PDF)"
+  },
+  "guestList": {
+    "title": "Gästeliste",
+    "body": "Die Gäste nach Nachnamen, mit Bereich, Tisch und Platz. Gäste ohne Tisch stehen am Ende. Gäste, die nicht kommen, stehen nicht in der Liste.",
+    "action": "Gästeliste herunterladen (PDF)"
+  },
+  "tableList": {
+    "title": "Tischliste",
+    "body": "Ein Block für jeden Tisch, nach Bereichen geordnet, mit den Platznummern und den Namen.",
+    "action": "Tischliste herunterladen (PDF)"
+  },
+  "seatingChart": {
+    "title": "Sitzplan",
+    "body": "Ein Plakat für den Eingang: jeder Tisch, an dem ein Gast sitzt, mit den Namen seiner Gäste, auf einer Seite im gewählten Papierformat. Die Schrift ist so groß, wie die Seite es erlaubt. Ein sehr großer Plan wird auf weiteren Seiten fortgesetzt.",
+    "action": "Sitzplan herunterladen (PDF)"
+  },
+  "spreadsheet": {
+    "title": "Tabelle",
+    "body": "Eine Zeile pro Gast mit Gruppe, Essen, Notizen, Bereich, Tisch und Platz. Die Datei lässt sich in jedem Tabellenprogramm öffnen und wieder als Gästeliste importieren.",
+    "action": "Sitzordnung herunterladen (CSV)"
+  },
+  "status": {
+    "preparing": "Datei wird vorbereitet",
+    "done": "{{file}} wurde heruntergeladen.",
+    "failed": "Die Datei konnte nicht erstellt werden. Versuche es noch einmal."
+  },
+  "pdf": {
+    "layoutTitle": "Raumplan",
+    "guestsTitle": "Gästeliste",
+    "tablesTitle": "Tischliste",
+    "exportedOn": "Exportiert am {{date}}",
+    "page": "Seite {{page}} von {{pages}}",
+    "lastName": "Nachname",
+    "firstName": "Vorname",
+    "area": "Bereich",
+    "table": "Tisch",
+    "seat": "Platz",
+    "unseated": "Ohne Tisch",
+    "noArea": "Außerhalb aller Bereiche",
+    "free": "Frei",
+    "withoutSeat": "Ohne Platz",
+    "tableHeading": "{{label}}: {{seated}} von {{capacity}}",
+    "totals": "Gäste: {{guests}}   Mit Tisch: {{seated}}   Tische: {{tables}}   Plätze: {{seats}}",
+    "noGuests": "Es gibt keine Gäste.",
+    "nobodyComing": "Kein Gast kommt.",
+    "noTables": "Es gibt keine Tische.",
+    "noNamedTables": "Kein Tisch hat einen Namen.",
+    "noSeated": "Noch hat kein Gast einen Tisch.",
+    "cardPlace": "{{table}}  ·  Platz {{seat}}",
+    "cateringTitle": "Catering-Liste",
+    "totalsTitle": "Gesamtzahlen",
+    "withoutMeal": "Kein Essen angegeben",
+    "children": "Kinder",
+    "reducedMobility": "Eingeschränkte Mobilität",
+    "child": "Kind",
+    "guest": "Gast",
+    "meal": "Essen",
+    "notes": "Notizen",
+    "guestCount_one": "{{count}} Gast",
+    "guestCount_other": "{{count}} Gäste",
+    "mealCount": "{{count}} × {{meal}}",
+    "childCount_one": "{{count}} Kind",
+    "childCount_other": "{{count}} Kinder",
+    "reducedMobilityCount_one": "{{count}} mit eingeschränkter Mobilität",
+    "reducedMobilityCount_other": "{{count}} mit eingeschränkter Mobilität",
+    "guests": "Gäste"
+  },
+  "placeCards": {
+    "title": "Platzkarten",
+    "body": "Eine Karte für jeden Gast, der nicht abgesagt hat, mit Name, Tisch und Platz, zehn pro Seite, in der Reihenfolge der Tische. Das Essen steht klein am unteren Rand der Karte. Schneide die Karten entlang der gestrichelten Linien aus.",
+    "action": "Platzkarten herunterladen (PDF)",
+    "withMeal": "Essen auf die Karten drucken"
+  },
+  "tableCards": {
+    "title": "Tischaufsteller",
+    "body": "Eine Karte für jeden Tisch mit seinem Namen, zwei pro Seite. Schneide das Blatt an der gestrichelten Linie durch und falte jede Karte in der Mitte: So steht sie auf dem Tisch und ist von beiden Seiten lesbar.",
+    "action": "Tischaufsteller herunterladen (PDF)"
+  },
+  "catering": {
+    "title": "Catering-Liste",
+    "body": "Wie oft jedes Essen gewünscht ist, wie viele Kinder und wie viele Gäste mit eingeschränkter Mobilität kommen, danach jeder Tisch mit dem Essen und den Notizen seiner Gäste.",
+    "action": "Catering-Liste herunterladen (PDF)"
+  }
+}

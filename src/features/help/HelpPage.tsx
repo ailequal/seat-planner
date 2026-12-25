@@ -1,10 +1,22 @@
 import { SparklesIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import exportDe from "@/assets/help/de/export.png";
+import guestsDe from "@/assets/help/de/guests.png";
+import seatingDe from "@/assets/help/de/seating.png";
+import venueDe from "@/assets/help/de/venue.png";
 import exportEn from "@/assets/help/en/export.png";
 import guestsEn from "@/assets/help/en/guests.png";
 import seatingEn from "@/assets/help/en/seating.png";
 import venueEn from "@/assets/help/en/venue.png";
+import exportEs from "@/assets/help/es/export.png";
+import guestsEs from "@/assets/help/es/guests.png";
+import seatingEs from "@/assets/help/es/seating.png";
+import venueEs from "@/assets/help/es/venue.png";
+import exportFr from "@/assets/help/fr/export.png";
+import guestsFr from "@/assets/help/fr/guests.png";
+import seatingFr from "@/assets/help/fr/seating.png";
+import venueFr from "@/assets/help/fr/venue.png";
 import exportIt from "@/assets/help/it/export.png";
 import guestsIt from "@/assets/help/it/guests.png";
 import seatingIt from "@/assets/help/it/seating.png";
@@ -16,18 +28,20 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
+import { IMPORT_WORDS } from "@/domain/guestImport.ts";
+import type { Step } from "@/domain/steps.ts";
 import { useOpenSample } from "@/features/projects/useOpenSample.ts";
 import { toast } from "@/features/shell/toast.ts";
 import { ShortcutsList } from "@/features/venue/ShortcutsList.tsx";
-import { currentLanguage } from "@/i18n/index.ts";
+import { currentLanguage, type Language } from "@/i18n/index.ts";
 import { APP_VERSION } from "@/lib/appVersion.ts";
 import { resetDismissedTips } from "@/storage/settings.ts";
 
 /**
- * The screenshots of the four steps, taken from the sample project by
- * `just screenshots`.
+ * The pictures of the "Getting started" section, one set per language of
+ * the interface. `just screenshots` takes them.
  */
-const HELP_IMAGES = {
+const PICTURES: Record<Language, Record<Step, string>> = {
   en: {
     guests: guestsEn,
     venue: venueEn,
@@ -40,7 +54,25 @@ const HELP_IMAGES = {
     seating: seatingIt,
     export: exportIt,
   },
-} as const;
+  fr: {
+    guests: guestsFr,
+    venue: venueFr,
+    seating: seatingFr,
+    export: exportFr,
+  },
+  de: {
+    guests: guestsDe,
+    venue: venueDe,
+    seating: seatingDe,
+    export: exportDe,
+  },
+  es: {
+    guests: guestsEs,
+    venue: venueEs,
+    seating: seatingEs,
+    export: exportEs,
+  },
+};
 
 /** The questions of the FAQ, in the order they are shown. */
 const QUESTIONS = [
@@ -78,6 +110,35 @@ const QUESTIONS = [
   "tableCards",
 ] as const;
 
+/**
+ * The lines of the CSV format section that list column names, with the use
+ * each one stands for. The names come from the import itself, so the help
+ * cannot list a name that the import does not read.
+ */
+const HEADER_LINES = [
+  ["firstNames", "firstName"],
+  ["lastNames", "lastName"],
+  ["fullNames", "fullName"],
+  ["groupNames", "group"],
+  ["mealNames", "meal"],
+  ["childNames", "child"],
+  ["mobilityNames", "reducedMobility"],
+  ["notesNames", "notes"],
+  ["replyNames", "reply"],
+] as const;
+
+/** The words for a guest who is coming that the mark columns do not share. */
+const REPLY_WORDS = {
+  coming: [...IMPORT_WORDS.coming].filter(
+    (word) => !IMPORT_WORDS.yes.has(word),
+  ),
+};
+
+/** Words as a list in a sentence. */
+function listed(words: Iterable<string>): string {
+  return [...words].join(", ");
+}
+
 /** The sections of the page, in order. Their ids are the link targets. */
 const SECTIONS = [
   "gettingStarted",
@@ -95,8 +156,8 @@ export function HelpPage() {
   const { t } = useTranslation("help");
   const { t: tProjects } = useTranslation("projects");
   const openSample = useOpenSample();
-  // The pictures exist in the languages of the interface.
-  const language = currentLanguage() === "it" ? "it" : "en";
+  // The pictures exist in every language of the interface.
+  const pictures = PICTURES[currentLanguage()];
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-10 p-6">
@@ -148,7 +209,7 @@ export function HelpPage() {
                 {t(`gettingStarted.${step}Body`)}
               </p>
               <img
-                src={HELP_IMAGES[language][step]}
+                src={pictures[step]}
                 alt={t(`gettingStarted.${step}Image`)}
                 width={1280}
                 height={800}
@@ -182,20 +243,28 @@ export function HelpPage() {
         <p>{t("csvFormat.intro")}</p>
         <p>{t("csvFormat.columns")}</p>
         <ul className="list-disc pl-5 text-muted-foreground">
-          <li>{t("csvFormat.firstNames")}</li>
-          <li>{t("csvFormat.lastNames")}</li>
-          <li>{t("csvFormat.fullNames")}</li>
-          <li>{t("csvFormat.groupNames")}</li>
-          <li>{t("csvFormat.mealNames")}</li>
-          <li>{t("csvFormat.childNames")}</li>
-          <li>{t("csvFormat.mobilityNames")}</li>
-          <li>{t("csvFormat.notesNames")}</li>
-          <li>{t("csvFormat.replyNames")}</li>
+          {HEADER_LINES.map(([key, role]) => (
+            <li key={key}>
+              {t(`csvFormat.${key}`, {
+                names: listed(IMPORT_WORDS.headers[role]),
+              })}
+            </li>
+          ))}
+          <li>
+            {t("csvFormat.eitherNames", {
+              names: listed(IMPORT_WORDS.eitherName),
+            })}
+          </li>
         </ul>
         <p>{t("csvFormat.noHeader")}</p>
         <p>{t("csvFormat.oneColumn")}</p>
-        <p>{t("csvFormat.marks")}</p>
-        <p>{t("csvFormat.replies")}</p>
+        <p>{t("csvFormat.marks", { words: listed(IMPORT_WORDS.yes) })}</p>
+        <p>
+          {t("csvFormat.replies", {
+            coming: listed(REPLY_WORDS.coming),
+            notComing: listed(IMPORT_WORDS.notComing),
+          })}
+        </p>
         <p>{t("csvFormat.mapping")}</p>
         <p>{t("csvFormat.groups")}</p>
         <p>{t("csvFormat.details")}</p>

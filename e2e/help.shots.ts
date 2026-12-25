@@ -1,6 +1,6 @@
 /**
- * Takes the screenshots of the "Getting started" help, in English and in
- * Italian, from the sample project.
+ * Takes the screenshots of the "Getting started" help from the sample
+ * project, in every language of the interface.
  *
  * This is a tool, not a test. Run it with `just screenshots` after a change
  * that the screenshots should show. It writes the images to
@@ -11,24 +11,31 @@
  */
 import { expect, type Page, test } from "@playwright/test";
 
-const LANGUAGES = {
-  en: {
-    locale: "en-GB",
-    sample: "Open a sample project",
-    steps: ["1. Guests", "2. Venue", "3. Seating", "4. Export"],
-    table: "Select Table 1",
-    tableShown: "Table shown",
-    fit: "Fit to view",
-  },
-  it: {
-    locale: "it-IT",
-    sample: "Apri un progetto di esempio",
-    steps: ["1. Invitati", "2. Location", "3. Posti", "4. Esporta"],
-    table: "Seleziona Tavolo 1",
-    tableShown: "Tavolo mostrato",
-    fit: "Adatta alla vista",
-  },
-} as const;
+import {
+  type Language,
+  LANGUAGE_CODES,
+  LANGUAGES,
+  step,
+  text,
+} from "./support/texts.ts";
+
+/** The names of the controls the pictures need, in one language. */
+function wordsOf(language: Language) {
+  const table = `${text(language, "venue", "defaultNames.table")} 1`;
+  return {
+    locale: LANGUAGES[language].locale,
+    sample: text(language, "projects", "sample.action"),
+    steps: [
+      step(language, "guests"),
+      step(language, "venue"),
+      step(language, "seating"),
+      step(language, "export"),
+    ],
+    table: text(language, "venue", "items.select", { name: table }),
+    tableShown: text(language, "seating", "tablePanel.choose"),
+    fit: text(language, "venue", "toolbar.fit"),
+  };
+}
 
 const TIPS = ["guests-csv", "venue-scale", "seating-two-ways", "export-files"];
 
@@ -42,7 +49,8 @@ async function withoutMessages(page: Page): Promise<void> {
   await expect(page.getByTestId("toast")).toHaveCount(0);
 }
 
-for (const [language, words] of Object.entries(LANGUAGES)) {
+for (const language of LANGUAGE_CODES) {
+  const words = wordsOf(language);
   test.describe(language, () => {
     test.use({
       locale: words.locale,

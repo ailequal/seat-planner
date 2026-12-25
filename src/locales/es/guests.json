@@ -1,0 +1,282 @@
+{
+  "count_one": "{{count}} invitado",
+  "count_many": "{{count}} invitados",
+  "count_other": "{{count}} invitados",
+  "import": "Importar invitados",
+  "search": {
+    "label": "Buscar invitados",
+    "placeholder": "Buscar por nombre",
+    "noMatch": "Ningún invitado coincide con «{{query}}»."
+  },
+  "add": {
+    "title": "Añadir un invitado",
+    "firstName": "Nombre",
+    "lastName": "Apellidos",
+    "submit": "Añadir invitado",
+    "nameRequired": "Escribe un nombre o un apellido.",
+    "duplicate": "{{name}} ya está en la lista. ¿Añadir de nuevo?",
+    "addAnyway": "Añadir de todos modos",
+    "group": "Grupo"
+  },
+  "table": {
+    "caption": "Lista de invitados",
+    "firstName": "Nombre",
+    "lastName": "Apellidos",
+    "selectAll": "Seleccionar todos los invitados",
+    "select": "Seleccionar a {{name}}",
+    "editFirstName": "Nombre de {{name}}",
+    "editLastName": "Apellidos de {{name}}",
+    "delete": "Eliminar a {{name}}",
+    "sortAscending": "Ordenado de la A a la Z. Haz clic para ordenar de la Z a la A.",
+    "sortDescending": "Ordenado de la Z a la A. Haz clic para quitar la ordenación.",
+    "sortNone": "Haz clic para ordenar de la A a la Z.",
+    "needsName": "Un invitado necesita un nombre o un apellido. El cambio no se ha guardado.",
+    "place": "Mesa",
+    "placeSeat": "{{table}}, asiento {{seat}}",
+    "placeNone": "Aún sin mesa",
+    "placeNotComing": "No viene",
+    "group": "Grupo",
+    "reply": "Respuesta",
+    "meal": "Menú",
+    "child": "Niño",
+    "reducedMobility": "Movilidad reducida",
+    "notes": "Notas",
+    "mealOf": "Menú de {{name}}",
+    "childOf": "{{name}} es un niño",
+    "reducedMobilityOf": "{{name}} tiene movilidad reducida",
+    "notesOf": "Notas sobre {{name}}",
+    "replyOf": "Respuesta de {{name}}"
+  },
+  "selection": {
+    "selected_one": "{{count}} invitado seleccionado",
+    "selected_many": "{{count}} invitados seleccionados",
+    "selected_other": "{{count}} invitados seleccionados",
+    "delete": "Eliminar seleccionados",
+    "clear": "Quitar la selección"
+  },
+  "deleteDialog": {
+    "title_one": "¿Eliminar {{count}} invitado?",
+    "title_many": "¿Eliminar {{count}} invitados?",
+    "title_other": "¿Eliminar {{count}} invitados?",
+    "body": "Los invitados se quitan de la lista, sus sitios en las mesas quedan libres y se eliminan las reglas de asientos que los mencionan. Puedes recuperarlos con Deshacer.",
+    "confirm": "Eliminar"
+  },
+  "empty": {
+    "title": "Aún no hay invitados",
+    "body": "Importa tu lista desde una hoja de cálculo, pega los nombres o añade a los invitados de uno en uno con el formulario de arriba.",
+    "action": "Importar invitados"
+  },
+  "tip": {
+    "title": "¿Tienes la lista en una hoja de cálculo?",
+    "body": "Guarda la hoja como archivo CSV con una columna para los nombres y otra para los apellidos, e impórtala aquí. También se leen las columnas del grupo, el menú, las notas y la respuesta a la invitación. Verás una vista previa antes de que se añada nada.",
+    "sample": "Descargar un archivo de ejemplo",
+    "dismiss": "Ocultar este consejo"
+  },
+  "readOnly": "La lista de invitados no se puede cambiar en esta pestaña.",
+  "messages": {
+    "added": "Invitado añadido: {{name}}.",
+    "imported_one": "{{count}} invitado importado.",
+    "imported_many": "{{count}} invitados importados.",
+    "imported_other": "{{count}} invitados importados.",
+    "deleted_one": "{{count}} invitado eliminado.",
+    "deleted_many": "{{count}} invitados eliminados.",
+    "deleted_other": "{{count}} invitados eliminados.",
+    "groupAdded": "Grupo {{name}} añadido.",
+    "groupDeleted": "Grupo {{name}} eliminado. Con Deshacer lo recuperas.",
+    "movedToGroup_one": "{{count}} invitado movido a {{name}}.",
+    "movedToGroup_many": "{{count}} invitados movidos a {{name}}.",
+    "movedToGroup_other": "{{count}} invitados movidos a {{name}}.",
+    "removedFromGroup_one": "{{count}} invitado ya no está en ningún grupo.",
+    "removedFromGroup_many": "{{count}} invitados ya no están en ningún grupo.",
+    "removedFromGroup_other": "{{count}} invitados ya no están en ningún grupo.",
+    "groupsCreated_one": "Se ha creado {{count}} grupo.",
+    "groupsCreated_many": "Se han creado {{count}} grupos.",
+    "groupsCreated_other": "Se han creado {{count}} grupos.",
+    "ruleAdded": "Regla añadida.",
+    "ruleRemoved": "Regla eliminada. Con Deshacer la recuperas.",
+    "rule": {
+      "together": "Regla añadida: {{first}} y {{second}} deberían sentarse en la misma mesa.",
+      "apart": "Regla añadida: {{first}} y {{second}} no deberían compartir mesa."
+    },
+    "replySet_one": "La respuesta de {{count}} invitado ahora es «{{reply}}».",
+    "replySet_many": "La respuesta de {{count}} invitados ahora es «{{reply}}».",
+    "replySet_other": "La respuesta de {{count}} invitados ahora es «{{reply}}».",
+    "leftTable": "{{name}} no viene y ha dejado su mesa ({{table}}).",
+    "leftTables_one": "{{count}} invitado ha dejado su mesa.",
+    "leftTables_many": "{{count}} invitados han dejado su mesa.",
+    "leftTables_other": "{{count}} invitados han dejado su mesa."
+  },
+  "importDialog": {
+    "title": "Importar invitados",
+    "description": "Elige un archivo CSV o pega los nombres. No se añade nada hasta que confirmes la vista previa.",
+    "fileTab": "Desde un archivo",
+    "pasteTab": "Pegar nombres",
+    "fileLabel": "Archivo CSV",
+    "fileHint": "Un archivo con una columna para el nombre y otra para los apellidos, separadas por comas, puntos y coma o tabuladores. La fila de encabezados es opcional. También se leen las columnas del grupo, el menú, los niños, la movilidad reducida, las notas y la respuesta a la invitación.",
+    "sample": "Descargar un archivo de ejemplo",
+    "pasteLabel": "Nombres",
+    "pasteHint": "Un invitado por línea. La primera palabra es el nombre y el resto son los apellidos.",
+    "pastePlaceholder": "Ana Ejemplo\nBruno Prueba",
+    "preview": "Vista previa",
+    "back": "Elegir otro origen",
+    "confirm_one": "Importar {{count}} invitado",
+    "confirm_many": "Importar {{count}} invitados",
+    "confirm_other": "Importar {{count}} invitados",
+    "nothingToImport": "No hay nada nuevo que importar.",
+    "summary": {
+      "toImport_one": "Se añadirá {{count}} invitado.",
+      "toImport_many": "Se añadirán {{count}} invitados.",
+      "toImport_other": "Se añadirán {{count}} invitados.",
+      "header": "La primera fila se ha leído como nombres de columna.",
+      "noHeader": "La primera fila se ha leído como un invitado, no como nombres de columna.",
+      "singleColumn": "Cada línea se ha leído como un nombre completo.",
+      "ignoredColumns": "Estas columnas no se usan: {{columns}}.",
+      "ignoredColumnNumber": "columna {{position}}"
+    },
+    "duplicates": {
+      "title_one": "{{count}} duplicado",
+      "title_many": "{{count}} duplicados",
+      "title_other": "{{count}} duplicados",
+      "body": "Estos nombres ya están en la lista o aparecen antes en el archivo. Se omiten.",
+      "include": "Añadir también los duplicados",
+      "bodyIncluded": "Estos nombres ya están en la lista o aparecen antes en el archivo. Se añaden igualmente."
+    },
+    "rejected": {
+      "title_one": "Se ha descartado {{count}} fila",
+      "title_many": "Se han descartado {{count}} filas",
+      "title_other": "Se han descartado {{count}} filas",
+      "body": "Estas filas no tienen ni nombre ni apellidos."
+    },
+    "columns": {
+      "row": "Fila",
+      "firstName": "Nombre",
+      "lastName": "Apellidos",
+      "content": "Contenido",
+      "details": "Detalles"
+    },
+    "more_one": "y {{count}} más",
+    "more_many": "y {{count}} más",
+    "more_other": "y {{count}} más",
+    "errors": {
+      "empty": "No se ha encontrado ningún invitado. Comprueba que el archivo contenga nombres y vuelve a intentarlo.",
+      "too-many-rows": "El archivo tiene {{count}} filas. El límite es {{limit}}. Divídelo en archivos más pequeños.",
+      "unreadableFile": "No se ha podido leer el archivo. Comprueba que siga existiendo y vuelve a elegirlo.",
+      "pasteRequired": "Pega al menos un nombre."
+    },
+    "group": "Poner a estos invitados en un grupo",
+    "groupDefault": "Grupo para los invitados que no tienen ninguno en el archivo",
+    "namesMissing": "Ninguna columna se usa como nombre. Elige la columna que contiene el nombre, los apellidos o el nombre completo.",
+    "changeRefused": "Esa opción no se puede usar con este archivo, así que no se ha aplicado.",
+    "mapping": {
+      "title": "Columnas",
+      "hint": "Cada columna del archivo se usa como se indica. Cambia el uso si no es correcto. Al marcar o desmarcar la fila de encabezados, los usos se detectan de nuevo.",
+      "hasHeader": "La primera fila contiene los nombres de las columnas",
+      "column": "Columna",
+      "example": "Primer valor",
+      "use": "Se usa como",
+      "useOf": "Uso de {{column}}",
+      "number": "Columna {{position}}",
+      "roles": {
+        "none": "No se usa",
+        "firstName": "Nombre",
+        "lastName": "Apellidos",
+        "fullName": "Nombre completo",
+        "group": "Grupo",
+        "meal": "Menú",
+        "child": "Niño",
+        "reducedMobility": "Movilidad reducida",
+        "notes": "Notas",
+        "reply": "Respuesta"
+      }
+    }
+  },
+  "groups": {
+    "manage": "Grupos",
+    "title": "Grupos",
+    "description": "Un grupo reúne a invitados que van juntos, como una familia. Su color marca sus asientos en el plano. Cada cambio se guarda al momento, y Deshacer lo revierte.",
+    "empty": "Aún no hay grupos.",
+    "name": "Nombre del grupo {{name}}",
+    "color": "Color de {{name}}",
+    "members_one": "{{count}} invitado",
+    "members_many": "{{count}} invitados",
+    "members_other": "{{count}} invitados",
+    "delete": "Eliminar el grupo {{name}}",
+    "newName": "Nuevo grupo",
+    "newPlaceholder": "Familia",
+    "add": "Añadir grupo",
+    "done": "Listo",
+    "none": "Sin grupo",
+    "all": "Todos los grupos",
+    "filter": "Mostrar grupo",
+    "filterOption": "{{name}} ({{count}})",
+    "of": "Grupo de {{name}}",
+    "moveTo": "Mover al grupo",
+    "noMatch": "Ningún invitado coincide con esta selección.",
+    "errors": {
+      "no-name": "Un grupo necesita un nombre.",
+      "duplicate": "Ya hay un grupo con este nombre."
+    },
+    "colors": {
+      "red": "Rojo",
+      "orange": "Naranja",
+      "lime": "Verde",
+      "teal": "Turquesa",
+      "purple": "Morado",
+      "pink": "Rosa",
+      "brown": "Marrón",
+      "gray": "Gris"
+    },
+    "readOnly": "Los grupos de este proyecto. No se pueden cambiar en esta pestaña."
+  },
+  "replies": {
+    "none": "Sin respuesta",
+    "yes": "Viene",
+    "no": "No viene",
+    "filter": "Mostrar respuesta",
+    "all": "Todas las respuestas",
+    "filterOption": "{{label}} ({{count}})",
+    "set": "Indicar respuesta",
+    "notComingCount_one": "{{count}} no viene",
+    "notComingCount_many": "{{count}} no vienen",
+    "notComingCount_other": "{{count}} no vienen"
+  },
+  "marks": {
+    "child": "Niño",
+    "reducedMobility": "Movilidad reducida",
+    "meal": "Menú: {{meal}}",
+    "notes": "Notas: {{notes}}"
+  },
+  "rules": {
+    "manage": "Reglas de asientos ({{count}})",
+    "title": "Reglas de asientos",
+    "description": "Una regla indica que dos invitados se sientan en la misma mesa, o que no. No mueve a nadie: el paso Asientos y la lista de comprobación previa a la exportación muestran las reglas que el plan no cumple.",
+    "empty": "Aún no hay reglas.",
+    "new": "Nueva regla",
+    "first": "Invitado",
+    "kind": "Regla",
+    "second": "Otro invitado",
+    "chooseGuest": "Elige un invitado",
+    "add": "Añadir regla",
+    "done": "Listo",
+    "kinds": {
+      "together": "se sienta con",
+      "apart": "no se sienta con"
+    },
+    "kindOf": "Regla entre {{first}} y {{second}}",
+    "remove": "Eliminar la regla entre {{first}} y {{second}}",
+    "states": {
+      "kept": "Cumplida",
+      "broken": "Incumplida",
+      "open": "Sin mesa",
+      "absent": "No viene"
+    },
+    "keepTogether": "Sentar juntos",
+    "keepApart": "Sentar separados",
+    "errors": {
+      "choose": "Elige dos invitados.",
+      "same-guest": "Una regla necesita dos invitados distintos.",
+      "no-change": "Estos dos invitados ya tienen esta regla."
+    },
+    "readOnly": "Las reglas de asientos de este proyecto y el estado de cada una. No se pueden cambiar en esta pestaña."
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "appName": "Seat planner",
+  "actions": {
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "save": "Guardar",
+    "create": "Crear",
+    "delete": "Eliminar",
+    "open": "Abrir",
+    "undo": "Deshacer",
+    "redo": "Rehacer",
+    "help": "Ayuda",
+    "backToProjects": "Volver a los proyectos"
+  },
+  "language": {
+    "label": "Idioma",
+    "en": "English",
+    "it": "Italiano",
+    "fr": "Français",
+    "de": "Deutsch",
+    "es": "Español"
+  },
+  "units": {
+    "label": "Unidades",
+    "metric": "Métricas (cm, m)",
+    "us": "Estadounidenses (in, ft)",
+    "hint": "Puedes cambiar las unidades más adelante. Al hacerlo, nada se mueve de su sitio."
+  },
+  "saveState": {
+    "saved": "Guardado",
+    "saving": "Guardando",
+    "error": "Sin guardar",
+    "readOnly": "Solo lectura"
+  },
+  "steps": {
+    "navigation": "Pasos",
+    "guests": "Invitados",
+    "venue": "Lugar",
+    "seating": "Asientos",
+    "export": "Exportar",
+    "numbered": "{{number}}. {{name}}",
+    "complete": ", completado"
+  },
+  "errors": {
+    "pageNotFoundTitle": "Esta página no existe",
+    "pageNotFoundBody": "Puede que la dirección esté mal escrita o que la página se haya movido.",
+    "screenFailedTitle": "No se ha podido mostrar esta pantalla",
+    "screenFailedBody": "Una parte de la aplicación no se ha cargado, o algo ha fallado al mostrarla. Tu trabajo está guardado. Recarga la página para continuar.",
+    "reload": "Recargar la página"
+  },
+  "narrowWindow": {
+    "title": "Esta ventana es estrecha.",
+    "body": "Seat planner está pensado para ventanas de al menos {{width}} píxeles de ancho, así que algunas partes de las pantallas Lugar y Asientos pueden quedar cortadas. Ensancha la ventana o reduce el zoom del navegador.",
+    "hide": "Ocultar este aviso"
+  }
+}

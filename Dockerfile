@@ -38,6 +38,9 @@ COPY package.json package-lock.json .npmrc ./
 RUN --mount=type=cache,target=/root/.npm \
     npm ci
 COPY playwright.config.ts ./
+# The tests read the texts of each language, so they name a button as the
+# screen does and no translation is typed twice.
+COPY src/locales ./src/locales
 COPY e2e ./e2e
 CMD ["npx", "playwright", "test"]
 

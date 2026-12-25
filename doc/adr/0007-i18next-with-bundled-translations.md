@@ -17,6 +17,8 @@ Date: 2026-12-24
 
 Accepted
 
+Amended by [ADR 13](0013-five-languages-bundled-and-translated-for-meaning.md): the interface has five languages, and all of them stay bundled.
+
 ## Context
 
 The application is offered in English and Italian from its first version. Every text has to exist in both, including messages, the Help page and the text printed in exported files. Numbers and dates have to follow the language too.

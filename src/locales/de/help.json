@@ -1,0 +1,202 @@
+{
+  "welcome": {
+    "title": "Willkommen bei Seat planner",
+    "intro": "Plane die Tische und Plätze einer Hochzeit in vier Schritten.",
+    "steps": {
+      "guests": "Gäste: Importiere die Gästeliste aus einer CSV-Datei oder tippe die Namen ein. Ergänze Gruppen, Essen und Sitzregeln.",
+      "venue": "Location: Zeichne die Bereiche der Location maßstabsgetreu und stelle die Tische auf.",
+      "seating": "Sitzordnung: Gib jedem Gast einen Tisch und einen Platz.",
+      "export": "Export: Lade den Plan als PDF oder als Bild herunter, um ihn weiterzugeben."
+    },
+    "privacy": "Deine Daten bleiben in diesem Browser. Nichts wird an einen Server gesendet.",
+    "start": "Neues Projekt beginnen"
+  },
+  "title": "Hilfe",
+  "purpose": "Wie Seat planner funktioniert, wo deine Daten liegen und Antworten auf häufige Fragen.",
+  "contents": "Auf dieser Seite",
+  "version": "Version {{version}}",
+  "gettingStarted": {
+    "title": "Erste Schritte",
+    "intro": "Ein Projekt ist der Plan für eine Hochzeit. Du erstellst ihn in vier Schritten, die oben auf dem Bildschirm stehen. Du kannst jederzeit zwischen ihnen wechseln.",
+    "guestsTitle": "1. Gäste",
+    "guestsBody": "Importiere die Gästeliste aus einer CSV-Datei oder tippe die Namen ein. Ordne Gäste, die zusammengehören, einer Gruppe zu. Notiere, wer kommt, was jemand isst, wer ein Kind ist und wer in der Mobilität eingeschränkt ist. Lege fest, welche Gäste am selben Tisch sitzen sollen und welche nicht.",
+    "venueTitle": "2. Location",
+    "venueBody": "Zeichne die Bereiche der Location maßstabsgetreu. Lege für jeden fest, ob er innen, außen oder überdacht ist. Stelle dann die Tische und die Objekte auf, zum Beispiel die Tanzfläche und die Bar.",
+    "seatingTitle": "3. Sitzordnung",
+    "seatingBody": "Gib jedem Gast einen Tisch und einen Platz. Ein Gast kann zuerst nur einen Tisch bekommen und den Platz später. Jeder Platz hat die Farbe der Gruppe des Gastes und einen roten Rand, wenn der Plan eine Sitzregel nicht erfüllt.",
+    "exportTitle": "4. Export",
+    "exportBody": "Prüfe, was noch offen ist, und lade den Plan dann als PDF oder als Bild herunter, zusammen mit den Listen, dem Sitzplan, den Platzkarten, den Tischaufstellern und der Catering-Liste.",
+    "guestsImage": "Der Schritt Gäste mit der Gästeliste des Beispielprojekts",
+    "venueImage": "Der Schritt Location mit drei Bereichen, sechs Tischen und einem ausgewählten Tisch",
+    "seatingImage": "Der Schritt Sitzordnung mit der Gästeliste, dem Raumplan und den Gästen eines Tisches",
+    "exportImage": "Der Schritt Export mit der Checkliste und der Vorschau des Raumplans",
+    "sample": "Die Bilder zeigen das Beispielprojekt. Öffne es, um jeden Schritt mit einem Plan auszuprobieren, der schon ausgefüllt ist."
+  },
+  "yourData": {
+    "title": "Deine Daten",
+    "where": "Alles, was du eingibst, wird in diesem Browser auf diesem Gerät gespeichert. Seat planner hat weder einen Server noch Benutzerkonten, deshalb kann niemand sonst deine Gästeliste sehen.",
+    "saving": "Deine Arbeit wird laufend gespeichert, einen Sekundenbruchteil nach jeder Änderung. Oben auf dem Bildschirm steht „Gespeichert“, sobald die letzte Änderung gespeichert ist. Wenn du den Tab oder den Browser schließt, geht nichts verloren.",
+    "backup": "Ein Backup ist eine Datei, die ein Projekt oder alle Projekte enthält. Du lädst es in der Projektliste herunter. Bewahre Backups an einem sicheren Ort auf, zum Beispiel in einem Cloud-Ordner oder auf einem USB-Stick. Daten, die nur in einem Browser liegen, können verloren gehen, wenn die Browserdaten gelöscht werden.",
+    "restore": "Um Projekte zurückzuholen, wähle in der Projektliste „Aus Backup wiederherstellen“ und dann die Datei. Beim Wiederherstellen wird nie ein vorhandenes Projekt ersetzt: Die wiederhergestellten Projekte kommen zu denen hinzu, die du schon hast. Die Datei, die Seat planner für ein Projekt anbietet, das sich nicht öffnen lässt, kannst du auf dieselbe Weise wiederherstellen, sobald die Anwendung aktualisiert wurde."
+  },
+  "faq": {
+    "title": "Fragen und Antworten",
+    "dataStored": {
+      "question": "Wo werden meine Daten gespeichert?",
+      "answer": "In diesem Browser, auf diesem Gerät. Sie werden nirgendwohin hochgeladen. In einem anderen Browser oder im selben Browser auf einem anderen Computer ist die Projektliste zunächst leer."
+    },
+    "clearData": {
+      "question": "Was passiert, wenn ich meine Browserdaten lösche?",
+      "answer": "Wenn du die Websitedaten oder die Cookies dieser Seite löschst, werden auch deine Projekte gelöscht. Lade vorher ein Backup herunter. Mit einer Backup-Datei kannst du danach alles wiederherstellen."
+    },
+    "moveComputer": {
+      "question": "Wie bringe ich ein Projekt auf einen anderen Computer?",
+      "answer": "Öffne die Projektliste und wähle beim Projekt „Backup erstellen“ oder „Backup aller Projekte“. Kopiere die heruntergeladene Datei auf den anderen Computer, öffne dort Seat planner und wähle „Aus Backup wiederherstellen“."
+    },
+    "offline": {
+      "question": "Funktioniert die Anwendung offline?",
+      "answer": "Wenn du sie mit Docker auf deinem eigenen Computer betreibst, ja, dann braucht sie gar kein Internet. Die Online-Version braucht eine Verbindung, um die Seite zu laden. Danach sendet sie nichts über das Netz."
+    },
+    "twoPeople": {
+      "question": "Können zwei Personen dasselbe Projekt bearbeiten?",
+      "answer": "Nicht gleichzeitig. Ein Projekt liegt in einem einzigen Browser. Um es weiterzugeben, schicke der anderen Person eine Backup-Datei. Wenn du dasselbe Projekt in zwei Tabs öffnest, ist der zweite Tab schreibgeschützt, bis der erste geschlossen wird."
+    },
+    "browsers": {
+      "question": "Welche Browser werden unterstützt?",
+      "answer": "Seat planner ist für Desktop-Computer gemacht und in Google Chrome getestet. Andere aktuelle Desktop-Browser können funktionieren, sind aber nicht getestet. Smartphones und kleine Tablets werden nicht unterstützt."
+    },
+    "language": {
+      "question": "Wie ändere ich die Sprache?",
+      "answer": "Über das Sprachmenü oben rechts auf dem Bildschirm. Seat planner gibt es auf Englisch, Italienisch, Französisch, Deutsch und Spanisch. Deine Wahl wird in diesem Browser gespeichert."
+    },
+    "units": {
+      "question": "Wie wechsle ich zwischen metrischen und US-Einheiten?",
+      "answer": "Öffne ein Projekt, klicke oben auf dem Bildschirm auf seinen Namen und wähle die Einheiten in den Projekteinstellungen. Die Maße sind exakt gespeichert, der Wechsel ändert also nur, wie sie angezeigt werden. Nichts verschiebt sich."
+    },
+    "csvFormat": {
+      "question": "Welches CSV-Format brauche ich?",
+      "answer": "Eine Datei mit einem Gast pro Zeile, einer Spalte für den Vornamen und einer für den Nachnamen. Spalten für die Gruppe, das Essen, ein Kind, eingeschränkte Mobilität, Notizen und die Antwort auf die Einladung werden ebenfalls gelesen. Als Trennzeichen funktionieren Kommas, Semikolons und Tabulatoren, und eine Kopfzeile ist nicht nötig. Der Abschnitt „CSV-Format“ weiter oben nennt die Spaltennamen, die erkannt werden."
+    },
+    "rejectedRows": {
+      "question": "Warum wurden beim Import einige Zeilen nicht übernommen?",
+      "answer": "Eine Zeile wird nicht übernommen, wenn sie Inhalt hat, aber weder einen Vornamen noch einen Nachnamen. Zeilen, deren Name schon in der Liste steht, werden als doppelte Einträge angezeigt und übersprungen, außer du entscheidest dich, sie hinzuzufügen. Die Vorschau zeigt beides, bevor etwas importiert wird."
+    },
+    "areaKinds": {
+      "question": "Was bedeuten innen, außen und überdacht?",
+      "answer": "Sie sagen, was für ein Ort ein Bereich ist. Innen ist ein Raum in einem Gebäude. Außen ist unter freiem Himmel, zum Beispiel ein Garten oder eine Terrasse. Überdacht ist im Freien unter einem Dach, zum Beispiel eine Veranda oder ein Zelt. Jede Art wird anders gezeichnet, sodass der Plan auf einen Blick zeigt, welche Tische dem Wetter ausgesetzt sind."
+    },
+    "lShapedRoom": {
+      "question": "Wie zeichne ich einen L-förmigen Raum?",
+      "answer": "Füge zwei Bereiche hinzu und schiebe sie so aneinander, dass sie sich berühren. Gib beiden dieselbe Art. Ein Tisch gehört zu dem Bereich, in dem sein Mittelpunkt liegt."
+    },
+    "seatCount": {
+      "question": "Wie ändere ich die Zahl der Plätze an einem Tisch?",
+      "answer": "Wähle den Tisch im Schritt Location aus und nutze in den Eigenschaften die Plus- und die Minus-Schaltfläche neben „Plätze“, oder gib eine Zahl ein. Ein Tisch kann nicht weniger Plätze haben, als Gäste an ihm sitzen."
+    },
+    "tableWarning": {
+      "question": "Warum ist ein Tisch mit einer Warnung markiert?",
+      "answer": "Ein roter Rand bedeutet, dass sich der Tisch mit seinen Stühlen mit einem anderen Tisch oder einem Objekt überschneidet. Ein gestrichelter orangefarbener Rand bedeutet, dass er außerhalb aller Bereiche steht. Gelbe Plätze bedeuten, dass es an dem Tisch für seine Größe eng wird. Die Eigenschaften und die Zeile unter dem Raumplan sagen, was zutrifft. Eine Warnung hält dich nie auf."
+    },
+    "seatGuest": {
+      "question": "Wie platziere ich einen Gast?",
+      "answer": "Öffne den Schritt Sitzordnung. Ziehe den Gast am Griff neben dem Namen auf einen Tisch oder auf einen Platz. Oder wähle den Tisch in der ersten Liste unter dem Namen und dann den Platz in der zweiten. Die Listen lassen sich auch mit der Tastatur bedienen."
+    },
+    "seatLater": {
+      "question": "Kann ein Gast ohne Platz an einem Tisch sitzen?",
+      "answer": "Ja. Lege den Gast auf der Tischplatte ab oder wähle in der Liste nur den Tisch. Die Statuszeile zeigt, wie viele Gäste ohne Platz an einem Tisch sitzen. Wähle den Tisch aus und dann „Plätze der Reihe nach vergeben“, um jedem von ihnen den nächsten freien Platz zu geben."
+    },
+    "swapGuests": {
+      "question": "Wie lasse ich zwei Gäste die Plätze tauschen?",
+      "answer": "Ziehe einen Gast auf den Platz des anderen. Die beiden tauschen die Plätze. Wenn der Gast, den du ziehst, noch keinen Tisch hatte, hat der andere danach keinen mehr."
+    },
+    "fullTable": {
+      "question": "Warum kann ich keinen weiteren Gast an einen Tisch setzen?",
+      "answer": "Der Tisch ist voll: Alle Plätze sind belegt, die Gäste mitgezählt, die dort ohne Platz sitzen. Nimm einen Gast vom Tisch oder gehe zum Schritt Location und gib dem Tisch einen weiteren Platz."
+    },
+    "sharePlan": {
+      "question": "Wie gebe ich den Plan an die Location oder den Caterer weiter?",
+      "answer": "Öffne den Schritt Export und lade die Dateien herunter, die du brauchst: den Raumplan als PDF, Bild oder Zeichnung, die Gästeliste, die Tischliste, die Catering-Liste und die Tabelle. Schicke sie dann per E-Mail oder als Nachricht. Die Dateien entstehen in deinem Browser, und es wird nichts hochgeladen."
+    },
+    "printLarge": {
+      "question": "Wie drucke ich den Raumplan auf ein großes Blatt?",
+      "answer": "Wähle im Schritt Export das Papierformat, bevor du das PDF des Raumplans herunterlädst. A3 und Tabloid ergeben ein Plakat des Raums. Die Seite dreht sich von selbst ins Quer- oder Hochformat, je nachdem, ob die Location breit oder tief ist. Die Zeichnung im PDF besteht aus Formen und Texten, deshalb kann eine Druckerei sie beliebig vergrößern, und sie bleibt scharf. Dasselbe gilt für die SVG-Zeichnung. Das Bild ist für eine Foto-App gedacht."
+    },
+    "pdfLetters": {
+      "question": "Warum fehlen in einem PDF manche Buchstaben?",
+      "answer": "Die PDF-Dateien verwenden eine Schrift mit lateinischen, griechischen und kyrillischen Buchstaben. Ein Name in einer anderen Schrift, etwa Chinesisch oder Arabisch, lässt sich damit nicht drucken: In den Listen, auf den Karten und auf dem Sitzplan bleibt seine Stelle leer. Der Raumplan zeigt jeden Buchstaben: Sein PDF enthält die Zeichnung dann als Bild, das beim Vergrößern weniger scharf ist. Das Bild und die SVG-Zeichnung sind nicht betroffen."
+    },
+    "spreadsheet": {
+      "question": "Kann ich die Sitzordnung in einem Tabellenprogramm öffnen?",
+      "answer": "Ja. Lade im Schritt Export die Sitzordnung als CSV herunter und öffne sie in Excel, Numbers, LibreOffice oder Google Tabellen. Sie hat eine Zeile pro Gast mit Gruppe, Essen, Kind, eingeschränkter Mobilität, Notizen, Antwort, Bereich, Tisch und Platz. Dieselbe Datei lässt sich wieder als Gästeliste importieren, mit den Gruppen, den Angaben und den Antworten."
+    },
+    "autoSeat": {
+      "question": "Kann die Anwendung die Gäste für mich platzieren?",
+      "answer": "Sie kann eine erste Sitzordnung erstellen. Im Schritt Sitzordnung setzt „Übrige Gäste platzieren“ jeden Gast ohne Tisch, der nicht abgesagt hat, auf einen freien Platz, in der Reihenfolge der Gästeliste und der Tische. Gäste, die du schon platziert hast, bleiben, wo sie sind. Gruppen und Sitzregeln werden dabei nicht beachtet. Prüfe deshalb in der Statuszeile, ob Regeln nicht erfüllt sind, und setze die Gäste danach um. Mit „Rückgängig“ nimmst du alles auf einmal zurück."
+    },
+    "placeCards": {
+      "question": "Wie drucke ich Platzkarten?",
+      "answer": "Lade im Schritt Export die Platzkarten herunter. Die Datei hat zehn Karten pro Seite, jede mit dem Namen eines Gastes, seinem Tisch und seinem Platz, in der Reihenfolge der Tische. Das Essen des Gastes steht klein am unteren Rand der Karte, außer du entfernst das Häkchen bei „Essen auf die Karten drucken“. Drucke die Datei auf festes Papier und schneide die Karten entlang der gestrichelten Linien aus."
+    },
+    "tableCards": {
+      "question": "Wie drucke ich Tischaufsteller und einen Sitzplan für den Eingang?",
+      "answer": "Beides findest du im Schritt Export. Die Tischaufsteller zeigen den Namen jedes Tisches, zwei Karten pro Seite: Schneide das Blatt an der gestrichelten Linie durch und falte jede Karte an den Markierungen in der Mitte, dann steht sie auf dem Tisch und ist von beiden Seiten lesbar. Der Sitzplan ist ein Plakat mit jedem Tisch, an dem ein Gast sitzt, und den Namen seiner Gäste, an jedem Tisch alphabetisch geordnet. Er füllt eine Seite im gewählten Papierformat, und die Schrift ist so groß, wie diese Seite es erlaubt. Wähle für eine große Hochzeit also A3 oder Tabloid. Ein Plan, der für eine Seite zu groß ist, wird auf weiteren Seiten fortgesetzt."
+    },
+    "groups": {
+      "question": "Wozu dienen Gruppen?",
+      "answer": "In einer Gruppe sind Gäste, die zusammengehören, zum Beispiel eine Familie, ein Freundeskreis oder die Leute von der Arbeit. Lege Gruppen über die Schaltfläche „Gruppen“ im Schritt Gäste an und wähle die Gruppe eines Gastes in seiner Zeile, oder wähle mehrere Gäste aus und nutze „Gruppe zuordnen“. Ein Gast ist in einer Gruppe oder in keiner. Die Gruppe gibt den Plätzen im Schritt Sitzordnung ihre Farbe, und beide Gästelisten lassen sich auf eine Gruppe eingrenzen."
+    },
+    "seatGroup": {
+      "question": "Wie setze ich eine ganze Gruppe an einen Tisch?",
+      "answer": "Wähle im Schritt Sitzordnung den Tisch aus und dann rechts „Gruppe hier platzieren“. Die Mitglieder der Gruppe, die noch keinen Tisch haben, bekommen die freien Plätze dieses Tisches, in der Reihenfolge der Gästeliste. Mitglieder, die schon woanders sitzen, bleiben dort. Ist eine Gruppe größer als ein Tisch, mach am nächsten Tisch dasselbe."
+    },
+    "guestDetails": {
+      "question": "Wie notiere ich ein Essen, ein Kind oder eingeschränkte Mobilität?",
+      "answer": "In der Gästeliste im Schritt Gäste. Trage das Essen oder einen besonderen Ernährungswunsch in der Spalte „Essen“ ein, setze ein Häkchen bei „Kind“ oder, bei eingeschränkter Mobilität, bei „Wenig mobil“ und schreibe alles Weitere in „Notizen“. Ein Essen, das du einmal eingetragen hast, wird beim nächsten Gast vorgeschlagen. Der Schritt Sitzordnung zeigt für jede Angabe ein kleines Symbol, und die Catering-Liste führt sie Tisch für Tisch auf."
+    },
+    "replies": {
+      "question": "Wie notiere ich, wer kommt?",
+      "answer": "Jeder Gast hat in der Gästeliste eine Antwort: „Keine Antwort“, „Kommt“ oder „Kommt nicht“. Wähle sie in der Zeile des Gastes, oder wähle mehrere Gäste aus und nutze „Antwort festlegen“. Die Liste lässt sich auf eine Antwort eingrenzen, so siehst du auf einen Blick, wer noch antworten muss. Ein Gast, der nicht kommt, bleibt in der Liste, verlässt seinen Tisch und zählt nicht mehr zu den Gästen, die einen Platz brauchen. In den gedruckten Listen, auf den Karten und in der Catering-Liste kommt er nicht vor. Ein Gast, der noch nicht geantwortet hat, zählt so, als käme er: Für ihn wird ein Platz eingeplant. Die exportierte Tabelle enthält die Antwort in einer eigenen Spalte, und der Import liest eine Spalte mit dem Namen „Antwort“ oder „RSVP“."
+    },
+    "rules": {
+      "question": "Wie lege ich fest, dass zwei Gäste zusammen oder getrennt sitzen sollen?",
+      "answer": "Öffne „Sitzregeln“ im Schritt Gäste oder „Regeln“ im Schritt Sitzordnung, wähle einen Gast, dann „sitzt bei“ oder „sitzt nicht bei“ und den anderen Gast. Oder wähle in der Gästeliste zwei Gäste aus und klicke auf „Regel: zusammen“ oder „Regel: getrennt“. Eine Regel verschiebt niemanden. Wenn der Plan eine Regel nicht erfüllt, zeigt der Schritt Sitzordnung eine Warnung bei den beiden Gästen, einen roten Rand um ihre Plätze und die Anzahl in der Statuszeile, und der Schritt Export weist vor den Downloads darauf hin."
+    },
+    "editLayout": {
+      "question": "Kann ich das Aussehen des Raumplans in einem Grafikprogramm ändern?",
+      "answer": "Ja. Lade im Schritt Export die Zeichnung (SVG) herunter und öffne sie in einem Programm, das SVG-Dateien bearbeitet, zum Beispiel Inkscape. Jeder Bereich, jeder Tisch, jeder Platz und jeder Name ist eine eigene Form oder ein eigener Text. Du kannst also Schriften, Farben und Größen ändern, etwa für ein Willkommensschild. Die Texte sind in Arial gesetzt, und ein Computer ohne diese Schrift zeigt eine ähnliche."
+    },
+    "catering": {
+      "question": "Was schicke ich dem Caterer?",
+      "answer": "Die Catering-Liste aus dem Schritt Export. Sie beginnt mit den Gesamtzahlen: wie oft jedes Essen gewünscht ist, wie viele Kinder und wie viele Gäste mit eingeschränkter Mobilität kommen. Danach führt sie jeden Tisch mit Platz, Essen und Notizen seiner Gäste auf. Zwei Schreibweisen desselben Essens, etwa „vegetarisch“ und „Vegetarisch“, werden zusammengezählt."
+    }
+  },
+  "csvFormat": {
+    "title": "CSV-Format",
+    "intro": "Eine CSV-Datei ist eine Tabelle als reiner Text, die jedes Tabellenprogramm speichern kann. Seat planner liest eine Datei mit einem Gast pro Zeile.",
+    "columns": "Verwende eine Spalte für den Vornamen und eine für den Nachnamen. Die Gruppe, das Essen, ein Kind, eingeschränkte Mobilität, Notizen und die Antwort auf die Einladung können jeweils eine eigene Spalte haben. Eine Kopfzeile ist nicht nötig. Diese Spaltennamen werden auf Englisch, Italienisch, Französisch, Deutsch und Spanisch erkannt, in beliebiger Reihenfolge und unabhängig von Groß- und Kleinschreibung:",
+    "firstNames": "Vorname: {{names}}",
+    "lastNames": "Nachname: {{names}}",
+    "fullNames": "Vollständiger Name: {{names}}",
+    "eitherNames": "{{names}}: der Nachname neben einer Spalte für den Vornamen, der Vorname neben einer Spalte für den Nachnamen und der ganze Name, wenn die Spalte allein steht.",
+    "noHeader": "Ohne Kopfzeile ist Spalte 1 der Vorname und Spalte 2 der Nachname.",
+    "oneColumn": "Eine Datei mit einer einzigen Spalte wird als Liste vollständiger Namen gelesen: Das erste Wort ist der Vorname, der Rest ist der Nachname.",
+    "details": "Als Trennzeichen sind Kommas, Semikolons und Tabulatoren erlaubt. Umlaute und Buchstaben mit Akzent bleiben erhalten. Andere Spalten werden ignoriert, und die Vorschau sagt dir, welche. Eine Datei kann bis zu 2000 Gäste enthalten.",
+    "sample": "Beispieldatei herunterladen",
+    "tips": "Tipps wieder anzeigen",
+    "tipsShown": "Die Tipps werden wieder angezeigt.",
+    "groupNames": "Gruppe: {{names}}",
+    "mealNames": "Essen: {{names}}",
+    "childNames": "Kind: {{names}}",
+    "mobilityNames": "Eingeschränkte Mobilität: {{names}}",
+    "notesNames": "Notizen: {{names}}",
+    "marks": "In den Spalten für Kind und eingeschränkte Mobilität wird ein Gast mit einem dieser Werte markiert: {{words}}. Bei jedem anderen Wert bleibt der Gast unmarkiert.",
+    "mapping": "Die Vorschau zeigt die Spalten der Datei mit ihrer Verwendung. Wenn eine Spalte anders heißt, wähle ihre Verwendung dort. Wenn die erste Zeile Spaltennamen enthält, die nicht erkannt wurden, setze ein Häkchen bei „Die erste Zeile enthält die Spaltennamen“.",
+    "groups": "Eine Gruppe, die in der Datei vorkommt und die es im Projekt noch nicht gibt, wird beim Import erstellt.",
+    "replyNames": "Antwort: {{names}}",
+    "replies": "In der Spalte für die Antwort bedeutet einer der oben genannten Werte, dass der Gast kommt, ebenso einer von diesen: {{coming}}. Bei einem von diesen kommt der Gast nicht: {{notComing}}. Bei jedem anderen Wert gilt, dass der Gast noch nicht geantwortet hat."
+  },
+  "keyboardShortcuts": {
+    "title": "Tastenkürzel",
+    "intro": "Diese Tastenkürzel funktionieren im Schritt Location, wenn der Cursor nicht in einem Textfeld steht. „Rückgängig“ und „Wiederholen“ funktionieren in jedem Schritt."
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "appName": "Seat planner",
+  "actions": {
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "save": "Speichern",
+    "create": "Erstellen",
+    "delete": "Löschen",
+    "open": "Öffnen",
+    "undo": "Rückgängig",
+    "redo": "Wiederholen",
+    "help": "Hilfe",
+    "backToProjects": "Zurück zu den Projekten"
+  },
+  "language": {
+    "label": "Sprache",
+    "en": "English",
+    "it": "Italiano",
+    "fr": "Français",
+    "de": "Deutsch",
+    "es": "Español"
+  },
+  "units": {
+    "label": "Einheiten",
+    "metric": "Metrisch (cm, m)",
+    "us": "US-Einheiten (in, ft)",
+    "hint": "Du kannst die Einheiten später ändern. Dabei verschiebt sich nichts."
+  },
+  "saveState": {
+    "saved": "Gespeichert",
+    "saving": "Wird gespeichert",
+    "error": "Nicht gespeichert",
+    "readOnly": "Schreibgeschützt"
+  },
+  "steps": {
+    "navigation": "Schritte",
+    "guests": "Gäste",
+    "venue": "Location",
+    "seating": "Sitzordnung",
+    "export": "Export",
+    "numbered": "{{number}}. {{name}}",
+    "complete": ", abgeschlossen"
+  },
+  "errors": {
+    "pageNotFoundTitle": "Diese Seite gibt es nicht",
+    "pageNotFoundBody": "Vielleicht ist die Adresse falsch geschrieben, oder die Seite wurde verschoben.",
+    "screenFailedTitle": "Diese Ansicht konnte nicht angezeigt werden",
+    "screenFailedBody": "Ein Teil der Anwendung wurde nicht geladen, oder beim Anzeigen ist etwas schiefgegangen. Deine Arbeit ist gespeichert. Lade die Seite neu, um weiterzumachen.",
+    "reload": "Seite neu laden"
+  },
+  "narrowWindow": {
+    "title": "Dieses Fenster ist schmal.",
+    "body": "Seat planner ist für Fenster gemacht, die mindestens {{width}} Pixel breit sind. Teile der Schritte Location und Sitzordnung können deshalb abgeschnitten sein. Mach das Fenster breiter oder verkleinere die Ansicht im Browser.",
+    "hide": "Diesen Hinweis ausblenden"
+  }
+}

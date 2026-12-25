@@ -6,6 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [Unreleased]
 
+### Added
+
+- French, German and Spanish as languages of the interface, of the help with its pictures, and of the exported files.
+- Import of a guest list with French, German or Spanish column names, and with the words of those languages for yes, coming and not coming.
+
+### Changed
+
+- A column named "Name", "Nome", "Nom" or "Nombre" is the last name next to a column for the first name, the first name next to a column for the last name, and the full name alone. Before, it was never the last name.
+- The help lists the column names and the words of the import as the import reads them, in every language.
+
+### Fixed
+
+- A menu is as wide as its texts. Before, it was as wide as its button, and the menu to add a table broke each table over several lines.
+- The seating chart no longer breaks a name of usual length over two lines to make the text larger. Only a name much longer than the others goes on several lines.
+
 ## [0.9.1] - 2026-12-25
 
 ### Changed

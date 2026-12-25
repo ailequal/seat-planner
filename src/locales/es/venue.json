@@ -1,0 +1,180 @@
+{
+  "toolbar": {
+    "label": "Herramientas del lugar",
+    "addArea": "Añadir zona",
+    "addTable": "Añadir mesa",
+    "addFixture": "Añadir objeto",
+    "snap": "Ajustar a la cuadrícula",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "fit": "Encajar en la vista",
+    "zoomLevel": "{{percent}}%",
+    "shortcuts": "Atajos de teclado"
+  },
+  "areaKinds": {
+    "indoor": "Interior",
+    "outdoor": "Exterior",
+    "covered": "Cubierta"
+  },
+  "areaKindHints": {
+    "indoor": "Una sala dentro de un edificio",
+    "outdoor": "Al aire libre, como un jardín o una terraza",
+    "covered": "En el exterior bajo techo, como un porche o una carpa"
+  },
+  "defaultNames": {
+    "indoor": "Salón",
+    "outdoor": "Jardín",
+    "covered": "Porche",
+    "table": "Mesa",
+    "headTable": "Mesa presidencial"
+  },
+  "tablePresets": {
+    "round": "Redonda, {{size}}",
+    "rectangular": "Rectangular, {{width}} por {{depth}}",
+    "head": "Mesa presidencial, {{width}} por {{depth}}",
+    "seats_one": "{{count}} asiento",
+    "seats_many": "{{count}} asientos",
+    "seats_other": "{{count}} asientos"
+  },
+  "fixtures": {
+    "dance-floor": "Pista de baile",
+    "stage": "Escenario",
+    "bar": "Barra",
+    "buffet": "Bufé",
+    "dj": "DJ",
+    "cake": "Mesa de la tarta",
+    "entrance": "Entrada",
+    "other": "Otro"
+  },
+  "canvas": {
+    "label": "Plano del lugar. Usa la lista de elementos o el panel de propiedades para cambiarlo con el teclado.",
+    "empty": {
+      "title": "El lugar está vacío",
+      "body": "Empieza por una zona: el salón, el jardín o el porche donde irán las mesas. Después añade mesas y objetos.",
+      "action": "Añadir una zona interior"
+    },
+    "areaLabel": "{{name}} · {{kind}} · {{width}} × {{depth}}",
+    "occupancy": "{{seated}}/{{capacity}}"
+  },
+  "items": {
+    "title": "Elementos",
+    "areas": "Zonas",
+    "tables": "Mesas",
+    "fixtures": "Objetos",
+    "none": "Aún no hay nada",
+    "select": "Seleccionar {{name}}"
+  },
+  "panel": {
+    "title": "Propiedades",
+    "nothingSelected": "Selecciona un elemento en el plano o en la lista para cambiarlo.",
+    "multiple_one": "{{count}} elemento seleccionado",
+    "multiple_many": "{{count}} elementos seleccionados",
+    "multiple_other": "{{count}} elementos seleccionados",
+    "area": "Zona",
+    "table": "Mesa",
+    "fixture": "Objeto",
+    "name": "Nombre",
+    "label": "Nombre",
+    "kind": "Tipo",
+    "width": "Ancho",
+    "depth": "Profundidad",
+    "diameter": "Diámetro",
+    "seats": "Asientos",
+    "moreSeats": "Un asiento más",
+    "fewerSeats": "Un asiento menos",
+    "seatedSides": "Asientos en",
+    "bothSides": "Los dos lados largos",
+    "oneSide": "Un solo lado largo",
+    "endSeats": "Un asiento en cada cabecera",
+    "rotation": "Giro",
+    "degrees": "grados",
+    "positionX": "Posición desde la izquierda",
+    "positionY": "Posición desde arriba",
+    "inArea": "En {{name}}",
+    "noArea": "Fuera de todas las zonas",
+    "edgePerSeat": "{{length}} de borde de mesa por asiento",
+    "duplicate": "Duplicar",
+    "rotate": "Girar 15°",
+    "delete": "Eliminar",
+    "feet": "ft",
+    "inches": "in",
+    "feetOf": "{{label}}, pies",
+    "inchesOf": "{{label}}, pulgadas"
+  },
+  "warnings": {
+    "overlap": "Se superpone a otra mesa o a un objeto.",
+    "outside": "Está fuera de todas las zonas.",
+    "tight": "Los asientos están apretados. Cada invitado necesita unos {{limit}} de borde de mesa.",
+    "summaryOverlap_one": "{{count}} elemento se superpone",
+    "summaryOverlap_many": "{{count}} elementos se superponen",
+    "summaryOverlap_other": "{{count}} elementos se superponen",
+    "summaryOutside_one": "{{count}} mesa fuera de todas las zonas",
+    "summaryOutside_many": "{{count}} mesas fuera de todas las zonas",
+    "summaryOutside_other": "{{count}} mesas fuera de todas las zonas",
+    "summaryTight_one": "{{count}} mesa con asientos apretados",
+    "summaryTight_many": "{{count}} mesas con asientos apretados",
+    "summaryTight_other": "{{count}} mesas con asientos apretados"
+  },
+  "status": {
+    "areas_one": "{{count}} zona",
+    "areas_many": "{{count}} zonas",
+    "areas_other": "{{count}} zonas",
+    "tables_one": "{{count}} mesa",
+    "tables_many": "{{count}} mesas",
+    "tables_other": "{{count}} mesas",
+    "seatCount_one": "{{count}} asiento",
+    "seatCount_many": "{{count}} asientos",
+    "seatCount_other": "{{count}} asientos",
+    "guestCount_one": "{{count}} invitado",
+    "guestCount_many": "{{count}} invitados",
+    "guestCount_other": "{{count}} invitados",
+    "seats": "{{seats}} para {{guests}}",
+    "seatsMissing_one": "Falta {{count}} asiento",
+    "seatsMissing_many": "Faltan {{count}} asientos",
+    "seatsMissing_other": "Faltan {{count}} asientos",
+    "noWarnings": "Sin avisos en el plano"
+  },
+  "messages": {
+    "invalidNumber": "Escribe un número, por ejemplo {{example}}.",
+    "guestsSeated_one": "Hay {{count}} invitado sentado en esta mesa. Quita primero a un invitado de la mesa y después elimina el asiento.",
+    "guestsSeated_many": "Hay {{count}} invitados sentados en esta mesa. Quita primero a un invitado de la mesa y después elimina el asiento.",
+    "guestsSeated_other": "Hay {{count}} invitados sentados en esta mesa. Quita primero a un invitado de la mesa y después elimina el asiento."
+  },
+  "deleteDialog": {
+    "title_one": "¿Eliminar y dejar sin mesa a {{count}} invitado?",
+    "title_many": "¿Eliminar y dejar sin mesa a {{count}} invitados?",
+    "title_other": "¿Eliminar y dejar sin mesa a {{count}} invitados?",
+    "body": "Los invitados siguen en la lista de invitados y se quedan sin mesa. Puedes recuperarlo todo con Deshacer.",
+    "confirm": "Eliminar"
+  },
+  "tip": {
+    "title": "Dibuja a escala",
+    "body": "Las medidas son reales. Da a cada zona el tamaño del espacio real y las mesas mantendrán sus proporciones. Arrastra para mover, desplázate para acercar o alejar y arrastra el fondo para mover la vista.",
+    "dismiss": "Ocultar este consejo"
+  },
+  "shortcuts": {
+    "title": "Atajos de teclado",
+    "description": "Funcionan en el paso Lugar cuando el cursor no está en un campo de texto.",
+    "undo": "Deshacer",
+    "redo": "Rehacer",
+    "delete": "Eliminar la selección",
+    "duplicate": "Duplicar la selección",
+    "rotate": "Girar la selección 15 grados",
+    "rotateBack": "Girar la selección 15 grados en sentido contrario",
+    "nudge": "Mover la selección un paso",
+    "nudgeLarge": "Mover la selección un paso grande",
+    "selectAll": "Seleccionar todas las mesas",
+    "deselect": "Quitar la selección",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "fit": "Ver todo el lugar",
+    "help": "Mostrar esta lista",
+    "arrowKeys": "Teclas de flecha",
+    "shiftArrowKeys": "Mayús y teclas de flecha",
+    "mouse": "Con el ratón",
+    "mouseSelect": "Haz clic para seleccionar. Mantén pulsada la tecla Mayús para seleccionar más elementos.",
+    "mouseMove": "Arrastra un elemento para moverlo, junto con todo lo demás que esté seleccionado.",
+    "mousePan": "Arrastra el fondo para mover la vista.",
+    "mouseZoom": "Desplázate para acercar o alejar la vista en el punto donde está el puntero."
+  }
+}

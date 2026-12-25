@@ -8,7 +8,7 @@ Seat planner is a web application for planning the tables and seats of a wedding
 
 **Tech stack:** TypeScript 6, React 19, Vite 8, TanStack Router with hash routes, TanStack Table, TanStack Hotkeys, Konva with react-konva, Papa Parse, jsPDF with jsPDF-AutoTable and svg2pdf.js, Zustand with zundo, Zod 4, idb-keyval, i18next, Tailwind CSS 4, shadcn/ui on Radix, Vitest, fast-check, Playwright, nginx, Docker.
 
-**Languages of the interface:** English and Italian. Every text must exist in both.
+**Languages of the interface:** English, Italian, French, German and Spanish. Every text must exist in all of them.
 
 Read these before changing code:
 
@@ -40,7 +40,7 @@ Run `just` to see all available commands.
 - **A guest who said no is not a guest to seat.** Count and list the guests of a plan with `expectedGuests` from `src/domain/guests.ts`. Use every guest only where a guest who is not coming belongs: the Guests step, the groups, the rules, the project card and the spreadsheet.
 - **Every change to a project goes through `reviseProject`.** It raises the revision that storage uses to order copies. A change that skips it can be lost on recovery.
 - **Never modify or delete a stored record that fails validation.** This holds for a journal copy too: one that breaks the format is set aside as it is, not removed.
-- **Every text on a screen comes from `src/locales`,** in English and in Italian.
+- **Every text on a screen comes from `src/locales`,** in every language of the interface. A new text is translated for its meaning in each language, with the terms of `doc/translations.md`, and never left in English.
 - **Every canvas action needs a control.** Anything the pointer can do on the venue canvas must also be possible through the item list, the properties panel or a button.
 - **Every control works with the keyboard.** A control must be reachable with the Tab key and usable with Enter, Space or the arrow keys, and a dialog must return the focus to what opened it. `e2e/keyboard.spec.ts` checks this.
 - **Messages come from `toast`** in `src/features/shell/toast.ts`. They are plain text that the Tab key skips. Do not add a toast library.
@@ -181,12 +181,13 @@ Lasting technical decisions are recorded in [doc/adr](doc/adr/), in the Nygard f
 - [4. Lengths stored in centimeters](doc/adr/0004-lengths-stored-in-centimeters.md): storage is always in centimeters. Metric or US units are a display setting.
 - [5. Journal and revisions for saving](doc/adr/0005-journal-and-revisions-for-saving.md): every change is journaled synchronously, then written to IndexedDB, and copies are ordered by a revision that only goes up.
 - [6. ESLint with TypeScript 6](doc/adr/0006-eslint-with-typescript-6.md): the project lints with ESLint and stays on TypeScript 6 until typescript-eslint supports TypeScript 7.
-- [7. i18next with bundled translations](doc/adr/0007-i18next-with-bundled-translations.md): English and Italian texts are JSON files bundled into the build.
+- [7. i18next with bundled translations](doc/adr/0007-i18next-with-bundled-translations.md): the texts of every language are JSON files bundled into the build.
 - [8. Konva canvas with a DOM path for every action](doc/adr/0008-konva-canvas-with-a-dom-path-for-every-action.md): the venue is drawn on a canvas, and every canvas action also exists as an ordinary control.
 - [9. Pointer events and geometry for dragging guests](doc/adr/0009-pointer-events-and-geometry-for-dragging-guests.md): a guest is dragged onto the canvas with plain pointer events, and the drop target comes from the venue geometry, without a drag and drop library.
 - [10. PDF files built in the browser with a bundled font](doc/adr/0010-pdf-files-built-in-the-browser-with-a-bundled-font.md): PDF files are made in the browser with jsPDF and an embedded Noto Sans. ADR 12 changed how the layout goes in.
 - [11. SVG layout written from the venue data](doc/adr/0011-svg-layout-written-from-the-venue-data.md): the SVG file of the layout is written by the application itself, from the same measures as the canvas, and a test compares the two drawings.
 - [12. Layout PDF converted from the SVG drawing](doc/adr/0012-layout-pdf-converted-from-the-svg-drawing.md): the layout goes into its PDF as shapes and texts, converted by svg2pdf.js from the SVG file, and as an image only when the font of the PDF cannot print a name.
+- [13. Five languages, bundled and translated for meaning](doc/adr/0013-five-languages-bundled-and-translated-for-meaning.md): the interface is in English, Italian, French, German and Spanish, all bundled, each translated for its meaning with the terms of a glossary and read by a second reader.
 
 ## Important Rules
 
@@ -194,7 +195,7 @@ Lasting technical decisions are recorded in [doc/adr](doc/adr/), in the Nygard f
 - Run `just check` before every commit. It must pass.
 - Never weaken a data safety test, and never modify a stored record that fails validation.
 - Every change to a project goes through `reviseProject`.
-- Every text exists in English and in Italian.
+- Every text exists in every language of the interface: English, Italian, French, German and Spanish.
 - Verify a dependency on the live registry before adding or upgrading it, and keep `min-release-age=5`.
 - Read the official documentation of a tool before using it.
 - Update the documents in `doc/`, the README and `CHANGELOG.md` in the same commit as the change they describe.

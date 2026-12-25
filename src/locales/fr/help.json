@@ -1,0 +1,202 @@
+{
+  "welcome": {
+    "title": "Bienvenue dans Seat planner",
+    "intro": "Organisez les tables et les places d'un mariage en quatre étapes.",
+    "steps": {
+      "guests": "Invités : importez la liste des invités depuis un fichier CSV, ou saisissez les noms. Ajoutez des groupes, des menus et des règles de placement.",
+      "venue": "Lieu : dessinez à l'échelle les zones du lieu et disposez les tables.",
+      "seating": "Placement : attribuez à chaque invité une table et une place.",
+      "export": "Export : téléchargez le plan en PDF ou en image pour le partager."
+    },
+    "privacy": "Vos données restent dans ce navigateur. Rien n'est envoyé à un serveur.",
+    "start": "Commencer un nouveau projet"
+  },
+  "title": "Aide",
+  "purpose": "Le fonctionnement de Seat planner, l'endroit où se trouvent vos données et les réponses aux questions fréquentes.",
+  "contents": "Sur cette page",
+  "version": "Version {{version}}",
+  "gettingStarted": {
+    "title": "Premiers pas",
+    "intro": "Un projet est le plan d'un mariage. Vous le construisez en quatre étapes, affichées en haut de l'écran. Vous pouvez passer librement de l'une à l'autre.",
+    "guestsTitle": "1. Invités",
+    "guestsBody": "Importez la liste des invités depuis un fichier CSV, ou saisissez les noms. Réunissez dans un groupe les invités qui vont ensemble, notez qui vient, les menus, les enfants et les personnes à mobilité réduite, et précisez quels invités doivent ou ne doivent pas être à la même table.",
+    "venueTitle": "2. Lieu",
+    "venueBody": "Dessinez à l'échelle les zones du lieu. Indiquez pour chacune si elle est intérieure, extérieure ou couverte. Disposez ensuite les tables et les objets, comme la piste de danse et le bar.",
+    "seatingTitle": "3. Placement",
+    "seatingBody": "Attribuez à chaque invité une table et une place. Un invité peut d'abord avoir une table et recevoir une place plus tard. Chaque place prend la couleur du groupe de l'invité, et un contour rouge lorsque le plan ne respecte pas une règle de placement.",
+    "exportTitle": "4. Export",
+    "exportBody": "Vérifiez ce qui reste à terminer, puis téléchargez le plan en PDF ou en image, avec les listes, le plan de table, les marque-places, les marque-tables et la fiche traiteur.",
+    "guestsImage": "L'étape Invités avec la liste des invités du projet d'exemple",
+    "venueImage": "L'étape Lieu avec trois zones, six tables et une table sélectionnée",
+    "seatingImage": "L'étape Placement avec la liste des invités, le plan de salle et les invités d'une table",
+    "exportImage": "L'étape Export avec les vérifications et l'aperçu du plan de salle",
+    "sample": "Les images montrent le projet d'exemple. Ouvrez-le pour essayer chaque étape avec un plan déjà rempli."
+  },
+  "yourData": {
+    "title": "Vos données",
+    "where": "Tout ce que vous saisissez est conservé dans ce navigateur, sur cet appareil. Seat planner n'a ni serveur ni compte : personne d'autre ne peut voir votre liste d'invités.",
+    "saving": "Votre travail est enregistré au fur et à mesure, une fraction de seconde après chaque modification. Le haut de l'écran affiche « Enregistré » lorsque la dernière modification est conservée. Fermer l'onglet ou le navigateur ne fait rien perdre.",
+    "backup": "Une sauvegarde est un fichier qui contient un projet ou tous vos projets. Téléchargez-en une depuis la liste des projets. Conservez vos sauvegardes en lieu sûr, par exemple dans un dossier en ligne ou sur une clé USB : des données qui n'existent que dans un navigateur peuvent être perdues lorsque les données du navigateur sont effacées.",
+    "restore": "Pour récupérer des projets, choisissez « Restaurer une sauvegarde » dans la liste des projets et sélectionnez le fichier. La restauration ne remplace jamais un projet existant : les projets restaurés s'ajoutent à ceux que vous avez déjà. Le fichier que Seat planner propose pour un projet qu'il ne peut pas ouvrir se restaure de la même façon, une fois l'application mise à jour."
+  },
+  "faq": {
+    "title": "Questions et réponses",
+    "dataStored": {
+      "question": "Où mes données sont-elles conservées ?",
+      "answer": "Dans ce navigateur, sur cet appareil. Elles ne sont envoyées nulle part. Un autre navigateur, ou le même navigateur sur un autre ordinateur, ne contient aucun de vos projets."
+    },
+    "clearData": {
+      "question": "Que se passe-t-il si j'efface les données de mon navigateur ?",
+      "answer": "Effacer les données de site ou les cookies de ce site supprime vos projets. Téléchargez d'abord une sauvegarde. Avec un fichier de sauvegarde, vous pourrez tout restaurer ensuite."
+    },
+    "moveComputer": {
+      "question": "Comment transférer un projet sur un autre ordinateur ?",
+      "answer": "Ouvrez la liste des projets et choisissez « Sauvegarder » sur le projet, ou « Sauvegarder tous les projets ». Copiez le fichier téléchargé sur l'autre ordinateur, ouvrez-y Seat planner et choisissez « Restaurer une sauvegarde »."
+    },
+    "offline": {
+      "question": "L'application fonctionne-t-elle hors ligne ?",
+      "answer": "Si vous l'utilisez sur votre propre ordinateur avec Docker, oui : elle n'a besoin d'aucune connexion. La version en ligne a besoin d'une connexion pour charger la page. Une fois chargée, elle n'envoie rien sur le réseau."
+    },
+    "twoPeople": {
+      "question": "Deux personnes peuvent-elles modifier le même projet ?",
+      "answer": "Pas en même temps. Un projet se trouve dans un seul navigateur. Pour le transmettre, envoyez à l'autre personne un fichier de sauvegarde. Si vous ouvrez le même projet dans deux onglets, le second reste en lecture seule jusqu'à la fermeture du premier."
+    },
+    "browsers": {
+      "question": "Quels navigateurs sont pris en charge ?",
+      "answer": "Seat planner est conçu pour les ordinateurs et testé dans Google Chrome. D'autres navigateurs récents pour ordinateur peuvent fonctionner, mais ne sont pas testés. Les téléphones et les petites tablettes ne sont pas pris en charge."
+    },
+    "language": {
+      "question": "Comment changer de langue ?",
+      "answer": "Utilisez le menu des langues en haut à droite de l'écran. Seat planner est disponible en anglais, en italien, en français, en allemand et en espagnol. Le choix est mémorisé dans ce navigateur."
+    },
+    "units": {
+      "question": "Comment passer des unités métriques aux unités américaines ?",
+      "answer": "Ouvrez un projet, cliquez sur son nom en haut de l'écran et choisissez les unités dans les paramètres du projet. Les dimensions sont conservées avec exactitude : le changement ne modifie que leur affichage. Rien ne se déplace."
+    },
+    "csvFormat": {
+      "question": "Quel format CSV faut-il ?",
+      "answer": "Un fichier avec un invité par ligne, une colonne pour le prénom et une colonne pour le nom. Les colonnes pour le groupe, le menu, les enfants, la mobilité réduite, les remarques et la réponse à l'invitation sont lues aussi. Les virgules, les points-virgules et les tabulations fonctionnent comme séparateurs, et la ligne d'en-tête est facultative. La section « Format CSV » ci-dessus donne la liste des noms de colonnes reconnus."
+    },
+    "rejectedRows": {
+      "question": "Pourquoi certaines lignes ont-elles été rejetées pendant l'import ?",
+      "answer": "Une ligne est rejetée lorsqu'elle a du contenu mais ni prénom ni nom. Les lignes dont le nom est déjà dans la liste sont signalées comme doublons et ignorées, sauf si vous choisissez de les ajouter. L'aperçu présente les unes et les autres avant tout import."
+    },
+    "areaKinds": {
+      "question": "Que signifient intérieur, extérieur et couvert ?",
+      "answer": "Ils indiquent le type d'espace d'une zone. Intérieur : une salle à l'intérieur d'un bâtiment. Extérieur : en plein air, comme un jardin ou une terrasse. Couvert : dehors mais sous un toit, comme un préau ou un chapiteau. Chaque type a son propre style de dessin : le plan montre d'un coup d'œil quelles tables sont exposées aux intempéries."
+    },
+    "lShapedRoom": {
+      "question": "Comment dessiner une salle en L ?",
+      "answer": "Ajoutez deux zones et disposez-les de façon qu'elles se touchent. Donnez-leur le même type. Une table appartient à la zone qui contient son centre."
+    },
+    "seatCount": {
+      "question": "Comment changer le nombre de places d'une table ?",
+      "answer": "Sélectionnez la table à l'étape Lieu et utilisez les boutons plus et moins à côté de « Places » dans le panneau des propriétés, ou saisissez un nombre. Une table ne peut pas avoir moins de places que d'invités qui y sont placés."
+    },
+    "tableWarning": {
+      "question": "Pourquoi une table est-elle signalée par un avertissement ?",
+      "answer": "Un contour rouge signifie que la table, avec ses chaises, chevauche une autre table ou un objet. Un contour orange en pointillés signifie qu'elle se trouve hors de toute zone. Des places en jaune signifient qu'elles sont serrées pour la taille de la table. Le panneau des propriétés et la ligne sous le plan de salle précisent de quel cas il s'agit. Un avertissement ne vous bloque jamais."
+    },
+    "seatGuest": {
+      "question": "Comment placer un invité ?",
+      "answer": "Ouvrez l'étape Placement. Faites glisser l'invité, par la poignée à côté de son nom, vers une table ou vers une place. Ou choisissez la table dans la première liste sous le nom, puis la place dans la seconde. Les listes fonctionnent aussi au clavier."
+    },
+    "seatLater": {
+      "question": "Un invité peut-il être à une table sans avoir de place ?",
+      "answer": "Oui. Déposez l'invité sur le plateau de la table, ou choisissez seulement la table dans la liste. La ligne d'état indique combien d'invités ont une table mais pas de place. Sélectionnez la table et choisissez « Attribuer les places dans l'ordre » pour donner à chacun la prochaine place libre."
+    },
+    "swapGuests": {
+      "question": "Comment échanger deux invités ?",
+      "answer": "Faites glisser un invité sur la place de l'autre. Les deux échangent leurs places. Si l'invité que vous faites glisser n'avait pas encore de table, l'autre se retrouve sans table."
+    },
+    "fullTable": {
+      "question": "Pourquoi ne puis-je pas ajouter un invité à une table ?",
+      "answer": "La table est complète : toutes les places sont prises, en comptant les invités qui sont à cette table sans avoir de place. Retirez un invité de la table, ou allez à l'étape Lieu et ajoutez une place à la table."
+    },
+    "sharePlan": {
+      "question": "Comment partager le plan avec le lieu de réception ou le traiteur ?",
+      "answer": "Ouvrez l'étape Export et téléchargez les fichiers dont vous avez besoin : le plan de salle en PDF, en image ou en dessin, la liste des invités, les tables, la fiche traiteur et le fichier CSV. Envoyez-les ensuite par e-mail ou par messagerie. Les fichiers sont créés dans votre navigateur et rien n'est envoyé en ligne."
+    },
+    "printLarge": {
+      "question": "Comment imprimer le plan de salle en grand format ?",
+      "answer": "Choisissez le format de papier à l'étape Export avant de télécharger le PDF du plan de salle. A3 et Tabloid donnent une affiche de la salle. La page s'oriente d'elle-même selon que le lieu est large ou profond. Le dessin du PDF est fait de formes et de textes : un imprimeur peut l'agrandir à n'importe quelle taille et il reste net. Il en va de même pour le dessin SVG. L'image est destinée aux applications de photos."
+    },
+    "pdfLetters": {
+      "question": "Pourquoi manque-t-il des lettres dans un PDF ?",
+      "answer": "Les fichiers PDF utilisent une police qui contient les lettres latines, grecques et cyrilliques. Un nom dans une autre écriture, comme le chinois ou l'arabe, ne peut pas être imprimé avec elle : dans les listes, sur les marque-places, les marque-tables et le plan de table, son emplacement reste vide. Le plan de salle, lui, affiche toutes les lettres : son PDF contient alors le dessin sous forme d'image, moins nette quand on l'agrandit, tandis que l'image et le dessin SVG ne sont pas concernés."
+    },
+    "spreadsheet": {
+      "question": "Puis-je ouvrir le placement dans un tableur ?",
+      "answer": "Oui. Téléchargez le placement au format CSV depuis l'étape Export et ouvrez-le dans Excel, Numbers, LibreOffice ou Google Sheets. Il contient une ligne par invité, avec des colonnes pour le groupe, le menu, les enfants, la mobilité réduite, les remarques, la réponse, la zone, la table et la place. Le même fichier peut être réimporté comme liste des invités, avec les groupes, les détails et les réponses."
+    },
+    "autoSeat": {
+      "question": "L'application peut-elle placer les invités pour moi ?",
+      "answer": "Elle peut proposer un premier placement. À l'étape Placement, « Placer les invités restants » met chaque invité sans table qui n'a pas décliné l'invitation sur une place libre, dans l'ordre de la liste des invités et des tables. Les invités que vous avez déjà placés ne bougent pas. Les groupes et les règles de placement ne sont pas pris en compte : vérifiez dans la ligne d'état les règles non respectées, puis déplacez les personnes concernées. « Annuler la modification » retire tout ce placement d'un coup."
+    },
+    "placeCards": {
+      "question": "Comment imprimer les marque-places ?",
+      "answer": "À l'étape Export, téléchargez les marque-places. Le fichier contient dix cartons par page, chacun avec le nom d'un invité, sa table et sa place, dans l'ordre des tables. Le menu de l'invité est imprimé en petit au bas du carton, sauf si vous décochez « Imprimer le menu sur les marque-places ». Imprimez le fichier sur du papier épais et découpez le long des pointillés."
+    },
+    "tableCards": {
+      "question": "Comment imprimer les marque-tables et un plan de table pour l'entrée ?",
+      "answer": "Les deux se trouvent à l'étape Export. Les marque-tables portent le nom de chaque table, deux cartons par page : découpez le long des pointillés et pliez chaque carton en deux au niveau des repères, pour qu'il tienne debout sur la table et se lise des deux côtés. Le plan de table est une affiche avec chaque table qui a au moins un invité et les noms de ses invités, par ordre alphabétique à chaque table. Il tient sur une page au format de papier que vous choisissez, et le texte est aussi grand que cette page le permet : choisissez donc A3 ou Tabloid pour un grand mariage. Un plan trop grand pour une page se poursuit sur plusieurs pages."
+    },
+    "groups": {
+      "question": "À quoi servent les groupes ?",
+      "answer": "Un groupe réunit des invités qui vont ensemble, comme une famille, des amis ou des collègues. Créez des groupes avec le bouton « Groupes » de l'étape Invités et choisissez le groupe d'un invité dans sa ligne, ou sélectionnez plusieurs invités et utilisez « Déplacer dans un groupe ». Un invité est dans un seul groupe ou dans aucun. Le groupe donne sa couleur aux places à l'étape Placement, et les deux listes d'invités peuvent être limitées à un groupe."
+    },
+    "seatGroup": {
+      "question": "Comment placer tout un groupe à une table ?",
+      "answer": "À l'étape Placement, sélectionnez la table et choisissez « Placer un groupe ici » dans le panneau de droite. Les membres du groupe qui n'ont pas encore de table reçoivent les places libres de cette table, dans l'ordre de la liste des invités. Ceux qui sont déjà placés ailleurs y restent. Pour un groupe plus grand qu'une table, faites de même à la table suivante."
+    },
+    "guestDetails": {
+      "question": "Comment indiquer un menu, un enfant ou une mobilité réduite ?",
+      "answer": "Dans le tableau de l'étape Invités. Saisissez le menu ou le régime alimentaire dans la colonne « Menu », cochez « Enfant » ou « Mobilité réduite », et notez tout le reste dans « Remarques ». Un menu déjà saisi est proposé pour l'invité suivant. L'étape Placement affiche un petit symbole pour chaque détail, et la fiche traiteur les imprime table par table."
+    },
+    "replies": {
+      "question": "Comment indiquer qui vient ?",
+      "answer": "Chaque invité a une réponse dans la liste des invités : « Pas de réponse », « Vient » ou « Ne vient pas ». Choisissez-la dans la ligne de l'invité, ou sélectionnez plusieurs invités et utilisez « Indiquer la réponse ». La liste peut être limitée à une réponse, ce qui montre d'un coup d'œil qui doit encore répondre. Un invité qui ne vient pas reste dans la liste, quitte sa table et n'est plus compté parmi les invités à placer. Il n'apparaît ni dans les listes imprimées, ni sur les marque-places, ni sur la fiche traiteur. Un invité qui n'a pas répondu compte comme présent : une place lui est gardée. Le fichier CSV contient la réponse dans sa propre colonne, et l'import lit une colonne nommée réponse ou rsvp."
+    },
+    "rules": {
+      "question": "Comment garder deux invités ensemble ou les séparer ?",
+      "answer": "Ouvrez « Règles de placement » à l'étape Invités ou « Règles » à l'étape Placement, choisissez un invité, « même table que » ou « autre table que », puis l'autre invité. Ou sélectionnez deux invités dans la liste des invités et cliquez sur « Garder ensemble » ou « Séparer ». Une règle ne déplace personne. Lorsque le plan n'en respecte pas une, l'étape Placement affiche un avertissement sur les deux invités, un contour rouge sur leurs places et un décompte dans la ligne d'état, et l'étape Export la signale avant les téléchargements."
+    },
+    "editLayout": {
+      "question": "Puis-je modifier l'apparence du plan de salle dans un logiciel de graphisme ?",
+      "answer": "Oui. Téléchargez le dessin (SVG) à l'étape Export et ouvrez-le dans un logiciel qui modifie les fichiers SVG, comme Inkscape. Chaque zone, table, place et nom est une forme ou un texte à part entière : vous pouvez changer les polices, les couleurs et les tailles pour créer un panneau de bienvenue. Les textes sont en Arial, et un ordinateur qui n'a pas cette police en affiche une semblable."
+    },
+    "catering": {
+      "question": "Que faut-il envoyer au traiteur ?",
+      "answer": "La fiche traiteur de l'étape Export. Elle commence par les totaux : le nombre de menus de chaque sorte, le nombre d'enfants et le nombre d'invités à mobilité réduite. Elle détaille ensuite chaque table avec la place, le menu et les remarques de ses invités. Deux façons d'écrire un même menu, comme « végétarien » et « Végétarien », sont comptées ensemble."
+    }
+  },
+  "csvFormat": {
+    "title": "Format CSV",
+    "intro": "Un fichier CSV est un tableau en texte brut que tous les tableurs savent enregistrer. Seat planner lit un fichier avec un invité par ligne.",
+    "columns": "Utilisez une colonne pour le prénom et une pour le nom. Le groupe, le menu, les enfants, la mobilité réduite, les remarques et la réponse à l'invitation peuvent avoir chacun leur colonne. La ligne d'en-tête est facultative. Ces noms de colonnes sont reconnus en anglais, en italien, en français, en allemand et en espagnol, dans n'importe quel ordre, en majuscules comme en minuscules :",
+    "firstNames": "Prénom : {{names}}",
+    "lastNames": "Nom : {{names}}",
+    "fullNames": "Nom complet : {{names}}",
+    "eitherNames": "{{names}} : le nom de famille à côté d'une colonne pour le prénom, le prénom à côté d'une colonne pour le nom, et le nom complet quand la colonne est seule.",
+    "noHeader": "Sans ligne d'en-tête, la colonne 1 est le prénom et la colonne 2 est le nom.",
+    "oneColumn": "Un fichier avec une seule colonne de noms est lu comme des noms complets : le premier mot est le prénom et le reste est le nom.",
+    "details": "Les virgules, les points-virgules et les tabulations sont acceptés comme séparateurs. Les lettres accentuées sont conservées. Les autres colonnes sont ignorées, et l'aperçu vous indique lesquelles. Un fichier peut contenir jusqu'à 2 000 invités.",
+    "sample": "Télécharger un fichier d'exemple",
+    "tips": "Afficher à nouveau les conseils",
+    "tipsShown": "Les conseils s'afficheront à nouveau.",
+    "groupNames": "Groupe : {{names}}",
+    "mealNames": "Menu : {{names}}",
+    "childNames": "Enfant : {{names}}",
+    "mobilityNames": "Mobilité réduite : {{names}}",
+    "notesNames": "Remarques : {{names}}",
+    "marks": "Dans les colonnes « Enfant » et « Mobilité réduite », l'une de ces valeurs coche la case de l'invité : {{words}}. Avec toute autre valeur, la case reste décochée.",
+    "mapping": "L'aperçu présente les colonnes du fichier avec leur usage. Lorsqu'une colonne porte un autre nom, choisissez-y son usage. Lorsque la première ligne contient des noms de colonnes qui n'ont pas été reconnus, cochez « La première ligne contient les noms des colonnes ».",
+    "groups": "Un groupe indiqué dans le fichier et qui n'existe pas encore dans le projet est créé lors de l'import.",
+    "replyNames": "Réponse : {{names}}",
+    "replies": "Dans la colonne « Réponse », l'une des valeurs ci-dessus, ou l'une de celles-ci, indique que l'invité vient : {{coming}}. L'une de celles-ci indique qu'il ne vient pas : {{notComing}}. Toute autre valeur signifie que l'invité n'a pas encore répondu."
+  },
+  "keyboardShortcuts": {
+    "title": "Raccourcis clavier",
+    "intro": "Ces raccourcis fonctionnent à l'étape Lieu lorsque le curseur n'est pas dans un champ de texte. « Annuler la modification » et « Rétablir la modification » fonctionnent à toutes les étapes."
+  }
+}

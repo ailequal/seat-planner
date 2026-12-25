@@ -1,0 +1,67 @@
+{
+  "loading": "Abriendo el proyecto",
+  "settings": {
+    "open": "Ajustes del proyecto",
+    "title": "Ajustes del proyecto",
+    "description": "El nombre, las unidades y la fecha del evento. Puedes cambiarlos cuando quieras.",
+    "nameLabel": "Nombre del proyecto",
+    "nameRequired": "Escribe un nombre para el proyecto.",
+    "eventDateLabel": "Fecha del evento",
+    "eventDateHint": "Opcional. Se imprime en los archivos que exportas.",
+    "eventDateInvalid": "Escribe una fecha con un año de cuatro cifras, por ejemplo 12 de junio de 2027."
+  },
+  "notFound": {
+    "title": "Este proyecto no existe",
+    "body": "Puede que se haya eliminado o que se creara en otro navegador. Los proyectos se quedan en el navegador donde se crearon, salvo que los pases a otro con un archivo de copia de seguridad."
+  },
+  "unreadable": {
+    "title": "Este proyecto no se puede abrir",
+    "bodyDamaged": "Los datos guardados de este proyecto están dañados, así que no se pueden mostrar. No se han tocado. Descárgalos para conservar una copia.",
+    "bodyNewer": "Este proyecto se guardó con una versión más reciente de Seat planner. Actualiza la aplicación para abrirlo. No se ha tocado.",
+    "download": "Descargar los datos guardados"
+  },
+  "openFailed": {
+    "title": "No se ha podido abrir este proyecto",
+    "body": "El navegador ha denegado el acceso a su almacenamiento. Tu proyecto no ha cambiado. Recarga la página para intentarlo de nuevo. Si sigue ocurriendo, comprueba que el navegador no esté en modo privado y que permita guardar datos de sitios.",
+    "reload": "Recargar la página"
+  },
+  "readOnly": {
+    "title": "Este proyecto está abierto en otra pestaña",
+    "body": "Aquí puedes consultarlo, pero no cambiarlo. Cierra la otra pestaña y podrás editarlo en esta sin hacer nada más."
+  },
+  "saveError": {
+    "title": "Tus últimos cambios aún no se han guardado",
+    "body": "El navegador no ha permitido guardar, normalmente porque el disco está lleno. Tus cambios siguen aquí y se intenta guardar de nuevo cada pocos segundos. Descarga ahora una copia de seguridad para mayor tranquilidad.",
+    "download": "Descargar copia de seguridad",
+    "rescued": "El navegador no ha guardado los últimos cambios de {{name}}. Se han descargado en el archivo de copia de seguridad {{file}}. Restáuralo desde la lista de proyectos."
+  },
+  "backupReminder": {
+    "title": "Descarga una copia de seguridad de este proyecto",
+    "body": "Este proyecto solo está guardado en este navegador y ha cambiado desde la última copia de seguridad. Un archivo de copia de seguridad lo mantiene a salvo si se borran los datos del navegador.",
+    "download": "Descargar copia de seguridad",
+    "later": "Ahora no"
+  },
+  "next": "Siguiente: {{step}}",
+  "guests": {
+    "title": "Invitados",
+    "purpose": "Importa tu lista de invitados desde un archivo CSV o escribe los nombres. Cada invitado tendrá su asiento en el paso 3."
+  },
+  "venue": {
+    "title": "Lugar",
+    "purpose": "Dibuja a escala las zonas del lugar, interiores, exteriores o cubiertas, y después coloca las mesas y los objetos, como la pista de baile."
+  },
+  "seating": {
+    "title": "Asientos",
+    "purpose": "Asigna a cada invitado una mesa y un asiento, arrastrándolo o desde una lista. El plan muestra quién sigue sin asiento."
+  },
+  "export": {
+    "title": "Exportar",
+    "purpose": "Revisa el plan y descárgalo en PDF o como imagen para compartirlo con el lugar de la celebración, el catering y tus invitados."
+  },
+  "unreadableCopy": {
+    "title": "No se ha podido leer una copia sin guardar de este proyecto",
+    "body": "Los últimos cambios hechos antes de cerrar este proyecto están en una copia que no se puede abrir. Se ha apartado, y el proyecto se muestra tal como se guardó por última vez. Descarga la copia para conservarla.",
+    "download": "Descargar la copia",
+    "delete": "Eliminar la copia"
+  }
+}

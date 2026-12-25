@@ -1,0 +1,118 @@
+{
+  "guestPanel": {
+    "title": "Gäste",
+    "search": "Gäste suchen",
+    "searchPlaceholder": "Nach Namen suchen",
+    "filter": "Anzeigen",
+    "all": "Alle ({{count}})",
+    "unseated": "Ohne Tisch ({{count}})",
+    "seated": "Mit Tisch ({{count}})",
+    "none": "Kein Gast passt zu dieser Auswahl.",
+    "allSeated": "Jeder Gast hat einen Tisch.",
+    "table": "Tisch von {{name}}",
+    "seat": "Platz von {{name}}",
+    "unseatedOption": "Ohne Tisch",
+    "tableOption_one": "{{label}} ({{count}} frei)",
+    "tableOption_other": "{{label}} ({{count}} frei)",
+    "tableOptionFull": "{{label}} (voll)",
+    "noSeatOption": "Ohne Platz",
+    "seatOption": "Platz {{number}}",
+    "drag": "{{name}} auf einen Tisch oder einen Platz ziehen",
+    "select": "{{name}} im Raumplan anzeigen",
+    "seatRemaining": "Übrige Gäste platzieren",
+    "seatRemainingHint": "Füllt die freien Plätze in der Reihenfolge der Gästeliste. Mit „Rückgängig“ nimmst du das zurück.",
+    "group": "Gruppe anzeigen",
+    "allGroups": "Alle Gruppen",
+    "noGroup": "Keine Gruppe",
+    "conflicts": "Regel nicht erfüllt ({{count}})",
+    "noConflicts": "Kein Gast verstößt gegen eine Sitzregel.",
+    "notComing_one": "{{count}} Gast kommt nicht und steht nicht in dieser Liste.",
+    "notComing_other": "{{count}} Gäste kommen nicht und stehen nicht in dieser Liste."
+  },
+  "tablePanel": {
+    "title": "Tisch",
+    "nothingSelected": "Wähle im Raumplan einen Tisch aus, um zu sehen, wer dort sitzt.",
+    "choose": "Angezeigter Tisch",
+    "chooseNone": "Tisch wählen",
+    "occupancy": "Belegte Plätze: {{seated}} von {{capacity}}",
+    "full": "Voll",
+    "inArea": "Im Bereich {{name}}",
+    "noArea": "Außerhalb aller Bereiche",
+    "seats": "Plätze",
+    "seatNumber": "{{number}}",
+    "emptySeat": "Frei",
+    "withoutSeat": "Am Tisch, ohne Platz",
+    "fill": "Plätze der Reihe nach vergeben",
+    "fillHint": "Gibt jedem Gast an diesem Tisch, der noch keinen Platz hat, einen Platz.",
+    "unseat": "{{name}} vom Tisch nehmen",
+    "noGuests": "Hier sitzt noch niemand.",
+    "clear": "Tisch leeren",
+    "seatGroup": "Gruppe hier platzieren",
+    "seatGroupOption_one": "{{name}} ({{count}} ohne Tisch)",
+    "seatGroupOption_other": "{{name}} ({{count}} ohne Tisch)",
+    "seatGroupFull": "Dieser Tisch ist voll.",
+    "seatGroupNone": "Alle Gäste, die zu einer Gruppe gehören, haben einen Tisch."
+  },
+  "canvas": {
+    "label": "Raumplan mit der Sitzordnung. Mit den Listen für Tisch und Platz bei jedem Gast kannst du die Gäste über die Tastatur platzieren."
+  },
+  "status": {
+    "guests_one": "{{count}} Gast",
+    "guests_other": "{{count}} Gäste",
+    "seated": "{{count}} mit Tisch",
+    "unseated": "{{count}} ohne Tisch",
+    "freeSeats_one": "{{count}} freier Platz",
+    "freeSeats_other": "{{count}} freie Plätze",
+    "withoutSeat_one": "{{count}} Gast am Tisch ohne Platz",
+    "withoutSeat_other": "{{count}} Gäste am Tisch ohne Platz",
+    "allSeated": "Alle haben einen Tisch",
+    "area": "{{name}}: {{seated}} von {{seats}}",
+    "noArea": "Ohne Bereich: {{seated}} von {{seats}}",
+    "brokenRules_one": "{{count}} Sitzregel nicht erfüllt",
+    "brokenRules_other": "{{count}} Sitzregeln nicht erfüllt",
+    "notComing_one": "{{count}} kommt nicht",
+    "notComing_other": "{{count}} kommen nicht"
+  },
+  "drag": {
+    "unseat": "Hier ablegen: vom Tisch nehmen"
+  },
+  "messages": {
+    "tableFull": "{{label}} ist voll. Nimm einen Gast vom Tisch oder füge einen Platz hinzu.",
+    "filled_one": "{{count}} Gast hat einen Platz bekommen.",
+    "filled_other": "{{count}} Gäste haben einen Platz bekommen.",
+    "seatedRemaining_one": "{{count}} Gast hat einen Platz bekommen. Mit „Rückgängig“ nimmst du das zurück.",
+    "seatedRemaining_other": "{{count}} Gäste haben einen Platz bekommen. Mit „Rückgängig“ nimmst du das zurück.",
+    "cleared_one": "{{count}} Gast hat {{label}} verlassen.",
+    "cleared_other": "{{count}} Gäste haben {{label}} verlassen.",
+    "groupSeated_one": "{{label}}: {{count}} Gast aus der Gruppe {{name}} hat einen Platz bekommen.",
+    "groupSeated_other": "{{label}}: {{count}} Gäste aus der Gruppe {{name}} haben einen Platz bekommen.",
+    "groupLeft_one": "Für {{count}} weiteren Gast war kein Platz mehr.",
+    "groupLeft_other": "Für {{count}} weitere Gäste war kein Platz mehr."
+  },
+  "empty": {
+    "noGuestsTitle": "Es gibt noch keine Gäste",
+    "noGuestsBody": "Füge zuerst die Gäste hinzu. Komm dann hierher zurück, um sie zu platzieren.",
+    "noGuestsAction": "Zu den Gästen",
+    "noTablesTitle": "Es gibt noch keine Tische",
+    "noTablesBody": "Zeichne zuerst die Location und stelle die Tische auf. Komm dann hierher zurück, um die Gäste zu platzieren.",
+    "noTablesAction": "Zur Location"
+  },
+  "tip": {
+    "title": "Zwei Wege, einen Gast zu platzieren",
+    "body": "Ziehe einen Gast aus der Liste auf einen Tisch oder auf einen Platz. Oder wähle Tisch und Platz in den Listen beim Gast. Wenn du einen Gast auf einem besetzten Platz ablegst, tauschen die beiden die Plätze. Der Raumplan ist hier gesperrt: Ändere ihn im Schritt Location.",
+    "dismiss": "Diesen Tipp ausblenden"
+  },
+  "rules": {
+    "manage": "Regeln ({{count}})",
+    "should": {
+      "together": "Soll bei {{name}} sitzen.",
+      "apart": "Soll nicht bei {{name}} sitzen."
+    },
+    "sentence": {
+      "together": "{{first}} und {{second}} sollen am selben Tisch sitzen.",
+      "apart": "{{first}} und {{second}} sollen nicht am selben Tisch sitzen."
+    },
+    "brokenHere_one": "{{count}} Regel nicht erfüllt",
+    "brokenHere_other": "{{count}} Regeln nicht erfüllt"
+  }
+}

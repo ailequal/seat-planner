@@ -1,0 +1,180 @@
+{
+  "toolbar": {
+    "label": "Outils du lieu",
+    "addArea": "Ajouter une zone",
+    "addTable": "Ajouter une table",
+    "addFixture": "Ajouter un objet",
+    "snap": "Aligner sur la grille",
+    "zoomIn": "Zoom avant",
+    "zoomOut": "Zoom arrière",
+    "fit": "Tout afficher",
+    "zoomLevel": "{{percent}} %",
+    "shortcuts": "Raccourcis clavier"
+  },
+  "areaKinds": {
+    "indoor": "Intérieur",
+    "outdoor": "Extérieur",
+    "covered": "Couvert"
+  },
+  "areaKindHints": {
+    "indoor": "Une salle à l'intérieur d'un bâtiment",
+    "outdoor": "En plein air, comme un jardin ou une terrasse",
+    "covered": "Dehors mais sous un toit, comme un préau ou un chapiteau"
+  },
+  "defaultNames": {
+    "indoor": "Salle",
+    "outdoor": "Jardin",
+    "covered": "Préau",
+    "table": "Table",
+    "headTable": "Table d'honneur"
+  },
+  "tablePresets": {
+    "round": "Ronde, {{size}}",
+    "rectangular": "Rectangulaire, {{width}} sur {{depth}}",
+    "head": "Table d'honneur, {{width}} sur {{depth}}",
+    "seats_one": "{{count}} place",
+    "seats_many": "{{count}} places",
+    "seats_other": "{{count}} places"
+  },
+  "fixtures": {
+    "dance-floor": "Piste de danse",
+    "stage": "Scène",
+    "bar": "Bar",
+    "buffet": "Buffet",
+    "dj": "DJ",
+    "cake": "Table du gâteau",
+    "entrance": "Entrée",
+    "other": "Autre"
+  },
+  "canvas": {
+    "label": "Plan de salle. Pour le modifier au clavier, utilisez la liste des éléments ou le panneau des propriétés.",
+    "empty": {
+      "title": "Le lieu est vide",
+      "body": "Commencez par une zone : la salle, le jardin ou le préau où iront les tables. Ajoutez ensuite des tables et des objets.",
+      "action": "Ajouter une zone intérieure"
+    },
+    "areaLabel": "{{name}} · {{kind}} · {{width}} × {{depth}}",
+    "occupancy": "{{seated}}/{{capacity}}"
+  },
+  "items": {
+    "title": "Éléments",
+    "areas": "Zones",
+    "tables": "Tables",
+    "fixtures": "Objets",
+    "none": "Rien pour l'instant",
+    "select": "Sélectionner {{name}}"
+  },
+  "panel": {
+    "title": "Propriétés",
+    "nothingSelected": "Sélectionnez un élément sur le plan de salle ou dans la liste pour le modifier.",
+    "multiple_one": "{{count}} élément sélectionné",
+    "multiple_many": "{{count}} éléments sélectionnés",
+    "multiple_other": "{{count}} éléments sélectionnés",
+    "area": "Zone",
+    "table": "Table",
+    "fixture": "Objet",
+    "name": "Nom",
+    "label": "Nom",
+    "kind": "Type",
+    "width": "Largeur",
+    "depth": "Profondeur",
+    "diameter": "Diamètre",
+    "seats": "Places",
+    "moreSeats": "Une place de plus",
+    "fewerSeats": "Une place de moins",
+    "seatedSides": "Places sur",
+    "bothSides": "Les deux grands côtés",
+    "oneSide": "Un seul grand côté",
+    "endSeats": "Une place à chaque bout",
+    "rotation": "Rotation",
+    "degrees": "degrés",
+    "positionX": "Position depuis la gauche",
+    "positionY": "Position depuis le haut",
+    "inArea": "Zone : {{name}}",
+    "noArea": "Hors de toute zone",
+    "edgePerSeat": "{{length}} de bord de table par place",
+    "duplicate": "Dupliquer",
+    "rotate": "Pivoter de 15°",
+    "delete": "Supprimer",
+    "feet": "ft",
+    "inches": "in",
+    "feetOf": "{{label}}, pieds",
+    "inchesOf": "{{label}}, pouces"
+  },
+  "warnings": {
+    "overlap": "Cet élément chevauche une autre table ou un objet.",
+    "outside": "Cette table se trouve hors de toute zone.",
+    "tight": "Les places sont serrées. Chaque invité a besoin d'environ {{limit}} de bord de table.",
+    "summaryOverlap_one": "{{count}} élément en chevauche un autre",
+    "summaryOverlap_many": "{{count}} éléments se chevauchent",
+    "summaryOverlap_other": "{{count}} éléments se chevauchent",
+    "summaryOutside_one": "{{count}} table hors de toute zone",
+    "summaryOutside_many": "{{count}} tables hors de toute zone",
+    "summaryOutside_other": "{{count}} tables hors de toute zone",
+    "summaryTight_one": "{{count}} table aux places serrées",
+    "summaryTight_many": "{{count}} tables aux places serrées",
+    "summaryTight_other": "{{count}} tables aux places serrées"
+  },
+  "status": {
+    "areas_one": "{{count}} zone",
+    "areas_many": "{{count}} zones",
+    "areas_other": "{{count}} zones",
+    "tables_one": "{{count}} table",
+    "tables_many": "{{count}} tables",
+    "tables_other": "{{count}} tables",
+    "seatCount_one": "{{count}} place",
+    "seatCount_many": "{{count}} places",
+    "seatCount_other": "{{count}} places",
+    "guestCount_one": "{{count}} invité",
+    "guestCount_many": "{{count}} invités",
+    "guestCount_other": "{{count}} invités",
+    "seats": "{{seats}} pour {{guests}}",
+    "seatsMissing_one": "Il manque {{count}} place",
+    "seatsMissing_many": "Il manque {{count}} places",
+    "seatsMissing_other": "Il manque {{count}} places",
+    "noWarnings": "Aucun avertissement sur le plan de salle"
+  },
+  "messages": {
+    "invalidNumber": "Saisissez un nombre, par exemple {{example}}.",
+    "guestsSeated_one": "{{count}} invité est à cette table. Retirez d'abord un invité de la table, puis supprimez la place.",
+    "guestsSeated_many": "{{count}} invités sont à cette table. Retirez d'abord un invité de la table, puis supprimez la place.",
+    "guestsSeated_other": "{{count}} invités sont à cette table. Retirez d'abord un invité de la table, puis supprimez la place."
+  },
+  "deleteDialog": {
+    "title_one": "Supprimer et laisser {{count}} invité sans table ?",
+    "title_many": "Supprimer et laisser {{count}} invités sans table ?",
+    "title_other": "Supprimer et laisser {{count}} invités sans table ?",
+    "body": "Les invités restent dans la liste des invités et perdent leur place. Vous pourrez tout récupérer avec « Annuler la modification ».",
+    "confirm": "Supprimer"
+  },
+  "tip": {
+    "title": "Dessiner à l'échelle",
+    "body": "Les dimensions sont réelles. Donnez à chaque zone les dimensions de la vraie salle, et les tables gardent leurs justes proportions. Faites glisser pour déplacer, faites défiler pour zoomer, et faites glisser le fond pour déplacer la vue.",
+    "dismiss": "Masquer ce conseil"
+  },
+  "shortcuts": {
+    "title": "Raccourcis clavier",
+    "description": "Ils fonctionnent à l'étape Lieu lorsque le curseur n'est pas dans un champ de texte.",
+    "undo": "Annuler la modification",
+    "redo": "Rétablir la modification",
+    "delete": "Supprimer la sélection",
+    "duplicate": "Dupliquer la sélection",
+    "rotate": "Faire pivoter la sélection de 15 degrés",
+    "rotateBack": "Faire pivoter la sélection de 15 degrés dans l'autre sens",
+    "nudge": "Déplacer la sélection d'un pas",
+    "nudgeLarge": "Déplacer la sélection d'un grand pas",
+    "selectAll": "Sélectionner toutes les tables",
+    "deselect": "Tout désélectionner",
+    "zoomIn": "Zoom avant",
+    "zoomOut": "Zoom arrière",
+    "fit": "Afficher tout le lieu",
+    "help": "Afficher cette liste",
+    "arrowKeys": "Touches fléchées",
+    "shiftArrowKeys": "Maj et touches fléchées",
+    "mouse": "Avec la souris",
+    "mouseSelect": "Cliquez pour sélectionner. Maintenez Maj pour sélectionner plusieurs éléments.",
+    "mouseMove": "Faites glisser un élément pour le déplacer, avec tout le reste de la sélection.",
+    "mousePan": "Faites glisser le fond pour déplacer la vue.",
+    "mouseZoom": "Faites défiler pour zoomer en avant ou en arrière à l'endroit du pointeur."
+  }
+}
