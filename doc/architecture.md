@@ -39,7 +39,7 @@ src/
     guests/        guest table, add form, import dialog, groups, seating rules
     venue/         canvas, toolbar, item list, properties panel, shortcuts
     seating/       guest panel, table panel, status line, guest dragging
-    export/        checklist, layout preview, PDF builders, downloads
+    export/        checklist, layout preview, PDF builders, SVG writer, downloads
     project/       frame around the steps, project settings, notices
     guidance/      welcome dialog and tips
     help/          Help page
@@ -203,6 +203,14 @@ A group, a rule and an assignment point at other parts of the project by id. `mi
 The Export step builds every file in the browser. `src/domain/planExport.ts` decides what the files contain: the rows of the guest list, the blocks of the tables, the catering sheet, the text of the CSV and the checklist of what is unfinished. `src/features/export` adds the words of the current language and produces the files.
 
 The layout on the Export screen is drawn with the same shapes as the venue editor, on white and without the grid. The image and the layout PDF are that drawing rendered at a higher resolution, so the preview is what the file shows.
+
+The layout is also offered as an SVG file, for a drawing program. The canvas cannot write SVG, so `src/features/export/layoutSvg.ts` writes the drawing a second time, as shapes and texts. Three things keep the two drawings alike:
+
+- **One set of measures.** The sizes, the line widths and the place of a name next to its seat are in `src/features/venue/layoutStyle.ts`, and both drawings read them there.
+- **One way to break a text.** The SVG writer asks Konva, the library that draws the canvas, where each text breaks into lines and where it is cut.
+- **One test that lays them over each other.** `e2e/layout-svg.spec.ts` draws the SVG and the image at the same size and fails when they differ by more than the soft edge of a letter. It also checks that Firefox and the engine of Safari draw the file as Chrome does.
+
+The reasons are in [ADR 11](adr/0011-svg-layout-written-from-the-venue-data.md).
 
 The PDF files are built with jsPDF and set in Noto Sans, which ships inside the application. The library and the font are fetched on the first export. The reasons are in [ADR 10](adr/0010-pdf-files-built-in-the-browser-with-a-bundled-font.md).
 

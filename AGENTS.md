@@ -44,6 +44,7 @@ Run `just` to see all available commands.
 - **Every control works with the keyboard.** A control must be reachable with the Tab key and usable with Enter, Space or the arrow keys, and a dialog must return the focus to what opened it. `e2e/keyboard.spec.ts` checks this.
 - **Messages come from `toast`** in `src/features/shell/toast.ts`. They are plain text that the Tab key skips. Do not add a toast library.
 - **A field that keeps typed text registers with `useCommitOnLeave`** in `src/features/shell/pendingInput.ts`. A field that changes the project only when it is left would lose its text on a reload.
+- **The venue is drawn twice: on the canvas and in the SVG file.** A change to a shape in `src/features/venue/VenueShapes.tsx` needs the same change in `src/features/export/layoutSvg.ts`, and a new measure goes in `src/features/venue/layoutStyle.ts`. `e2e/layout-svg.spec.ts` fails when the two differ.
 - **Shortcuts go through `useShortcuts`** in `src/features/shell/useShortcuts.ts`, which keeps them from acting behind a dialog or a menu.
 - **The store refuses an edit that breaks the project format.** Validate what the user typed in the screen, and treat a refused edit as a bug in that screen.
 - **A fact that is not an edit goes through `recordProjectFact`,** such as the time of a backup or an export. It raises the revision and leaves the modification time alone.
@@ -183,6 +184,7 @@ Lasting technical decisions are recorded in [doc/adr](doc/adr/), in the Nygard f
 - [8. Konva canvas with a DOM path for every action](doc/adr/0008-konva-canvas-with-a-dom-path-for-every-action.md): the venue is drawn on a canvas, and every canvas action also exists as an ordinary control.
 - [9. Pointer events and geometry for dragging guests](doc/adr/0009-pointer-events-and-geometry-for-dragging-guests.md): a guest is dragged onto the canvas with plain pointer events, and the drop target comes from the venue geometry, without a drag and drop library.
 - [10. PDF files built in the browser with a bundled font](doc/adr/0010-pdf-files-built-in-the-browser-with-a-bundled-font.md): PDF files are made in the browser with jsPDF and an embedded Noto Sans, and the layout goes in as an image of the canvas.
+- [11. SVG layout written from the venue data](doc/adr/0011-svg-layout-written-from-the-venue-data.md): the SVG file of the layout is written by the application itself, from the same measures as the canvas, and a test compares the two drawings.
 
 ## Important Rules
 

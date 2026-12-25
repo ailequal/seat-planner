@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Download of the layout as an SVG drawing, which stays sharp at any size and which a design program can open to change texts, colors and shapes.
+- Answer in the help about changing the look of the layout in a design program.
+
 ## [0.7.2] - 2026-12-25
 
 ### Added

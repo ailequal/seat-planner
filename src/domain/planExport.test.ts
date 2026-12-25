@@ -463,6 +463,7 @@ describe("the bounds of an exported layout", () => {
 describe("file names", () => {
   test.each([
     ["layoutImage", "citta-alta-layout.png"],
+    ["layoutSvg", "citta-alta-layout.svg"],
     ["layoutPdf", "citta-alta-layout.pdf"],
     ["guestsPdf", "citta-alta-guests.pdf"],
     ["tablesPdf", "citta-alta-tables.pdf"],

@@ -452,6 +452,7 @@ export function layoutOrientation(bounds: Bounds): "landscape" | "portrait" {
 /** The files the Export screen offers. */
 export const EXPORT_FILES = {
   layoutImage: { suffix: "layout", extension: "png" },
+  layoutSvg: { suffix: "layout", extension: "svg" },
   layoutPdf: { suffix: "layout", extension: "pdf" },
   guestsPdf: { suffix: "guests", extension: "pdf" },
   tablesPdf: { suffix: "tables", extension: "pdf" },
