@@ -67,7 +67,7 @@
     },
     "language": {
       "question": "Come cambio la lingua?",
-      "answer": "Usa il menu della lingua in alto a destra nello schermo. Seat planner è disponibile in inglese e in italiano. La scelta viene ricordata in questo browser."
+      "answer": "Usa il menu della lingua in alto a destra. Seat planner è disponibile in inglese, italiano, francese, tedesco e spagnolo. La scelta viene ricordata in questo browser."
     },
     "units": {
       "question": "Come passo dalle unità metriche a quelle statunitensi?",
@@ -173,26 +173,27 @@
   "csvFormat": {
     "title": "Formato CSV",
     "intro": "Un file CSV è una tabella in testo semplice che ogni foglio di calcolo può salvare. Seat planner legge un file con un invitato per riga.",
-    "columns": "Usa una colonna per il nome e una per il cognome. Il gruppo, il menù, i bambini, la mobilità ridotta, le note e la risposta all'invito possono avere una colonna ciascuno. La riga di intestazione è facoltativa. Vengono riconosciuti questi nomi di colonna, in qualsiasi ordine e in maiuscolo o minuscolo:",
-    "firstNames": "Nome: first name, firstname, name, nome",
-    "lastNames": "Cognome: last name, lastname, surname, family name, cognome",
-    "fullNames": "Nome completo: full name, guest, nome completo",
+    "columns": "Usa una colonna per il nome e una per il cognome. Il gruppo, il menù, i bambini, la mobilità ridotta, le note e la risposta all'invito possono avere una colonna ciascuno. La riga di intestazione è facoltativa. Vengono riconosciuti questi nomi di colonna in inglese, italiano, francese, tedesco e spagnolo, in qualsiasi ordine e in maiuscolo o minuscolo:",
+    "firstNames": "Nome: {{names}}",
+    "lastNames": "Cognome: {{names}}",
+    "fullNames": "Nome completo: {{names}}",
+    "eitherNames": "{{names}}: il cognome accanto a una colonna per il nome, il nome accanto a una colonna per il cognome, e il nome completo quando è da sola.",
     "noHeader": "Senza riga di intestazione, la colonna 1 è il nome e la colonna 2 è il cognome.",
     "oneColumn": "Un file con una sola colonna di nomi viene letto come nomi completi: la prima parola è il nome e il resto è il cognome.",
     "details": "Come separatori sono accettati virgole, punti e virgola e tabulazioni. Le lettere accentate vengono mantenute. Le altre colonne vengono ignorate, e l'anteprima ti dice quali. Un file può contenere fino a 2000 invitati.",
     "sample": "Scarica un file di esempio",
     "tips": "Mostra di nuovo i suggerimenti",
     "tipsShown": "I suggerimenti verranno mostrati di nuovo.",
-    "groupNames": "Gruppo: group, gruppo, household",
-    "mealNames": "Menù: meal, menu, menù, diet, pasto, dieta",
-    "childNames": "Bambino: child, kid, bambino, bambina",
-    "mobilityNames": "Mobilità ridotta: reduced mobility, mobility, accessibility, mobilità ridotta, mobilita ridotta, accessibilità",
-    "notesNames": "Note: notes, note, comment, comments, commenti",
-    "marks": "Nelle colonne dei bambini e della mobilità ridotta, un invitato viene segnato con yes, y, true, 1, x, si, sì, s o vero. Con qualsiasi altro valore l'invitato non viene segnato.",
+    "groupNames": "Gruppo: {{names}}",
+    "mealNames": "Menù: {{names}}",
+    "childNames": "Bambino: {{names}}",
+    "mobilityNames": "Mobilità ridotta: {{names}}",
+    "notesNames": "Note: {{names}}",
+    "marks": "Nelle colonne dei bambini e della mobilità ridotta, un invitato viene segnato con uno di questi valori: {{words}}. Con qualsiasi altro valore l'invitato non viene segnato.",
     "mapping": "L'anteprima elenca le colonne del file con il loro uso. Quando una colonna ha un altro nome, scegli lì il suo uso. Quando la prima riga contiene nomi di colonna che non sono stati riconosciuti, seleziona \"La prima riga contiene i nomi delle colonne\".",
     "groups": "Un gruppo indicato nel file che il progetto non ha ancora viene creato dall'importazione.",
-    "replyNames": "Risposta: reply, rsvp, answer, attending, risposta, conferma, presenza",
-    "replies": "Nella colonna della risposta, un invitato viene con uno di quei valori, oppure con coming, attending, accepted, confirmed, viene, confermato, confermata o presente. Un invitato non viene con no, n, false, 0, falso, not coming, declined, non viene, rifiutato, rifiutata o assente. Con qualsiasi altro valore l'invitato non ha ancora risposto."
+    "replyNames": "Risposta: {{names}}",
+    "replies": "Nella colonna della risposta, un invitato viene con uno di quei valori, oppure con uno di questi: {{coming}}. Un invitato non viene con uno di questi: {{notComing}}. Con qualsiasi altro valore l'invitato non ha ancora risposto."
   },
   "keyboardShortcuts": {
     "title": "Scorciatoie da tastiera",

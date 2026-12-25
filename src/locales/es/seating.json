@@ -1,0 +1,132 @@
+{
+  "guestPanel": {
+    "title": "Invitados",
+    "search": "Buscar invitados",
+    "searchPlaceholder": "Buscar por nombre",
+    "filter": "Mostrar",
+    "all": "Todos ({{count}})",
+    "unseated": "Sin mesa ({{count}})",
+    "seated": "Con mesa ({{count}})",
+    "none": "Ningún invitado coincide.",
+    "allSeated": "Todos los invitados tienen mesa.",
+    "table": "Mesa de {{name}}",
+    "seat": "Asiento de {{name}}",
+    "unseatedOption": "Sin mesa",
+    "tableOption_one": "{{label}} ({{count}} libre)",
+    "tableOption_many": "{{label}} ({{count}} libres)",
+    "tableOption_other": "{{label}} ({{count}} libres)",
+    "tableOptionFull": "{{label}} (completa)",
+    "noSeatOption": "Sin asiento",
+    "seatOption": "Asiento {{number}}",
+    "drag": "Arrastrar a {{name}} hasta una mesa o un asiento",
+    "select": "Mostrar a {{name}} en el plano",
+    "seatRemaining": "Sentar al resto de invitados",
+    "seatRemainingHint": "Ocupa los asientos libres siguiendo el orden de la lista de invitados. Con Deshacer vuelves atrás.",
+    "group": "Mostrar grupo",
+    "allGroups": "Todos los grupos",
+    "noGroup": "Sin grupo",
+    "conflicts": "Con una regla incumplida ({{count}})",
+    "noConflicts": "Ningún invitado incumple una regla de asientos.",
+    "notComing_one": "{{count}} invitado no viene y no aparece en esta lista.",
+    "notComing_many": "{{count}} invitados no vienen y no aparecen en esta lista.",
+    "notComing_other": "{{count}} invitados no vienen y no aparecen en esta lista."
+  },
+  "tablePanel": {
+    "title": "Mesa",
+    "nothingSelected": "Selecciona una mesa en el plano para ver quién se sienta en ella.",
+    "choose": "Mesa mostrada",
+    "chooseNone": "Elige una mesa",
+    "occupancy": "Sitios ocupados: {{seated}} de {{capacity}}",
+    "full": "Completa",
+    "inArea": "En {{name}}",
+    "noArea": "Fuera de todas las zonas",
+    "seats": "Asientos",
+    "seatNumber": "{{number}}",
+    "emptySeat": "Libre",
+    "withoutSeat": "En la mesa, sin asiento",
+    "fill": "Asignar asientos en orden",
+    "fillHint": "Da un asiento a cada invitado de esta mesa que aún no lo tiene.",
+    "unseat": "Quitar a {{name}} de la mesa",
+    "noGuests": "Aquí todavía no se sienta nadie.",
+    "clear": "Vaciar la mesa",
+    "seatGroup": "Sentar aquí a un grupo",
+    "seatGroupOption_one": "{{name}} ({{count}} sin mesa)",
+    "seatGroupOption_many": "{{name}} ({{count}} sin mesa)",
+    "seatGroupOption_other": "{{name}} ({{count}} sin mesa)",
+    "seatGroupFull": "Esta mesa está completa.",
+    "seatGroupNone": "Todos los invitados que están en un grupo ya tienen mesa."
+  },
+  "canvas": {
+    "label": "Plano de asientos. Usa las listas de mesas y asientos de cada invitado para sentarlos con el teclado."
+  },
+  "status": {
+    "guests_one": "{{count}} invitado",
+    "guests_many": "{{count}} invitados",
+    "guests_other": "{{count}} invitados",
+    "seated": "{{count}} con mesa",
+    "unseated": "{{count}} sin mesa",
+    "freeSeats_one": "{{count}} asiento libre",
+    "freeSeats_many": "{{count}} asientos libres",
+    "freeSeats_other": "{{count}} asientos libres",
+    "withoutSeat_one": "{{count}} invitado con mesa pero sin asiento",
+    "withoutSeat_many": "{{count}} invitados con mesa pero sin asiento",
+    "withoutSeat_other": "{{count}} invitados con mesa pero sin asiento",
+    "allSeated": "Todos tienen mesa",
+    "area": "{{name}}: {{seated}} de {{seats}}",
+    "noArea": "Sin zona: {{seated}} de {{seats}}",
+    "brokenRules_one": "{{count}} regla de asientos incumplida",
+    "brokenRules_many": "{{count}} reglas de asientos incumplidas",
+    "brokenRules_other": "{{count}} reglas de asientos incumplidas",
+    "notComing_one": "{{count}} no viene",
+    "notComing_many": "{{count}} no vienen",
+    "notComing_other": "{{count}} no vienen"
+  },
+  "drag": {
+    "unseat": "Suelta aquí para quitar de la mesa"
+  },
+  "messages": {
+    "tableFull": "{{label}} está completa. Quita a un invitado o añade un asiento.",
+    "filled_one": "Se ha dado asiento a {{count}} invitado.",
+    "filled_many": "Se ha dado asiento a {{count}} invitados.",
+    "filled_other": "Se ha dado asiento a {{count}} invitados.",
+    "seatedRemaining_one": "Se ha dado asiento a {{count}} invitado. Con Deshacer vuelves atrás.",
+    "seatedRemaining_many": "Se ha dado asiento a {{count}} invitados. Con Deshacer vuelves atrás.",
+    "seatedRemaining_other": "Se ha dado asiento a {{count}} invitados. Con Deshacer vuelves atrás.",
+    "cleared_one": "{{label}}: {{count}} invitado ha dejado la mesa.",
+    "cleared_many": "{{label}}: {{count}} invitados han dejado la mesa.",
+    "cleared_other": "{{label}}: {{count}} invitados han dejado la mesa.",
+    "groupSeated_one": "Se ha dado asiento en {{label}} a {{count}} invitado de {{name}}.",
+    "groupSeated_many": "Se ha dado asiento en {{label}} a {{count}} invitados de {{name}}.",
+    "groupSeated_other": "Se ha dado asiento en {{label}} a {{count}} invitados de {{name}}.",
+    "groupLeft_one": "No ha cabido {{count}} más.",
+    "groupLeft_many": "No han cabido {{count}} más.",
+    "groupLeft_other": "No han cabido {{count}} más."
+  },
+  "empty": {
+    "noGuestsTitle": "Aún no hay invitados",
+    "noGuestsBody": "Añade primero a los invitados. Después vuelve aquí para sentarlos.",
+    "noGuestsAction": "Ir a Invitados",
+    "noTablesTitle": "Aún no hay mesas",
+    "noTablesBody": "Dibuja primero el lugar y coloca las mesas. Después vuelve aquí para sentar a los invitados.",
+    "noTablesAction": "Ir a Lugar"
+  },
+  "tip": {
+    "title": "Dos formas de sentar a un invitado",
+    "body": "Arrastra a un invitado desde la lista hasta una mesa o un asiento. O elige la mesa y el asiento en las listas de cada invitado. Si sueltas a un invitado sobre un asiento ocupado, los dos se intercambian. Aquí el plano está bloqueado: cámbialo en el paso Lugar.",
+    "dismiss": "Ocultar este consejo"
+  },
+  "rules": {
+    "manage": "Reglas ({{count}})",
+    "should": {
+      "together": "Debería sentarse con {{name}}.",
+      "apart": "No debería sentarse con {{name}}."
+    },
+    "sentence": {
+      "together": "{{first}} y {{second}} deberían sentarse en la misma mesa.",
+      "apart": "{{first}} y {{second}} no deberían compartir mesa."
+    },
+    "brokenHere_one": "{{count}} regla incumplida",
+    "brokenHere_many": "{{count}} reglas incumplidas",
+    "brokenHere_other": "{{count}} reglas incumplidas"
+  }
+}

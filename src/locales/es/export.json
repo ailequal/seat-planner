@@ -1,0 +1,145 @@
+{
+  "tip": {
+    "title": "Comparte el plan en forma de archivos",
+    "body": "Descarga el plano y las listas, y envíalos al lugar de la celebración, al catering o a tus invitados. Los archivos se crean en este navegador. No se sube nada a internet.",
+    "dismiss": "Ocultar este consejo"
+  },
+  "checklist": {
+    "title": "Antes de exportar",
+    "intro": "Nada de esto impide descargar. Arregla lo que te importe o exporta el plan tal como está.",
+    "complete": "El plan está completo. Todos los invitados tienen asiento.",
+    "noGuests": "Aún no hay invitados.",
+    "nobodyComing": "Todos los invitados han dicho que no vienen.",
+    "noTables": "Aún no hay mesas.",
+    "unseated_one": "{{count}} invitado no tiene mesa.",
+    "unseated_many": "{{count}} invitados no tienen mesa.",
+    "unseated_other": "{{count}} invitados no tienen mesa.",
+    "withoutSeat_one": "{{count}} invitado tiene mesa pero no asiento.",
+    "withoutSeat_many": "{{count}} invitados tienen mesa pero no asiento.",
+    "withoutSeat_other": "{{count}} invitados tienen mesa pero no asiento.",
+    "missingSeats_one": "Falta {{count}} asiento para que quepan todos los invitados.",
+    "missingSeats_many": "Faltan {{count}} asientos para que quepan todos los invitados.",
+    "missingSeats_other": "Faltan {{count}} asientos para que quepan todos los invitados.",
+    "outsideAreas_one": "{{count}} mesa está fuera de todas las zonas.",
+    "outsideAreas_many": "{{count}} mesas están fuera de todas las zonas.",
+    "outsideAreas_other": "{{count}} mesas están fuera de todas las zonas.",
+    "overlapping_one": "{{count}} mesa u objeto se superpone a otro.",
+    "overlapping_many": "{{count}} mesas u objetos se superponen.",
+    "overlapping_other": "{{count}} mesas u objetos se superponen.",
+    "tightSeating_one": "{{count}} mesa tiene los asientos apretados.",
+    "tightSeating_many": "{{count}} mesas tienen los asientos apretados.",
+    "tightSeating_other": "{{count}} mesas tienen los asientos apretados.",
+    "goToGuests": "Ir a Invitados",
+    "goToVenue": "Ir a Lugar",
+    "goToSeating": "Ir a Asientos",
+    "brokenRules_one": "{{count}} regla de asientos no se cumple.",
+    "brokenRules_many": "{{count}} reglas de asientos no se cumplen.",
+    "brokenRules_other": "{{count}} reglas de asientos no se cumplen.",
+    "withoutReply_one": "{{count}} invitado aún no ha respondido.",
+    "withoutReply_many": "{{count}} invitados aún no han respondido.",
+    "withoutReply_other": "{{count}} invitados aún no han respondido."
+  },
+  "paper": {
+    "label": "Tamaño de papel de los archivos PDF",
+    "hint": "El plano y el cartel de mesas se imprimen en este tamaño. Las listas y las tarjetas se imprimen en A4 o Carta.",
+    "a4": "A4",
+    "a3": "A3",
+    "letter": "Carta",
+    "tabloid": "Tabloide"
+  },
+  "layout": {
+    "title": "Plano del lugar",
+    "body": "El lugar con todas las mesas y el nombre de cada invitado junto a su asiento.",
+    "preview": "Vista previa del plano exportado",
+    "empty": "El lugar está vacío, así que todavía no hay ningún plano que exportar.",
+    "image": "Descargar la imagen (PNG)",
+    "svg": "Descargar el dibujo (SVG)",
+    "formats": "El PDF es para imprimir: su dibujo se ve nítido a cualquier tamaño y se pueden buscar los nombres. La imagen es para compartir. Un programa de diseño puede abrir el dibujo SVG y cambiar sus textos, colores y formas.",
+    "pdf": "Descargar el plano (PDF)"
+  },
+  "guestList": {
+    "title": "Lista de invitados",
+    "body": "Los invitados ordenados por apellido, con zona, mesa y asiento. Los invitados sin mesa van al final. Quien no viene no aparece.",
+    "action": "Descargar la lista de invitados (PDF)"
+  },
+  "tableList": {
+    "title": "Mesas",
+    "body": "Un bloque por mesa, agrupados por zona, con los números de asiento y los nombres.",
+    "action": "Descargar las mesas (PDF)"
+  },
+  "seatingChart": {
+    "title": "Cartel de mesas",
+    "body": "Un cartel para la entrada: todas las mesas que tienen algún invitado, con los nombres de sus invitados, en una página del tamaño de papel elegido. El texto es tan grande como permite la página. Un plan muy grande continúa en más páginas.",
+    "action": "Descargar el cartel de mesas (PDF)"
+  },
+  "spreadsheet": {
+    "title": "Hoja de cálculo",
+    "body": "Una fila por cada invitado con grupo, menú, notas, zona, mesa y asiento. Se abre en cualquier programa de hojas de cálculo y se puede volver a importar como lista de invitados.",
+    "action": "Descargar la asignación de asientos (CSV)"
+  },
+  "status": {
+    "preparing": "Preparando el archivo",
+    "done": "Se ha descargado {{file}}.",
+    "failed": "No se ha podido crear el archivo. Inténtalo de nuevo."
+  },
+  "pdf": {
+    "layoutTitle": "Plano del lugar",
+    "guestsTitle": "Lista de invitados",
+    "tablesTitle": "Mesas",
+    "exportedOn": "Exportado el {{date}}",
+    "page": "Página {{page}} de {{pages}}",
+    "lastName": "Apellidos",
+    "firstName": "Nombre",
+    "area": "Zona",
+    "table": "Mesa",
+    "seat": "Asiento",
+    "unseated": "Sin mesa",
+    "noArea": "Fuera de todas las zonas",
+    "free": "Libre",
+    "withoutSeat": "Sin asiento",
+    "tableHeading": "{{label}}: {{seated}} de {{capacity}}",
+    "totals": "Invitados: {{guests}}   Con mesa: {{seated}}   Mesas: {{tables}}   Asientos: {{seats}}",
+    "noGuests": "No hay invitados.",
+    "nobodyComing": "No viene ningún invitado.",
+    "noTables": "No hay mesas.",
+    "noNamedTables": "Ninguna mesa tiene nombre.",
+    "noSeated": "Ningún invitado tiene mesa todavía.",
+    "cardPlace": "{{table}}  ·  Asiento {{seat}}",
+    "cateringTitle": "Hoja para el catering",
+    "totalsTitle": "Totales",
+    "withoutMeal": "Sin menú indicado",
+    "children": "Niños",
+    "reducedMobility": "Movilidad reducida",
+    "child": "Niño",
+    "guest": "Invitado",
+    "meal": "Menú",
+    "notes": "Notas",
+    "guestCount_one": "{{count}} invitado",
+    "guestCount_many": "{{count}} invitados",
+    "guestCount_other": "{{count}} invitados",
+    "mealCount": "{{count}} × {{meal}}",
+    "childCount_one": "{{count}} niño",
+    "childCount_many": "{{count}} niños",
+    "childCount_other": "{{count}} niños",
+    "reducedMobilityCount_one": "{{count}} con movilidad reducida",
+    "reducedMobilityCount_many": "{{count}} con movilidad reducida",
+    "reducedMobilityCount_other": "{{count}} con movilidad reducida",
+    "guests": "Invitados"
+  },
+  "placeCards": {
+    "title": "Tarjetas de asiento",
+    "body": "Una tarjeta por cada invitado que no ha dicho que no, con su nombre, mesa y asiento, diez por página, en el orden de las mesas. El menú se imprime en pequeño al pie de la tarjeta. Recorta por las líneas discontinuas.",
+    "action": "Descargar las tarjetas de asiento (PDF)",
+    "withMeal": "Imprimir el menú en las tarjetas"
+  },
+  "tableCards": {
+    "title": "Tarjetas de mesa",
+    "body": "Una tarjeta por cada mesa con su nombre, dos por página. Recorta por la línea discontinua y dobla cada tarjeta por la mitad: se sostiene de pie sobre la mesa y se lee por los dos lados.",
+    "action": "Descargar las tarjetas de mesa (PDF)"
+  },
+  "catering": {
+    "title": "Hoja para el catering",
+    "body": "Cuántos menús de cada tipo, cuántos niños y cuántos invitados con movilidad reducida, y después cada mesa con el menú y las notas de sus invitados.",
+    "action": "Descargar la hoja para el catering (PDF)"
+  }
+}

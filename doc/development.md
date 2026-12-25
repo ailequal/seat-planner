@@ -37,7 +37,7 @@ Run `just` to list every recipe with its description.
 | `just smoke`                   | Starts the image of the current platform and checks its pages, its headers and that it does not run as root            |
 | `just smoke-all`               | Does the same for `linux/arm64` and `linux/amd64`                                                                      |
 | `just perf`                    | Prints how long interactions take with 400 guests and 50 tables                                                        |
-| `just screenshots`             | Takes the pictures of the help again, in both languages                                                                |
+| `just screenshots`             | Takes the pictures of the help again, in every language                                                                |
 | `just check`                   | Runs `lint`, `typecheck`, `test`, `e2e`, `docker-lint` and `smoke`                                                     |
 | `just site`                    | Builds the static files into `dist/`                                                                                   |
 | `just release`                 | Creates the tag and the GitHub release of the current version                                                          |
@@ -87,7 +87,7 @@ A new control, dialog or menu gets a line in this file.
 
 ### Tests of long texts and of features together
 
-`e2e/layout-fit.spec.ts` opens every step at 1280 pixels, in both languages, with names and labels as long as a user may make them. It fails when a control reaches past the edge of its panel, when a screen scrolls sideways, or when a name of ordinary length is cut. A new column or a new control in a panel gets checked there.
+`e2e/layout-fit.spec.ts` opens every step at 1280 pixels, in every language, with names and labels as long as a user may make them. It fails when a control reaches past the edge of its panel, when a screen scrolls sideways, or when a name of ordinary length is cut. A new column or a new control in a panel gets checked there.
 
 `e2e/replies-combined.spec.ts` uses the reply of a guest together with the seating rules, the three filters of the guest list, Undo and Redo, the import, backup, restore and duplicate. `e2e/venue-edits.spec.ts` covers the edits of the venue that reach the guests or the view, and `e2e/project-frame.spec.ts` the project settings and the records the project list cannot read.
 
@@ -105,7 +105,7 @@ Run it before and after a change to a list, the canvas or the stores, and compar
 
 ### Pictures of the help
 
-The "Getting started" section of the Help page shows a picture of each step, in English and in Italian. `just screenshots` takes them from the sample project in a real browser and writes them to `src/assets/help`. The sample project holds invented names only.
+The "Getting started" section of the Help page shows a picture of each step, in every language of the interface. `just screenshots` takes them from the sample project in a real browser and writes them to `src/assets/help`. The sample project holds invented names only.
 
 Run it after a change that the pictures should show, look at the new images and commit them. It is not part of `just check`.
 
@@ -136,10 +136,21 @@ just npm exec -- shadcn add <component>
 ## Adding a text
 
 1. Add the key to the English file in `src/locales/en`.
-2. Add the same key to the Italian file in `src/locales/it`.
+2. Add the same key to the file of every other language: `it`, `fr`, `de` and `es`. Translate the meaning, with the terms and the form of address in [translations](translations.md). A language with three plural forms needs `_one`, `_many` and `_other`.
 3. Use it with `useTranslation`.
 
-The type check knows the keys. The lint fails on text typed directly into a component, and a unit test fails when the two languages differ.
+The type check knows the keys. The lint fails on text typed directly into a component. A unit test fails when a language lacks a key, has another placeholder, or has other plural forms than its grammar has.
+
+A test in the end-to-end suite reads a text by its key with `text` from `e2e/support/texts.ts`, so a test that runs in every language types no translation.
+
+## Adding a language
+
+1. Add a folder to `src/locales` with the eight files, translated from the English ones.
+2. Add the language to `LANGUAGES` and to `resources` in `src/i18n/index.ts`, and its name, in its own words, to `language` in the `common.json` of every language.
+3. Add its column names and its words for yes, coming and not coming to `src/domain/guestImport.ts`, and to the table in [data format](data-format.md#guest-import). The help takes its lists from the code.
+4. Add the language to `LANGUAGES` in `e2e/support/texts.ts`, and a first row in its words to `e2e/translations.spec.ts`. The tests of every language then run for it.
+5. Add its terms to [translations](translations.md), run `just screenshots`, and add the four pictures to the Help page.
+6. Check that every letter it needs is in Noto Sans, the font of the PDF files. `e2e/translations.spec.ts` fails for a letter that is not.
 
 ## Adding a route
 

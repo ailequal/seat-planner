@@ -18,7 +18,7 @@ The code under `src` is split into layers. Each layer may use the ones below it 
 Three more folders sit beside the layers:
 
 - `components/ui` holds the interface components from shadcn/ui, copied into the repository as source.
-- `i18n` and `locales` hold the translation setup and the English and Italian texts.
+- `i18n` and `locales` hold the translation setup and the texts of each language: English, Italian, French, German and Spanish.
 - `lib` holds small helpers with no knowledge of the application, such as date formatting.
 
 The `domain` folder has no dependency on React or on the browser. Its functions take values and return values, which is why most of the unit tests live there.
@@ -232,7 +232,7 @@ Each step, and the PDF code, is a file that is fetched when it is first needed. 
 Every text on a screen comes from a translation file in `src/locales`. Two checks keep the languages complete:
 
 - The lint fails when a component contains text that is not translated.
-- A unit test fails when English and Italian have different keys, an empty text or different placeholders.
+- A unit test fails when a language has other keys than English, an empty text, other placeholders or other plural forms than its grammar has.
 
 ## Build and hosting
 

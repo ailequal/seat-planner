@@ -1,7 +1,7 @@
 /**
  * Long names and long labels: that every screen keeps them inside its
  * columns and panels, at the narrowest window the application supports and
- * in both languages. A text that is too long is cut with its full form in
+ * in every language. A text that is too long is cut with its full form in
  * a tooltip, and no control is pushed out of reach.
  */
 import { expect, type Page, test } from "@playwright/test";
@@ -11,6 +11,12 @@ import {
   openProjectList,
   writeStoredRecord,
 } from "./support/app.ts";
+import {
+  type Language,
+  LANGUAGE_CODES,
+  LANGUAGES,
+  text,
+} from "./support/texts.ts";
 import { hallPlan, type StoredPlan } from "./support/venues.ts";
 
 // The narrowest window the application is made for.
@@ -68,9 +74,16 @@ async function open(page: Page, plan: StoredPlan, step: string) {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 }
 
-async function useItalian(page: Page) {
+/** Switches the interface, which starts in English, to a language. */
+async function use(page: Page, language: Language) {
+  if (language === "en") {
+    return;
+  }
   await page.getByRole("button", { name: "Language" }).click();
-  await page.getByRole("menuitemradio", { name: "Italiano" }).click();
+  await page
+    .getByRole("menuitemradio", { name: LANGUAGES[language].name })
+    .click();
+  await expect(page.locator("html")).toHaveAttribute("lang", language);
 }
 
 /**
@@ -107,15 +120,13 @@ function scrollsSideways(page: Page) {
   );
 }
 
-for (const language of ["English", "Italian"] as const) {
-  test.describe(`in ${language}`, () => {
+for (const language of LANGUAGE_CODES) {
+  test.describe(`in ${LANGUAGES[language].name}`, () => {
     test("the guest list gives each name room and stays in the window", async ({
       page,
     }) => {
       await open(page, longPlan(), "guests");
-      if (language === "Italian") {
-        await useItalian(page);
-      }
+      await use(page, language);
       const table = page.getByRole("table");
       await expect(table).toBeVisible();
 
@@ -162,9 +173,7 @@ for (const language of ["English", "Italian"] as const) {
       page,
     }) => {
       await open(page, longPlan(), "seating");
-      if (language === "Italian") {
-        await useItalian(page);
-      }
+      await use(page, language);
       const panel = page.getByTestId("table-panel");
       await panel.locator("select").first().selectOption({ label: LONG_TABLE });
       await expect(panel.getByTestId("table-seats")).toBeVisible();
@@ -187,9 +196,7 @@ for (const language of ["English", "Italian"] as const) {
       page,
     }) => {
       await open(page, longPlan(), "venue");
-      if (language === "Italian") {
-        await useItalian(page);
-      }
+      await use(page, language);
       expect(await scrollsSideways(page)).toBe(false);
 
       await page.getByRole("link", { name: /^4\. / }).click();
@@ -200,6 +207,50 @@ for (const language of ["English", "Italian"] as const) {
         .all()) {
         const box = await button.boundingBox();
         expect(box && box.x + box.width).toBeLessThanOrEqual(1280);
+      }
+    });
+
+    test("a menu is as wide as its texts, and none is broken", async ({
+      page,
+    }) => {
+      await open(page, longPlan(), "venue");
+      await use(page, language);
+
+      await page
+        .getByRole("button", {
+          name: text(language, "venue", "toolbar.addTable"),
+        })
+        .click();
+      const items = page.getByRole("menuitem");
+      await expect(items.first()).toBeVisible();
+      expect(await items.count()).toBeGreaterThan(3);
+      // One line of text and its padding. A broken text is twice as high.
+      const heights = await items.evaluateAll((elements) =>
+        elements.map((element) => element.getBoundingClientRect().height),
+      );
+      expect(Math.max(...heights)).toBeLessThan(40);
+      for (const item of await items.all()) {
+        await expect(item).toBeInViewport({ ratio: 1 });
+      }
+    });
+
+    test("the buttons for the selected guests stay in the window", async ({
+      page,
+    }) => {
+      await open(page, longPlan(), "guests");
+      await use(page, language);
+
+      await page
+        .getByRole("checkbox", {
+          name: text(language, "guests", "table.selectAll"),
+        })
+        .check();
+      const bar = page.getByTestId("selection-bar");
+      await expect(bar).toBeVisible();
+
+      expect(await scrollsSideways(page)).toBe(false);
+      for (const button of await bar.getByRole("button").all()) {
+        await expect(button).toBeInViewport({ ratio: 1 });
       }
     });
   });

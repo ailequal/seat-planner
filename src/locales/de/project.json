@@ -1,0 +1,67 @@
+{
+  "loading": "Projekt wird geöffnet",
+  "settings": {
+    "open": "Projekteinstellungen",
+    "title": "Projekteinstellungen",
+    "description": "Der Name, die Einheiten und das Datum der Feier. Du kannst sie jederzeit ändern.",
+    "nameLabel": "Projektname",
+    "nameRequired": "Gib einen Namen für das Projekt ein.",
+    "eventDateLabel": "Datum der Feier",
+    "eventDateHint": "Optional. Es steht in den Dateien, die du exportierst.",
+    "eventDateInvalid": "Gib ein Datum mit vierstelliger Jahreszahl ein, zum Beispiel 12. Juni 2027."
+  },
+  "notFound": {
+    "title": "Dieses Projekt gibt es nicht",
+    "body": "Vielleicht wurde es gelöscht oder in einem anderen Browser erstellt. Projekte bleiben in dem Browser, in dem sie erstellt wurden, außer du überträgst sie mit einer Backup-Datei."
+  },
+  "unreadable": {
+    "title": "Dieses Projekt lässt sich nicht öffnen",
+    "bodyDamaged": "Die gespeicherten Daten dieses Projekts sind beschädigt und können deshalb nicht angezeigt werden. Sie wurden nicht verändert. Lade sie herunter, um eine Kopie zu behalten.",
+    "bodyNewer": "Dieses Projekt wurde mit einer neueren Version von Seat planner gespeichert. Aktualisiere die Anwendung, um es zu öffnen. Es wurde nicht verändert.",
+    "download": "Gespeicherte Daten herunterladen"
+  },
+  "openFailed": {
+    "title": "Dieses Projekt konnte nicht geöffnet werden",
+    "body": "Der Browser hat den Zugriff auf seinen Speicher verweigert. Dein Projekt wurde nicht verändert. Lade die Seite neu, um es noch einmal zu versuchen. Wenn das immer wieder passiert, stelle sicher, dass der Browser nicht im privaten Modus läuft und dass Websitedaten erlaubt sind.",
+    "reload": "Seite neu laden"
+  },
+  "readOnly": {
+    "title": "Dieses Projekt ist in einem anderen Tab geöffnet",
+    "body": "Hier kannst du es ansehen, aber nicht ändern. Schließe den anderen Tab, dann lässt es sich hier von selbst wieder bearbeiten."
+  },
+  "saveError": {
+    "title": "Deine letzten Änderungen sind noch nicht gespeichert",
+    "body": "Der Browser hat das Speichern verweigert, meist weil kein Speicherplatz mehr frei ist. Deine Änderungen sind noch hier, und das Speichern wird alle paar Sekunden erneut versucht. Lade zur Sicherheit jetzt ein Backup herunter.",
+    "download": "Backup herunterladen",
+    "rescued": "Der Browser hat die letzten Änderungen von {{name}} nicht gespeichert. Sie wurden als Backup-Datei {{file}} heruntergeladen. Stelle sie in der Projektliste wieder her."
+  },
+  "backupReminder": {
+    "title": "Lade ein Backup dieses Projekts herunter",
+    "body": "Dieses Projekt ist nur in diesem Browser gespeichert und hat sich seit dem letzten Backup geändert. Mit einer Backup-Datei bleibt es erhalten, falls die Browserdaten gelöscht werden.",
+    "download": "Backup herunterladen",
+    "later": "Nicht jetzt"
+  },
+  "next": "Weiter: {{step}}",
+  "guests": {
+    "title": "Gäste",
+    "purpose": "Importiere deine Gästeliste aus einer CSV-Datei oder tippe die Namen ein. In Schritt 3 bekommt jeder Gast einen Platz."
+  },
+  "venue": {
+    "title": "Location",
+    "purpose": "Zeichne die Bereiche der Location maßstabsgetreu, innen, außen oder überdacht, und stelle dann die Tische und die Objekte auf, zum Beispiel die Tanzfläche."
+  },
+  "seating": {
+    "title": "Sitzordnung",
+    "purpose": "Gib jedem Gast einen Tisch und einen Platz, durch Ziehen oder über eine Liste. Der Plan zeigt, wer noch keinen Platz hat."
+  },
+  "export": {
+    "title": "Export",
+    "purpose": "Prüfe den Plan und lade ihn als PDF oder als Bild herunter, um ihn an die Location, den Caterer und deine Gäste weiterzugeben."
+  },
+  "unreadableCopy": {
+    "title": "Eine ungespeicherte Kopie dieses Projekts konnte nicht gelesen werden",
+    "body": "Die letzten Änderungen vor dem Schließen dieses Projekts liegen in einer Kopie, die sich nicht öffnen lässt. Sie wurde beiseitegelegt, und das Projekt wird so gezeigt, wie es zuletzt gespeichert wurde. Lade die Kopie herunter, um sie aufzubewahren.",
+    "download": "Kopie herunterladen",
+    "delete": "Kopie löschen"
+  }
+}

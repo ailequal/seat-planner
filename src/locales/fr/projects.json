@@ -1,0 +1,104 @@
+{
+  "title": "Projets",
+  "purpose": "Un projet réunit les invités, le lieu et le placement d'un mariage. Tout est enregistré dans ce navigateur au fil de votre travail.",
+  "new": "Nouveau projet",
+  "restore": "Restaurer une sauvegarde",
+  "backupAll": "Sauvegarder tous les projets",
+  "continue": {
+    "title": "Reprendre là où vous en étiez",
+    "action": "Reprendre « {{name}} »"
+  },
+  "empty": {
+    "title": "Pas encore de projets",
+    "body": "Créez votre premier projet pour commencer. Vous pouvez aussi restaurer des projets depuis un fichier de sauvegarde.",
+    "action": "Créer votre premier projet"
+  },
+  "sample": {
+    "name": "Mariage d'exemple",
+    "action": "Ouvrir un projet d'exemple",
+    "hint": "Vous ne savez pas par où commencer ? Explorez d'abord un petit plan déjà terminé.",
+    "created": "Projet d'exemple créé. Modifiez-le comme vous voulez.",
+    "family": "Famille",
+    "friends": "Amis",
+    "colleagues": "Collègues",
+    "terrace": "Terrasse",
+    "vegetarian": "Végétarien",
+    "noGluten": "Sans gluten",
+    "highChair": "Chaise haute"
+  },
+  "loading": "Chargement de vos projets",
+  "loadFailed": {
+    "title": "Vos projets n'ont pas pu être lus",
+    "body": "Le navigateur a refusé l'accès à son espace de stockage. Vérifiez que le navigateur n'est pas en navigation privée et que les données de site sont autorisées, puis rechargez la page."
+  },
+  "card": {
+    "guests_one": "{{count}} invité",
+    "guests_many": "{{count}} invités",
+    "guests_other": "{{count}} invités",
+    "tables_one": "{{count}} table",
+    "tables_many": "{{count}} tables",
+    "tables_other": "{{count}} tables",
+    "changed": "Modifié le {{date}}",
+    "lastBackup": "Dernière sauvegarde le {{date}}",
+    "neverBackedUp": "Jamais sauvegardé",
+    "menu": "Actions pour « {{name}} »",
+    "rename": "Renommer",
+    "duplicate": "Dupliquer",
+    "backup": "Sauvegarder",
+    "delete": "Supprimer",
+    "open": "Ouvrir {{name}}"
+  },
+  "unreadable": {
+    "title": "Un projet qui ne peut pas être ouvert",
+    "bodyDamaged": "Les données enregistrées de ce projet sont endommagées. Rien n'y a été modifié. Vous pouvez les télécharger pour en garder une copie, ou supprimer le projet.",
+    "bodyNewer": "Ce projet a été enregistré par une version plus récente de Seat planner. Mettez l'application à jour pour l'ouvrir. Rien n'y a été modifié.",
+    "download": "Télécharger les données enregistrées"
+  },
+  "newDialog": {
+    "title": "Nouveau projet",
+    "description": "Donnez au projet un nom que vous reconnaîtrez, comme les prénoms des mariés.",
+    "nameLabel": "Nom du projet",
+    "namePlaceholder": "Anna et Marco",
+    "nameRequired": "Saisissez un nom pour le projet."
+  },
+  "renameDialog": {
+    "title": "Renommer le projet",
+    "description": "Le nouveau nom apparaît dans la liste des projets et dans les fichiers exportés."
+  },
+  "deleteDialog": {
+    "title": "Supprimer « {{name}} » ?",
+    "titleUnreadable": "Supprimer ce projet ?",
+    "body": "Le projet et tout son contenu seront supprimés de ce navigateur. Cette suppression est définitive. Téléchargez d'abord une sauvegarde si vous pensez en avoir encore besoin.",
+    "confirm": "Supprimer le projet"
+  },
+  "messages": {
+    "created": "Projet créé.",
+    "renamed": "Projet renommé.",
+    "duplicated": "Projet dupliqué.",
+    "deleted": "Projet supprimé.",
+    "backedUp_one": "Sauvegarde téléchargée avec {{count}} projet.",
+    "backedUp_many": "Sauvegarde téléchargée avec {{count}} projets.",
+    "backedUp_other": "Sauvegarde téléchargée avec {{count}} projets.",
+    "nothingToBackUp": "Il n'y a aucun projet à sauvegarder.",
+    "restored_one": "{{count}} projet restauré depuis la sauvegarde.",
+    "restored_many": "{{count}} projets restaurés depuis la sauvegarde.",
+    "restored_other": "{{count}} projets restaurés depuis la sauvegarde.",
+    "openElsewhere": "Ce projet est ouvert dans un autre onglet. Fermez-le d'abord là-bas, puis réessayez.",
+    "notFound": "Ce projet n'existe plus.",
+    "storageFailed": "Le navigateur a refusé d'enregistrer. Libérez de l'espace disque, puis réessayez.",
+    "newerVersion": "Une version plus récente de Seat planner a laissé un travail non enregistré pour ce projet. Mettez d'abord l'application à jour.",
+    "backupLeftOut_one": "{{count}} projet illisible n'est pas dans le fichier.",
+    "backupLeftOut_many": "{{count}} projets illisibles ne sont pas dans le fichier.",
+    "backupLeftOut_other": "{{count}} projets illisibles ne sont pas dans le fichier."
+  },
+  "restoreErrors": {
+    "title": "La sauvegarde n'a pas pu être restaurée",
+    "nothingChanged": "Rien n'a été modifié.",
+    "not-json": "Ce fichier ne peut pas être lu comme une sauvegarde. Soit c'est un autre type de fichier, soit il est endommagé ou incomplet. Choisissez un fichier dont le nom se termine par .seatplan.json, ou commence par seat-planner-backup ou seat-planner-record. Si c'est bien l'un d'eux, cherchez-en une autre copie.",
+    "not-a-backup": "Ce fichier n'est pas une sauvegarde de Seat planner. Choisissez un fichier dont le nom se termine par .seatplan.json, ou commence par seat-planner-backup ou seat-planner-record.",
+    "empty": "Cette sauvegarde ne contient aucun projet.",
+    "newer-version": "Cette sauvegarde a été créée par une version plus récente de Seat planner. Mettez l'application à jour, puis restaurez-la à nouveau.",
+    "invalid-project": "Le projet {{number}} de cette sauvegarde est endommagé : le fichier ne peut pas être restauré.",
+    "unreadableFile": "Le fichier n'a pas pu être lu. Vérifiez qu'il existe toujours, puis choisissez-le à nouveau."
+  }
+}

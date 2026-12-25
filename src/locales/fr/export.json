@@ -1,0 +1,145 @@
+{
+  "tip": {
+    "title": "Partager le plan sous forme de fichiers",
+    "body": "Téléchargez le plan de salle et les listes, puis envoyez-les à votre lieu de réception, à votre traiteur ou à vos invités. Les fichiers sont créés dans ce navigateur. Rien n'est envoyé en ligne.",
+    "dismiss": "Masquer ce conseil"
+  },
+  "checklist": {
+    "title": "Avant d'exporter",
+    "intro": "Rien ici n'empêche de télécharger. Corrigez ce qui compte pour vous, ou exportez le plan tel quel.",
+    "complete": "Le plan est complet. Chaque invité a une place.",
+    "noGuests": "Il n'y a pas encore d'invités.",
+    "nobodyComing": "Tous les invités ont décliné l'invitation.",
+    "noTables": "Il n'y a pas encore de tables.",
+    "unseated_one": "{{count}} invité n'a pas de table.",
+    "unseated_many": "{{count}} invités n'ont pas de table.",
+    "unseated_other": "{{count}} invités n'ont pas de table.",
+    "withoutSeat_one": "{{count}} invité a une table, mais pas de place.",
+    "withoutSeat_many": "{{count}} invités ont une table, mais pas de place.",
+    "withoutSeat_other": "{{count}} invités ont une table, mais pas de place.",
+    "missingSeats_one": "Il manque {{count}} place pour asseoir tous les invités.",
+    "missingSeats_many": "Il manque {{count}} places pour asseoir tous les invités.",
+    "missingSeats_other": "Il manque {{count}} places pour asseoir tous les invités.",
+    "outsideAreas_one": "{{count}} table est hors de toute zone.",
+    "outsideAreas_many": "{{count}} tables sont hors de toute zone.",
+    "outsideAreas_other": "{{count}} tables sont hors de toute zone.",
+    "overlapping_one": "{{count}} table ou objet en chevauche un autre.",
+    "overlapping_many": "{{count}} tables ou objets se chevauchent.",
+    "overlapping_other": "{{count}} tables ou objets se chevauchent.",
+    "tightSeating_one": "{{count}} table a des places serrées.",
+    "tightSeating_many": "{{count}} tables ont des places serrées.",
+    "tightSeating_other": "{{count}} tables ont des places serrées.",
+    "goToGuests": "Aller à l'étape Invités",
+    "goToVenue": "Aller à l'étape Lieu",
+    "goToSeating": "Aller à l'étape Placement",
+    "brokenRules_one": "{{count}} règle de placement n'est pas respectée.",
+    "brokenRules_many": "{{count}} règles de placement ne sont pas respectées.",
+    "brokenRules_other": "{{count}} règles de placement ne sont pas respectées.",
+    "withoutReply_one": "{{count}} invité n'a pas encore répondu.",
+    "withoutReply_many": "{{count}} invités n'ont pas encore répondu.",
+    "withoutReply_other": "{{count}} invités n'ont pas encore répondu."
+  },
+  "paper": {
+    "label": "Format de papier des fichiers PDF",
+    "hint": "Le plan de salle et le plan de table s'impriment dans ce format. Les listes, les marque-places et les marque-tables s'impriment en A4 ou en Letter.",
+    "a4": "A4",
+    "a3": "A3",
+    "letter": "Letter",
+    "tabloid": "Tabloid"
+  },
+  "layout": {
+    "title": "Plan de salle",
+    "body": "Le lieu avec toutes ses tables, et le nom de chaque invité à côté de sa place.",
+    "preview": "Aperçu du plan de salle exporté",
+    "empty": "Le lieu est vide : il n'y a pas encore de plan de salle à exporter.",
+    "image": "Télécharger l'image (PNG)",
+    "svg": "Télécharger le dessin (SVG)",
+    "formats": "Le PDF sert à imprimer : son dessin reste net à toutes les tailles et on peut y rechercher les noms. L'image sert à partager. Un logiciel de graphisme peut ouvrir le dessin SVG et en modifier les textes, les couleurs et les formes.",
+    "pdf": "Télécharger le plan de salle (PDF)"
+  },
+  "guestList": {
+    "title": "Liste des invités",
+    "body": "Les invités par nom de famille, avec la zone, la table et la place. Les invités sans table viennent à la fin. Ceux qui ne viennent pas n'y figurent pas.",
+    "action": "Télécharger la liste des invités (PDF)"
+  },
+  "tableList": {
+    "title": "Tables",
+    "body": "Un bloc par table, classé par zone, avec les numéros de place et les noms.",
+    "action": "Télécharger les tables (PDF)"
+  },
+  "seatingChart": {
+    "title": "Plan de table",
+    "body": "Une affiche pour l'entrée : chaque table qui a au moins un invité, avec les noms de ses invités, sur une seule page au format de papier choisi. Le texte est aussi grand que la page le permet. Un très grand plan se poursuit sur plusieurs pages.",
+    "action": "Télécharger le plan de table (PDF)"
+  },
+  "spreadsheet": {
+    "title": "Fichier CSV",
+    "body": "Une ligne par invité avec le groupe, le menu, les remarques, la zone, la table et la place. Il s'ouvre dans n'importe quel tableur et peut être réimporté comme liste des invités.",
+    "action": "Télécharger le placement (CSV)"
+  },
+  "status": {
+    "preparing": "Préparation du fichier",
+    "done": "{{file}} a été téléchargé.",
+    "failed": "Le fichier n'a pas pu être créé. Réessayez."
+  },
+  "pdf": {
+    "layoutTitle": "Plan de salle",
+    "guestsTitle": "Liste des invités",
+    "tablesTitle": "Tables",
+    "exportedOn": "Exporté le {{date}}",
+    "page": "Page {{page}} sur {{pages}}",
+    "lastName": "Nom",
+    "firstName": "Prénom",
+    "area": "Zone",
+    "table": "Table",
+    "seat": "Place",
+    "unseated": "Sans table",
+    "noArea": "Hors de toute zone",
+    "free": "Libre",
+    "withoutSeat": "Sans place",
+    "tableHeading": "{{label}} : {{seated}} sur {{capacity}}",
+    "totals": "Invités : {{guests}}   Placés : {{seated}}   Tables : {{tables}}   Places : {{seats}}",
+    "noGuests": "Il n'y a pas d'invités.",
+    "nobodyComing": "Aucun invité ne vient.",
+    "noTables": "Il n'y a pas de tables.",
+    "noNamedTables": "Aucune table n'a de nom.",
+    "noSeated": "Aucun invité n'a encore de table.",
+    "cardPlace": "{{table}}  ·  Place {{seat}}",
+    "cateringTitle": "Fiche traiteur",
+    "totalsTitle": "Totaux",
+    "withoutMeal": "Aucun menu indiqué",
+    "children": "Enfants",
+    "reducedMobility": "Mobilité réduite",
+    "child": "Enfant",
+    "guest": "Invité",
+    "meal": "Menu",
+    "notes": "Remarques",
+    "guestCount_one": "{{count}} invité",
+    "guestCount_many": "{{count}} invités",
+    "guestCount_other": "{{count}} invités",
+    "mealCount": "{{count}} × {{meal}}",
+    "childCount_one": "{{count}} enfant",
+    "childCount_many": "{{count}} enfants",
+    "childCount_other": "{{count}} enfants",
+    "reducedMobilityCount_one": "{{count}} à mobilité réduite",
+    "reducedMobilityCount_many": "{{count}} à mobilité réduite",
+    "reducedMobilityCount_other": "{{count}} à mobilité réduite",
+    "guests": "Invités"
+  },
+  "placeCards": {
+    "title": "Marque-places",
+    "body": "Un carton pour chaque invité qui n'a pas décliné l'invitation, avec son nom, sa table et sa place, dix par page, dans l'ordre des tables. Le menu est imprimé en petit au bas du carton. Découpez le long des pointillés.",
+    "action": "Télécharger les marque-places (PDF)",
+    "withMeal": "Imprimer le menu sur les marque-places"
+  },
+  "tableCards": {
+    "title": "Marque-tables",
+    "body": "Un carton par table avec son nom, deux par page. Découpez le long des pointillés et pliez chaque carton en deux : il tient debout sur la table et se lit des deux côtés.",
+    "action": "Télécharger les marque-tables (PDF)"
+  },
+  "catering": {
+    "title": "Fiche traiteur",
+    "body": "Le nombre de menus de chaque sorte, le nombre d'enfants et le nombre d'invités à mobilité réduite, puis chaque table avec le menu et les remarques de ses invités.",
+    "action": "Télécharger la fiche traiteur (PDF)"
+  }
+}

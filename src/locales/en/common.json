@@ -15,7 +15,10 @@
   "language": {
     "label": "Language",
     "en": "English",
-    "it": "Italiano"
+    "it": "Italiano",
+    "fr": "Français",
+    "de": "Deutsch",
+    "es": "Español"
   },
   "units": {
     "label": "Units",

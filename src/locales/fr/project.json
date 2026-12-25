@@ -1,0 +1,67 @@
+{
+  "loading": "Ouverture du projet",
+  "settings": {
+    "open": "Paramètres du projet",
+    "title": "Paramètres du projet",
+    "description": "Le nom, les unités et la date de l'événement. Vous pouvez les modifier à tout moment.",
+    "nameLabel": "Nom du projet",
+    "nameRequired": "Saisissez un nom pour le projet.",
+    "eventDateLabel": "Date de l'événement",
+    "eventDateHint": "Facultative. Elle est imprimée sur les fichiers que vous exportez.",
+    "eventDateInvalid": "Saisissez une date avec une année à quatre chiffres, par exemple le 12 juin 2027."
+  },
+  "notFound": {
+    "title": "Ce projet n'existe pas",
+    "body": "Il a peut-être été supprimé, ou il a été créé dans un autre navigateur. Les projets restent dans le navigateur où ils ont été créés, sauf si vous les déplacez avec un fichier de sauvegarde."
+  },
+  "unreadable": {
+    "title": "Ce projet ne peut pas être ouvert",
+    "bodyDamaged": "Les données enregistrées de ce projet sont endommagées : il ne peut pas être affiché. Rien n'y a été modifié. Téléchargez-les pour en garder une copie.",
+    "bodyNewer": "Ce projet a été enregistré par une version plus récente de Seat planner. Mettez l'application à jour pour l'ouvrir. Rien n'y a été modifié.",
+    "download": "Télécharger les données enregistrées"
+  },
+  "openFailed": {
+    "title": "Ce projet n'a pas pu être ouvert",
+    "body": "Le navigateur a refusé l'accès à son espace de stockage. Votre projet n'a pas été modifié. Rechargez la page pour réessayer. Si le problème persiste, vérifiez que le navigateur n'est pas en navigation privée et que les données de site sont autorisées.",
+    "reload": "Recharger la page"
+  },
+  "readOnly": {
+    "title": "Ce projet est ouvert dans un autre onglet",
+    "body": "Vous pouvez le consulter ici, mais pas le modifier. Fermez l'autre onglet et celui-ci redeviendra modifiable de lui-même."
+  },
+  "saveError": {
+    "title": "Vos dernières modifications ne sont pas encore enregistrées",
+    "body": "Le navigateur a refusé d'enregistrer, le plus souvent parce que le disque est plein. Vos modifications sont toujours là, et l'enregistrement est retenté toutes les quelques secondes. Par sécurité, téléchargez une sauvegarde maintenant.",
+    "download": "Télécharger une sauvegarde",
+    "rescued": "Le navigateur n'a pas enregistré les dernières modifications du projet « {{name}} ». Elles ont été téléchargées dans le fichier de sauvegarde {{file}}. Restaurez-le depuis la liste des projets."
+  },
+  "backupReminder": {
+    "title": "Téléchargez une sauvegarde de ce projet",
+    "body": "Ce projet n'est conservé que dans ce navigateur, et il a changé depuis sa dernière sauvegarde. Un fichier de sauvegarde le met à l'abri si les données du navigateur sont effacées.",
+    "download": "Télécharger une sauvegarde",
+    "later": "Plus tard"
+  },
+  "next": "Suivant : {{step}}",
+  "guests": {
+    "title": "Invités",
+    "purpose": "Importez votre liste d'invités depuis un fichier CSV, ou saisissez les noms. Chaque invité reçoit une place à l'étape 3."
+  },
+  "venue": {
+    "title": "Lieu",
+    "purpose": "Dessinez à l'échelle les zones du lieu, intérieures, extérieures ou couvertes, puis disposez les tables et les objets comme la piste de danse."
+  },
+  "seating": {
+    "title": "Placement",
+    "purpose": "Attribuez à chaque invité une table et une place, en le faisant glisser ou depuis une liste. Le plan montre qui n'a pas encore de place."
+  },
+  "export": {
+    "title": "Export",
+    "purpose": "Vérifiez le plan et téléchargez-le en PDF ou en image pour le partager avec votre lieu de réception, votre traiteur et vos invités."
+  },
+  "unreadableCopy": {
+    "title": "Une copie non enregistrée de ce projet n'a pas pu être lue",
+    "body": "Les dernières modifications faites avant la fermeture de ce projet se trouvent dans une copie qui ne peut pas être ouverte. Elle a été mise de côté, et le projet s'affiche tel qu'il a été enregistré pour la dernière fois. Téléchargez la copie pour la conserver.",
+    "download": "Télécharger la copie",
+    "delete": "Supprimer la copie"
+  }
+}

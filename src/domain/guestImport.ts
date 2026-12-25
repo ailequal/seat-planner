@@ -66,22 +66,66 @@ export const COLUMN_ROLES = [
 export type ColumnRole = (typeof COLUMN_ROLES)[number];
 
 // Column names are compared in lowercase, with "_" read as a space, so
-// "First_Name" and "first name" are the same. The names are English and
-// Italian, and include the columns of the seating CSV this application
-// exports.
+// "First_Name" and "first name" are the same. The names are those of the
+// languages of the interface: English, Italian, French, German and Spanish.
+// They include the columns of the seating CSV this application exports.
 const HEADERS: Record<ColumnRole, ReadonlySet<string>> = {
-  firstName: new Set(["first name", "firstname", "name", "nome"]),
+  firstName: new Set([
+    "first name",
+    "firstname",
+    "prénom",
+    "prenom",
+    "vorname",
+  ]),
   lastName: new Set([
     "last name",
     "lastname",
     "surname",
     "family name",
     "cognome",
+    "nom de famille",
+    "nachname",
+    "familienname",
+    "apellido",
+    "apellidos",
   ]),
-  fullName: new Set(["full name", "guest", "nome completo"]),
-  group: new Set(["group", "gruppo", "household"]),
-  meal: new Set(["meal", "menu", "menù", "diet", "pasto", "dieta"]),
-  child: new Set(["child", "kid", "bambino", "bambina"]),
+  fullName: new Set([
+    "full name",
+    "guest",
+    "nome completo",
+    "nom complet",
+    "invité",
+    "vollständiger name",
+    "gast",
+    "nombre completo",
+    "invitado",
+  ]),
+  group: new Set(["group", "gruppo", "household", "groupe", "gruppe", "grupo"]),
+  meal: new Set([
+    "meal",
+    "menu",
+    "menù",
+    "diet",
+    "pasto",
+    "dieta",
+    "repas",
+    "régime",
+    "essen",
+    "menü",
+    "gericht",
+    "menú",
+    "comida",
+  ]),
+  child: new Set([
+    "child",
+    "kid",
+    "bambino",
+    "bambina",
+    "enfant",
+    "kind",
+    "niño",
+    "niña",
+  ]),
   reducedMobility: new Set([
     "reduced mobility",
     "mobility",
@@ -89,8 +133,30 @@ const HEADERS: Record<ColumnRole, ReadonlySet<string>> = {
     "mobilità ridotta",
     "mobilita ridotta",
     "accessibilità",
+    "mobilité réduite",
+    "mobilite reduite",
+    "accessibilité",
+    "eingeschränkte mobilität",
+    "barrierefrei",
+    "barrierefreiheit",
+    "movilidad reducida",
+    "accesibilidad",
   ]),
-  notes: new Set(["notes", "note", "comment", "comments", "commenti"]),
+  notes: new Set([
+    "notes",
+    "note",
+    "comment",
+    "comments",
+    "commenti",
+    "remarques",
+    "commentaires",
+    "notizen",
+    "anmerkungen",
+    "bemerkungen",
+    "notas",
+    "comentarios",
+    "observaciones",
+  ]),
   reply: new Set([
     "reply",
     "rsvp",
@@ -99,10 +165,29 @@ const HEADERS: Record<ColumnRole, ReadonlySet<string>> = {
     "risposta",
     "conferma",
     "presenza",
+    "réponse",
+    "reponse",
+    "présence",
+    "antwort",
+    "zusage",
+    "rückmeldung",
+    "respuesta",
+    "confirmación",
+    "asistencia",
   ]),
 };
-/** Headers that mean "first name" next to a last name, and "full name" alone. */
-const AMBIGUOUS_NAME_HEADERS = new Set(["name", "nome"]);
+/**
+ * Column names that mean one thing or another by what stands next to them.
+ * "Name" is the first name next to "Surname" and the last name next to
+ * "Vorname". "Nom" is the last name next to "Prénom". Alone, each of them
+ * holds the whole name.
+ */
+const EITHER_NAME_HEADERS: ReadonlySet<string> = new Set([
+  "name",
+  "nome",
+  "nom",
+  "nombre",
+]);
 const NAME_ROLES: readonly ColumnRole[] = ["firstName", "lastName", "fullName"];
 
 /** What a cell of a mark column holds for a guest who has the mark. */
@@ -116,6 +201,13 @@ const YES_WORDS = new Set([
   "sì",
   "s",
   "vero",
+  "oui",
+  "vrai",
+  "ja",
+  "j",
+  "wahr",
+  "sí",
+  "verdadero",
 ]);
 
 /** What a cell of the reply column holds for a guest who is coming. */
@@ -129,6 +221,18 @@ const COMING_WORDS = new Set([
   "confermato",
   "confermata",
   "presente",
+  "vient",
+  "confirmé",
+  "confirmée",
+  "présent",
+  "présente",
+  "kommt",
+  "zugesagt",
+  "bestätigt",
+  "anwesend",
+  "asiste",
+  "confirmado",
+  "confirmada",
 ]);
 
 /** What a cell of the reply column holds for a guest who is not coming. */
@@ -144,6 +248,23 @@ const NOT_COMING_WORDS = new Set([
   "rifiutato",
   "rifiutata",
   "assente",
+  "non",
+  "faux",
+  "ne vient pas",
+  "refusé",
+  "refusée",
+  "absent",
+  "absente",
+  "nein",
+  "falsch",
+  "kommt nicht",
+  "abgesagt",
+  "abwesend",
+  "no viene",
+  "no asiste",
+  "rechazado",
+  "rechazada",
+  "ausente",
 ]);
 
 /**
@@ -153,6 +274,7 @@ const NOT_COMING_WORDS = new Set([
  */
 export const IMPORT_WORDS = {
   headers: HEADERS,
+  eitherName: EITHER_NAME_HEADERS,
   yes: YES_WORDS,
   coming: COMING_WORDS,
   notComing: NOT_COMING_WORDS,
@@ -364,25 +486,36 @@ function rolesFromHeader(
       roles[index] = role;
     }
   }
+  // A name that can be the first, the last or the whole name takes the
+  // place that the other columns leave: the last name next to a first name,
+  // the first name next to a last name, and the whole name alone.
+  const either = headers.findIndex(
+    (header, position) =>
+      position < columnCount &&
+      roles[position] === null &&
+      EITHER_NAME_HEADERS.has(header),
+  );
+  if (either !== -1) {
+    const hasFirst = roles.includes("firstName");
+    const hasLast = roles.includes("lastName");
+    if (hasFirst && !hasLast) {
+      roles[either] = "lastName";
+    } else if (hasLast && !hasFirst) {
+      roles[either] = "firstName";
+    } else if (!hasFirst && !hasLast) {
+      // The whole name is in this column. Another column for it is not used.
+      const other = roles.indexOf("fullName");
+      if (other !== -1) {
+        roles[other] = null;
+      }
+      roles[either] = "fullName";
+    }
+  }
+
   const known = roles.filter((role) => role !== null);
   const hasNameColumn = known.some((role) => NAME_ROLES.includes(role));
   if (!hasNameColumn && known.length < 2) {
     return null;
-  }
-
-  // "Name" next to "Surname" is a first name. "Name" on its own holds the
-  // whole name.
-  const firstName = roles.indexOf("firstName");
-  if (
-    firstName !== -1 &&
-    !roles.includes("lastName") &&
-    AMBIGUOUS_NAME_HEADERS.has(headers[firstName] ?? "")
-  ) {
-    const other = roles.indexOf("fullName");
-    if (other !== -1) {
-      roles[other] = null;
-    }
-    roles[firstName] = "fullName";
   }
   return roles;
 }

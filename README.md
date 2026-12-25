@@ -14,7 +14,7 @@ A project is the plan of one wedding. You build it in four steps:
 3. **Seating.** Give every guest a table and a seat. The layout shows each group in its color and marks a seating rule that the plan breaks.
 4. **Export.** Download the layout as a PDF, an image or an SVG drawing that a design program can change, the guest list, the tables, a seating chart for the entrance, the place cards, the table cards and the catering sheet as PDF, and the seating as a spreadsheet.
 
-The interface is available in English and Italian. Each project works in metric or US units.
+The interface is available in English, Italian, French, German and Spanish. Each project works in metric or US units.
 
 ## Your data
 

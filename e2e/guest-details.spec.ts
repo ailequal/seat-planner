@@ -428,7 +428,8 @@ test.describe("importing a file with details", () => {
   }) => {
     await chooseFile(
       page,
-      "Vorname;Nachname;Essen\nAnna;Example;Fisch\nBruno;Sample;",
+      // Dutch: a language whose column names the import does not know.
+      "Voornaam;Achternaam;Eten\nAnna;Example;Vis\nBruno;Sample;",
     );
     // The first row was read as a guest.
     await expect(importDialog(page)).toContainText("3 guests will be added.");
@@ -440,10 +441,10 @@ test.describe("importing a file with details", () => {
     await header.click();
 
     await expect(importDialog(page)).toContainText("2 guests will be added.");
-    await useOf(page, "Essen").selectOption("meal");
+    await useOf(page, "Eten").selectOption("meal");
     await confirmImport(page);
     expect(await storedGuests(page)).toEqual([
-      { firstName: "Anna", lastName: "Example", meal: "Fisch" },
+      { firstName: "Anna", lastName: "Example", meal: "Vis" },
       { firstName: "Bruno", lastName: "Sample" },
     ]);
   });

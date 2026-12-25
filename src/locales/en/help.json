@@ -67,7 +67,7 @@
     },
     "language": {
       "question": "How do I change the language?",
-      "answer": "Use the language menu at the top right of the screen. Seat planner is available in English and Italian. The choice is remembered in this browser."
+      "answer": "Use the language menu at the top right of the screen. Seat planner is available in English, Italian, French, German and Spanish. The choice is remembered in this browser."
     },
     "units": {
       "question": "How do I switch between metric and US units?",
@@ -173,26 +173,27 @@
   "csvFormat": {
     "title": "CSV format",
     "intro": "A CSV file is a plain text table that every spreadsheet can save. Seat planner reads a file with one guest per row.",
-    "columns": "Use one column for the first name and one for the last name. The group, the meal, a child, reduced mobility, notes and the reply to the invitation can have a column each. A header row is optional. These column names are recognized, in any order and in upper or lower case:",
-    "firstNames": "First name: first name, firstname, name, nome",
-    "lastNames": "Last name: last name, lastname, surname, family name, cognome",
-    "fullNames": "Full name: full name, guest, nome completo",
+    "columns": "Use one column for the first name and one for the last name. The group, the meal, a child, reduced mobility, notes and the reply to the invitation can have a column each. A header row is optional. These column names are recognized in English, Italian, French, German and Spanish, in any order and in upper or lower case:",
+    "firstNames": "First name: {{names}}",
+    "lastNames": "Last name: {{names}}",
+    "fullNames": "Full name: {{names}}",
+    "eitherNames": "{{names}}: the last name next to a column for the first name, the first name next to a column for the last name, and the whole name when it stands alone.",
     "noHeader": "Without a header row, column 1 is the first name and column 2 is the last name.",
     "oneColumn": "A file with a single column of names is read as full names: the first word is the first name and the rest is the last name.",
     "details": "Commas, semicolons and tabs are accepted as separators. Accented letters are kept. Other columns are ignored, and the preview tells you which ones. A file can hold up to 2000 guests.",
     "sample": "Download a sample file",
     "tips": "Show the tips again",
     "tipsShown": "The tips will be shown again.",
-    "groupNames": "Group: group, gruppo, household",
-    "mealNames": "Meal: meal, menu, menù, diet, pasto, dieta",
-    "childNames": "Child: child, kid, bambino, bambina",
-    "mobilityNames": "Reduced mobility: reduced mobility, mobility, accessibility, mobilità ridotta, mobilita ridotta, accessibilità",
-    "notesNames": "Notes: notes, note, comment, comments, commenti",
-    "marks": "In the child and the reduced mobility column, a guest is marked by yes, y, true, 1, x, si, sì, s or vero. Any other value leaves the guest unmarked.",
+    "groupNames": "Group: {{names}}",
+    "mealNames": "Meal: {{names}}",
+    "childNames": "Child: {{names}}",
+    "mobilityNames": "Reduced mobility: {{names}}",
+    "notesNames": "Notes: {{names}}",
+    "marks": "In the child and the reduced mobility column, a guest is marked by one of these values: {{words}}. Any other value leaves the guest unmarked.",
     "mapping": "The preview lists the columns of the file with their use. When a column has another name, choose its use there. When the first row holds column names that were not recognized, tick \"The first row holds the column names\".",
     "groups": "A group that the file names and the project does not have yet is created by the import.",
-    "replyNames": "Reply: reply, rsvp, answer, attending, risposta, conferma, presenza",
-    "replies": "In the reply column, a guest is coming with one of those values, or with coming, attending, accepted, confirmed, viene, confermato, confermata or presente. A guest is not coming with no, n, false, 0, falso, not coming, declined, non viene, rifiutato, rifiutata or assente. Any other value means that the guest has not replied yet."
+    "replyNames": "Reply: {{names}}",
+    "replies": "In the reply column, a guest is coming with one of those values, or with one of these: {{coming}}. A guest is not coming with one of these: {{notComing}}. Any other value means that the guest has not replied yet."
   },
   "keyboardShortcuts": {
     "title": "Keyboard shortcuts",

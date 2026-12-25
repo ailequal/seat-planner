@@ -1,0 +1,99 @@
+{
+  "title": "Projekte",
+  "purpose": "Ein Projekt enthält die Gäste, die Location und die Sitzordnung einer Hochzeit. Alles wird in diesem Browser gespeichert, während du arbeitest.",
+  "new": "Neues Projekt",
+  "restore": "Aus Backup wiederherstellen",
+  "backupAll": "Backup aller Projekte",
+  "continue": {
+    "title": "Mach dort weiter, wo du aufgehört hast",
+    "action": "Weiter mit „{{name}}“"
+  },
+  "empty": {
+    "title": "Noch keine Projekte",
+    "body": "Erstelle dein erstes Projekt, um mit der Planung zu beginnen. Du kannst auch Projekte aus einer Backup-Datei wiederherstellen.",
+    "action": "Erstes Projekt erstellen"
+  },
+  "sample": {
+    "name": "Beispielhochzeit",
+    "action": "Beispielprojekt öffnen",
+    "hint": "Du weißt nicht, wo du anfangen sollst? Sieh dir zuerst einen kleinen fertigen Plan an.",
+    "created": "Beispielprojekt erstellt. Ändere, was du möchtest.",
+    "family": "Familie",
+    "friends": "Freundeskreis",
+    "colleagues": "Arbeit",
+    "terrace": "Terrasse",
+    "vegetarian": "Vegetarisch",
+    "noGluten": "Glutenfrei",
+    "highChair": "Hochstuhl"
+  },
+  "loading": "Deine Projekte werden geladen",
+  "loadFailed": {
+    "title": "Deine Projekte konnten nicht gelesen werden",
+    "body": "Der Browser hat den Zugriff auf seinen Speicher verweigert. Stelle sicher, dass der Browser nicht im privaten Modus läuft und dass Websitedaten erlaubt sind, und lade dann die Seite neu."
+  },
+  "card": {
+    "guests_one": "{{count}} Gast",
+    "guests_other": "{{count}} Gäste",
+    "tables_one": "{{count}} Tisch",
+    "tables_other": "{{count}} Tische",
+    "changed": "Geändert am {{date}}",
+    "lastBackup": "Letztes Backup am {{date}}",
+    "neverBackedUp": "Noch kein Backup",
+    "menu": "Aktionen für „{{name}}“",
+    "rename": "Umbenennen",
+    "duplicate": "Duplizieren",
+    "backup": "Backup erstellen",
+    "delete": "Löschen",
+    "open": "{{name}} öffnen"
+  },
+  "unreadable": {
+    "title": "Ein Projekt, das sich nicht öffnen lässt",
+    "bodyDamaged": "Die gespeicherten Daten dieses Projekts sind beschädigt. Sie wurden nicht verändert. Du kannst sie herunterladen, um eine Kopie zu behalten, oder sie löschen.",
+    "bodyNewer": "Dieses Projekt wurde mit einer neueren Version von Seat planner gespeichert. Aktualisiere die Anwendung, um es zu öffnen. Es wurde nicht verändert.",
+    "download": "Gespeicherte Daten herunterladen"
+  },
+  "newDialog": {
+    "title": "Neues Projekt",
+    "description": "Gib dem Projekt einen Namen, den du wiedererkennst, zum Beispiel die Namen des Paares.",
+    "nameLabel": "Projektname",
+    "namePlaceholder": "Anna und Lukas",
+    "nameRequired": "Gib einen Namen für das Projekt ein."
+  },
+  "renameDialog": {
+    "title": "Projekt umbenennen",
+    "description": "Der neue Name erscheint in der Projektliste und in den exportierten Dateien."
+  },
+  "deleteDialog": {
+    "title": "„{{name}}“ löschen?",
+    "titleUnreadable": "Dieses Projekt löschen?",
+    "body": "Das Projekt und alles, was dazugehört, wird aus diesem Browser entfernt. Das lässt sich nicht rückgängig machen. Lade vorher ein Backup herunter, falls du es noch einmal brauchen könntest.",
+    "confirm": "Projekt löschen"
+  },
+  "messages": {
+    "created": "Projekt erstellt.",
+    "renamed": "Projekt umbenannt.",
+    "duplicated": "Projekt dupliziert.",
+    "deleted": "Projekt gelöscht.",
+    "backedUp_one": "Backup mit {{count}} Projekt heruntergeladen.",
+    "backedUp_other": "Backup mit {{count}} Projekten heruntergeladen.",
+    "nothingToBackUp": "Es gibt kein Projekt für ein Backup.",
+    "restored_one": "{{count}} Projekt aus dem Backup wiederhergestellt.",
+    "restored_other": "{{count}} Projekte aus dem Backup wiederhergestellt.",
+    "openElsewhere": "Dieses Projekt ist in einem anderen Tab geöffnet. Schließe es dort und versuche es dann noch einmal.",
+    "notFound": "Dieses Projekt gibt es nicht mehr.",
+    "storageFailed": "Der Browser hat das Speichern verweigert. Gib etwas Speicherplatz frei und versuche es dann noch einmal.",
+    "newerVersion": "Eine neuere Version von Seat planner hat für dieses Projekt ungespeicherte Änderungen hinterlassen. Aktualisiere zuerst die Anwendung.",
+    "backupLeftOut_one": "{{count}} Projekt, das sich nicht lesen lässt, ist nicht in der Datei.",
+    "backupLeftOut_other": "{{count}} Projekte, die sich nicht lesen lassen, sind nicht in der Datei."
+  },
+  "restoreErrors": {
+    "title": "Das Backup konnte nicht wiederhergestellt werden",
+    "nothingChanged": "Es wurde nichts geändert.",
+    "not-json": "Diese Datei lässt sich nicht als Backup lesen. Entweder ist sie eine andere Art von Datei, oder sie ist beschädigt oder unvollständig. Wähle eine Datei, die auf .seatplan.json endet oder mit seat-planner-backup oder seat-planner-record beginnt. Wenn es eine solche Datei ist, suche nach einer anderen Kopie davon.",
+    "not-a-backup": "Diese Datei ist kein Backup von Seat planner. Wähle eine Datei, die auf .seatplan.json endet oder mit seat-planner-backup oder seat-planner-record beginnt.",
+    "empty": "Dieses Backup enthält kein Projekt.",
+    "newer-version": "Dieses Backup wurde mit einer neueren Version von Seat planner erstellt. Aktualisiere die Anwendung und versuche die Wiederherstellung dann noch einmal.",
+    "invalid-project": "Projekt {{number}} in diesem Backup ist beschädigt, deshalb kann die Datei nicht wiederhergestellt werden.",
+    "unreadableFile": "Die Datei konnte nicht gelesen werden. Prüfe, ob es sie noch gibt, und wähle sie erneut aus."
+  }
+}
