@@ -32,6 +32,7 @@ import {
   readJournalAside,
   writeJournal,
 } from "@/storage/journal.ts";
+import { announceProjectListChange } from "@/storage/projectListChanges.ts";
 import {
   type ProjectLock,
   tryAcquireProjectLock,
@@ -372,6 +373,11 @@ async function closeNow(): Promise<void> {
     queue.dispose();
   }
   closed.lock?.release();
+  if (queue) {
+    // A project list in another tab shows this project as it is now, and
+    // can change it again.
+    announceProjectListChange();
+  }
 
   unloadProject();
   useSessionStore.setState(INITIAL_SESSION);
@@ -420,13 +426,26 @@ export function installPageLifecycle(): () => void {
       event.preventDefault();
     }
   };
+  // A browser can keep a page for its back button and bring it back as it
+  // was. The lock of the project was released meanwhile, and another tab
+  // may have edited the project. The page that comes back would write its
+  // old copy over that work, so it is loaded again and opens the project
+  // the ordinary way:
+  // https://developer.mozilla.org/en-US/docs/Web/API/Window/pageshow_event
+  const onPageShow = (event: PageTransitionEvent) => {
+    if (event.persisted && session) {
+      window.location.reload();
+    }
+  };
   document.addEventListener("visibilitychange", onVisibilityChange);
   window.addEventListener("pagehide", saveBeforePageGoesAway);
   window.addEventListener("beforeunload", onBeforeUnload);
+  window.addEventListener("pageshow", onPageShow);
   return () => {
     document.removeEventListener("visibilitychange", onVisibilityChange);
     window.removeEventListener("pagehide", saveBeforePageGoesAway);
     window.removeEventListener("beforeunload", onBeforeUnload);
+    window.removeEventListener("pageshow", onPageShow);
   };
 }
 

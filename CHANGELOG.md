@@ -6,6 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Restore of a file with one stored record, as the application downloads it for a project it cannot open.
+
+### Changed
+
+- The project list of a tab shows what another tab or window created, changed, restored or deleted, without a reload.
+- The project list shows the latest work of a project also while the browser refuses to store it.
+- A backup file that is damaged or incomplete is reported as such, and no longer as a file of another kind.
+- A page with an open project that the browser brings back from the memory of its back button is loaded again.
+
+### Fixed
+
+- Text typed in a field of the guest list, of the groups or of the venue was lost when the page was reloaded or closed before the field was left.
+- Text typed in a field of the guest list or of the groups was lost when the browser's back button or a new address changed the screen.
+
 ## [0.7.1] - 2026-12-25
 
 ### Added

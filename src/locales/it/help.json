@@ -37,7 +37,7 @@
     "where": "Tutto quello che inserisci è salvato in questo browser, su questo dispositivo. Seat planner non ha un server né un account, quindi nessun altro può vedere il tuo elenco degli invitati.",
     "saving": "Il lavoro viene salvato mentre procedi, una frazione di secondo dopo ogni modifica. In alto nello schermo compare \"Salvato\" quando l'ultima modifica è stata memorizzata. Chiudere la scheda o il browser non fa perdere nulla.",
     "backup": "Un backup è un file che contiene un progetto oppure tutti. Scaricalo dall'elenco dei progetti. Conserva i backup in un posto sicuro, come una cartella cloud o una chiavetta USB, perché i dati che esistono solo in un browser possono andare persi quando i dati del browser vengono cancellati.",
-    "restore": "Per recuperare dei progetti, scegli \"Ripristina da backup\" nell'elenco dei progetti e seleziona il file. Il ripristino non sostituisce mai un progetto esistente: i progetti ripristinati si aggiungono a quelli che hai già."
+    "restore": "Per recuperare dei progetti, scegli \"Ripristina da backup\" nell'elenco dei progetti e seleziona il file. Il ripristino non sostituisce mai un progetto esistente: i progetti ripristinati si aggiungono a quelli che hai già. Anche il file che Seat planner propone per un progetto che non riesce ad aprire si ripristina allo stesso modo, una volta aggiornata l'applicazione."
   },
   "faq": {
     "title": "Domande e risposte",

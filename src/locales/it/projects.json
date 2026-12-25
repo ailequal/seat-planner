@@ -94,7 +94,7 @@
   "restoreErrors": {
     "title": "Non è stato possibile ripristinare il backup",
     "nothingChanged": "Non è stato modificato nulla.",
-    "not-json": "Questo file non è un backup di Seat planner. Scegli un file che finisce con .seatplan.json o che inizia con seat-planner-backup.",
+    "not-json": "Questo file non può essere letto come backup. È un altro tipo di file, oppure è danneggiato o incompleto. Scegli un file che finisce con .seatplan.json o che inizia con seat-planner-backup. Se è già uno di questi, cercane un'altra copia.",
     "not-a-backup": "Questo file non è un backup di Seat planner. Scegli un file che finisce con .seatplan.json o che inizia con seat-planner-backup.",
     "empty": "Questo backup non contiene nessun progetto.",
     "newer-version": "Questo backup è stato creato da una versione più recente di Seat planner. Aggiorna l'applicazione, poi ripristinalo di nuovo.",

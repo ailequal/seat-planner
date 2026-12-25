@@ -21,6 +21,7 @@ import {
 } from "@/domain/groups.ts";
 import { cleanName } from "@/domain/guests.ts";
 import { type Group, GROUP_COLORS, type GroupColor } from "@/domain/project.ts";
+import { useCommitOnLeave } from "@/features/shell/pendingInput.ts";
 import { toast } from "@/features/shell/toast.ts";
 import { SELECT_CLASS } from "@/lib/selectClass.ts";
 import {
@@ -213,6 +214,8 @@ function GroupRow({
       toast.error(t(`groups.errors.${reason as "no-name" | "duplicate"}`));
     }
   }
+
+  useCommitOnLeave(commit);
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === "Enter") {

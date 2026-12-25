@@ -14,9 +14,8 @@ import {
   parseDecimal,
 } from "@/domain/units.ts";
 import { currentLanguage } from "@/i18n/index.ts";
+import { useCommitOnLeave } from "@/features/shell/pendingInput.ts";
 import { toast } from "@/features/shell/toast.ts";
-
-import { useCommitOnUnmount } from "./useCommitOnUnmount.ts";
 
 /** Shows a number the way the interface language writes it, without grouping. */
 function show(value: number, digits: number, language: string): string {
@@ -172,7 +171,7 @@ export function NumberInput({
     onCommit(value);
   }
 
-  useCommitOnUnmount(commit);
+  useCommitOnLeave(commit);
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === "Enter") {

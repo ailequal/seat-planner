@@ -89,7 +89,7 @@
   "restoreErrors": {
     "title": "The backup could not be restored",
     "nothingChanged": "Nothing was changed.",
-    "not-json": "This file is not a Seat planner backup. Choose a file that ends in .seatplan.json or starts with seat-planner-backup.",
+    "not-json": "This file cannot be read as a backup. Either it is another kind of file, or it is damaged or incomplete. Choose a file that ends in .seatplan.json or starts with seat-planner-backup. If it is one of those, look for another copy of it.",
     "not-a-backup": "This file is not a Seat planner backup. Choose a file that ends in .seatplan.json or starts with seat-planner-backup.",
     "empty": "This backup contains no project.",
     "newer-version": "This backup was made by a newer version of Seat planner. Update the application, then restore it again.",
