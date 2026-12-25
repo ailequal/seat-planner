@@ -335,7 +335,11 @@ test.describe("a reload in the middle of the work", () => {
     const projectId = await createProject(page, "Garden party");
 
     await renameOpenProject(page, "Reloaded twice");
-    await page.reload({ waitUntil: "commit" });
+    // The second reload comes as soon as the first page has its document:
+    // the application has just started, and has not finished bringing the
+    // edit back from the journal. Any earlier, and the browser has no page
+    // to reload yet and refuses.
+    await page.reload({ waitUntil: "domcontentloaded" });
     await page.reload();
 
     await expect(openProjectName(page)).toHaveText("Reloaded twice");
