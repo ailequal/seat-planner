@@ -622,6 +622,29 @@ test.describe("selection and editing", () => {
     });
   });
 
+  test("the arrow keys move the selection while a button of the toolbar has the focus", async ({
+    page,
+  }) => {
+    const before = (await venue(page)).tables[1] ?? { x: 0, y: 0 };
+    await items(page).getByRole("button", { name: "Select Table 2" }).click();
+    // A button of the toolbar keeps the focus after it was used, as after
+    // a table was added from its menu.
+    const snap = page.getByRole("button", { name: "Snap to grid" });
+    await snap.click();
+    await snap.click();
+    await expect(snap).toBeFocused();
+
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowDown");
+
+    expect((await venue(page)).tables[1]).toMatchObject({
+      x: before.x - 10,
+      y: before.y + 10,
+    });
+  });
+
   test("R rotates the selection by 15 degrees and Shift with R rotates back", async ({
     page,
   }) => {

@@ -63,11 +63,11 @@ It must pass. It runs the same checks on every machine, because it runs them in 
 
 ## Tests
 
-| Level      | Tool                     | Where                 | Covers                                                                                                                |
-| ---------- | ------------------------ | --------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Unit       | Vitest                   | `src/**/*.test.ts`    | The `domain`, `storage` and `store` layers, the SVG writer, the translations and the helpers in `lib`                 |
-| Property   | fast-check               | Inside the unit tests | Rules that must hold for any project, such as a round trip                                                            |
-| End-to-end | Playwright with Chromium | `e2e/*.spec.ts`       | Whole flows in a real browser, against the production image. One test also draws the SVG file with Firefox and WebKit |
+| Level      | Tool                     | Where                 | Covers                                                                                                                               |
+| ---------- | ------------------------ | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Unit       | Vitest                   | `src/**/*.test.ts`    | The `domain`, `storage` and `store` layers, the SVG writer and the measures of the layout, the translations and the helpers in `lib` |
+| Property   | fast-check               | Inside the unit tests | Rules that must hold for any project, such as a round trip                                                                           |
+| End-to-end | Playwright with Chromium | `e2e/*.spec.ts`       | Whole flows in a real browser, against the production image. One test also draws the SVG file with Firefox and WebKit                |
 
 ### Data safety tests
 
@@ -75,6 +75,7 @@ Saving, recovery, backup and restore are the part of the application that must n
 
 - `src/storage/*.test.ts` and `src/store/*.test.ts` cover the save queue, the journal, recovery, undo and the project library.
 - `e2e/data-safety.spec.ts` covers a reload, a closed tab, a closed browser, two tabs, a refused write and unreadable data.
+- `e2e/working-session.spec.ts` covers reloading, closing, going back and several tabs in the middle of the work.
 - `e2e/backup.spec.ts` covers backup, restore and every kind of file that must be refused.
 
 A change to `src/storage` or `src/store` needs a test that fails without it.
@@ -89,9 +90,11 @@ A new control, dialog or menu gets a line in this file.
 
 `e2e/layout-fit.spec.ts` opens every step at 1280 pixels, in every language, with names and labels as long as a user may make them. It fails when a control reaches past the edge of its panel, when a screen scrolls sideways, or when a name of ordinary length is cut. A new column or a new control in a panel gets checked there.
 
+`e2e/dialogs-fit.spec.ts` opens every dialog at the same width, in every language. It fails when a text or a button reaches past the frame of its dialog, or when a dialog is taller than the window. A new dialog gets opened there.
+
 `e2e/replies-combined.spec.ts` uses the reply of a guest together with the seating rules, the three filters of the guest list, Undo and Redo, the import, backup, restore and duplicate. `e2e/venue-edits.spec.ts` covers the edits of the venue that reach the guests or the view, and `e2e/project-frame.spec.ts` the project settings and the records the project list cannot read.
 
-`src/locales/helpWords.test.ts` compares the column names and the words that the help and the data format document list with those the import accepts.
+`src/locales/helpWords.test.ts` fails when the import accepts a column name or a word that the data format document does not list. The help needs no such test: it takes its lists from the import.
 
 ### Tests of exported files
 
@@ -146,9 +149,9 @@ A test in the end-to-end suite reads a text by its key with `text` from `e2e/sup
 ## Adding a language
 
 1. Add a folder to `src/locales` with the eight files, translated from the English ones.
-2. Add the language to `LANGUAGES` and to `resources` in `src/i18n/index.ts`, and its name, in its own words, to `language` in the `common.json` of every language.
+2. Add the language to `LANGUAGES` and to `resources` in `src/i18n/index.ts`, and its name, in its own words, to `language` in the `common.json` of every language and to the expected names in `src/i18n/locales.test.ts`.
 3. Add its column names and its words for yes, coming and not coming to `src/domain/guestImport.ts`, and to the table in [data format](data-format.md#guest-import). The help takes its lists from the code.
-4. Add the language to `LANGUAGES` in `e2e/support/texts.ts`, and a first row in its words to `e2e/translations.spec.ts`. The tests of every language then run for it.
+4. Add the language to `LANGUAGES` in `e2e/support/texts.ts`, and a first row and its words for yes, coming and not coming to `e2e/translations.spec.ts`. The tests of every language then run for it.
 5. Add its terms to [translations](translations.md), run `just screenshots`, and add the four pictures to the Help page.
 6. Check that every letter it needs is in Noto Sans, the font of the PDF files. `e2e/translations.spec.ts` fails for a letter that is not.
 

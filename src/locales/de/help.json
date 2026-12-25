@@ -151,7 +151,7 @@
     },
     "guestDetails": {
       "question": "Wie notiere ich ein Essen, ein Kind oder eingeschränkte Mobilität?",
-      "answer": "In der Gästeliste im Schritt Gäste. Trage das Essen oder einen besonderen Ernährungswunsch in der Spalte „Essen“ ein, setze ein Häkchen bei „Kind“ oder, bei eingeschränkter Mobilität, bei „Wenig mobil“ und schreibe alles Weitere in „Notizen“. Ein Essen, das du einmal eingetragen hast, wird beim nächsten Gast vorgeschlagen. Der Schritt Sitzordnung zeigt für jede Angabe ein kleines Symbol, und die Catering-Liste führt sie Tisch für Tisch auf."
+      "answer": "In der Gästeliste im Schritt Gäste. Trage das Essen oder einen besonderen Ernährungswunsch in der Spalte „Essen“ ein, setze ein Häkchen bei „Kind“ oder, bei eingeschränkter Mobilität, bei „Barrierefrei“ und schreibe alles Weitere in „Notizen“. Ein Essen, das du einmal eingetragen hast, wird beim nächsten Gast vorgeschlagen. Der Schritt Sitzordnung zeigt für jede Angabe ein kleines Symbol, und die Catering-Liste führt sie Tisch für Tisch auf."
     },
     "replies": {
       "question": "Wie notiere ich, wer kommt?",

@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- The Export step names every column of the spreadsheet: the child, the reduced mobility and the reply were missing from its text.
+- The Italian texts quote a button or a name with «…».
+- The list of keyboard shortcuts is wider, so a line no longer breaks in two.
+
+### Fixed
+
+- The welcome keeps its texts and its buttons inside its frame in French, German and Spanish. Before, they ran over the right edge.
+- A dialog that is taller than the window scrolls. Before, the list of keyboard shortcuts lost its title and its close button above a small window in French, German and Spanish.
+- On the Venue step, the Left and Right arrow keys move the selected items also right after a button of the toolbar was used. Before, only Up and Down did.
+- The German help names the column for reduced mobility "Barrierefrei", as the guest list does.
+- The Italian help names Undo and Redo as their buttons do, and no longer with the word of Cancel.
+
 ## [0.10.0] - 2026-12-25
 
 ### Added

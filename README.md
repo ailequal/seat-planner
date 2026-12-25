@@ -41,7 +41,7 @@ just up
 
 Open <http://localhost:8080>. Stop it with `just down`.
 
-The image runs on macOS with Apple silicon and on Linux x64.
+The image is built for `linux/arm64` and `linux/amd64`, so it runs on macOS with Apple silicon and on Linux with either kind of processor.
 
 ## Develop
 
@@ -68,4 +68,4 @@ Seat planner is built for desktop computers and tested in Google Chrome. Other r
 
 [MIT](LICENSE)
 
-The exported PDF files embed the Noto Sans font, which the application ships under the [SIL Open Font License](https://openfontlicense.org/). The build places the license text next to the font files.
+The exported PDF files embed the Noto Sans font, which the application ships under the [SIL Open Font License](https://openfontlicense.org/). The build ships the license text with the application, as `licenses/noto-sans-OFL.txt`.

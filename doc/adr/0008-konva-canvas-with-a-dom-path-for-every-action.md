@@ -17,6 +17,8 @@ Date: 2026-12-24
 
 Accepted
 
+Amended by [ADR 11](0011-svg-layout-written-from-the-venue-data.md) and [ADR 12](0012-layout-pdf-converted-from-the-svg-drawing.md): the layout is also written as an SVG file, and the layout PDF holds shapes and texts that can be searched.
+
 ## Context
 
 The venue editor shows areas, tables, chairs and fixtures to scale. The user selects items, drags them, rotates them, zooms and pans. A venue for a large wedding has a few dozen tables and a few hundred chairs, and the drawing also has to be exported as an image.
