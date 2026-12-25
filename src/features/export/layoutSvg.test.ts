@@ -163,6 +163,22 @@ describe("the frame of the drawing", () => {
     expect(numberOf(background, "height")).toBe(1040);
   });
 
+  test("names the font of the canvas, unless it is given another", () => {
+    const usual = read(layoutSvg(input({ areas: [HALL] })));
+    const other = read(
+      layoutSvg({ ...input({ areas: [HALL] }), fontFamily: "NotoSans" }),
+    );
+
+    expect(usual.documentElement.getAttribute("font-family")).toBe(
+      "Arial, Helvetica, sans-serif",
+    );
+    expect(other.documentElement.getAttribute("font-family")).toBe("NotoSans");
+    // The font is named once, on the drawing, and nowhere else.
+    expect(
+      other.documentElement.querySelectorAll("[font-family]"),
+    ).toHaveLength(0);
+  });
+
   test("starts with an XML declaration and names itself", () => {
     const text = layoutSvg(input({ areas: [HALL] }));
 
@@ -459,6 +475,15 @@ describe("a table", () => {
     for (const seat of svg.querySelectorAll("#table-1 > g > circle")) {
       expect(numberOf(seat, "r")).toBe(SEAT_RADIUS_CM);
     }
+  });
+
+  test("keeps a name that reads like a broken number", () => {
+    const svg = read(
+      layoutSvg(input({ tables: [{ ...ROUND, label: "NaN" }] })),
+    );
+
+    expect(svg.querySelector("#table-1 > title")?.textContent).toBe("NaN");
+    expect(svg.querySelector("#table-1 > text")?.textContent).toContain("NaN");
   });
 
   test("rectangular is a rounded rectangle around its center", () => {
@@ -857,8 +882,14 @@ describe("any plan", () => {
           breakText: plainBreak,
         });
 
-        expect(text).not.toMatch(/NaN|Infinity|undefined/);
         const svg = read(text);
+        // No number of the drawing is broken. A text of the plan may say
+        // "NaN", so the attributes are read and not the whole file.
+        for (const element of svg.querySelectorAll("*")) {
+          for (const attribute of element.attributes) {
+            expect(attribute.value).not.toMatch(/NaN|Infinity|undefined/);
+          }
+        }
         expect(svg.querySelectorAll("#areas > g")).toHaveLength(
           project.areas.length,
         );

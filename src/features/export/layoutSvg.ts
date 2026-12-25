@@ -83,6 +83,12 @@ export interface LayoutSvgInput {
   /** How full a table is, such as "3/8". */
   occupancyLabel: (seated: number, capacity: number) => string;
   breakText: BreakText;
+  /**
+   * The fonts the file names for its texts, as CSS writes a list of fonts.
+   * Without it the file names the font of the canvas. `breakText` must
+   * measure with the first font of the list.
+   */
+  fontFamily?: string;
 }
 
 /**
@@ -583,7 +589,8 @@ export function layoutSvg(input: LayoutSvgInput): string {
       viewBox: [bounds.left, bounds.top, venue.width, venue.height]
         .map(number)
         .join(" "),
-      "font-family": `${DRAWING_FONT}, Helvetica, sans-serif`,
+      "font-family":
+        input.fontFamily ?? `${DRAWING_FONT}, Helvetica, sans-serif`,
       role: "img",
     })}>`,
     `<title>${xmlText(input.title)}</title>`,

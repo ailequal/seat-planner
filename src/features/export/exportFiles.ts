@@ -24,14 +24,17 @@ import type { PaperSize } from "@/domain/units.ts";
 import type { Bounds } from "@/domain/venueGeometry.ts";
 import { COLOR } from "@/features/venue/venueColors.ts";
 
-import { breakTextLikeCanvas } from "./konvaText.ts";
-import { layoutSvg } from "./layoutSvg.ts";
+import { breakTextIn, breakTextLikeCanvas } from "./konvaText.ts";
+import { layoutSvg, layoutSvgSize } from "./layoutSvg.ts";
 import {
   cateringPdf,
   type CateringPdfBlock,
   guestListPdf,
   layoutPdf,
   type LegendItem,
+  loadPdfFontIntoPage,
+  PDF_FONT,
+  type PdfDrawing,
   type PdfFooter,
   type PdfHeader,
   placeCardsPdf,
@@ -131,10 +134,50 @@ export function layoutDrawing(
   return new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
 }
 
-/** The layout as a one-page PDF on the chosen paper. */
-export function layoutDocument(
+/**
+ * The drawing of the layout for the PDF: the same SVG file as the download,
+ * set in the font of the PDF files. `null` when it cannot be made, and the
+ * PDF then holds the picture.
+ */
+async function pdfDrawing(
   project: Project,
-  canvas: HTMLCanvasElement,
+  occupancy: Map<string, TableOccupancy>,
+  bounds: Bounds,
+  context: ExportContext,
+): Promise<PdfDrawing | null> {
+  try {
+    // The lines of a text are broken by the browser, which must know the
+    // font before it measures with it.
+    await loadPdfFontIntoPage();
+    const { width, height } = layoutSvgSize(bounds);
+    return {
+      svg: layoutSvg({
+        project,
+        occupancy,
+        bounds,
+        title: context.t("pdf.layoutTitle"),
+        areaLabel: context.areaLabel,
+        occupancyLabel: context.occupancyLabel,
+        breakText: breakTextIn(PDF_FONT),
+        fontFamily: PDF_FONT,
+      }),
+      width,
+      height,
+    };
+  } catch (error) {
+    console.error(error);
+    return null;
+  }
+}
+
+/**
+ * The layout as a one-page PDF on the chosen paper. `picture` draws the
+ * layout as a picture, for a plan whose texts the PDF cannot print.
+ */
+export async function layoutDocument(
+  project: Project,
+  occupancy: Map<string, TableOccupancy>,
+  picture: () => HTMLCanvasElement,
   bounds: Bounds,
   paper: PaperSize,
   context: ExportContext,
@@ -148,7 +191,8 @@ export function layoutDocument(
     ...COLOR.area[kind],
   }));
   return layoutPdf({
-    canvas,
+    drawing: await pdfDrawing(project, occupancy, bounds, context),
+    picture,
     paper,
     orientation: layoutOrientation(bounds),
     ...frame(project, context.t("pdf.layoutTitle"), context),

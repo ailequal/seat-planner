@@ -43,7 +43,7 @@
     "empty": "The venue is empty, so there is no layout to export yet.",
     "image": "Download the image (PNG)",
     "svg": "Download the drawing (SVG)",
-    "formats": "The PDF is for printing and the image for sharing. The SVG drawing stays sharp at any size, and a design program can open it and change its texts, colors and shapes.",
+    "formats": "The PDF is for printing: its drawing stays sharp at any size and its names can be searched. The image is for sharing. A design program can open the SVG drawing and change its texts, colors and shapes.",
     "pdf": "Download the layout (PDF)"
   },
   "guestList": {

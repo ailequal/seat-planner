@@ -18,6 +18,8 @@ import type { jsPDF } from "jspdf";
 import type { PaperSize } from "@/domain/units.ts";
 
 const FONT = "NotoSans";
+/** The name of the font of the PDF files, for a drawing that goes into one. */
+export const PDF_FONT = FONT;
 /** White space at every edge of the page, in millimeters. */
 const MARGIN = 12;
 /** Room kept at the bottom of every page for the footer, in millimeters. */
@@ -41,28 +43,32 @@ export interface PdfFooter {
   page: (page: number, pages: number) => string;
 }
 
-let fonts: Promise<{ regular: string; bold: string }> | null = null;
+/** A font file: its bytes, and the same in base64, the form jsPDF takes. */
+interface FontFile {
+  bytes: ArrayBuffer;
+  base64: string;
+}
 
-/** Reads a font file and returns it in base64, the form jsPDF takes. */
-async function fontAsBase64(url: string): Promise<string> {
+let fonts: Promise<{ regular: FontFile; bold: FontFile }> | null = null;
+
+/** Reads a font file. */
+async function fontFile(url: string): Promise<FontFile> {
   const response = await fetch(url);
   if (!response.ok) {
     throw new Error(`The font ${url} did not load.`);
   }
-  const bytes = new Uint8Array(await response.arrayBuffer());
+  const buffer = await response.arrayBuffer();
+  const bytes = new Uint8Array(buffer);
   let binary = "";
   // In pieces, because a call takes a limited number of arguments.
   for (let start = 0; start < bytes.length; start += 0x8000) {
     binary += String.fromCharCode(...bytes.subarray(start, start + 0x8000));
   }
-  return btoa(binary);
+  return { bytes: buffer, base64: btoa(binary) };
 }
 
-function loadFonts(): Promise<{ regular: string; bold: string }> {
-  fonts ??= Promise.all([
-    fontAsBase64(regularFontUrl),
-    fontAsBase64(boldFontUrl),
-  ]).then(
+function loadFonts(): Promise<{ regular: FontFile; bold: FontFile }> {
+  fonts ??= Promise.all([fontFile(regularFontUrl), fontFile(boldFontUrl)]).then(
     ([regular, bold]) => ({ regular, bold }),
     (error: unknown) => {
       // Forget the failure, so the next export tries again.
@@ -71,6 +77,33 @@ function loadFonts(): Promise<{ regular: string; bold: string }> {
     },
   );
   return fonts;
+}
+
+let pageFont: Promise<void> | null = null;
+
+/**
+ * Makes the font of the PDF files known to the page, under the name
+ * `PDF_FONT`. The page itself is set in another font and does not need this
+ * one. A drawing that goes into a PDF does: where a line of text breaks and
+ * where a centered text starts are measured by the browser, and it must
+ * measure with the font the PDF prints.
+ */
+export function loadPdfFontIntoPage(): Promise<void> {
+  pageFont ??= loadFonts()
+    .then(async (font) => {
+      const faces = [
+        new FontFace(FONT, font.regular.bytes, { weight: "400" }),
+        new FontFace(FONT, font.bold.bytes, { weight: "700" }),
+      ];
+      await Promise.all(faces.map((face) => face.load()));
+      faces.forEach((face) => document.fonts.add(face));
+    })
+    .catch((error: unknown) => {
+      // Forget the failure, so the next export tries again.
+      pageFont = null;
+      throw error;
+    });
+  return pageFont;
 }
 
 /** A new document with Noto Sans registered, and the table function. */
@@ -84,9 +117,9 @@ async function newDocument(
     loadFonts(),
   ]);
   const doc = new JsPdf({ orientation, unit: "mm", format: paper });
-  doc.addFileToVFS("NotoSans-Regular.ttf", font.regular);
+  doc.addFileToVFS("NotoSans-Regular.ttf", font.regular.base64);
   doc.addFont("NotoSans-Regular.ttf", FONT, "normal");
-  doc.addFileToVFS("NotoSans-Bold.ttf", font.bold);
+  doc.addFileToVFS("NotoSans-Bold.ttf", font.bold.base64);
   doc.addFont("NotoSans-Bold.ttf", FONT, "bold");
   doc.setFont(FONT, "normal");
   return { doc, autoTable };
@@ -154,13 +187,59 @@ export interface LegendItem {
   stroke: string;
 }
 
+/** The drawing of the venue as the text of an SVG file, with its size. */
+export interface PdfDrawing {
+  svg: string;
+  width: number;
+  height: number;
+}
+
+/**
+ * True when the font of the PDF files has a glyph for every character of
+ * the texts. A character without one would be printed as nothing, and a
+ * mark that joins the letter before it, as in a name typed as "e" and then
+ * an accent, would be printed next to that letter.
+ */
+function fontCovers(doc: jsPDF, texts: string[]): boolean {
+  doc.setFont(FONT, "normal");
+  const { metadata } = doc.getFont() as unknown as {
+    metadata?: { characterToGlyph?: (code: number) => number };
+  };
+  if (typeof metadata?.characterToGlyph !== "function") {
+    return false;
+  }
+  for (const text of texts) {
+    for (let index = 0; index < text.length; index += 1) {
+      const code = text.charCodeAt(index);
+      const joins = code >= 0x0300 && code <= 0x036f;
+      if (joins || !metadata.characterToGlyph(code)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 /**
  * The layout on one page: the header, the drawing as large as the page
  * allows, and under it the legend of the areas and the totals.
+ *
+ * The drawing goes in as shapes and texts, converted from its SVG file by
+ * svg2pdf.js, so the page stays sharp at any size and its names can be
+ * searched. https://github.com/yWorks/svg2pdf.js
+ *
+ * When a text of the drawing has a character that the font of the PDF does
+ * not have, the drawing goes in as a picture, in which the browser has
+ * drawn every character with a font of the computer.
  */
 export async function layoutPdf(input: {
-  /** The drawing of the venue. */
-  canvas: HTMLCanvasElement;
+  /**
+   * The drawing as an SVG file that names `PDF_FONT`, or `null` when it
+   * could not be made.
+   */
+  drawing: PdfDrawing | null;
+  /** The drawing as a picture, made only when it is needed. */
+  picture: () => HTMLCanvasElement;
   paper: PaperSize;
   orientation: "portrait" | "landscape";
   header: PdfHeader;
@@ -175,20 +254,51 @@ export async function layoutPdf(input: {
 
   // The drawing keeps its proportions and is centered in the room it has.
   const room = { width: width - MARGIN * 2, height: legendY - 8 - top };
-  const ratio = input.canvas.width / input.canvas.height;
-  const imageWidth = Math.min(room.width, room.height * ratio);
-  const imageHeight = imageWidth / ratio;
-  doc.addImage(
-    input.canvas,
-    "PNG",
-    MARGIN + (room.width - imageWidth) / 2,
-    top + (room.height - imageHeight) / 2,
-    imageWidth,
-    imageHeight,
-    undefined,
-    "FAST",
-  );
+  const placed = (ratio: number) => {
+    const drawingWidth = Math.min(room.width, room.height * ratio);
+    const drawingHeight = drawingWidth / ratio;
+    return {
+      x: MARGIN + (room.width - drawingWidth) / 2,
+      y: top + (room.height - drawingHeight) / 2,
+      width: drawingWidth,
+      height: drawingHeight,
+    };
+  };
 
+  const element = input.drawing
+    ? new DOMParser().parseFromString(input.drawing.svg, "image/svg+xml")
+        .documentElement
+    : null;
+  if (
+    input.drawing &&
+    element?.localName === "svg" &&
+    fontCovers(
+      doc,
+      [...element.querySelectorAll("text")].map((text) => text.textContent),
+    )
+  ) {
+    const { svg2pdf } = await import("svg2pdf.js");
+    await svg2pdf(
+      element,
+      doc,
+      placed(input.drawing.width / input.drawing.height),
+    );
+  } else {
+    const canvas = input.picture();
+    const box = placed(canvas.width / canvas.height);
+    doc.addImage(
+      canvas,
+      "PNG",
+      box.x,
+      box.y,
+      box.width,
+      box.height,
+      undefined,
+      "FAST",
+    );
+  }
+
+  doc.setFont(FONT, "normal");
   doc.setFontSize(9);
   doc.setTextColor(...INK);
   let x = MARGIN;

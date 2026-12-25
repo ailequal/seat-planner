@@ -12,6 +12,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 - Table cards as a PDF, two to a page, which fold in half to stand on the table and show its name on both sides.
 - Answer in the help about printing the table cards and the seating chart.
 
+### Changed
+
+- The layout PDF holds the drawing as shapes and texts: it stays sharp at any size, its names can be searched, and the file is smaller. A layout with a letter that the font of the PDF does not have keeps the picture.
+
 ## [0.8.0] - 2026-12-25
 
 ### Added

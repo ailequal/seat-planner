@@ -202,7 +202,7 @@ A group, a rule and an assignment point at other parts of the project by id. `mi
 
 The Export step builds every file in the browser. `src/domain/planExport.ts` decides what the files contain: the rows of the guest list, the blocks of the tables, the tables of the seating chart, the order of the place cards and the table cards, the catering sheet, the text of the CSV and the checklist of what is unfinished. `src/features/export` adds the words of the current language and produces the files.
 
-The layout on the Export screen is drawn with the same shapes as the venue editor, on white and without the grid. The image and the layout PDF are that drawing rendered at a higher resolution, so the preview is what the file shows.
+The layout on the Export screen is drawn with the same shapes as the venue editor, on white and without the grid. The image is that drawing rendered at a higher resolution, so the preview is what the file shows.
 
 The layout is also offered as an SVG file, for a drawing program. The canvas cannot write SVG, so `src/features/export/layoutSvg.ts` writes the drawing a second time, as shapes and texts. Three things keep the two drawings alike:
 
@@ -213,6 +213,8 @@ The layout is also offered as an SVG file, for a drawing program. The canvas can
 The reasons are in [ADR 11](adr/0011-svg-layout-written-from-the-venue-data.md).
 
 The PDF files are built with jsPDF and set in Noto Sans, which ships inside the application. The library and the font are fetched on the first export. The reasons are in [ADR 10](adr/0010-pdf-files-built-in-the-browser-with-a-bundled-font.md).
+
+The layout PDF holds the drawing as shapes and texts. `layoutSvg.ts` writes the SVG file once more, set in Noto Sans and with its lines broken for that font, and svg2pdf.js converts it into the page. The browser measures those lines, so `pdf.ts` first makes the font known to the page. A layout with a character that Noto Sans does not have gets the image of the canvas, as every layout did before. `e2e/layout-pdf.spec.ts` checks that each text of the PDF stands where the SVG file has it, and that such a layout gets the image. The reasons are in [ADR 12](adr/0012-layout-pdf-converted-from-the-svg-drawing.md).
 
 ## Keyboard shortcuts and messages
 

@@ -51,9 +51,10 @@ import { LayoutPreview, type LayoutPreviewHandle } from "./LayoutPreview.tsx";
 /** The longest side of the layout image, in pixels. */
 const IMAGE_PIXELS = 8000;
 /**
- * The longest side of the drawing inside the layout PDF. An A3 page at 300
- * dots per inch is about 5000 pixels wide, and a larger drawing would only
- * make the file heavy and slow to build.
+ * The longest side of the picture inside the layout PDF, for a plan whose
+ * drawing goes in as a picture. An A3 page at 300 dots per inch is about
+ * 5000 pixels wide, and a larger picture would only make the file heavy
+ * and slow to build.
  */
 const PDF_PIXELS = 5000;
 
@@ -204,7 +205,8 @@ export function ExportStep({ projectId }: { projectId: string }) {
                   }
                   return layoutDocument(
                     project,
-                    drawing(PDF_PIXELS),
+                    occupancy,
+                    () => drawing(PDF_PIXELS),
                     bounds,
                     paper,
                     context,
