@@ -702,6 +702,12 @@ describe("a cell that a spreadsheet marked as text", () => {
     expect(result.duplicates).toHaveLength(1);
   });
 
+  test("loses one apostrophe only, so a text keeps its own", () => {
+    const result = preview("''-x,'''=y\n'-z,Sample");
+
+    expect(names(result.rows)).toEqual(["'-x|''=y", "-z|Sample"]);
+  });
+
   test("keeps an apostrophe that is part of a name", () => {
     const text = "'t Hooft,Gerard\nD'Angelo,'Ndrina\nAnna,O'-Neil";
 
@@ -945,5 +951,69 @@ describe("adding the rows of a preview", () => {
     importGuests(project, preview(file).rows);
 
     expect(project).toEqual(before);
+  });
+});
+
+describe("quotation marks that are not closed properly", () => {
+  test("a nickname in quotation marks does not swallow the lines after it", () => {
+    const text = '"Gigi" Bianchi\nAnna Example\nBruno Sample';
+
+    expect(names(preview(text).rows)).toEqual([
+      '"Gigi"|Bianchi',
+      "Anna|Example",
+      "Bruno|Sample",
+    ]);
+  });
+
+  test("an opening quotation mark without an end keeps every row", () => {
+    const text =
+      'first name,last name,notes\nAnna,Example,"best man\nBruno,Sample,\nCarla,Test,';
+
+    const result = preview(text);
+
+    expect(names(result.rows)).toEqual([
+      "Anna|Example",
+      "Bruno|Sample",
+      "Carla|Test",
+    ]);
+    expect(result.rows[0]?.notes).toBe('"best man');
+  });
+
+  test("proper quotation marks still protect a delimiter and a line break", () => {
+    const text =
+      'first name,last name,notes\nAnna,"De Luca, Jr.","Arrives late,\nafter the ceremony"\nBruno,Sample,';
+
+    const result = preview(text);
+
+    expect(names(result.rows)).toEqual(["Anna|De Luca, Jr.", "Bruno|Sample"]);
+    expect(result.rows[0]?.notes).toBe("Arrives late, after the ceremony");
+  });
+});
+
+describe("line endings", () => {
+  test.each([
+    ["Windows", "Anna,Example\r\nBruno,Sample\r\nCarla,Test"],
+    ["old Mac", "Anna,Example\rBruno,Sample\rCarla,Test"],
+    ["mixed", "Anna,Example\r\nBruno,Sample\nCarla,Test\r"],
+  ])("%s line endings give one guest per line", (_label, text) => {
+    expect(names(preview(text).rows)).toEqual([
+      "Anna|Example",
+      "Bruno|Sample",
+      "Carla|Test",
+    ]);
+  });
+});
+
+describe("a very long file", () => {
+  test("is refused for its number of rows, not with an error", () => {
+    const text = Array.from(
+      { length: 200_000 },
+      (_, index) => `Guest${index},Example`,
+    ).join("\n");
+
+    expect(previewGuestImport(text, [])).toEqual({
+      ok: false,
+      failure: { kind: "too-many-rows", count: 200_000 },
+    });
   });
 });

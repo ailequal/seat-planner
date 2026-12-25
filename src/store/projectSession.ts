@@ -24,7 +24,14 @@
  */
 import { migrateProject } from "@/domain/migrations.ts";
 import type { Project } from "@/domain/project.ts";
-import { clearJournal, readJournal, writeJournal } from "@/storage/journal.ts";
+import { downloadTextFile } from "@/storage/download.ts";
+import {
+  clearJournal,
+  clearJournalAside,
+  readJournal,
+  readJournalAside,
+  writeJournal,
+} from "@/storage/journal.ts";
 import {
   type ProjectLock,
   tryAcquireProjectLock,
@@ -66,6 +73,19 @@ export function configureProjectSession(
   overrides: Partial<SessionConfig>,
 ): void {
   config = { ...DEFAULT_CONFIG, ...overrides };
+}
+
+let rescue: ((project: Project) => void) | null = null;
+
+/**
+ * Registers what happens to work that neither store took when its project
+ * is closed inside the application. Without a handler that work is lost
+ * with the project, so the application registers one that downloads it.
+ */
+export function onUnsavedWorkAtClose(
+  handler: ((project: Project) => void) | null,
+): void {
+  rescue = handler;
 }
 
 /** What this tab holds while a project is open. */
@@ -198,6 +218,9 @@ async function readAndEdit(opened: OpenSession): Promise<void> {
 
   loadProject(project.value);
   setLastProjectId(opened.projectId);
+  useSessionStore.setState({
+    unreadableCopy: readJournalAside(opened.projectId) !== null,
+  });
 
   const queue = createSaveQueue<Project>({
     write: (value) => config.write(value),
@@ -336,10 +359,15 @@ async function closeNow(): Promise<void> {
     }
     await queue.flush();
     const stillUnsaved = queue.latestUnsaved();
-    if (stillUnsaved) {
-      // Storage refused the write. Keep the work in the journal, where the
-      // next start will find it.
-      writeJournal(stillUnsaved);
+    if (
+      stillUnsaved &&
+      closed.journalRevision !== stillUnsaved.revision &&
+      !writeJournal(stillUnsaved)
+    ) {
+      // Storage refused the write, and the journal, where the next start
+      // would find the work, refused it too. The project is about to leave
+      // the memory of this tab, which is the last place that holds it.
+      rescue?.(stillUnsaved);
     }
     queue.dispose();
   }
@@ -384,12 +412,65 @@ export function installPageLifecycle(): () => void {
       saveBeforePageGoesAway();
     }
   };
+  // When neither store takes the latest work, closing the tab would lose
+  // it. The browser then asks before it closes or reloads the page:
+  // https://developer.mozilla.org/en-US/docs/Web/API/Window/beforeunload_event
+  const onBeforeUnload = (event: BeforeUnloadEvent) => {
+    if (hasWorkInMemoryOnly()) {
+      event.preventDefault();
+    }
+  };
   document.addEventListener("visibilitychange", onVisibilityChange);
   window.addEventListener("pagehide", saveBeforePageGoesAway);
+  window.addEventListener("beforeunload", onBeforeUnload);
   return () => {
     document.removeEventListener("visibilitychange", onVisibilityChange);
     window.removeEventListener("pagehide", saveBeforePageGoesAway);
+    window.removeEventListener("beforeunload", onBeforeUnload);
   };
+}
+
+/**
+ * True when the open project has work that is in neither store: IndexedDB
+ * has not taken it, and the journal refuses it too.
+ */
+function hasWorkInMemoryOnly(): boolean {
+  const current = session;
+  const unsaved = current?.queue?.latestUnsaved();
+  if (!current || !unsaved || current.journalRevision === unsaved.revision) {
+    return false;
+  }
+  if (writeJournal(unsaved)) {
+    current.journalRevision = unsaved.revision;
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Downloads the unsaved copy of the open project that could not be read
+ * and was set aside, exactly as it is. Returns whether there was one.
+ */
+export function downloadUnreadableCopy(): boolean {
+  const projectId = session?.projectId;
+  const text = projectId ? readJournalAside(projectId) : null;
+  if (!projectId || text === null) {
+    return false;
+  }
+  downloadTextFile(
+    `seat-planner-unsaved-copy-${projectId}.json`,
+    text,
+    "application/json",
+  );
+  return true;
+}
+
+/** Deletes that copy, when the user asks for it. */
+export function deleteUnreadableCopy(): void {
+  if (session) {
+    clearJournalAside(session.projectId);
+    useSessionStore.setState({ unreadableCopy: false });
+  }
 }
 
 /**

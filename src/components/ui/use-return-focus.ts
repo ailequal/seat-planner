@@ -44,6 +44,9 @@ if (typeof document !== "undefined") {
  * focus goes, or when the user has moved the focus elsewhere by the time
  * the dialog is gone.
  */
+/** The id of the main area of the page, the last place the focus returns to. */
+export const MAIN_AREA_ID = "main-area";
+
 export function useReturnFocus<
   OpenEvent extends Event,
   CloseEvent extends Event,
@@ -83,9 +86,15 @@ export function useReturnFocus<
         event.preventDefault();
         return;
       }
-      const target = [opener.current, lastOnPage].find(
-        (element) => element?.isConnected,
-      );
+      // What opened the dialog can be gone: a confirmed deletion removes
+      // the row of its button. The focus then goes to the screen, from
+      // where the Tab key reaches its first control, and not to the top of
+      // the page.
+      const target = [
+        opener.current,
+        lastOnPage,
+        document.getElementById(MAIN_AREA_ID),
+      ].find((element) => element?.isConnected);
       if (target) {
         event.preventDefault();
         target.focus();

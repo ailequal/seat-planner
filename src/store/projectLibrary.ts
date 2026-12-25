@@ -22,6 +22,7 @@ import {
   copyProject,
   createProject,
   type Project,
+  ProjectSchema,
   recordProjectFact,
   reviseProject,
   type Units,
@@ -31,20 +32,29 @@ import {
   type SampleTexts,
 } from "@/domain/sampleProject.ts";
 import { downloadTextFile } from "@/storage/download.ts";
-import { clearJournal, readJournal } from "@/storage/journal.ts";
+import {
+  clearJournal,
+  clearJournalAside,
+  readJournal,
+} from "@/storage/journal.ts";
 import { tryAcquireProjectLock } from "@/storage/projectLock.ts";
 import {
   readAllRawProjects,
   readRawProject,
   removeProject,
   writeProject,
+  writeProjects,
 } from "@/storage/projectRepository.ts";
 import {
   decideJournal,
   recoverAllProjects,
   recoverProject,
 } from "@/storage/recovery.ts";
-import { getLastProjectId, setLastProjectId } from "@/storage/settings.ts";
+import {
+  clearView,
+  getLastProjectId,
+  setLastProjectId,
+} from "@/storage/settings.ts";
 
 import { whenProjectClosed } from "./projectSession.ts";
 
@@ -129,6 +139,20 @@ async function readValidProjects(): Promise<Project[]> {
   return projects;
 }
 
+/**
+ * Returns the project when it keeps the format, and throws when it does
+ * not. The project list writes to storage without the open project store,
+ * which refuses such an edit, so the same check is made here: a project
+ * that breaks the format could not be opened again.
+ */
+function validated(project: Project): Project {
+  const result = ProjectSchema.safeParse(project);
+  if (!result.success) {
+    throw new Error("The change would break the format of the project.");
+  }
+  return project;
+}
+
 /** Creates an empty project and returns its id. */
 export async function createNewProject(input: {
   name: string;
@@ -142,7 +166,7 @@ export async function createNewProject(input: {
     ),
     units: input.units,
   });
-  await writeProject(project);
+  await writeProject(validated(project));
   return project.id;
 }
 
@@ -231,7 +255,7 @@ async function changeStoredProject(
     if (!result.ok) {
       return { ok: false, reason: "not-found" };
     }
-    await writeProject(change(result.project));
+    await writeProject(validated(change(result.project)));
     return { ok: true };
   } finally {
     lock.release();
@@ -273,7 +297,8 @@ export async function duplicateProject(
 }
 
 /**
- * Deletes a project and its journal copy. The record is removed even when it
+ * Deletes a project, its journal copy, a journal copy that was set aside,
+ * and the remembered view of its venue. The record is removed even when it
  * cannot be read, because deleting is how the user clears a broken one.
  */
 export async function deleteProject(projectId: string): Promise<LibraryResult> {
@@ -285,6 +310,8 @@ export async function deleteProject(projectId: string): Promise<LibraryResult> {
   try {
     await removeProject(projectId);
     clearJournal(projectId);
+    clearJournalAside(projectId);
+    clearView(projectId);
     if (getLastProjectId() === projectId) {
       setLastProjectId(null);
     }
@@ -369,7 +396,8 @@ export type RestoreResult =
  *
  * Nothing that exists is replaced. A restored project whose name is taken
  * gets a numbered name. The file is validated in full before anything is
- * written, so a damaged file changes nothing.
+ * written, so a damaged file changes nothing, and the projects are written
+ * together, so a refused write changes nothing either.
  */
 export async function restoreBackup(text: string): Promise<RestoreResult> {
   const parsed = parseBackup(text);
@@ -378,10 +406,13 @@ export async function restoreBackup(text: string): Promise<RestoreResult> {
   }
 
   const names = (await readValidProjects()).map((project) => project.name);
-  for (const project of parsed.projects) {
+  const copies = parsed.projects.map((project) => {
     const name = uniqueName(project.name, names);
     names.push(name);
-    await writeProject(copyProject(project, name));
-  }
-  return { ok: true, count: parsed.projects.length };
+    return copyProject(project, name);
+  });
+  // One transaction: when the browser refuses, none of them is stored, and
+  // trying again does not leave some of them twice.
+  await writeProjects(copies);
+  return { ok: true, count: copies.length };
 }

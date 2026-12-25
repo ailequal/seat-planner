@@ -36,7 +36,13 @@ export function StepNavigation({ project }: { project: Project }) {
                 name: t(`steps.${step}`),
               })}
               {completed[step] && (
-                <CircleCheckIcon aria-hidden className="size-4 text-primary" />
+                <>
+                  <CircleCheckIcon
+                    aria-hidden
+                    className="size-4 text-primary"
+                  />
+                  <span className="sr-only">{t("steps.complete")}</span>
+                </>
               )}
             </Link>
           </li>

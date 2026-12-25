@@ -29,7 +29,7 @@
   "loading": "Caricamento dei progetti",
   "loadFailed": {
     "title": "Non è stato possibile leggere i tuoi progetti",
-    "body": "Il browser ha negato l'accesso alla memoria. Controlla che il browser non sia in modalità privata e che i dati dei siti siano consentiti, poi ricarica la pagina."
+    "body": "Il browser ha negato l'accesso al suo archivio. Controlla che il browser non sia in modalità privata e che i dati dei siti siano consentiti, poi ricarica la pagina."
   },
   "card": {
     "guests_one": "{{count}} invitato",
@@ -45,7 +45,8 @@
     "rename": "Rinomina",
     "duplicate": "Duplica",
     "backup": "Backup",
-    "delete": "Elimina"
+    "delete": "Elimina",
+    "open": "Apri {{name}}"
   },
   "unreadable": {
     "title": "Un progetto che non si può aprire",
@@ -85,7 +86,10 @@
     "openElsewhere": "Questo progetto è aperto in un'altra scheda. Chiudilo lì, poi riprova.",
     "notFound": "Questo progetto non esiste più.",
     "storageFailed": "Il browser ha rifiutato il salvataggio. Libera spazio su disco, poi riprova.",
-    "newerVersion": "Una versione più recente di Seat planner ha lasciato modifiche non salvate per questo progetto. Aggiorna prima l'applicazione."
+    "newerVersion": "Una versione più recente di Seat planner ha lasciato modifiche non salvate per questo progetto. Aggiorna prima l'applicazione.",
+    "backupLeftOut_one": "{{count}} progetto che non si può leggere non è nel file.",
+    "backupLeftOut_many": "{{count}} progetti che non si possono leggere non sono nel file.",
+    "backupLeftOut_other": "{{count}} progetti che non si possono leggere non sono nel file."
   },
   "restoreErrors": {
     "title": "Non è stato possibile ripristinare il backup",

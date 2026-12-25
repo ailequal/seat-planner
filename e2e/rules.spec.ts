@@ -276,7 +276,9 @@ test.describe("rules from the selection of the guest list", () => {
 
     await page.getByRole("button", { name: "Keep together" }).click();
     await expect(
-      page.getByText("Ada Sample and Carla Test will sit at the same table."),
+      page.getByText(
+        "Rule added: Ada Sample and Carla Test should sit at the same table.",
+      ),
     ).toBeVisible();
     expect(await storedRules(page)).toEqual(["Ada Sample together Carla Test"]);
 
@@ -287,7 +289,9 @@ test.describe("rules from the selection of the guest list", () => {
 
     await page.getByRole("button", { name: "Keep apart" }).click();
     await expect(
-      page.getByText("Ada Sample and Carla Test will not share a table."),
+      page.getByText(
+        "Rule added: Ada Sample and Carla Test should not share a table.",
+      ),
     ).toBeVisible();
     expect(await storedRules(page)).toEqual(["Ada Sample apart Carla Test"]);
   });
@@ -511,8 +515,27 @@ test.describe("a plan with a rule of each kind", () => {
     await expect(second.getByTestId("broken-rules")).toHaveText(
       "1 seating rule is broken",
     );
+
+    // The rules can be looked at, with how each one stands, and no more.
+    await second
+      .getByRole("button", { name: "Rules (2)", exact: true })
+      .click();
+    const dialog = second.getByRole("dialog", { name: "Seating rules" });
+    await expect(dialog).toContainText("They cannot be changed in this tab.");
+    await expect(dialog.getByTestId("rule-row")).toHaveCount(2);
+    await expect(dialog.getByTestId("rule-row").nth(1)).toContainText("Broken");
+    await expect(dialog.getByRole("button", { name: "Add rule" })).toHaveCount(
+      0,
+    );
     await expect(
-      second.getByRole("button", { name: "Rules (2)", exact: true }),
+      dialog.getByLabel("Rule between Carla Test and Dario Demo", {
+        exact: true,
+      }),
+    ).toBeDisabled();
+    await expect(
+      dialog.getByRole("button", {
+        name: "Remove the rule between Carla Test and Dario Demo",
+      }),
     ).toBeDisabled();
   });
 });

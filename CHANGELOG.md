@@ -6,6 +6,46 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Groups and seating rules can be looked at in a second tab on a project, which cannot change them.
+- Notice with a download when an unsaved copy of a project cannot be read. The copy is kept until it is deleted by hand.
+- Question from the browser before a tab is closed whose latest changes it refused to save.
+- Download of a backup file when a project is left whose latest changes the browser refused to save.
+- Note in the message of "Back up all projects" when projects that cannot be read are not in the file.
+- Name of the project in the name of the "Open" link of each project card, and "complete" in the name of a finished step, for screen readers.
+
+### Changed
+
+- The Seating step shows the same part of the venue as the Venue step, although its drawing area is narrower.
+- A position typed for an area, a table or a fixture stays within one kilometer.
+- A table from a file with more than 30 seats keeps them when its label or position changes.
+- A table in a file may have 500 seats at most.
+- A restore stores every project of a file or none.
+- The buttons of the selection in the guest list act only on the guests that the search and the group filter show.
+- A step opens at its top, however far the step before was scrolled.
+- After a confirmed deletion the keyboard focus is in the screen and not at the top of the page.
+- A press with Shift on a selected item of the venue drags the whole selection.
+- The grid of the venue stays complete while the view is dragged.
+- The download buttons of the Export step show that a file is being made before a large layout is drawn.
+- A long table label or project name is cut with a mark in the PDF files, where it ran over other text.
+
+### Fixed
+
+- An unsaved copy of a project that cannot be read is kept on the next start.
+- A text that starts with an apostrophe and `=`, `+`, `-` or `@` keeps the apostrophe when the seating spreadsheet is imported again.
+- A quotation mark at the start of a name, as in a nickname, no longer makes the import swallow the lines after it.
+- A file with mixed line endings imports one guest per line.
+- A file with far more rows than the limit is refused for its number of rows.
+- Two items with the same id in a file edited by hand are read as one, the first.
+- A second press of Enter while a project is being created makes no second project.
+- The Italian Help gives the right instruction for a full table and for swapping two guests.
+- "Drop here to unseat" appears only for a guest who has a table.
+
+### Security
+
+- The production image sends its security headers with the health check and with the redirect to the GitHub Pages path as well.
+
 ## [0.7.0] - 2026-12-25
 
 ### Added
@@ -34,9 +74,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 - The guest list uses more of the window, so the new columns fit.
 - The seating spreadsheet has columns for the group, the meal, the child mark, the reduced mobility mark and the notes, and imports again with them.
-- The sample CSV file has columns for the group, the meal and the notes.
+- The sample CSV file has columns for the group, the meal, the child mark, the reduced mobility mark and the notes.
 - A project from before this version gets no groups and no rules when it is opened, and keeps everything else.
-- A copy of the application from before this version refuses a project saved by this one, and leaves it untouched.
+- **Breaking:** A copy of the application from before this version refuses a project saved by this one, and leaves it untouched.
 
 ### Fixed
 

@@ -2,7 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 
 /**
  * End-to-end tests run against the production image, never the development
- * server. `just e2e` starts both containers and sets the address.
+ * server. `just e2e` starts the application and the test container, which
+ * reaches it at the address below.
  *
  * https://playwright.dev/docs/test-configuration
  */

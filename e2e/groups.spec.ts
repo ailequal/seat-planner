@@ -439,6 +439,36 @@ test.describe("guests in groups", () => {
     });
   });
 
+  test("a second tab shows the groups and cannot change them", async ({
+    page,
+    context,
+  }) => {
+    await groupOf(page, "Ada Sample").selectOption({ label: "Family" });
+    await expectSaved(page);
+
+    const second = await context.newPage();
+    await second.goto(page.url());
+
+    await expect(
+      second.getByLabel("Group of Ada Sample", { exact: true }),
+    ).toBeDisabled();
+    await second.getByRole("button", { name: "Groups", exact: true }).click();
+    const dialog = second.getByRole("dialog", { name: "Groups" });
+    await expect(dialog).toContainText("They cannot be changed in this tab.");
+    await expect(dialog.getByTestId("group-row")).toHaveCount(2);
+    await expect(dialog.getByTestId("group-size").first()).toHaveText(
+      "1 guest",
+    );
+    await expect(dialog.getByLabel("New group")).toHaveCount(0);
+    await expect(
+      dialog.getByLabel("Name of the group Family"),
+    ).not.toBeEditable();
+    await expect(dialog.getByLabel("Color of Family")).toBeDisabled();
+    await expect(
+      dialog.getByRole("button", { name: "Delete the group Family" }),
+    ).toBeDisabled();
+  });
+
   test("the groups are still there after a reload", async ({ page }) => {
     await groupOf(page, "Dario Example").selectOption({ label: "Friends" });
     await expectSaved(page);

@@ -6,7 +6,12 @@ import {
   type Project,
   reviseProject,
 } from "@/domain/project.ts";
-import { readJournal, writeJournal } from "@/storage/journal.ts";
+import {
+  clearJournal,
+  readJournal,
+  readJournalAside,
+  writeJournal,
+} from "@/storage/journal.ts";
 import * as repository from "@/storage/projectRepository.ts";
 import { readRawProject, writeProject } from "@/storage/projectRepository.ts";
 import { getLastProjectId } from "@/storage/settings.ts";
@@ -15,8 +20,11 @@ import { resetBrowserStorage } from "@/test/storage.ts";
 import {
   closeProject,
   configureProjectSession,
+  deleteUnreadableCopy,
+  installPageLifecycle,
   markOpenProjectBackedUp,
   markOpenProjectExported,
+  onUnsavedWorkAtClose,
   openProject,
   saveBeforePageGoesAway,
 } from "./projectSession.ts";
@@ -255,6 +263,9 @@ describe("when the page goes away", () => {
     configureProjectSession({ saveDelayMs: 60_000 });
     await openProject(project.id);
     changeProject({ name: "Typed just now" });
+    // The edit itself was journaled. That copy is taken away, so that what
+    // is found below is what this call wrote.
+    clearJournal(project.id);
 
     saveBeforePageGoesAway();
 
@@ -300,6 +311,8 @@ describe("when the page goes away", () => {
     });
     await openProject(project.id);
     changeProject({ name: "Typed just now" });
+    // Without the copy the edit made, so the close has to write its own.
+    clearJournal(project.id);
 
     const closing = closeProject();
     await vi.waitFor(() => {
@@ -362,9 +375,17 @@ describe("when storage refuses a write", () => {
       write: () => Promise.reject(new Error("The disk is full.")),
     });
     await openProject(project.id);
+    // The journal refuses the edit, and takes the work again at the close.
+    const refuse = vi
+      .spyOn(Storage.prototype, "setItem")
+      .mockImplementationOnce(() => {
+        throw new DOMException("Full.", "QuotaExceededError");
+      });
     changeProject({ name: "Not saved yet" });
+    expect(readJournal(project.id)).toBeUndefined();
 
     await closeProject();
+    refuse.mockRestore();
 
     expect(readJournal(project.id)).toMatchObject({ name: "Not saved yet" });
 
@@ -519,5 +540,136 @@ describe("a change made while an older one is being written", () => {
       expect(readJournal(project.id)).toBeUndefined();
     });
     expect((await stored(project.id)).name).toBe("Second");
+  });
+});
+
+describe("work that neither store takes", () => {
+  const refuseEverything = () =>
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("Full.", "QuotaExceededError");
+    });
+
+  beforeEach(() => {
+    configureProjectSession({
+      saveDelayMs: SAVE_DELAY_MS,
+      retryDelayMs: 60_000,
+      write: () => Promise.reject(new Error("The disk is full.")),
+    });
+  });
+
+  afterEach(() => {
+    onUnsavedWorkAtClose(null);
+    vi.restoreAllMocks();
+  });
+
+  test("is handed over when its project is closed, since memory is the last place that holds it", async () => {
+    const project = await seed();
+    const rescued: Project[] = [];
+    onUnsavedWorkAtClose((unsaved) => rescued.push(unsaved));
+    await openProject(project.id);
+    refuseEverything();
+    changeProject({ name: "Only in memory" });
+
+    await closeProject();
+
+    expect(rescued.map((unsaved) => unsaved.name)).toEqual(["Only in memory"]);
+  });
+
+  test("is not handed over when the journal holds it", async () => {
+    const project = await seed();
+    const rescued: Project[] = [];
+    onUnsavedWorkAtClose((unsaved) => rescued.push(unsaved));
+    await openProject(project.id);
+    changeProject({ name: "In the journal" });
+
+    await closeProject();
+
+    expect(rescued).toEqual([]);
+    expect(readJournal(project.id)).toMatchObject({ name: "In the journal" });
+  });
+
+  test("makes the browser ask before the tab is closed", async () => {
+    const project = await seed();
+    const stop = installPageLifecycle();
+    await openProject(project.id);
+    refuseEverything();
+    changeProject({ name: "Only in memory" });
+
+    const closing = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(closing);
+
+    expect(closing.defaultPrevented).toBe(true);
+    stop();
+  });
+
+  test.each([
+    ["the journal holds the work", true],
+    ["nothing is unsaved", false],
+  ])("the browser does not ask when %s", async (_label, edit) => {
+    const project = await seed();
+    configureProjectSession({ saveDelayMs: SAVE_DELAY_MS });
+    const stop = installPageLifecycle();
+    await openProject(project.id);
+    if (edit) {
+      configureProjectSession({
+        saveDelayMs: 60_000,
+        write: () => Promise.reject(new Error("The disk is full.")),
+      });
+      changeProject({ name: "In the journal" });
+    }
+
+    const closing = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(closing);
+
+    expect(closing.defaultPrevented).toBe(false);
+    stop();
+  });
+});
+
+describe("an unsaved copy that cannot be read", () => {
+  test("is set aside when the project opens, which shows as it was last saved", async () => {
+    const project = await seed();
+    const damaged = JSON.stringify({ ...project, revision: 9, guests: 7 });
+    localStorage.setItem(`seat-planner:journal:${project.id}`, damaged);
+
+    await openProject(project.id);
+
+    expect(useSessionStore.getState()).toMatchObject({
+      status: "ready",
+      unreadableCopy: true,
+    });
+    expect(openName()).toBe("Garden party");
+    expect(readJournalAside(project.id)).toBe(damaged);
+
+    // An edit does not touch the copy that was set aside.
+    changeProject({ name: "Garden wedding" });
+    expect(readJournalAside(project.id)).toBe(damaged);
+  });
+
+  test("is deleted only when the user asks for it", async () => {
+    const project = await seed();
+    localStorage.setItem(
+      `seat-planner:journal:${project.id}`,
+      JSON.stringify({ ...project, guests: 7 }),
+    );
+    await openProject(project.id);
+
+    // Closing and opening again keeps it.
+    await closeProject();
+    await openProject(project.id);
+    expect(useSessionStore.getState().unreadableCopy).toBe(true);
+
+    deleteUnreadableCopy();
+
+    expect(useSessionStore.getState().unreadableCopy).toBe(false);
+    expect(readJournalAside(project.id)).toBeNull();
+  });
+
+  test("a project without one says so", async () => {
+    const project = await seed();
+
+    await openProject(project.id);
+
+    expect(useSessionStore.getState().unreadableCopy).toBe(false);
   });
 });

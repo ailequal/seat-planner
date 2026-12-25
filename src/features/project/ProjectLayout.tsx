@@ -25,6 +25,8 @@ import { APP_VERSION } from "@/lib/appVersion.ts";
 import { downloadTextFile } from "@/storage/download.ts";
 import {
   closeProject,
+  deleteUnreadableCopy,
+  downloadUnreadableCopy,
   markOpenProjectBackedUp,
   openProject,
 } from "@/store/projectSession.ts";
@@ -124,6 +126,7 @@ export function ProjectLayout({ projectId }: { projectId: string }) {
 function ProjectNotices() {
   const readOnly = useSessionStore((state) => state.readOnly);
   const failed = useSessionStore((state) => state.saveState === "error");
+  const setAside = useSessionStore((state) => state.unreadableCopy);
   const project = useProject();
   // The time is read once, when the project opens, so the notice does not
   // appear in the middle of the work.
@@ -135,13 +138,14 @@ function ProjectNotices() {
     !postponed &&
     project !== null &&
     needsBackupReminder(project, openedAt);
-  if (!readOnly && !failed && !remind) {
+  if (!readOnly && !failed && !remind && !setAside) {
     return null;
   }
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-6 pt-4">
       <ReadOnlyNotice />
       <SaveErrorNotice />
+      <UnreadableCopyNotice />
       {remind && <BackupReminder onPostpone={() => setPostponed(true)} />}
     </div>
   );
@@ -196,6 +200,39 @@ function downloadUnreadableRecord() {
       "application/json",
     );
   }
+}
+
+/**
+ * Shown when an unsaved copy of the project could not be read. The copy was
+ * set aside, not deleted: the user can download it, and removes it when it
+ * is no longer needed.
+ */
+function UnreadableCopyNotice() {
+  const { t } = useTranslation("project");
+  const present = useSessionStore((state) => state.unreadableCopy);
+  if (!present) {
+    return null;
+  }
+  return (
+    <Alert data-testid="unreadable-copy-notice">
+      <TriangleAlertIcon />
+      <AlertTitle>{t("unreadableCopy.title")}</AlertTitle>
+      <AlertDescription>{t("unreadableCopy.body")}</AlertDescription>
+      <AlertAction className="flex gap-2">
+        <Button variant="ghost" size="sm" onClick={deleteUnreadableCopy}>
+          {t("unreadableCopy.delete")}
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => downloadUnreadableCopy()}
+        >
+          <DownloadIcon />
+          {t("unreadableCopy.download")}
+        </Button>
+      </AlertAction>
+    </Alert>
+  );
 }
 
 /** Shown in a tab that may not edit, because another tab has the project. */

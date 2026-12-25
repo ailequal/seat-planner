@@ -17,6 +17,42 @@ import { withConsistentGroups } from "./groups.ts";
 import { withConsistentRules } from "./rules.ts";
 import { withConsistentSeating } from "./seating.ts";
 
+/**
+ * Returns the project without items that repeat an id, or the same project
+ * when no id is repeated.
+ *
+ * Every part of the application finds a guest, a table, an area or a
+ * fixture by its id, and some take the first match and some the last. A
+ * file edited by hand can hold two with one id. The first one stays, like
+ * the first of two groups or of two rules.
+ */
+export function withUniqueIds(project: Project): Project {
+  let changed = false;
+  function unique<T extends { id: string }>(items: T[]): T[] {
+    const seen = new Set<string>();
+    const kept = items.filter((item) => {
+      if (seen.has(item.id)) {
+        return false;
+      }
+      seen.add(item.id);
+      return true;
+    });
+    if (kept.length === items.length) {
+      return items;
+    }
+    changed = true;
+    return kept;
+  }
+  const next = {
+    ...project,
+    guests: unique(project.guests),
+    areas: unique(project.areas),
+    tables: unique(project.tables),
+    fixtures: unique(project.fixtures),
+  };
+  return changed ? next : project;
+}
+
 /** A stored project whose format is not known yet. */
 type RawProject = Record<string, unknown>;
 
@@ -102,8 +138,9 @@ export function migrateProject(raw: unknown): MigrationResult {
   // The format is right. The seating, the groups and the rules may still
   // point at things that do not exist in a file that was edited by hand,
   // and are brought in line here, once.
+  // Repeated ids go first: the other repairs look items up by id.
   const project = withConsistentRules(
-    withConsistentGroups(withConsistentSeating(parsed.data)),
+    withConsistentGroups(withConsistentSeating(withUniqueIds(parsed.data))),
   );
   return {
     ok: true,

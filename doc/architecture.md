@@ -113,9 +113,13 @@ When the tab is hidden or closed, the session starts the IndexedDB write without
 
 Before a project is opened or listed, recovery compares the journal copy of each project with the stored copy. The copy with the higher `revision` wins. A journal copy that is not newer is removed.
 
+A journal copy that is a project but breaks the format is never deleted. It is moved to a key of its own, exactly as it was, and the project opens as it was last saved with a notice that offers the copy as a download. A journal copy from a newer version of the application stays where it is and blocks editing.
+
 ### When the browser refuses to save
 
 A refused write, usually a full disk, leaves the change in memory and in the journal. The save queue tries again every 5 seconds. A notice explains what happened and offers a backup file of the project as it is in memory.
+
+When the journal refuses the change too, the memory of the tab is the only place that holds it. The browser then asks before the tab is closed or reloaded. When the user leaves the project inside the application, the project is downloaded as a backup file at that moment and a message says so.
 
 ## One editing tab per project
 
@@ -218,3 +222,4 @@ The build produces static files with relative asset paths. Together with hash ro
 - The production image is nginx serving those files as a non-root user on port 8080.
 - The same image also serves the files under `/seat-planner/`, the path the application has on GitHub Pages. The tests use it to catch path problems.
 - A content security policy in a `meta` tag allows only the application's own origin. It is in the page, not in a server header, so it applies on every host.
+- The production image also sends headers that keep the application out of another site's frame, stop the browser from guessing file types and keep the address of a project from other sites. `just smoke` checks them on every kind of answer. GitHub Pages sends none of them, and a `meta` tag cannot forbid framing, so the copy on GitHub Pages can be shown in a frame.

@@ -71,7 +71,7 @@ Every table has these fields:
 | ---------- | ---------------------------- | --------------------------------- |
 | `id`       | text                         | Random identifier                 |
 | `label`    | text                         | Name shown on the table           |
-| `capacity` | whole number, 1 or more      | Number of seats                   |
+| `capacity` | whole number, 1 to 500       | Number of seats                   |
 | `x`, `y`   | number                       | Position of the center            |
 | `rotation` | number                       | Rotation in degrees               |
 | `shape`    | `"round"` or `"rectangular"` | Decides which fields follow below |
@@ -79,6 +79,8 @@ Every table has these fields:
 A round table adds `diameter`. A rectangular table adds `width`, `depth`, `seatedSides` (`"both"` or `"one"` long side) and `endSeats` (`true` when each end has a seat).
 
 Seat positions are not stored. They are computed from the shape, the size and the capacity.
+
+The application lets the user set 1 to 30 seats. The format allows up to 500, for files from elsewhere, and a table with more seats than 30 keeps them until its seat count is changed.
 
 ### Fixture
 
@@ -100,7 +102,7 @@ Seat positions are not stored. They are computed from the shape, the size and th
 
 A guest has at most one assignment, and a guest without one is unseated. A table has at most as many assignments as it has seats, and two assignments of one table never name the same seat.
 
-The application keeps these rules whenever it changes a project. A file edited by hand can break them and still have the right format, so a project is brought in line when it is read: an assignment of a missing guest or to a missing table is dropped, a guest keeps the first of several assignments, a table keeps as many guests as it has seats, and a seat number that is too high or taken twice is removed while the guest stays at the table.
+The application keeps these rules whenever it changes a project. A file edited by hand can break them and still have the right format, so a project is brought in line when it is read: of several guests, areas, tables or fixtures with the same id the first one stays, an assignment of a missing guest or to a missing table is dropped, a guest keeps the first of several assignments, a table keeps as many guests as it has seats, and a seat number that is too high or taken twice is removed while the guest stays at the table.
 
 ### Rule
 
@@ -121,31 +123,35 @@ The venue uses one coordinate system, in centimeters. `x` grows to the right and
 - An area is positioned by its top left corner and is never rotated.
 - A table and a fixture are positioned by their center, which is the point they rotate around.
 - A table belongs to the area that contains its center. When areas overlap, the first one in the list wins.
+- An edit keeps a position within one kilometer of the origin, in either direction. The format itself has no such limit.
 
 ## Guest import
 
 Guests are imported from CSV or from pasted text. The rules are implemented and commented in `src/domain/guestImport.ts`, and each one has a unit test.
 
-| Rule             | Behavior                                                                                                          |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Encoding         | UTF-8, with or without a byte order mark. A file that is not valid UTF-8 is read as Windows-1252                  |
-| Delimiter        | Comma, semicolon or tab, detected from the content                                                                |
-| Header           | The first row is a header when it has a known name column, or two known columns of any kind                       |
-| First name       | `first name`, `firstname`, `name`, `nome`                                                                         |
-| Last name        | `last name`, `lastname`, `surname`, `family name`, `cognome`                                                      |
-| Full name        | `full name`, `guest`, `nome completo`, and `name` or `nome` when there is no last name column                     |
-| Group            | `group`, `gruppo`, `household`. A group that does not exist yet is created                                        |
-| Meal             | `meal`, `menu`, `menù`, `diet`, `pasto`, `dieta`                                                                  |
-| Child            | `child`, `kid`, `bambino`, `bambina`                                                                              |
-| Reduced mobility | `reduced mobility`, `mobility`, `accessibility`, `mobilità ridotta`, `mobilita ridotta`, `accessibilità`          |
-| Notes            | `notes`, `note`, `comment`, `comments`, `commenti`                                                                |
-| Marks            | In the child and reduced mobility columns, `yes`, `y`, `true`, `1`, `x`, `si`, `sì`, `s` or `vero` mark the guest |
-| No header        | Column 1 is the first name and column 2 is the last name                                                          |
-| One column       | Each value is a full name. The first word is the first name and the rest is the last name                         |
-| Tidying          | Values are trimmed and repeated spaces collapsed. Empty rows are skipped                                          |
-| Rejected rows    | A row with content but no name                                                                                    |
-| Duplicates       | Same first and last name as an existing guest or an earlier row, ignoring case and accents                        |
-| Limit            | 2000 data rows per import                                                                                         |
+| Rule             | Behavior                                                                                                                                                                           |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Encoding         | UTF-8, with or without a byte order mark. A file that is not valid UTF-8 is read as Windows-1252                                                                                   |
+| Delimiter        | Comma, semicolon or tab, detected from the content                                                                                                                                 |
+| Header           | The first row is a header when it has a known name column, or two known columns of any kind                                                                                        |
+| First name       | `first name`, `firstname`, `name`, `nome`                                                                                                                                          |
+| Last name        | `last name`, `lastname`, `surname`, `family name`, `cognome`                                                                                                                       |
+| Full name        | `full name`, `guest`, `nome completo`, and `name` or `nome` when there is no last name column                                                                                      |
+| Group            | `group`, `gruppo`, `household`. A group that does not exist yet is created                                                                                                         |
+| Meal             | `meal`, `menu`, `menù`, `diet`, `pasto`, `dieta`                                                                                                                                   |
+| Child            | `child`, `kid`, `bambino`, `bambina`                                                                                                                                               |
+| Reduced mobility | `reduced mobility`, `mobility`, `accessibility`, `mobilità ridotta`, `mobilita ridotta`, `accessibilità`                                                                           |
+| Notes            | `notes`, `note`, `comment`, `comments`, `commenti`                                                                                                                                 |
+| Marks            | In the child and reduced mobility columns, `yes`, `y`, `true`, `1`, `x`, `si`, `sì`, `s` or `vero` mark the guest                                                                  |
+| No header        | Column 1 is the first name and column 2 is the last name                                                                                                                           |
+| One column       | Each value is a full name. The first word is the first name and the rest is the last name                                                                                          |
+| Line endings     | Windows, Unix and old Mac endings are read the same, also mixed in one file                                                                                                        |
+| Quotes           | A cell in quotation marks may hold a delimiter or a line break. When a quotation mark is not closed properly, quoting is turned off for the whole text, so no row swallows another |
+| Text marks       | An apostrophe before `=`, `+`, `-` or `@` at the start of a cell is removed. It is how a spreadsheet marks a cell as text                                                          |
+| Tidying          | Values are trimmed and repeated spaces collapsed. Empty rows are skipped                                                                                                           |
+| Rejected rows    | A row with content but no name                                                                                                                                                     |
+| Duplicates       | Same first and last name as an existing guest or an earlier row, ignoring case and accents                                                                                         |
+| Limit            | 2000 data rows per import                                                                                                                                                          |
 
 Column names are compared in lower case, with `_` read as a space. Other columns are ignored and listed in the preview.
 
@@ -168,6 +174,8 @@ The Export step downloads these files. They are made in the browser from the ope
 `<project>` is the name of the project in lowercase letters, digits and hyphens, without accents.
 
 The seating CSV has the columns `first_name`, `last_name`, `group`, `meal`, `child`, `reduced_mobility`, `notes`, `area`, `table` and `seat`, whatever the language of the interface. `child` and `reduced_mobility` hold `yes` or nothing. Seats are counted from 1. The text is UTF-8 with a byte order mark and lines end with a carriage return and a line feed, which is what spreadsheets expect. A cell that starts with `=`, `+`, `-` or `@` gets a leading apostrophe, so a spreadsheet shows it as text and does not run it as a formula.
+
+A cell that starts with apostrophes followed by one of those signs gets one more apostrophe, so its own apostrophe is not taken for the mark.
 
 The file imports again as a guest list. The import removes the apostrophe that marks a cell as text, reads the names, the group and the details and ignores the place, so it brings back the guests with their groups and not their seats or the seating rules. A backup file is the way to move a whole plan.
 
@@ -244,16 +252,25 @@ Everything is stored under the origin of the page. The same application at anoth
 
 ### localStorage
 
-| Key                                 | Value                                                         |
-| ----------------------------------- | ------------------------------------------------------------- |
-| `seat-planner:journal:<project id>` | Copy of a project whose latest change is not in IndexedDB yet |
-| `seat-planner:language`             | Chosen interface language, `en` or `it`                       |
-| `seat-planner:last-project`         | Id of the project that was open last                          |
-| `seat-planner:welcome-seen`         | `yes` once the welcome dialog was closed                      |
-| `seat-planner:tips-dismissed`       | JSON list of the tips the user has hidden                     |
-| `seat-planner:view:<project id>`    | Zoom and scroll position of the venue canvas for that project |
+| Key                                            | Value                                                                                                     |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `seat-planner:journal:<project id>`            | Copy of a project whose latest change is not in IndexedDB yet                                             |
+| `seat-planner:language`                        | Chosen interface language, `en` or `it`                                                                   |
+| `seat-planner:last-project`                    | Id of the project that was open last                                                                      |
+| `seat-planner:welcome-seen`                    | `yes` once the welcome dialog was closed                                                                  |
+| `seat-planner:tips-dismissed`                  | JSON list of the tips the user has hidden                                                                 |
+| `seat-planner:view:<project id>`               | Zoom and scroll position of the venue canvas for that project, with the size of the canvas they were for  |
+| `seat-planner:unreadable-journal:<project id>` | A journal copy that breaks the format, set aside as it was. Kept until the user deletes it or the project |
 
 The journal entries are temporary. Each one is removed as soon as IndexedDB holds the same change. See [how a change reaches storage](architecture.md#how-a-change-reaches-storage).
+
+Deleting a project removes its journal entry, a journal copy that was set aside and its view.
+
+### sessionStorage
+
+| Key                        | Value                                                                                      |
+| -------------------------- | ------------------------------------------------------------------------------------------ |
+| `seat-planner:reloaded-at` | When this tab last reloaded itself for a new version, so it does not reload twice in a row |
 
 ### Web Locks
 

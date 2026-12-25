@@ -61,6 +61,20 @@ for (const basePath of BASE_PATHS) {
       await expect(
         page.getByRole("heading", { level: 1, name: "Help" }),
       ).toBeVisible();
+      // The sample has something in every step, and a PDF fetches the code
+      // that makes it and its font, which are not loaded before.
+      await page.getByRole("button", { name: "Open a sample project" }).click();
+      for (const step of ["1. Guests", "3. Seating", "4. Export"]) {
+        await page.getByRole("link", { name: step }).click();
+        await expect(
+          page.getByRole("heading", { level: 1, name: step.slice(3) }),
+        ).toBeVisible();
+      }
+      const download = page.waitForEvent("download");
+      await page
+        .getByRole("button", { name: "Download the catering sheet (PDF)" })
+        .click();
+      await download;
       await page.waitForLoadState("networkidle");
 
       expect(foreignRequests).toEqual([]);

@@ -9,8 +9,10 @@
 import { create } from "zustand";
 
 import type { Bounds, Point } from "@/domain/venueGeometry.ts";
+import { viewKey } from "@/storage/settings.ts";
 
 /** Pixels per centimeter at the smallest and largest zoom: 10% and 400%. */
+
 export const MIN_SCALE = 0.1;
 export const MAX_SCALE = 4;
 
@@ -139,15 +141,70 @@ export function toggleSelected(id: string): void {
   );
 }
 
-function viewKey(projectId: string): string {
-  return `seat-planner:view:${projectId}`;
+/**
+ * The view that shows, on a canvas of another size, the part of the venue
+ * that a view showed.
+ *
+ * The Venue step and the Seating step share one remembered view, and their
+ * canvases differ in size because their side panels do. The point at the
+ * center stays at the center, and the zoom follows the width of the canvas,
+ * so what was in sight from left to right on one canvas is in sight on the
+ * other. Going there and back gives the first view again, which a rule that
+ * also looked at the height would not.
+ */
+export function viewForSize(
+  view: Pick<VenueViewState, "scale" | "offset">,
+  from: VenueViewState["size"],
+  to: VenueViewState["size"],
+): Pick<VenueViewState, "scale" | "offset"> {
+  const known = [from.width, from.height, to.width, to.height].every(
+    (length) => length > 0,
+  );
+  if (!known || (from.width === to.width && from.height === to.height)) {
+    return view;
+  }
+  if (
+    clampScale((view.scale * to.width) / from.width) !==
+    (view.scale * to.width) / from.width
+  ) {
+    // The zoom would pass its limit and could not come back. The view is
+    // moved to the center of the new canvas and keeps its zoom.
+    return {
+      scale: view.scale,
+      offset: {
+        x: view.offset.x + (to.width - from.width) / 2,
+        y: view.offset.y + (to.height - from.height) / 2,
+      },
+    };
+  }
+  const center = {
+    x: (from.width / 2 - view.offset.x) / view.scale,
+    y: (from.height / 2 - view.offset.y) / view.scale,
+  };
+  const scale = clampScale((view.scale * to.width) / from.width);
+  return {
+    scale,
+    offset: {
+      x: to.width / 2 - center.x * scale,
+      y: to.height / 2 - center.y * scale,
+    },
+  };
 }
 
-/** Remembers the zoom and the position for a project in this browser. */
+/**
+ * Remembers the zoom and the position for a project in this browser, with
+ * the size of the canvas they were for.
+ */
 export function saveView(projectId: string): void {
-  const { scale, offset } = useVenueView.getState();
+  const { scale, offset, size } = useVenueView.getState();
+  if (size.width === 0 || size.height === 0) {
+    return;
+  }
   try {
-    localStorage.setItem(viewKey(projectId), JSON.stringify({ scale, offset }));
+    localStorage.setItem(
+      viewKey(projectId),
+      JSON.stringify({ scale, offset, size }),
+    );
   } catch {
     // The view is a convenience. Not remembering it loses nothing.
   }
@@ -155,25 +212,44 @@ export function saveView(projectId: string): void {
 
 /**
  * Restores the zoom and the position of a project and clears the selection.
- * Returns `false` when nothing was remembered, so the caller can fit the
- * venue to the view instead.
+ * A view that was remembered on a canvas of another size is adapted to this
+ * one. Returns `false` when nothing was remembered, so the caller can fit
+ * the venue to the view instead.
  */
 export function restoreView(projectId: string): boolean {
   useVenueView.setState({ selection: [] });
   try {
     const stored = JSON.parse(
       localStorage.getItem(viewKey(projectId)) ?? "null",
-    ) as { scale?: unknown; offset?: { x?: unknown; y?: unknown } } | null;
+    ) as {
+      scale?: unknown;
+      offset?: { x?: unknown; y?: unknown };
+      size?: { width?: unknown; height?: unknown };
+    } | null;
     const scale = stored?.scale;
     const x = stored?.offset?.x;
     const y = stored?.offset?.y;
+    const width = stored?.size?.width;
+    const height = stored?.size?.height;
     if (
       typeof scale === "number" &&
       typeof x === "number" &&
       typeof y === "number" &&
       [scale, x, y].every(Number.isFinite)
     ) {
-      useVenueView.setState({ scale: clampScale(scale), offset: { x, y } });
+      const remembered = { scale: clampScale(scale), offset: { x, y } };
+      // A view from before the size was remembered is used as it is.
+      const from =
+        typeof width === "number" &&
+        typeof height === "number" &&
+        [width, height].every(Number.isFinite)
+          ? { width, height }
+          : null;
+      useVenueView.setState(
+        from
+          ? viewForSize(remembered, from, useVenueView.getState().size)
+          : remembered,
+      );
       return true;
     }
   } catch {

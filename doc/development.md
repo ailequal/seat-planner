@@ -21,30 +21,30 @@ just down
 
 Run `just` to list every recipe with its description.
 
-| Recipe                         | What it does                                                             |
-| ------------------------------ | ------------------------------------------------------------------------ |
-| `just dev`                     | Starts the development server on `http://localhost:5173`                 |
-| `just up`                      | Builds and starts the production image on `http://localhost:8080`        |
-| `just down`                    | Stops the containers of this project                                     |
-| `just logs`                    | Follows the container logs                                               |
-| `just lint`                    | Runs ESLint, the Prettier check and the check for home directory paths   |
-| `just format`                  | Formats the code and the Markdown files                                  |
-| `just typecheck`               | Runs the TypeScript compiler without output                              |
-| `just test`                    | Runs the unit tests                                                      |
-| `just e2e`                     | Runs the end-to-end tests against the production image                   |
-| `just docker-lint`             | Runs `docker build --check` and hadolint                                 |
-| `just build`                   | Builds the production image for the current platform                     |
-| `just smoke`                   | Starts the image of the current platform and requests `/healthz` and `/` |
-| `just smoke-all`               | Does the same for `linux/arm64` and `linux/amd64`                        |
-| `just perf`                    | Prints how long interactions take with 400 guests and 50 tables          |
-| `just screenshots`             | Takes the pictures of the help again, in both languages                  |
-| `just check`                   | Runs `lint`, `typecheck`, `test`, `e2e`, `docker-lint` and `smoke`       |
-| `just site`                    | Builds the static files into `dist/`                                     |
-| `just release`                 | Creates the tag and the GitHub release of the current version            |
-| `just outdated`                | Lists newer npm packages and base images whose pinned digest changed     |
-| `just release-notes <version>` | Prints the changelog entry of a version                                  |
-| `just npm *args`               | Runs an `npm` command in the development container                       |
-| `just clean`                   | Removes the containers, volumes and build output of this project         |
+| Recipe                         | What it does                                                                                                           |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `just dev`                     | Starts the development server on `http://localhost:5173`                                                               |
+| `just up`                      | Builds and starts the production image on `http://localhost:8080`                                                      |
+| `just down`                    | Stops the containers of this project                                                                                   |
+| `just logs`                    | Follows the container logs                                                                                             |
+| `just lint`                    | Runs ESLint, the Prettier check, the check for personal details and the check that the version has a changelog section |
+| `just format`                  | Formats the code and the Markdown files                                                                                |
+| `just typecheck`               | Runs the TypeScript compiler without output                                                                            |
+| `just test`                    | Runs the unit tests                                                                                                    |
+| `just e2e`                     | Runs the end-to-end tests against the production image                                                                 |
+| `just docker-lint`             | Runs `docker build --check` and hadolint                                                                               |
+| `just build`                   | Builds the production image for the current platform                                                                   |
+| `just smoke`                   | Starts the image of the current platform and checks its pages, its headers and that it does not run as root            |
+| `just smoke-all`               | Does the same for `linux/arm64` and `linux/amd64`                                                                      |
+| `just perf`                    | Prints how long interactions take with 400 guests and 50 tables                                                        |
+| `just screenshots`             | Takes the pictures of the help again, in both languages                                                                |
+| `just check`                   | Runs `lint`, `typecheck`, `test`, `e2e`, `docker-lint` and `smoke`                                                     |
+| `just site`                    | Builds the static files into `dist/`                                                                                   |
+| `just release`                 | Creates the tag and the GitHub release of the current version                                                          |
+| `just outdated`                | Lists newer npm packages and base images whose pinned digest changed                                                   |
+| `just release-notes <version>` | Prints the changelog entry of a version                                                                                |
+| `just npm *args`               | Runs an `npm` command in the development container                                                                     |
+| `just clean`                   | Removes the containers, volumes, images and build output of this project                                               |
 
 Extra arguments go to the tool. For example:
 
@@ -63,11 +63,11 @@ It must pass. It runs the same checks on every machine, because it runs them in 
 
 ## Tests
 
-| Level      | Tool                     | Where                 | Covers                                                      |
-| ---------- | ------------------------ | --------------------- | ----------------------------------------------------------- |
-| Unit       | Vitest                   | `src/**/*.test.ts`    | The `domain`, `storage` and `store` layers                  |
-| Property   | fast-check               | Inside the unit tests | Rules that must hold for any project, such as a round trip  |
-| End-to-end | Playwright with Chromium | `e2e/*.spec.ts`       | Whole flows in a real browser, against the production image |
+| Level      | Tool                     | Where                 | Covers                                                                                |
+| ---------- | ------------------------ | --------------------- | ------------------------------------------------------------------------------------- |
+| Unit       | Vitest                   | `src/**/*.test.ts`    | The `domain`, `storage` and `store` layers, the translations and the helpers in `lib` |
+| Property   | fast-check               | Inside the unit tests | Rules that must hold for any project, such as a round trip                            |
+| End-to-end | Playwright with Chromium | `e2e/*.spec.ts`       | Whole flows in a real browser, against the production image                           |
 
 ### Data safety tests
 
@@ -181,6 +181,9 @@ Two workflows live in `.github/workflows`.
 - The release job runs `just release`. It does nothing unless `package.json` holds a version without a release.
 - When an end-to-end test fails, its traces are kept for seven days as an artifact of the run.
 - A workflow runs only when someone pushes. There is no schedule and no bot.
+- A pull request from a fork gets no checks, because the checks start on a push to this repository. To accept one, push its commits to a branch here.
+- A run of a commit that is no longer the newest on `main` publishes nothing, whether a later merge overtook it or it was started again by hand. The run of the newest commit publishes, and it creates the tag of a version that an earlier commit set.
+- The release job looks at the version in `package.json` only. When a release job fails and a later merge sets the next version, the earlier version stays without a tag: start the failed job again before that merge.
 
 Every action is pinned to a full commit hash, with its version in a comment next to it. To update one, read its release notes, look up the hash of the new tag with `gh api repos/<owner>/<action>/commits/<tag> --jq .sha` and change the hash and the comment in both workflows.
 
@@ -200,7 +203,7 @@ A release is a version in `package.json` with an entry in `CHANGELOG.md`, a Git 
 
 1. On a branch, set the version in `package.json` and `package-lock.json`: `just npm version <version> --no-git-tag-version`.
 2. Move the entries under `## [Unreleased]` in `CHANGELOG.md` to a new `## [<version>] - <date>` section, and update the links at the bottom.
-3. Run `just check` and `just smoke-all`.
+3. Run `just check` and `just smoke-all`. The lint fails when the changelog has no section for the version, or when `package.json` and `package-lock.json` disagree about it.
 4. Open a pull request titled `chore: release <version>` and merge it when its checks are green.
 
 The merge starts the release workflow. After the checks and the deployment, it runs `just release`, which reads the version from `package.json`, takes the notes from its changelog entry and creates the tag `v<version>` and the GitHub release.

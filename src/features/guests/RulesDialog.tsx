@@ -46,19 +46,30 @@ const FIRST_GUEST_FIELD = "new-rule-first";
 export function RulesDialog({
   open,
   onOpenChange,
+  readOnly,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** In a tab that cannot edit, the rules are shown and nothing changes. */
+  readOnly: boolean;
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {/* Mounted only while open, so the form is empty each time. */}
-      {open && <RulesContent onDone={() => onOpenChange(false)} />}
+      {open && (
+        <RulesContent readOnly={readOnly} onDone={() => onOpenChange(false)} />
+      )}
     </Dialog>
   );
 }
 
-function RulesContent({ onDone }: { onDone: () => void }) {
+function RulesContent({
+  readOnly,
+  onDone,
+}: {
+  readOnly: boolean;
+  onDone: () => void;
+}) {
   const { t } = useTranslation("guests");
   const project = useProject();
   const language = currentLanguage();
@@ -96,7 +107,9 @@ function RulesContent({ onDone }: { onDone: () => void }) {
       setProblem(result.reason === "not-found" ? "choose" : result.reason);
       return;
     }
-    changeProject(result.change);
+    if (!changeProject(result.change)) {
+      return;
+    }
     toast.success(t("messages.ruleAdded"));
     setSecond("");
     setProblem(null);
@@ -135,7 +148,9 @@ function RulesContent({ onDone }: { onDone: () => void }) {
     <DialogContent className="sm:max-w-2xl">
       <DialogHeader>
         <DialogTitle>{t("rules.title")}</DialogTitle>
-        <DialogDescription>{t("rules.description")}</DialogDescription>
+        <DialogDescription>
+          {readOnly ? t("rules.readOnly") : t("rules.description")}
+        </DialogDescription>
       </DialogHeader>
 
       {statuses.length === 0 ? (
@@ -146,49 +161,51 @@ function RulesContent({ onDone }: { onDone: () => void }) {
           data-testid="rule-list"
         >
           {statuses.map((status) => (
-            <RuleRow key={status.rule.id} status={status} />
+            <RuleRow key={status.rule.id} status={status} readOnly={readOnly} />
           ))}
         </ul>
       )}
 
-      <form onSubmit={add} className="grid gap-2" noValidate>
-        <h3 className="text-sm font-medium">{t("rules.new")}</h3>
-        <div className="flex flex-wrap items-end gap-2">
-          {guestList(FIRST_GUEST_FIELD, t("rules.first"), first, setFirst)}
-          <div className="grid gap-1.5">
-            <Label htmlFor="new-rule-kind">{t("rules.kind")}</Label>
-            <select
-              id="new-rule-kind"
-              value={kind}
-              onChange={(event) => {
-                setKind(event.target.value as RuleKind);
-                setProblem(null);
-              }}
-              className={`${SELECT_CLASS} w-44`}
-            >
-              {KINDS.map((each) => (
-                <option key={each} value={each}>
-                  {t(`rules.kinds.${each}`)}
-                </option>
-              ))}
-            </select>
+      {!readOnly && (
+        <form onSubmit={add} className="grid gap-2" noValidate>
+          <h3 className="text-sm font-medium">{t("rules.new")}</h3>
+          <div className="flex flex-wrap items-end gap-2">
+            {guestList(FIRST_GUEST_FIELD, t("rules.first"), first, setFirst)}
+            <div className="grid gap-1.5">
+              <Label htmlFor="new-rule-kind">{t("rules.kind")}</Label>
+              <select
+                id="new-rule-kind"
+                value={kind}
+                onChange={(event) => {
+                  setKind(event.target.value as RuleKind);
+                  setProblem(null);
+                }}
+                className={`${SELECT_CLASS} w-44`}
+              >
+                {KINDS.map((each) => (
+                  <option key={each} value={each}>
+                    {t(`rules.kinds.${each}`)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {guestList("new-rule-second", t("rules.second"), second, setSecond)}
+            <Button type="submit" variant="outline">
+              <PlusIcon />
+              {t("rules.add")}
+            </Button>
           </div>
-          {guestList("new-rule-second", t("rules.second"), second, setSecond)}
-          <Button type="submit" variant="outline">
-            <PlusIcon />
-            {t("rules.add")}
-          </Button>
-        </div>
-        {problem && (
-          <p
-            id="new-rule-problem"
-            role="alert"
-            className="text-sm text-destructive"
-          >
-            {t(`rules.errors.${problem}`)}
-          </p>
-        )}
-      </form>
+          {problem && (
+            <p
+              id="new-rule-problem"
+              role="alert"
+              className="text-sm text-destructive"
+            >
+              {t(`rules.errors.${problem}`)}
+            </p>
+          )}
+        </form>
+      )}
 
       <DialogFooter>
         <Button onClick={onDone}>{t("rules.done")}</Button>
@@ -198,7 +215,13 @@ function RulesContent({ onDone }: { onDone: () => void }) {
 }
 
 /** One rule as a sentence, with how it stands and a button that removes it. */
-function RuleRow({ status }: { status: RuleStatus }) {
+function RuleRow({
+  status,
+  readOnly,
+}: {
+  status: RuleStatus;
+  readOnly: boolean;
+}) {
   const { t } = useTranslation("guests");
   const { rule, guests, state } = status;
   const names = {
@@ -218,6 +241,7 @@ function RuleRow({ status }: { status: RuleStatus }) {
       <select
         aria-label={t("rules.kindOf", names)}
         value={rule.kind}
+        disabled={readOnly}
         onChange={(event) => {
           const kind = event.target.value as RuleKind;
           editProject((current) => {
@@ -246,6 +270,7 @@ function RuleRow({ status }: { status: RuleStatus }) {
         variant="ghost"
         size="icon-sm"
         aria-label={t("rules.remove", names)}
+        disabled={readOnly}
         onClick={() => {
           if (editProject((current) => removeRule(current, rule.id))) {
             toast.success(t("messages.ruleRemoved"));

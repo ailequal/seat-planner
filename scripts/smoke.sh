@@ -55,15 +55,37 @@ for path in / /seat-planner/; do
   esac
 done
 
-# The headers that keep the application out of another site's frame.
-headers="$(curl --fail --silent --show-error --head "${base}/")"
-for header in "x-frame-options: DENY" "x-content-type-options: nosniff"; do
+# The security headers come with every answer: a page, a hashed file, the
+# health check, a redirect and a missing file.
+asset="$(curl --fail --silent --show-error "${base}/" | grep -oE 'assets/[^"]+\.js' | head -n 1)"
+[ -n "${asset}" ] || {
+  echo "error: ${base}/ names no script under assets/" >&2
+  exit 1
+}
+for path in / /seat-planner/ /healthz "/${asset}" /seat-planner /no-such-file; do
+  headers="$(curl --silent --show-error --head "${base}${path}")"
+  for header in \
+    "x-frame-options: DENY" \
+    "content-security-policy: frame-ancestors 'none'" \
+    "x-content-type-options: nosniff" \
+    "referrer-policy: no-referrer"; do
+    if ! printf '%s' "${headers}" | grep -qi "^${header}"; then
+      echo "error: ${base}${path} does not send the header ${header}" >&2
+      exit 1
+    fi
+  done
+done
+echo "ok headers"
+
+# Scripts travel compressed, and a hashed file may be kept for a year.
+headers="$(curl --fail --silent --show-error --head --header "Accept-Encoding: gzip" "${base}/${asset}")"
+for header in "content-encoding: gzip" "cache-control: public, max-age=31536000, immutable"; do
   if ! printf '%s' "${headers}" | grep -qi "^${header}"; then
-    echo "error: ${base}/ does not send the header ${header}" >&2
+    echo "error: ${base}/${asset} does not send the header ${header}" >&2
     exit 1
   fi
 done
-echo "ok headers"
+echo "ok compression and caching"
 
 user="$(docker exec "${container}" id -u)"
 if [ "${user}" = "0" ]; then

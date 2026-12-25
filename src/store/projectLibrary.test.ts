@@ -233,6 +233,18 @@ describe("listing", () => {
 });
 
 describe("renaming", () => {
+  test("refuses a name that would break the format, and changes nothing", async () => {
+    const id = await createNewProject({
+      name: "Garden party",
+      units: "metric",
+    });
+    const before = await readRawProject(id);
+
+    await expect(renameProject(id, "   ")).rejects.toThrow("break the format");
+
+    expect(await readRawProject(id)).toEqual(before);
+  });
+
   test("changes the name and raises the revision", async () => {
     const id = await createNewProject({
       name: "Garden party",
@@ -430,6 +442,18 @@ describe("recording a backup", () => {
 });
 
 describe("deleting", () => {
+  test("removes the remembered view and a journal copy that was set aside", async () => {
+    const project = createProject({ name: "Garden party", units: "metric" });
+    await writeProject(project);
+    localStorage.setItem(`seat-planner:view:${project.id}`, "{}");
+    localStorage.setItem(`seat-planner:unreadable-journal:${project.id}`, "{}");
+    localStorage.setItem("seat-planner:view:another", "{}");
+
+    await deleteProject(project.id);
+
+    expect(Object.keys(localStorage)).toEqual(["seat-planner:view:another"]);
+  });
+
   test("removes the project, its journal and the last-project marker", async () => {
     const project = createProject({ name: "Garden party", units: "metric" });
     await writeProject(project);
@@ -537,6 +561,32 @@ describe("backing up", () => {
 });
 
 describe("restoring", () => {
+  test("stores nothing when the browser refuses, so a second try leaves no doubles", async () => {
+    const backup = serializeBackup(
+      createBackup(
+        ["One", "Two", "Three"].map((name) =>
+          createProject({ name, units: "metric" }),
+        ),
+        "1.0.0",
+      ),
+    );
+    // The projects go to storage together, in one step.
+    const together = vi
+      .spyOn(repository, "writeProjects")
+      .mockRejectedValueOnce(new Error("The disk is full."));
+    const oneByOne = vi.spyOn(repository, "writeProject");
+
+    await expect(restoreBackup(backup)).rejects.toThrow("The disk is full.");
+    expect(await readAllRawProjects()).toEqual([]);
+    expect(oneByOne).not.toHaveBeenCalled();
+
+    expect(await restoreBackup(backup)).toEqual({ ok: true, count: 3 });
+    expect(await storedNames()).toEqual(["One", "Three", "Two"]);
+    expect(together).toHaveBeenCalledTimes(2);
+    together.mockRestore();
+    oneByOne.mockRestore();
+  });
+
   test("a backup that is deleted and restored gives the same content", async () => {
     await fc.assert(
       fc.asyncProperty(

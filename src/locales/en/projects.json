@@ -43,7 +43,8 @@
     "rename": "Rename",
     "duplicate": "Duplicate",
     "backup": "Back up",
-    "delete": "Delete"
+    "delete": "Delete",
+    "open": "Open {{name}}"
   },
   "unreadable": {
     "title": "A project that cannot be opened",
@@ -81,7 +82,9 @@
     "openElsewhere": "This project is open in another tab. Close it there first, then try again.",
     "notFound": "This project no longer exists.",
     "storageFailed": "The browser refused to save. Free some disk space, then try again.",
-    "newerVersion": "A newer version of Seat planner left unsaved work for this project. Update the application first."
+    "newerVersion": "A newer version of Seat planner left unsaved work for this project. Update the application first.",
+    "backupLeftOut_one": "{{count}} project that cannot be read is not in the file.",
+    "backupLeftOut_other": "{{count}} projects that cannot be read are not in the file."
   },
   "restoreErrors": {
     "title": "The backup could not be restored",

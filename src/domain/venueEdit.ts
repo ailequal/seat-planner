@@ -20,6 +20,7 @@ import type {
 } from "./project.ts";
 import {
   MAX_AREA_SIDE_CM,
+  MAX_POSITION_CM,
   MIN_AREA_SIDE_CM,
   MIN_FIXTURE_SIDE_CM,
   TABLE_LIMITS,
@@ -40,6 +41,11 @@ type VenueChange = Partial<
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
+}
+
+/** Keeps a position within a kilometer of the origin. */
+function position(value: number): number {
+  return clamp(value, -MAX_POSITION_CM, MAX_POSITION_CM);
 }
 
 /** Keeps a rotation between 0 and 360 degrees, 360 excluded. */
@@ -124,7 +130,10 @@ export function addFixture(
   };
 }
 
-/** Changes the name, kind, position or size of an area. Sizes are kept within the limits. */
+/**
+ * Changes the name, kind, position or size of an area. Sizes and positions
+ * are kept within the limits.
+ */
 export function updateArea(
   project: Project,
   id: string,
@@ -137,6 +146,8 @@ export function updateArea(
   const updated: Area = {
     ...area,
     ...change,
+    x: position(change.x ?? area.x),
+    y: position(change.y ?? area.y),
     width: clamp(
       change.width ?? area.width,
       MIN_AREA_SIDE_CM,
@@ -168,6 +179,8 @@ export function updateFixture(
   const updated: Fixture = {
     ...fixture,
     ...change,
+    x: position(change.x ?? fixture.x),
+    y: position(change.y ?? fixture.y),
     width: clamp(
       change.width ?? fixture.width,
       MIN_FIXTURE_SIDE_CM,
@@ -209,7 +222,8 @@ export type TableUpdate =
   | { ok: false; reason: "guests-seated"; seated: number };
 
 /**
- * Changes a table. Sizes and the seat count are kept within the limits.
+ * Changes a table. Sizes, the position and a new seat count are kept
+ * within the limits.
  *
  * The seat count cannot go below the number of guests at the table: the
  * guests must be unseated first, so that nobody loses a place by accident.
@@ -229,13 +243,19 @@ export function updateTable(
   const seated = project.assignments.filter(
     (assignment) => assignment.tableId === id,
   ).length;
-  const capacity = Math.round(
-    clamp(
-      change.capacity ?? table.capacity,
-      TABLE_LIMITS.minCapacity,
-      TABLE_LIMITS.maxCapacity,
-    ),
-  );
+  // The limits apply to a seat count that is being set. A table that came
+  // from a file with more seats keeps them when something else changes,
+  // such as its label.
+  const capacity =
+    change.capacity === undefined
+      ? table.capacity
+      : Math.round(
+          clamp(
+            change.capacity,
+            TABLE_LIMITS.minCapacity,
+            TABLE_LIMITS.maxCapacity,
+          ),
+        );
   if (capacity < seated) {
     return { ok: false, reason: "guests-seated", seated };
   }
@@ -244,8 +264,8 @@ export function updateTable(
     clamp(value, TABLE_LIMITS.minSizeCm, TABLE_LIMITS.maxSizeCm);
   const common = {
     label: change.label ?? table.label,
-    x: change.x ?? table.x,
-    y: change.y ?? table.y,
+    x: position(change.x ?? table.x),
+    y: position(change.y ?? table.y),
     rotation: normalizeRotation(change.rotation ?? table.rotation),
     capacity,
   };
@@ -321,8 +341,8 @@ export function moveItems(
   }
   return mapSelected(project, ids, (item) => ({
     ...item,
-    x: item.x + delta.x,
-    y: item.y + delta.y,
+    x: position(item.x + delta.x),
+    y: position(item.y + delta.y),
   }));
 }
 

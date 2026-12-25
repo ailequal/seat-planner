@@ -84,8 +84,8 @@
     "ruleAdded": "Rule added.",
     "ruleRemoved": "Rule removed. Undo brings it back.",
     "rule": {
-      "together": "{{first}} and {{second}} will sit at the same table.",
-      "apart": "{{first}} and {{second}} will not share a table."
+      "together": "Rule added: {{first}} and {{second}} should sit at the same table.",
+      "apart": "Rule added: {{first}} and {{second}} should not share a table."
     }
   },
   "importDialog": {
@@ -199,7 +199,8 @@
       "pink": "Pink",
       "brown": "Brown",
       "gray": "Gray"
-    }
+    },
+    "readOnly": "The groups of this project. They cannot be changed in this tab."
   },
   "marks": {
     "child": "Child",
@@ -236,6 +237,7 @@
       "choose": "Choose two guests.",
       "same-guest": "A rule needs two different guests.",
       "no-change": "These two guests have this rule already."
-    }
+    },
+    "readOnly": "The seating rules of this project and how each one stands. They cannot be changed in this tab."
   }
 }

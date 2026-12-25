@@ -44,19 +44,30 @@ const NEW_GROUP_FIELD = "new-group-name";
 export function GroupsDialog({
   open,
   onOpenChange,
+  readOnly,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** In a tab that cannot edit, the groups are shown and nothing changes. */
+  readOnly: boolean;
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {/* Mounted only while open, so the form is empty each time. */}
-      {open && <GroupsContent onDone={() => onOpenChange(false)} />}
+      {open && (
+        <GroupsContent readOnly={readOnly} onDone={() => onOpenChange(false)} />
+      )}
     </Dialog>
   );
 }
 
-function GroupsContent({ onDone }: { onDone: () => void }) {
+function GroupsContent({
+  readOnly,
+  onDone,
+}: {
+  readOnly: boolean;
+  onDone: () => void;
+}) {
   const { t } = useTranslation("guests");
   const project = useProject();
   const [name, setName] = useState("");
@@ -77,7 +88,9 @@ function GroupsContent({ onDone }: { onDone: () => void }) {
       setProblem(result.reason === "duplicate" ? "duplicate" : "no-name");
       return;
     }
-    changeProject(result.change);
+    if (!changeProject(result.change)) {
+      return;
+    }
     toast.success(t("messages.groupAdded", { name: result.group.name }));
     setName("");
     setProblem(null);
@@ -99,7 +112,9 @@ function GroupsContent({ onDone }: { onDone: () => void }) {
     >
       <DialogHeader>
         <DialogTitle>{t("groups.title")}</DialogTitle>
-        <DialogDescription>{t("groups.description")}</DialogDescription>
+        <DialogDescription>
+          {readOnly ? t("groups.readOnly") : t("groups.description")}
+        </DialogDescription>
       </DialogHeader>
 
       {groups.length === 0 ? (
@@ -114,41 +129,44 @@ function GroupsContent({ onDone }: { onDone: () => void }) {
               key={group.id}
               group={group}
               members={sizes.get(group.id) ?? 0}
+              readOnly={readOnly}
             />
           ))}
         </ul>
       )}
 
-      <form onSubmit={add} className="grid gap-2" noValidate>
-        <Label htmlFor={NEW_GROUP_FIELD}>{t("groups.newName")}</Label>
-        <div className="flex gap-2">
-          <Input
-            id={NEW_GROUP_FIELD}
-            value={name}
-            onChange={(event) => {
-              setName(event.target.value);
-              setProblem(null);
-            }}
-            placeholder={t("groups.newPlaceholder")}
-            maxLength={40}
-            aria-invalid={problem !== null}
-            aria-describedby={problem ? "new-group-problem" : undefined}
-          />
-          <Button type="submit" variant="outline">
-            <PlusIcon />
-            {t("groups.add")}
-          </Button>
-        </div>
-        {problem && (
-          <p
-            id="new-group-problem"
-            role="alert"
-            className="text-sm text-destructive"
-          >
-            {t(`groups.errors.${problem}`)}
-          </p>
-        )}
-      </form>
+      {!readOnly && (
+        <form onSubmit={add} className="grid gap-2" noValidate>
+          <Label htmlFor={NEW_GROUP_FIELD}>{t("groups.newName")}</Label>
+          <div className="flex gap-2">
+            <Input
+              id={NEW_GROUP_FIELD}
+              value={name}
+              onChange={(event) => {
+                setName(event.target.value);
+                setProblem(null);
+              }}
+              placeholder={t("groups.newPlaceholder")}
+              maxLength={40}
+              aria-invalid={problem !== null}
+              aria-describedby={problem ? "new-group-problem" : undefined}
+            />
+            <Button type="submit" variant="outline">
+              <PlusIcon />
+              {t("groups.add")}
+            </Button>
+          </div>
+          {problem && (
+            <p
+              id="new-group-problem"
+              role="alert"
+              className="text-sm text-destructive"
+            >
+              {t(`groups.errors.${problem}`)}
+            </p>
+          )}
+        </form>
+      )}
 
       <DialogFooter>
         <Button onClick={onDone}>{t("groups.done")}</Button>
@@ -158,7 +176,15 @@ function GroupsContent({ onDone }: { onDone: () => void }) {
 }
 
 /** One group: its dot, its name, its color, its size and a delete button. */
-function GroupRow({ group, members }: { group: Group; members: number }) {
+function GroupRow({
+  group,
+  members,
+  readOnly,
+}: {
+  group: Group;
+  members: number;
+  readOnly: boolean;
+}) {
   const { t } = useTranslation("guests");
   const [draft, setDraft] = useState<string | null>(null);
 
@@ -208,12 +234,14 @@ function GroupRow({ group, members }: { group: Group; members: number }) {
         onChange={(event) => setDraft(event.target.value)}
         onBlur={commit}
         onKeyDown={onKeyDown}
+        readOnly={readOnly}
         maxLength={40}
         className="h-8 min-w-0 flex-1"
       />
       <select
         aria-label={t("groups.color", { name: group.name })}
         value={group.color}
+        disabled={readOnly}
         onChange={(event) => {
           const color = event.target.value as GroupColor;
           editProject((current) => {
@@ -239,6 +267,7 @@ function GroupRow({ group, members }: { group: Group; members: number }) {
         variant="ghost"
         size="icon-sm"
         aria-label={t("groups.delete", { name: group.name })}
+        disabled={readOnly}
         onClick={() => {
           if (editProject((current) => removeGroup(current, group.id))) {
             toast.success(t("messages.groupDeleted", { name: group.name }));

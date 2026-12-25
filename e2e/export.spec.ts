@@ -602,6 +602,9 @@ test.describe("the backup reminder", () => {
 
   test("is not shown for a project made today", async ({ page }) => {
     await pasteGuests(page, ["Anna Example"]);
+    // Opened again, as the reminder is decided when a project opens.
+    await page.reload();
+    await expect(page.getByTestId("guest-row")).toHaveCount(1);
 
     await expect(page.getByTestId("backup-reminder")).toBeHidden();
   });

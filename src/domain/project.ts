@@ -26,6 +26,9 @@ export const AreaKindSchema = z.enum(["indoor", "outdoor", "covered"]);
 /** Whether a part of the venue is inside, outside, or outside under a roof. */
 export type AreaKind = z.infer<typeof AreaKindSchema>;
 
+/** The largest number of seats a stored table may have. */
+export const MAX_STORED_CAPACITY = 500;
+
 const IdSchema = z.string().min(1);
 const TimestampSchema = z.iso.datetime();
 const LengthSchema = z.number().finite();
@@ -101,7 +104,10 @@ export type Area = z.infer<typeof AreaSchema>;
 const TableBaseSchema = z.object({
   id: IdSchema,
   label: z.string(),
-  capacity: z.number().int().min(1),
+  // The application allows 30 seats at a table. The format allows more,
+  // for files from elsewhere, and has a limit: every seat is computed and
+  // drawn, so a table with a million of them would freeze the page.
+  capacity: z.number().int().min(1).max(MAX_STORED_CAPACITY),
   x: LengthSchema,
   y: LengthSchema,
   rotation: z.number().finite(),

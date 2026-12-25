@@ -61,8 +61,10 @@ export const GuestPanel = memo(function GuestPanel({
   const [filter, setFilter] = useState<Filter>("all");
   const [chosenGroup, setChosenGroup] = useState("");
   const selectedGuestId = useSeatingView((state) => state.selectedGuestId);
-  const isUnseatTarget = useSeatingView(
-    (state) => state.drag?.active === true && state.drag.target === "unseat",
+  const overListWith = useSeatingView((state) =>
+    state.drag?.active === true && state.drag.target === "unseat"
+      ? state.drag.guestId
+      : null,
   );
 
   const placeByGuest = useMemo(
@@ -79,6 +81,10 @@ export const GuestPanel = memo(function GuestPanel({
     () => new Map(project.tables.map((table) => [table.id, table.label])),
     [project.tables],
   );
+  // Dropping a guest on this list unseats them, which means something
+  // only for a guest who has a place.
+  const isUnseatTarget =
+    overListWith !== null && placeByGuest.has(overListWith);
   const groupById = useMemo(
     () => new Map(project.groups.map((group) => [group.id, group])),
     [project.groups],

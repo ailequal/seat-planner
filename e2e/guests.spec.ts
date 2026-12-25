@@ -568,6 +568,29 @@ test.describe("the guest table", () => {
     await expect(guestRows(page)).toHaveCount(4);
   });
 
+  test("the selection counts and deletes only the guests the search shows", async ({
+    page,
+  }) => {
+    await page.getByLabel("Select all guests").check();
+    const bar = page.getByTestId("selection-bar");
+    await expect(bar).toContainText("4 guests selected");
+
+    await page.getByLabel("Search guests").fill("anna");
+
+    await expect(guestRows(page)).toHaveCount(1);
+    await expect(bar).toContainText("1 guest selected");
+    await page.getByRole("button", { name: "Delete selected" }).click();
+    await page
+      .getByRole("alertdialog", { name: "Delete 1 guest?" })
+      .getByRole("button", { name: "Delete" })
+      .click();
+
+    await page.getByLabel("Search guests").fill("");
+    await expect(guestRows(page)).toHaveCount(3);
+    // The three that were hidden are still there, and still selected.
+    await expect(bar).toContainText("3 guests selected");
+  });
+
   test("deletes several selected guests at once", async ({ page }) => {
     await page.getByLabel("Select Anna Example").check();
     await page.getByLabel("Select Bruno Sample").check();

@@ -10,7 +10,15 @@
  * and never validates, upgrades or repairs them. A record that cannot be
  * understood must stay untouched so the user can still download it.
  */
-import { createStore, del, entries, get, set, type UseStore } from "idb-keyval";
+import {
+  createStore,
+  del,
+  entries,
+  get,
+  set,
+  setMany,
+  type UseStore,
+} from "idb-keyval";
 
 import type { Project } from "@/domain/project.ts";
 
@@ -42,6 +50,18 @@ export async function readAllRawProjects(): Promise<[string, unknown][]> {
  */
 export function writeProject(project: Project): Promise<void> {
   return set(project.id, project, projectStore());
+}
+
+/**
+ * Writes several projects in one transaction: either every one of them is
+ * stored, or none is. A restore uses it, so a refused write never leaves
+ * half of a backup file behind.
+ */
+export function writeProjects(projects: readonly Project[]): Promise<void> {
+  return setMany(
+    projects.map((project) => [project.id, project]),
+    projectStore(),
+  );
 }
 
 /** Removes a project. Does nothing when there is no such record. */

@@ -229,7 +229,10 @@ export function SeatingStep({ projectId }: { projectId: string }) {
           <Button
             variant="outline"
             size="sm"
-            disabled={readOnly || project.guests.length < 2}
+            // A tab that cannot edit may still look at the rules.
+            disabled={
+              readOnly ? project.rules.length === 0 : project.guests.length < 2
+            }
             onClick={() => setManagingRules(true)}
           >
             <ScaleIcon />
@@ -273,7 +276,11 @@ export function SeatingStep({ projectId }: { projectId: string }) {
         refusedTable={refusedTable}
         brokenRules={broken.length}
       />
-      <RulesDialog open={managingRules} onOpenChange={setManagingRules} />
+      <RulesDialog
+        open={managingRules}
+        onOpenChange={setManagingRules}
+        readOnly={readOnly}
+      />
 
       <DragGhost project={project} />
     </section>

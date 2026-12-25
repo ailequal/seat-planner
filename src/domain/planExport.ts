@@ -158,6 +158,16 @@ export function placeCards(project: Project): GuestPlace[] {
   return [...ordered, ...places.values()];
 }
 
+/**
+ * A cell that starts with apostrophes and then a sign that starts a formula
+ * gets one more apostrophe. The export marks a cell that starts with such a
+ * sign as text by an apostrophe, and the import takes one away. With this,
+ * a text that has an apostrophe of its own there comes back as it was.
+ */
+function withKeptApostrophe(cell: string): string {
+  return /^'+[=+\-@]/.test(cell) ? `'${cell}` : cell;
+}
+
 /** What a mark column of the seating CSV holds for a marked guest. */
 export const CSV_YES = "yes";
 
@@ -205,7 +215,10 @@ export function seatingCsv(project: Project): string {
     ];
   });
   const csv = Papa.unparse(
-    { fields: [...SEATING_CSV_COLUMNS], data: rows },
+    {
+      fields: [...SEATING_CSV_COLUMNS],
+      data: rows.map((row) => row.map(withKeptApostrophe)),
+    },
     { newline: "\r\n", escapeFormulae: true },
   );
   // The text always ends with exactly one line break.

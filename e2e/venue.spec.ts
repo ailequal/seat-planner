@@ -527,6 +527,55 @@ test.describe("selection and editing", () => {
     expect(moved.x % 10).not.toBe(0);
   });
 
+  test("a press with Shift on a selected table drags the whole selection", async ({
+    page,
+  }) => {
+    const before = await venue(page);
+    await items(page).getByRole("button", { name: "Select Table 1" }).click();
+    await items(page)
+      .getByRole("button", { name: "Select Table 2" })
+      .click({ modifiers: ["Shift"] });
+    const table = before.tables[0] ?? { x: 0, y: 0 };
+    const start = await onScreen(page, table);
+    const scale = Number(
+      await page.getByTestId("venue-canvas").getAttribute("data-scale"),
+    );
+
+    await page.keyboard.down("Shift");
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    await page.mouse.move(start.x + 50 * scale, start.y, { steps: 4 });
+    await page.mouse.move(start.x + 200 * scale, start.y, { steps: 4 });
+    await page.mouse.up();
+    await page.keyboard.up("Shift");
+
+    const after = await venue(page);
+    expect(after.tables[0]?.x).toBe((before.tables[0]?.x ?? 0) + 200);
+    expect(after.tables[1]?.x).toBe((before.tables[1]?.x ?? 0) + 200);
+  });
+
+  test("a click with Shift on a selected table takes it out of the selection", async ({
+    page,
+  }) => {
+    const before = await venue(page);
+    await items(page).getByRole("button", { name: "Select Table 1" }).click();
+    await items(page)
+      .getByRole("button", { name: "Select Table 2" })
+      .click({ modifiers: ["Shift"] });
+    const point = await onScreen(page, before.tables[0] ?? { x: 0, y: 0 });
+
+    await page.keyboard.down("Shift");
+    await page.mouse.click(point.x, point.y);
+    await page.keyboard.up("Shift");
+
+    await expect(
+      items(page).getByRole("button", { name: "Select Table 1" }),
+    ).toHaveAttribute("aria-pressed", "false");
+    await expect(
+      items(page).getByRole("button", { name: "Select Table 2" }),
+    ).toHaveAttribute("aria-pressed", "true");
+  });
+
   test("dragging one of several selected tables moves them all", async ({
     page,
   }) => {

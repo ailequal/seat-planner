@@ -18,6 +18,7 @@
 import type { Project } from "@/domain/project.ts";
 
 const KEY_PREFIX = "seat-planner:journal:";
+const ASIDE_PREFIX = "seat-planner:unreadable-journal:";
 
 function journalKey(projectId: string): string {
   return `${KEY_PREFIX}${projectId}`;
@@ -65,6 +66,59 @@ export function clearJournal(
   } catch {
     // Nothing to do: a journal that cannot be removed is checked again, and
     // found to be no newer, on the next start.
+  }
+}
+
+/**
+ * Moves a journal copy that cannot be read out of the way, under a key of
+ * its own, exactly as it is.
+ *
+ * Such a copy may still hold work of the user that a person can get out of
+ * it, so it is not deleted. It cannot stay where it is either: the next
+ * edit would write over it. Returns `false` when the browser refuses the
+ * move, and then the journal is left where it was.
+ */
+export function setJournalAside(
+  projectId: string,
+  storage: Storage = localStorage,
+): boolean {
+  try {
+    const text = storage.getItem(journalKey(projectId));
+    if (text === null) {
+      return false;
+    }
+    storage.setItem(`${ASIDE_PREFIX}${projectId}`, text);
+    storage.removeItem(journalKey(projectId));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The text of the journal copy that was set aside for a project, or `null`
+ * when there is none.
+ */
+export function readJournalAside(
+  projectId: string,
+  storage: Storage = localStorage,
+): string | null {
+  try {
+    return storage.getItem(`${ASIDE_PREFIX}${projectId}`);
+  } catch {
+    return null;
+  }
+}
+
+/** Removes the journal copy that was set aside for a project. */
+export function clearJournalAside(
+  projectId: string,
+  storage: Storage = localStorage,
+): void {
+  try {
+    storage.removeItem(`${ASIDE_PREFIX}${projectId}`);
+  } catch {
+    // Nothing to do: it stays, and is offered again.
   }
 }
 

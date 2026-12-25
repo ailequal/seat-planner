@@ -3,7 +3,7 @@
 Seat planner is a web application for planning the tables and seats of a wedding. It runs in the browser, needs no account and keeps your data on your own device.
 
 > [!NOTE]
-> Seat planner is under construction. All four steps work: guests, venue, seating and export. The remaining work before version 1.0 is polish and automated checks. See the [changelog](CHANGELOG.md).
+> Seat planner is under construction. All four steps work: guests, venue, seating and export. The remaining work before version 1.0 is a review of the Italian texts by a native speaker and a test with a first-time user. See the [changelog](CHANGELOG.md).
 
 ## What it does
 

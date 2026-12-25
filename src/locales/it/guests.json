@@ -92,8 +92,8 @@
     "ruleAdded": "Regola aggiunta.",
     "ruleRemoved": "Regola rimossa. Annulla modifica la recupera.",
     "rule": {
-      "together": "{{first}} e {{second}} siederanno allo stesso tavolo.",
-      "apart": "{{first}} e {{second}} non siederanno allo stesso tavolo."
+      "together": "Regola aggiunta: {{first}} e {{second}} dovrebbero sedere allo stesso tavolo.",
+      "apart": "Regola aggiunta: {{first}} e {{second}} non dovrebbero sedere allo stesso tavolo."
     }
   },
   "importDialog": {
@@ -213,7 +213,8 @@
       "pink": "Rosa",
       "brown": "Marrone",
       "gray": "Grigio"
-    }
+    },
+    "readOnly": "I gruppi di questo progetto. In questa scheda non si possono modificare."
   },
   "marks": {
     "child": "Bambino",
@@ -250,6 +251,7 @@
       "choose": "Scegli due invitati.",
       "same-guest": "Una regola riguarda due invitati diversi.",
       "no-change": "Questi due invitati hanno già questa regola."
-    }
+    },
+    "readOnly": "Le regole per i posti di questo progetto e lo stato di ognuna. In questa scheda non si possono modificare."
   }
 }

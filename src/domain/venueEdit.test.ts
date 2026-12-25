@@ -6,7 +6,7 @@ import {
   ProjectSchema,
   type Table,
 } from "./project.ts";
-import { TABLE_PRESETS } from "./tablePresets.ts";
+import { TABLE_LIMITS, TABLE_PRESETS } from "./tablePresets.ts";
 import {
   addArea,
   addFixture,
@@ -606,5 +606,88 @@ describe("where a copy goes", () => {
   test("nothing selected moves nothing", () => {
     expect(duplicateOffset(empty, [], 20, 10)).toEqual({ x: 0, y: 0 });
     expect(duplicateOffset(empty, ["missing"], 20, 10)).toEqual({ x: 0, y: 0 });
+  });
+});
+
+describe("a position far from the venue", () => {
+  const KILOMETER = 100_000;
+
+  test.each([
+    ["an area", "hall", updateArea, "areas"],
+    ["a fixture", "floor", updateFixture, "fixtures"],
+  ] as const)("%s stays within a kilometer", (_label, id, update, list) => {
+    const project = venue();
+
+    const far = apply(project, update(project, id, { x: 9_999_900, y: -5e9 }));
+
+    expect(far[list][0]).toMatchObject({ x: KILOMETER, y: -KILOMETER });
+  });
+
+  test("a table stays within a kilometer", () => {
+    const project = venue();
+    const result = updateTable(project, "t1", { x: 9_999_900, y: -5e9 });
+
+    expect(result.ok && result.change.tables?.[0]).toMatchObject({
+      x: KILOMETER,
+      y: -KILOMETER,
+    });
+  });
+
+  test("a move stops at the kilometer", () => {
+    const project = venue();
+    const moved = apply(
+      project,
+      moveItems(project, ["t1", "floor"], { x: 1e9, y: 0 }),
+    );
+
+    expect(moved.tables[0]?.x).toBe(KILOMETER);
+    expect(moved.fixtures[0]?.x).toBe(KILOMETER);
+    expect(moved.tables[1]).toEqual(project.tables[1]);
+  });
+
+  test("a position inside the kilometer is kept as typed", () => {
+    const project = venue();
+    const result = updateTable(project, "t1", { x: -1234.5, y: 99_999 });
+
+    expect(result.ok && result.change.tables?.[0]).toMatchObject({
+      x: -1234.5,
+      y: 99_999,
+    });
+  });
+});
+
+describe("a table with more seats than the application allows", () => {
+  /** A table as a file from elsewhere may hold it: 48 seats. */
+  function wide(): Project {
+    const project = venue();
+    return {
+      ...project,
+      tables: project.tables.map((table) =>
+        table.id === "t1" ? { ...table, capacity: 48 } : table,
+      ),
+    };
+  }
+
+  test("keeps its seats when its label changes", () => {
+    const result = updateTable(wide(), "t1", { label: "Long table" });
+
+    expect(result.ok && result.change.tables?.[0]).toMatchObject({
+      label: "Long table",
+      capacity: 48,
+    });
+  });
+
+  test("keeps its seats when it is moved", () => {
+    const result = updateTable(wide(), "t1", { x: 10 });
+
+    expect(result.ok && result.change.tables?.[0]?.capacity).toBe(48);
+  });
+
+  test("gets the limit of the application when its seat count is set", () => {
+    const result = updateTable(wide(), "t1", { capacity: 40 });
+
+    expect(result.ok && result.change.tables?.[0]?.capacity).toBe(
+      TABLE_LIMITS.maxCapacity,
+    );
   });
 });

@@ -63,6 +63,8 @@ export interface SeatingLayer {
 export interface DragProps {
   draggable: boolean;
   onMouseDown?: (event: Konva.KonvaEventObject<MouseEvent>) => void;
+  /** A press and a release without a drag in between. */
+  onClick?: () => void;
   onDragStart?: () => void;
   onDragMove?: (event: Konva.KonvaEventObject<DragEvent>) => void;
   onDragEnd?: (event: Konva.KonvaEventObject<DragEvent>) => void;
