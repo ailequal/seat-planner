@@ -501,6 +501,7 @@ describe("the checklist", () => {
   test("counts what is still unfinished", () => {
     expect(exportChecklist(party(), 50)).toEqual({
       guests: 5,
+      notComing: 0,
       tables: 3,
       withoutReply: 0,
       unseated: 1,
@@ -829,6 +830,28 @@ describe("a guest who is not coming", () => {
     expect(exportChecklist(project, 50).missingSeats).toBe(0);
     project.guests = party().guests;
     expect(exportChecklist(project, 50).missingSeats).toBe(1);
+  });
+});
+
+describe("a plan where every guest said no", () => {
+  test("has nobody to seat, and says how many are not coming", () => {
+    const project = party();
+    project.guests = project.guests.map((guest) => ({ ...guest, reply: "no" }));
+    project.assignments = [];
+
+    const checklist = exportChecklist(project, 50);
+
+    expect(checklist).toMatchObject({
+      guests: 0,
+      notComing: 5,
+      withoutReply: 0,
+      unseated: 0,
+      missingSeats: 0,
+    });
+    expect(isPlanComplete(checklist)).toBe(false);
+    expect(guestListRows(project)).toEqual([]);
+    expect(placeCards(project)).toEqual([]);
+    expect(cateringSheet(project).guests).toBe(0);
   });
 });
 

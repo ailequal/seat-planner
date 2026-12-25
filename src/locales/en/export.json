@@ -9,6 +9,7 @@
     "intro": "Nothing here blocks a download. Fix what matters to you, or export the plan as it is.",
     "complete": "The plan is complete. Every guest has a seat.",
     "noGuests": "There are no guests yet.",
+    "nobodyComing": "Every guest said no to the invitation.",
     "noTables": "There are no tables yet.",
     "unseated_one": "{{count}} guest has no table.",
     "unseated_other": "{{count}} guests have no table.",

@@ -9,6 +9,7 @@
     "intro": "Nulla qui blocca un download. Sistema ciò che ti interessa, oppure esporta il piano così com'è.",
     "complete": "Il piano è completo. Ogni invitato ha un posto.",
     "noGuests": "Non ci sono ancora invitati.",
+    "nobodyComing": "Tutti gli invitati hanno detto di no all'invito.",
     "noTables": "Non ci sono ancora tavoli.",
     "unseated_one": "{{count}} invitato non ha un tavolo.",
     "unseated_many": "{{count}} invitati non hanno un tavolo.",

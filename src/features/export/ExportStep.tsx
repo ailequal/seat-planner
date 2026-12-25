@@ -15,6 +15,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import { expectedGuests } from "@/domain/guests.ts";
 import {
   exportChecklist,
   type ExportFile,
@@ -93,7 +94,8 @@ export function ExportStep({ projectId }: { projectId: string }) {
   const settings = UNIT_SETTINGS[project.units];
   const paper = chosenPaper ?? settings.paperSizes[0] ?? "a4";
   const checklist = exportChecklist(project, settings.tightSeatingCm);
-  const someMeal = project.guests.some(
+  // A guest who is not coming gets no place card.
+  const someMeal = expectedGuests(project).some(
     (guest) => (guest.meal ?? "").trim() !== "",
   );
   const language = currentLanguage();

@@ -481,6 +481,42 @@ test.describe("in the exported files", () => {
     ]);
   });
 
+  test("the checklist does not call a list empty where everyone said no", async ({
+    page,
+  }) => {
+    const hall = plan();
+    hall.guests = hall.guests.map((guest) => ({ ...guest, reply: "no" }));
+    hall.assignments = [];
+    await open(page, hall, "export");
+
+    await expect(page.getByTestId("checklist-item")).toHaveText([
+      /Every guest said no to the invitation\./,
+    ]);
+    await expect(page.getByText("There are no guests yet.")).toHaveCount(0);
+  });
+
+  test("the meal option of the place cards looks at the guests who may come", async ({
+    page,
+  }) => {
+    const hall = plan() as StoredPlan & {
+      guests: (StoredPlan["guests"][number] & { meal?: string })[];
+    };
+    hall.guests = hall.guests.map((guest, index) =>
+      index === 1 ? { ...guest, reply: "no", meal: "Fish" } : guest,
+    );
+    hall.assignments = hall.assignments.filter(
+      (assignment) => assignment.guestId !== "g1",
+    );
+    await open(page, hall, "export");
+
+    await expect(
+      page.getByRole("button", { name: "Download the place cards (PDF)" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("checkbox", { name: "Print the meal on the cards" }),
+    ).toHaveCount(0);
+  });
+
   test("the printed files leave out the guest who is not coming", async ({
     page,
   }) => {

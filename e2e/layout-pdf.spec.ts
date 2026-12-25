@@ -368,6 +368,41 @@ test.describe("the layout PDF", () => {
     expect(pdfImageCount(file.bytes)).toBe(1);
   });
 
+  test("holds a picture when the connection is gone before the converter is fetched", async ({
+    page,
+    context,
+  }) => {
+    await openExportOf(page, plainShapes());
+    // Another PDF brings the PDF code and the font. The converter of the
+    // layout is fetched only with the first layout PDF.
+    await download(page, "Download the guest list (PDF)");
+    await context.setOffline(true);
+
+    const file = await download(page, PDF_BUTTON);
+
+    // The user still gets the file, with the drawing as a picture.
+    await expect(
+      page.getByText("every-shape-layout.pdf was downloaded."),
+    ).toBeVisible();
+    expect(pdfPageCount(file.bytes)).toBe(1);
+    expect(pdfImageCount(file.bytes)).toBe(1);
+    expect(pdfText(file.bytes).map((piece) => piece.slice(0, 11))).toEqual([
+      "Every shape",
+      "Layout  ·  ",
+      "Indoor",
+      "Outdoor",
+      "Covered",
+      "Guests: 36 ",
+      "Every shape",
+      "Page 1 of 1",
+    ]);
+
+    // With the connection back, the next file holds the drawing itself.
+    await context.setOffline(false);
+    const again = await download(page, PDF_BUTTON);
+    expect(pdfImageCount(again.bytes)).toBe(0);
+  });
+
   test("of 400 guests at 50 tables holds every name twice, for its outline", async ({
     page,
   }) => {

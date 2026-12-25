@@ -406,6 +406,8 @@ export function cateringSheet(
 export interface ExportChecklist {
   /** The guests to seat: everyone who has not said no to the invitation. */
   guests: number;
+  /** Guests who said no. A plan can have these and nobody to seat. */
+  notComing: number;
   tables: number;
   /**
    * Guests who have not replied to the invitation. Counted only in a plan
@@ -445,6 +447,7 @@ export function exportChecklist(
   );
   return {
     guests: places.length,
+    notComing: replies.no,
     tables: project.tables.length,
     withoutReply: replies.yes + replies.no > 0 ? replies.none : 0,
     unseated: places.filter((place) => place.table === null).length,

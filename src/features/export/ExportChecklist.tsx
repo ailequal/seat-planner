@@ -28,7 +28,14 @@ export function ExportChecklist({
     items.push({ key, text, target });
 
   if (checklist.guests === 0) {
-    add("noGuests", t("checklist.noGuests"), "guests");
+    // A list where everyone said no is not an empty list.
+    add(
+      "noGuests",
+      checklist.notComing > 0
+        ? t("checklist.nobodyComing")
+        : t("checklist.noGuests"),
+      "guests",
+    );
   }
   if (checklist.tables === 0) {
     add("noTables", t("checklist.noTables"), "venue");
