@@ -99,6 +99,22 @@ function pageSize(doc: jsPDF) {
   };
 }
 
+/**
+ * The text cut to a width at the current font, with a mark where it was
+ * cut. A project name or a table label can be longer than its place on the
+ * page, and would otherwise run over the text next to it or off the paper.
+ */
+function fitted(doc: jsPDF, text: string, width: number): string {
+  if (doc.getTextWidth(text) <= width) {
+    return text;
+  }
+  let cut = text;
+  while (cut.length > 1 && doc.getTextWidth(`${cut}…`) > width) {
+    cut = cut.slice(0, -1);
+  }
+  return `${cut.trimEnd()}…`;
+}
+
 /** Writes the header and returns where the content starts. */
 function drawHeader(doc: jsPDF, header: PdfHeader): number {
   const width = pageSize(doc).width - MARGIN * 2;
@@ -110,7 +126,7 @@ function drawHeader(doc: jsPDF, header: PdfHeader): number {
   doc.setFont(FONT, "normal");
   doc.setFontSize(9);
   doc.setTextColor(...MUTED);
-  doc.text(header.subtitle, MARGIN, MARGIN + 10.5);
+  doc.text(fitted(doc, header.subtitle, width), MARGIN, MARGIN + 10.5);
   return MARGIN + 16;
 }
 
@@ -123,10 +139,11 @@ function drawFooters(doc: jsPDF, footer: PdfFooter): void {
   doc.setTextColor(...MUTED);
   for (let page = 1; page <= pages; page += 1) {
     doc.setPage(page);
-    doc.text(footer.text, MARGIN, height - 7);
-    doc.text(footer.page(page, pages), width - MARGIN, height - 7, {
-      align: "right",
-    });
+    const label = footer.page(page, pages);
+    // The name of the project stops before the page number.
+    const room = width - MARGIN * 2 - doc.getTextWidth(label) - 6;
+    doc.text(fitted(doc, footer.text, room), MARGIN, height - 7);
+    doc.text(label, width - MARGIN, height - 7, { align: "right" });
   }
 }
 
@@ -340,7 +357,13 @@ export async function tableListPdf(input: {
         lineWidth: 0.1,
         overflow: "ellipsize",
       },
-      headStyles: { fontStyle: "bold", fillColor: ACCENT, textColor: 255 },
+      // A long label goes on a second line, so the count after it stays.
+      headStyles: {
+        fontStyle: "bold",
+        fillColor: ACCENT,
+        textColor: 255,
+        overflow: "linebreak",
+      },
       columnStyles: { 0: { cellWidth: 9, halign: "right" } },
       pageBreak: "avoid",
       rowPageBreak: "avoid",
@@ -369,7 +392,7 @@ export async function tableListPdf(input: {
     doc.setFont(FONT, "bold");
     doc.setFontSize(12);
     doc.setTextColor(...INK);
-    doc.text(area.name, MARGIN, y + 5);
+    doc.text(fitted(doc, area.name, width - MARGIN * 2), MARGIN, y + 5);
     y += AREA_HEADING_HEIGHT;
 
     // Two blocks side by side, then the next two under the taller one.
@@ -651,9 +674,14 @@ export async function placeCardsPdf(input: {
       doc.setFont(FONT, "normal");
       doc.setFontSize(10);
       doc.setTextColor(...MUTED);
-      doc.text(entry.place, center, nameTop + blockHeight + 8, {
-        align: "center",
-      });
+      doc.text(
+        fitted(doc, entry.place, room),
+        center,
+        nameTop + blockHeight + 8,
+        {
+          align: "center",
+        },
+      );
     }
 
     if (entry.meal) {

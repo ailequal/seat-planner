@@ -111,6 +111,8 @@ export function ProjectCard({
           <Link
             to="/projects/$projectId/guests"
             params={{ projectId: project.id }}
+            // Each card has this link, so its name says which project.
+            aria-label={t("card.open", { name: project.name })}
           >
             {tCommon("actions.open")}
           </Link>

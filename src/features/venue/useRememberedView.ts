@@ -10,7 +10,8 @@ import { fitToView, restoreView, saveView, useVenueView } from "./venueView.ts";
  * first visit, and remembers the view whenever it changes.
  *
  * The Venue step and the Seating step both draw the venue, and they share
- * one remembered view per project.
+ * one remembered view per project. Their canvases differ in size, so the
+ * view is adapted to the canvas it is restored on.
  */
 export function useRememberedView(
   projectId: string,
@@ -33,11 +34,13 @@ export function useRememberedView(
     useVenueView.setState({ readyFor: projectId });
   }, [hasSize, ready, project, projectId]);
 
+  // The size is remembered with the view, so it is saved again when the
+  // window changes size.
   useEffect(() => {
     if (ready) {
       saveView(projectId);
     }
-  }, [ready, projectId, scale, offset]);
+  }, [ready, projectId, scale, offset, size]);
 
   // Apply the remembered view again on the next visit.
   useEffect(

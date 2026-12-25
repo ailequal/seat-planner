@@ -8,6 +8,9 @@
 #    and then this job does nothing.
 #
 # A failed check stops the run: nothing is deployed and no tag is created.
+# A run of a commit that is no longer the newest on `main` publishes nothing
+# either: the run of the newest commit does, and it also creates the tag of
+# a version that an earlier commit set.
 #
 # Actions are pinned to a full commit hash, with the version in a comment.
 # They are updated by hand: see doc/development.md.
@@ -37,21 +40,40 @@ jobs:
     needs: check
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    outputs:
+      newest: ${{ steps.tip.outputs.newest }}
     steps:
       - name: Check out the code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
+      # A run of an older commit, started again by hand or overtaken by a
+      # later merge, must not put an older site online. It stops here, and
+      # the run of the newest commit publishes.
+      - name: See whether this commit is still the newest on main
+        id: tip
+        run: |
+          tip="$(git ls-remote origin refs/heads/main | cut -f1)"
+          if [ "${tip}" = "${GITHUB_SHA}" ]; then
+            echo "newest=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "newest=false" >> "${GITHUB_OUTPUT}"
+            echo "::notice::main is at ${tip} now. This run of ${GITHUB_SHA} publishes nothing."
+          fi
+
       - name: Install just
+        if: steps.tip.outputs.newest == 'true'
         uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
         with:
           just-version: "1.60.0"
 
       - name: Build the static files
+        if: steps.tip.outputs.newest == 'true'
         run: just site
 
       - name: Upload the static files
+        if: steps.tip.outputs.newest == 'true'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist/
@@ -61,6 +83,7 @@ jobs:
   pages:
     name: Deploy GitHub Pages
     needs: site
+    if: needs.site.outputs.newest == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:

@@ -34,6 +34,11 @@ export interface SessionState {
   readOnly: boolean;
   /** The stored record that could not be opened, for the recovery screen. */
   unreadableRecord: unknown;
+  /**
+   * True when an unsaved copy of the open project could not be read and was
+   * set aside. The project then shows as it was last saved.
+   */
+  unreadableCopy: boolean;
 }
 
 export const INITIAL_SESSION: SessionState = {
@@ -42,6 +47,7 @@ export const INITIAL_SESSION: SessionState = {
   saveState: "saved",
   readOnly: false,
   unreadableRecord: undefined,
+  unreadableCopy: false,
 };
 
 export const useSessionStore = create<SessionState>()(() => INITIAL_SESSION);

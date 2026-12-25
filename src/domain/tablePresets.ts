@@ -108,6 +108,14 @@ export const MIN_FIXTURE_SIDE_CM = 20;
 /** The largest side an area or a fixture may have: 200 meters. */
 export const MAX_AREA_SIDE_CM = 20_000;
 
+/**
+ * How far from the origin an item may be placed, in either direction: one
+ * kilometer. No venue is that large. The limit keeps a typing mistake, such
+ * as meters typed as centimeters many times over, from sending an item so
+ * far away that the venue can no longer be drawn.
+ */
+export const MAX_POSITION_CM = 100_000;
+
 /** The size of a new area, by unit system: 10 by 8 meters, or 30 by 25 feet. */
 export const DEFAULT_AREA_SIZE: Record<
   Units,

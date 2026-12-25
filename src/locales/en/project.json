@@ -32,7 +32,8 @@
   "saveError": {
     "title": "Your latest changes are not saved yet",
     "body": "The browser refused to save, usually because the disk is full. Your changes are still here and saving is tried again every few seconds. Download a backup now to be safe.",
-    "download": "Download a backup"
+    "download": "Download a backup",
+    "rescued": "The browser did not save the latest changes of {{name}}. They were downloaded as the backup file {{file}}. Restore it from the project list."
   },
   "backupReminder": {
     "title": "Download a backup of this project",
@@ -41,7 +42,6 @@
     "later": "Not now"
   },
   "next": "Next: {{step}}",
-  "comingLater": "This step is not built yet. It arrives in a later version.",
   "guests": {
     "title": "Guests",
     "purpose": "Import your guest list from a CSV file, or type the names. Every guest gets a seat in step 3."
@@ -57,5 +57,11 @@
   "export": {
     "title": "Export",
     "purpose": "Check the plan and download it as a PDF or an image to share with the venue, the caterer and your guests."
+  },
+  "unreadableCopy": {
+    "title": "An unsaved copy of this project could not be read",
+    "body": "The last changes before this project was closed are in a copy that cannot be opened. It was set aside, and the project is shown as it was last saved. Download the copy to keep it.",
+    "download": "Download the copy",
+    "delete": "Delete the copy"
   }
 }

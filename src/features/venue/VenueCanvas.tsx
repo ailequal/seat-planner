@@ -86,10 +86,17 @@ export function VenueCanvas({
       }
     });
     observer.observe(element);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      // The next canvas has its own size. Until it reports it, there is
+      // none, and the remembered view waits for it.
+      useVenueView.setState({ size: { width: 0, height: 0 } });
+    };
   }, []);
 
   const selected = useMemo(() => new Set(selection), [selection]);
+  /** The selected item that was pressed with Shift, until the release. */
+  const leavesOnRelease = useRef<string | null>(null);
 
   /** Where an item is drawn: moved along while another selected item is dragged. */
   function shown<T extends { id: string } & Point>(item: T): Point {
@@ -111,13 +118,25 @@ export function VenueCanvas({
       onMouseDown: (event: Konva.KonvaEventObject<MouseEvent>) => {
         const additive =
           event.evt.shiftKey || event.evt.metaKey || event.evt.ctrlKey;
-        if (additive) {
+        leavesOnRelease.current = null;
+        if (additive && selected.has(item.id)) {
+          // The press may start a drag of the whole selection. The item
+          // leaves the selection on release, if nothing was dragged.
+          leavesOnRelease.current = item.id;
+        } else if (additive) {
           toggleSelected(item.id);
         } else if (!selected.has(item.id)) {
           select([item.id]);
         }
       },
+      onClick: () => {
+        if (leavesOnRelease.current === item.id) {
+          toggleSelected(item.id);
+        }
+        leavesOnRelease.current = null;
+      },
       onDragStart: () => {
+        leavesOnRelease.current = null;
         if (!useVenueView.getState().selection.includes(item.id)) {
           select([item.id]);
         }
@@ -290,8 +309,9 @@ export function VenueCanvas({
 }
 
 /**
- * The grid, drawn only for the part of the venue that is visible. Thin lines
- * are left out when they would be closer than a few pixels.
+ * The grid, drawn for the part of the venue that is visible and for what
+ * a drag of the view can bring into sight. Thin lines are left out when
+ * they would be closer than a few pixels.
  */
 function Grid({
   scale,
@@ -306,10 +326,15 @@ function Grid({
   minor: number;
   major: number;
 }) {
-  const left = -offset.x / scale;
-  const top = -offset.y / scale;
-  const right = left + size.width / scale;
-  const bottom = top + size.height / scale;
+  // One more view in every direction. While the view is dragged, the
+  // position reaches this component only at the end, and the part that
+  // comes into sight must have its lines already.
+  const width = size.width / scale;
+  const height = size.height / scale;
+  const left = -offset.x / scale - width;
+  const top = -offset.y / scale - height;
+  const right = left + 3 * width;
+  const bottom = top + 3 * height;
 
   function lines(step: number, color: string) {
     if (step * scale < 6) {

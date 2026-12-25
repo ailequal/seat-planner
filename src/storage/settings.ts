@@ -32,6 +32,16 @@ function write(key: string, value: string | null): void {
   }
 }
 
+/** Where the zoom and the position of the venue of a project are kept. */
+export function viewKey(projectId: string): string {
+  return `${KEY_PREFIX}view:${projectId}`;
+}
+
+/** Forgets the zoom and the position of the venue of a project. */
+export function clearView(projectId: string): void {
+  write(`view:${projectId}`, null);
+}
+
 /** The project that was open last, offered as "Continue" in the project list. */
 export function getLastProjectId(): string | null {
   return read("last-project");

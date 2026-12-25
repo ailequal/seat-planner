@@ -35,7 +35,8 @@
     "venue": "Location",
     "seating": "Posti",
     "export": "Esporta",
-    "numbered": "{{number}}. {{name}}"
+    "numbered": "{{number}}. {{name}}",
+    "complete": ", completato"
   },
   "errors": {
     "pageNotFoundTitle": "Questa pagina non esiste",

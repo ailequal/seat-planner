@@ -966,3 +966,95 @@ test.describe("a wedding with 150 guests and 15 tables", () => {
     await expectEveryoneSeated(page);
   });
 });
+
+test.describe("the view of the venue", () => {
+  /** The left, top, right and bottom of the areas on screen, inside the canvas. */
+  async function venueOnCanvas(page: Page) {
+    const project = await readStoredProject(page, projectIdFromAddress(page));
+    const areas = (project?.areas ?? []) as {
+      x: number;
+      y: number;
+      width: number;
+      depth: number;
+    }[];
+    const canvas = page.getByTestId("venue-canvas");
+    await expect(canvas.locator("canvas").first()).toBeVisible();
+    const box = await canvas.boundingBox();
+    const scale = Number(await canvas.getAttribute("data-scale"));
+    const offsetX = Number(await canvas.getAttribute("data-offset-x"));
+    const offsetY = Number(await canvas.getAttribute("data-offset-y"));
+    return {
+      left: offsetX + Math.min(...areas.map((area) => area.x)) * scale,
+      top: offsetY + Math.min(...areas.map((area) => area.y)) * scale,
+      right:
+        offsetX + Math.max(...areas.map((area) => area.x + area.width)) * scale,
+      bottom:
+        offsetY + Math.max(...areas.map((area) => area.y + area.depth)) * scale,
+      width: box?.width ?? 0,
+      height: box?.height ?? 0,
+    };
+  }
+
+  test("a venue that fits in the Venue step is in sight in the Seating step too", async ({
+    page,
+  }) => {
+    // The sample opens on the Venue step, which shows all of the venue.
+    await page.getByRole("link", { name: "Help" }).click();
+    await page.getByRole("button", { name: "Open a sample project" }).click();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Venue" }),
+    ).toBeVisible();
+    await expectSaved(page);
+    const inVenue = await venueOnCanvas(page);
+    expect(inVenue.left).toBeGreaterThanOrEqual(0);
+    expect(inVenue.right).toBeLessThanOrEqual(inVenue.width);
+
+    // The canvas of the Seating step is narrower: its panels are wider.
+    await page.getByRole("link", { name: "3. Seating" }).click();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Seating" }),
+    ).toBeVisible();
+
+    await expect
+      .poll(async () => {
+        const inSeating = await venueOnCanvas(page);
+        return (
+          inSeating.width < inVenue.width &&
+          inSeating.left >= 0 &&
+          inSeating.top >= 0 &&
+          inSeating.right <= inSeating.width &&
+          inSeating.bottom <= inSeating.height
+        );
+      })
+      .toBe(true);
+
+    // And back: the view of the Venue step is the one it had.
+    await page.getByRole("link", { name: "2. Venue" }).click();
+    await expect
+      .poll(async () => {
+        const back = await venueOnCanvas(page);
+        return (
+          Math.abs(back.left - inVenue.left) < 2 &&
+          Math.abs(back.right - inVenue.right) < 2
+        );
+      })
+      .toBe(true);
+  });
+
+  test("the zoom a user chose stays after a reload", async ({ page }) => {
+    await pasteGuests(page, FOUR_GUESTS);
+    await addTables(page, ROUND_8, 2);
+    await openSeatingLayout(page);
+    await page.getByRole("button", { name: "Zoom in" }).click();
+    await page.getByRole("button", { name: "Zoom in" }).click();
+    const canvas = page.getByTestId("venue-canvas");
+    const before = Number(await canvas.getAttribute("data-scale"));
+
+    await page.reload();
+
+    await expect(canvas.locator("canvas").first()).toBeVisible();
+    await expect
+      .poll(async () => Number(await canvas.getAttribute("data-scale")))
+      .toBeCloseTo(before, 3);
+  });
+});

@@ -5,15 +5,26 @@
 import { migrateProject } from "@/domain/migrations.ts";
 import type { Project } from "@/domain/project.ts";
 
-import { clearJournal, listJournalIds, readJournal } from "./journal.ts";
+import {
+  clearJournal,
+  listJournalIds,
+  readJournal,
+  setJournalAside,
+} from "./journal.ts";
 import { tryAcquireProjectLock } from "./projectLock.ts";
 import { readRawProject, writeProject } from "./projectRepository.ts";
 
 export type JournalDecision =
   /** The journal holds newer work. It replaces the stored copy. */
   | { action: "apply"; project: Project }
-  /** The journal is not newer, or is damaged. It can be removed. */
+  /** The journal is not newer, or is not a project at all. It can be removed. */
   | { action: "discard" }
+  /**
+   * The journal is a project that breaks the format. It cannot be opened,
+   * and it is not deleted either: it is moved out of the way as it is, for
+   * the user to download.
+   */
+  | { action: "set-aside" }
   /**
    * The journal was written by a newer version of the application. It holds
    * work this version cannot read, so it is left where it is.
@@ -29,9 +40,11 @@ export type JournalDecision =
  * The journal wins only when it is a valid project with a higher revision
  * than a valid stored copy, or when no stored copy exists. A journal from a
  * newer version of the application is kept untouched: a tab that still runs
- * an old version must not throw away work it cannot read. A stored copy that
- * cannot be read is never overwritten: it may be the only trace of the
- * user's work, and the recovery screen lets them download it.
+ * an old version must not throw away work it cannot read. A journal that is
+ * a project but breaks the format is set aside, for the same reason: no
+ * record that fails validation is ever deleted. A stored copy that cannot
+ * be read is never overwritten: it may be the only trace of the user's
+ * work, and the recovery screen lets them download it.
  */
 export function decideJournal(
   stored: unknown,
@@ -39,9 +52,14 @@ export function decideJournal(
 ): JournalDecision {
   const journalResult = migrateProject(journal);
   if (!journalResult.ok) {
-    return journalResult.failure.kind === "newer-version"
-      ? { action: "keep-journal" }
-      : { action: "discard" };
+    switch (journalResult.failure.kind) {
+      case "newer-version":
+        return { action: "keep-journal" };
+      case "invalid":
+        return { action: "set-aside" };
+      case "not-a-project":
+        return { action: "discard" };
+    }
   }
   if (stored === undefined) {
     return { action: "apply", project: journalResult.project };
@@ -78,6 +96,9 @@ export async function recoverProject(projectId: string): Promise<boolean> {
       return true;
     case "discard":
       clearJournal(projectId);
+      return false;
+    case "set-aside":
+      setJournalAside(projectId);
       return false;
     case "keep-journal":
     case "keep-both":

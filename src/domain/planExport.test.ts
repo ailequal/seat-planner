@@ -286,13 +286,17 @@ describe("the seating CSV", () => {
     // formula, which the export marks as text and the import reads back.
     const text = fc.oneof(
       trickyName,
-      fc.constantFrom("=SUM(A1)", "+1 pending", "- no nuts", "@work"),
+      fc.constantFrom(
+        "=SUM(A1)",
+        "+1 pending",
+        "- no nuts",
+        "@work",
+        // An apostrophe of the text itself, before such a sign.
+        "'-x",
+        "''=y",
+      ),
     );
-    // One text cannot make the trip: an apostrophe followed by such a
-    // sign. The import cannot tell it from a cell that was marked as text.
-    const name = text
-      .map(cleanName)
-      .filter((value) => !/^'[=+\-@]/.test(value));
+    const name = text.map(cleanName);
     const guest = fc
       .record({
         firstName: name,

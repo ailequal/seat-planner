@@ -2,11 +2,11 @@
  * Closing the tab, reloading the page or quitting the browser must never
  * lose work. These tests are a gate: none of them may be skipped.
  */
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { chromium, expect, test } from "@playwright/test";
+import { chromium, expect, type Page, test } from "@playwright/test";
 
 import {
   asReturningUser,
@@ -638,5 +638,150 @@ test.describe("a project saved before groups, details and rules", () => {
       { kind: "together", guestIds: ["g1", "g2"] },
     ]);
     expect(stored?.assignments).toEqual(OLD_PROJECT.assignments);
+  });
+});
+
+test.describe("an unsaved copy that cannot be read", () => {
+  /** Leaves a journal copy of the project that breaks the format. */
+  async function leaveDamagedCopy(page: Page, projectId: string) {
+    const stored = await readStoredProject(page, projectId);
+    const text = JSON.stringify({
+      ...stored,
+      revision: Number(stored?.revision) + 5,
+      name: "Edited later",
+      guests: "everyone",
+    });
+    await page.evaluate(
+      ([key, value]) => localStorage.setItem(key ?? "", value ?? ""),
+      [`seat-planner:journal:${projectId}`, text],
+    );
+    return { stored, text };
+  }
+
+  test("is set aside, not deleted: the project opens as it was last saved and offers the copy", async ({
+    page,
+  }) => {
+    await openProjectList(page);
+    const projectId = await createProject(page, "Garden party");
+    await expectSaved(page);
+    const address = page.url();
+    await page.getByRole("link", { name: "Seat planner" }).click();
+    await expect(projectCard(page, "Garden party")).toBeVisible();
+    const { stored, text } = await leaveDamagedCopy(page, projectId);
+
+    await page.goto(address);
+    await page.reload();
+
+    const notice = page.getByTestId("unreadable-copy-notice");
+    await expect(notice).toContainText(
+      "An unsaved copy of this project could not be read",
+    );
+    await expect(openProjectName(page)).toHaveText("Garden party");
+    expect(await readStoredProject(page, projectId)).toEqual(stored);
+
+    const download = page.waitForEvent("download");
+    await notice.getByRole("button", { name: "Download the copy" }).click();
+    const file = await download;
+    expect(file.suggestedFilename()).toBe(
+      `seat-planner-unsaved-copy-${projectId}.json`,
+    );
+    expect(await readFile(await file.path(), "utf8")).toBe(text);
+
+    // An edit and a reload do not touch the copy.
+    await renameOpenProject(page, "Garden wedding");
+    await expectSaved(page);
+    await page.reload();
+    await expect(notice).toBeVisible();
+    await expect(openProjectName(page)).toHaveText("Garden wedding");
+
+    await notice.getByRole("button", { name: "Delete the copy" }).click();
+    await expect(notice).toBeHidden();
+    await page.reload();
+    await expect(openProjectName(page)).toHaveText("Garden wedding");
+    await expect(notice).toBeHidden();
+  });
+});
+
+test.describe("when the browser takes the work nowhere", () => {
+  /** Makes IndexedDB and the journal refuse every write, as a full disk does. */
+  async function refuseEveryWrite(page: Page): Promise<void> {
+    await page.evaluate(() => {
+      const refuse = () => {
+        throw new DOMException(
+          "The quota has been exceeded.",
+          "QuotaExceededError",
+        );
+      };
+      IDBObjectStore.prototype.put = refuse;
+      Storage.prototype.setItem = refuse;
+    });
+  }
+
+  test("leaving the project downloads it as a backup file that restores the work", async ({
+    page,
+  }) => {
+    await openProjectList(page);
+    await createProject(page, "Garden party");
+    await expectSaved(page);
+    await refuseEveryWrite(page);
+    await renameOpenProject(page, "Only in memory");
+    await expect(page.getByTestId("save-error-notice")).toBeVisible();
+
+    const download = page.waitForEvent("download");
+    await page.getByRole("link", { name: "Seat planner" }).click();
+    const file = await download;
+
+    expect(file.suggestedFilename()).toBe("only-in-memory.seatplan.json");
+    await expect(
+      page.getByText("The browser did not save the latest changes"),
+    ).toBeVisible();
+    const backup = JSON.parse(await readFile(await file.path(), "utf8")) as {
+      projects: { name: string }[];
+    };
+    expect(backup.projects.map((project) => project.name)).toEqual([
+      "Only in memory",
+    ]);
+    // Storage still has the last saved state, and nothing newer.
+    await expect(projectCard(page, "Garden party")).toBeVisible();
+  });
+
+  test("the browser asks before the tab is closed or reloaded", async ({
+    page,
+  }) => {
+    await openProjectList(page);
+    await createProject(page, "Garden party");
+    await expectSaved(page);
+    await refuseEveryWrite(page);
+    await renameOpenProject(page, "Only in memory");
+    await expect(page.getByTestId("save-error-notice")).toBeVisible();
+
+    const asked = new Promise<string>((resolve) => {
+      page.once("dialog", (dialog) => {
+        resolve(dialog.type());
+        void dialog.dismiss();
+      });
+    });
+    void page.reload().catch(() => undefined);
+
+    expect(await asked).toBe("beforeunload");
+    // The user stayed, and the work is still on screen.
+    await expect(openProjectName(page)).toHaveText("Only in memory");
+  });
+
+  test("the browser does not ask when the work is saved", async ({ page }) => {
+    await openProjectList(page);
+    await createProject(page, "Garden party");
+    await renameOpenProject(page, "Garden wedding");
+    await expectSaved(page);
+    let asked = false;
+    page.on("dialog", (dialog) => {
+      asked = true;
+      void dialog.accept();
+    });
+
+    await page.reload();
+
+    await expect(openProjectName(page)).toHaveText("Garden wedding");
+    expect(asked).toBe(false);
   });
 });

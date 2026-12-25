@@ -26,7 +26,7 @@ import { StepScreen } from "@/features/project/StepScreen.tsx";
 import { currentLanguage } from "@/i18n/index.ts";
 import { downloadBlob } from "@/storage/download.ts";
 import { markOpenProjectExported } from "@/store/projectSession.ts";
-import { useProject } from "@/store/projectStore.ts";
+import { useProject, useProjectStore } from "@/store/projectStore.ts";
 import { toast } from "@/features/shell/toast.ts";
 
 import { ExportChecklist } from "./ExportChecklist.tsx";
@@ -116,9 +116,17 @@ export function ExportStep({ projectId }: { projectId: string }) {
     }
     setBusy(file);
     try {
+      // Drawing a large layout keeps the page busy. The browser gets one
+      // frame first, so the button shows that the file is being made.
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => setTimeout(resolve, 0)),
+      );
       const name = exportFileName(project.name, file);
       downloadBlob(name, await build());
-      markOpenProjectExported();
+      // A long file can finish after the user opened another project.
+      if (useProjectStore.getState().project?.id === project.id) {
+        markOpenProjectExported();
+      }
       toast.success(t("status.done", { file: name }));
     } catch (error) {
       console.error(error);

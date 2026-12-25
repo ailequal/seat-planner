@@ -33,7 +33,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { groupSizes, setGroupOfGuests } from "@/domain/groups.ts";
-import { countMeals, fullName, removeGuests } from "@/domain/guests.ts";
+import {
+  comparableName,
+  countMeals,
+  fullName,
+  removeGuests,
+} from "@/domain/guests.ts";
 import { guestPlaces } from "@/domain/planExport.ts";
 import type { Guest, RuleKind } from "@/domain/project.ts";
 import { setRule } from "@/domain/rules.ts";
@@ -93,22 +98,25 @@ export function GuestsStep({ projectId }: { projectId: string }) {
     chosenGroup === NO_GROUP || groups.some((group) => group.id === chosenGroup)
       ? chosenGroup
       : "";
-  // The guest whose row is in use stays in the list, whatever the filter
-  // says. Otherwise a guest would vanish the moment their group is changed
-  // in their row, before the wanted group is reached with the arrow keys.
-  const shownGuests = useMemo(
-    () =>
-      groupFilter === ""
-        ? guests
-        : guests.filter(
-            (guest) =>
-              guest.id === activeGuestId ||
-              (groupFilter === NO_GROUP
-                ? guest.groupId === undefined
-                : guest.groupId === groupFilter),
-          ),
-    [guests, groupFilter, activeGuestId],
-  );
+  // The guests the list shows: those of the chosen group whose name holds
+  // what was typed in the search field. The selection and its buttons work
+  // on these, so nothing is deleted or moved that is not in sight.
+  //
+  // The guest whose row is in use stays, whatever the group filter says.
+  // Otherwise a guest would vanish the moment their group is changed in
+  // their row, before the wanted group is reached with the arrow keys.
+  const shownGuests = useMemo(() => {
+    const query = comparableName(search);
+    return guests.filter(
+      (guest) =>
+        (groupFilter === "" ||
+          guest.id === activeGuestId ||
+          (groupFilter === NO_GROUP
+            ? guest.groupId === undefined
+            : guest.groupId === groupFilter)) &&
+        (query === "" || comparableName(fullName(guest)).includes(query)),
+    );
+  }, [guests, groupFilter, activeGuestId, search]);
   // The meals of every guest, not only of those the filter shows.
   const meals = useMemo(
     () => countMeals(guests, language).map((entry) => entry.meal),
@@ -163,7 +171,9 @@ export function GuestsStep({ projectId }: { projectId: string }) {
       toast.error(t("rules.errors.no-change"));
       return;
     }
-    changeProject(result.change);
+    if (!changeProject(result.change)) {
+      return;
+    }
     const name = (id: string) => {
       const guest = guests.find((candidate) => candidate.id === id);
       return guest ? fullName(guest) : "";
@@ -212,7 +222,8 @@ export function GuestsStep({ projectId }: { projectId: string }) {
           <Button
             variant="outline"
             onClick={() => setManagingGroups(true)}
-            disabled={readOnly}
+            // A tab that cannot edit may still look at the groups.
+            disabled={readOnly && groups.length === 0}
           >
             <TagsIcon />
             {t("groups.manage")}
@@ -220,7 +231,9 @@ export function GuestsStep({ projectId }: { projectId: string }) {
           <Button
             variant="outline"
             onClick={() => setManagingRules(true)}
-            disabled={readOnly || guests.length < 2}
+            disabled={
+              readOnly ? (project?.rules.length ?? 0) === 0 : guests.length < 2
+            }
           >
             <ScaleIcon />
             {t("rules.manage", { count: project?.rules.length ?? 0 })}
@@ -383,8 +396,16 @@ export function GuestsStep({ projectId }: { projectId: string }) {
       )}
 
       <ImportGuestsDialog open={importing} onOpenChange={setImporting} />
-      <GroupsDialog open={managingGroups} onOpenChange={setManagingGroups} />
-      <RulesDialog open={managingRules} onOpenChange={setManagingRules} />
+      <GroupsDialog
+        open={managingGroups}
+        onOpenChange={setManagingGroups}
+        readOnly={readOnly}
+      />
+      <RulesDialog
+        open={managingRules}
+        onOpenChange={setManagingRules}
+        readOnly={readOnly}
+      />
 
       <AlertDialog
         open={deleting !== null}

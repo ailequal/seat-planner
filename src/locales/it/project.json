@@ -32,7 +32,8 @@
   "saveError": {
     "title": "Le ultime modifiche non sono ancora salvate",
     "body": "Il browser ha rifiutato il salvataggio, di solito perché il disco è pieno. Le modifiche sono ancora qui e il salvataggio viene ritentato ogni pochi secondi. Scarica subito un backup per sicurezza.",
-    "download": "Scarica un backup"
+    "download": "Scarica un backup",
+    "rescued": "Il browser non ha salvato le ultime modifiche di {{name}}. Sono state scaricate nel file di backup {{file}}. Ripristinalo dall'elenco dei progetti."
   },
   "backupReminder": {
     "title": "Scarica un backup di questo progetto",
@@ -41,7 +42,6 @@
     "later": "Non ora"
   },
   "next": "Avanti: {{step}}",
-  "comingLater": "Questo passaggio non è ancora stato realizzato. Arriverà in una versione successiva.",
   "guests": {
     "title": "Invitati",
     "purpose": "Importa l'elenco degli invitati da un file CSV, oppure scrivi i nomi. Ogni invitato riceve un posto al passaggio 3."
@@ -57,5 +57,11 @@
   "export": {
     "title": "Esporta",
     "purpose": "Controlla il piano e scaricalo come PDF o come immagine da condividere con la location, il catering e gli invitati."
+  },
+  "unreadableCopy": {
+    "title": "Una copia non salvata di questo progetto non si può leggere",
+    "body": "Le ultime modifiche fatte prima della chiusura di questo progetto sono in una copia che non si può aprire. È stata messa da parte, e il progetto è mostrato com'era all'ultimo salvataggio. Scarica la copia per conservarla.",
+    "download": "Scarica la copia",
+    "delete": "Elimina la copia"
   }
 }

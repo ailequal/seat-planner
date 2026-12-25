@@ -310,6 +310,37 @@ test.describe("a dialog that closes", () => {
 });
 
 test.describe("confirmations", () => {
+  test("after a confirmed deletion the focus is in the screen, not at the top of the page", async ({
+    page,
+  }) => {
+    await openProjectList(page);
+    await createProject(page, "Garden party");
+    for (const name of ["Ada", "Bruno"]) {
+      await page.getByLabel("First name", { exact: true }).fill(name);
+      await page.getByRole("button", { name: "Add guest" }).click();
+    }
+
+    await use(page, page.getByRole("button", { name: "Delete Ada" }));
+    await expect(page.getByRole("alertdialog")).toBeVisible();
+    await tabTo(
+      page,
+      page.getByRole("alertdialog").getByRole("button", { name: "Delete" }),
+    );
+    await page.keyboard.press("Enter");
+
+    await expect(page.getByRole("alertdialog")).toBeHidden();
+    await expect(page.getByTestId("guest-row")).toHaveCount(1);
+    // The button that opened the dialog is gone with its row.
+    await expect(page.locator("main")).toBeFocused();
+    // The next Tab is in the screen, not in the top bar.
+    await page.keyboard.press("Tab");
+    expect(
+      await page.evaluate(() =>
+        document.querySelector("main")?.contains(document.activeElement),
+      ),
+    ).toBe(true);
+  });
+
   test("a refused deletion returns to where the user was", async ({ page }) => {
     await openProjectList(page);
     await createProject(page, "Garden party");
@@ -759,4 +790,38 @@ test.describe("groups, details and rules without the pointer", () => {
     await expect(page.getByTestId("seating-status")).toContainText("2 seated");
     expect((await stored(page)).assignments).toHaveLength(2);
   });
+});
+
+test("a step opens at its top, however far the one before was scrolled", async ({
+  page,
+}) => {
+  await openProjectList(page);
+  await createProject(page, "Garden party");
+  await page.getByRole("button", { name: "Import guests" }).first().click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("tab", { name: "Paste names" }).click();
+  await dialog
+    .getByRole("textbox", { name: "Names" })
+    .fill(
+      Array.from({ length: 60 }, (_, index) => `Guest${index} Sample`).join(
+        "\n",
+      ),
+    );
+  await dialog.getByRole("button", { name: "Preview" }).click();
+  await dialog.getByRole("button", { name: "Import 60 guests" }).click();
+  await expect(page.getByTestId("guest-row")).toHaveCount(60);
+  const main = page.locator("main");
+  await page.getByTestId("guest-row").last().scrollIntoViewIfNeeded();
+  expect(await main.evaluate((element) => element.scrollTop)).toBeGreaterThan(
+    500,
+  );
+
+  await page.getByRole("link", { name: "4. Export" }).click();
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Export" }),
+  ).toBeVisible();
+  await expect
+    .poll(() => main.evaluate((element) => element.scrollTop))
+    .toBe(0);
 });

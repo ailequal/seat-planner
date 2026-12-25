@@ -35,7 +35,8 @@
     "venue": "Venue",
     "seating": "Seating",
     "export": "Export",
-    "numbered": "{{number}}. {{name}}"
+    "numbered": "{{number}}. {{name}}",
+    "complete": ", complete"
   },
   "errors": {
     "pageNotFoundTitle": "This page does not exist",

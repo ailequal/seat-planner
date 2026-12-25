@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import { describe, expect, test } from "vitest";
 
-import { migrateProject } from "./migrations.ts";
+import { migrateProject, withUniqueIds } from "./migrations.ts";
 import {
   CURRENT_SCHEMA_VERSION,
   createProject,
@@ -279,6 +279,84 @@ describe("a guest with details in a file", () => {
       { ...guest, meal: "", child: false, notes: "Note" },
     ]);
     expect(refused).toMatchObject({ ok: false, failure: { kind: "invalid" } });
+  });
+});
+
+describe("a project with two items of one id", () => {
+  const base = createProject({ name: "Edited by hand", units: "metric" });
+  const table = (label: string, capacity: number) => ({
+    id: "t1",
+    label,
+    capacity,
+    x: 0,
+    y: 0,
+    rotation: 0,
+    shape: "round" as const,
+    diameter: 150,
+  });
+
+  test("keeps the first of each, and is marked to be saved", () => {
+    const result = migrateProject({
+      ...base,
+      guests: [
+        { id: "a", firstName: "First", lastName: "Guest" },
+        { id: "a", firstName: "Second", lastName: "Guest" },
+        { id: "b", firstName: "Other", lastName: "Guest" },
+      ],
+      tables: [table("First table", 2), table("Second table", 8)],
+      assignments: [
+        { guestId: "a", tableId: "t1", seatIndex: 0 },
+        { guestId: "b", tableId: "t1", seatIndex: 5 },
+      ],
+    });
+
+    expect(result).toMatchObject({ ok: true, migrated: true });
+    const project = result.ok ? result.project : base;
+    expect(project.guests.map((guest) => guest.firstName)).toEqual([
+      "First",
+      "Other",
+    ]);
+    expect(project.tables.map((each) => each.label)).toEqual(["First table"]);
+    // The seating is checked against the table that stayed, which has two
+    // seats: seat 6 does not exist there.
+    expect(project.assignments).toEqual([
+      { guestId: "a", tableId: "t1", seatIndex: 0 },
+      { guestId: "b", tableId: "t1" },
+    ]);
+  });
+
+  test("a project without repeated ids is returned as it is", async () => {
+    await fc.assert(
+      fc.property(anyProject, (project) => {
+        expect(withUniqueIds(project)).toBe(project);
+      }),
+    );
+  });
+});
+
+describe("a table with a number of seats no venue has", () => {
+  test.each([
+    ["500 seats is read", 500, true],
+    ["501 seats is refused", 501, false],
+    ["a billion seats is refused", 1e9, false],
+  ])("%s", (_label, capacity, ok) => {
+    const result = migrateProject({
+      ...createProject({ name: "From elsewhere", units: "metric" }),
+      tables: [
+        {
+          id: "t1",
+          label: "Table",
+          capacity,
+          x: 0,
+          y: 0,
+          rotation: 0,
+          shape: "round",
+          diameter: 150,
+        },
+      ],
+    });
+
+    expect(result.ok).toBe(ok);
   });
 });
 

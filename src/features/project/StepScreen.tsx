@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRightIcon, HammerIcon } from "lucide-react";
+import { ArrowRightIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -21,7 +21,7 @@ export function StepScreen({
 }: {
   step: Step;
   projectId: string;
-  children?: ReactNode;
+  children: ReactNode;
   /** A screen with a wide table uses more of the window. */
   wide?: boolean;
 }) {
@@ -45,12 +45,7 @@ export function StepScreen({
         </p>
       </header>
 
-      {children ?? (
-        <div className="flex items-center gap-3 rounded-lg border border-dashed p-6 text-muted-foreground">
-          <HammerIcon aria-hidden className="size-5 shrink-0" />
-          <p>{t("comingLater")}</p>
-        </div>
-      )}
+      {children}
 
       {nextStep && (
         <div>

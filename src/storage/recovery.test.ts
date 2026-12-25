@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 
 import {
   createProject,
@@ -10,8 +10,11 @@ import { resetBrowserStorage } from "@/test/storage.ts";
 
 import {
   clearJournal,
+  clearJournalAside,
   listJournalIds,
   readJournal,
+  readJournalAside,
+  setJournalAside,
   writeJournal,
 } from "./journal.ts";
 import {
@@ -19,6 +22,7 @@ import {
   readRawProject,
   removeProject,
   writeProject,
+  writeProjects,
 } from "./projectRepository.ts";
 import {
   decideJournal,
@@ -59,6 +63,17 @@ describe("the project repository", () => {
     await writeProject(second);
 
     expect(await readAllRawProjects()).toEqual([[first.id, second]]);
+  });
+
+  test("stores several projects together", async () => {
+    const first = createProject({ name: "One", units: "metric" });
+    const second = createProject({ name: "Two", units: "us" });
+
+    await writeProjects([first, second]);
+
+    expect(await readRawProject(first.id)).toEqual(first);
+    expect(await readRawProject(second.id)).toEqual(second);
+    expect(await readAllRawProjects()).toHaveLength(2);
   });
 
   test("removes a project", async () => {
@@ -106,6 +121,44 @@ describe("the journal", () => {
     expect(readJournal("abc")).toBeUndefined();
   });
 
+  test("a copy is set aside as it is, and removed only when asked", () => {
+    const text = '{"id":"p1","schemaVersion":2,"guests":"everyone"}';
+    localStorage.setItem("seat-planner:journal:p1", text);
+
+    expect(setJournalAside("p1")).toBe(true);
+
+    expect(readJournal("p1")).toBeUndefined();
+    expect(readJournalAside("p1")).toBe(text);
+    // It is not a journal any more: recovery does not look at it.
+    expect(listJournalIds()).toEqual([]);
+
+    clearJournalAside("p1");
+    expect(readJournalAside("p1")).toBeNull();
+  });
+
+  test("setting aside does nothing without a journal", () => {
+    expect(setJournalAside("p1")).toBe(false);
+    expect(readJournalAside("p1")).toBeNull();
+  });
+
+  test("a journal stays where it is when the browser refuses to move it", () => {
+    const text = '{"id":"p1"}';
+    const full: Storage = {
+      ...localStorage,
+      length: 0,
+      key: () => null,
+      clear: () => undefined,
+      getItem: () => text,
+      removeItem: vi.fn(),
+      setItem: () => {
+        throw new DOMException("Full.", "QuotaExceededError");
+      },
+    };
+
+    expect(setJournalAside("p1", full)).toBe(false);
+    expect(full.removeItem).not.toHaveBeenCalled();
+  });
+
   test("reports a refused write instead of throwing", () => {
     const fullStorage = {
       setItem: () => {
@@ -145,10 +198,21 @@ describe("decideJournal", () => {
   });
 
   test.each([
-    ["damaged", { ...newer, guests: "everyone" }],
-    ["not a project", "hello"],
-  ])("a journal that is %s is discarded", (_label, journal) => {
-    expect(decideJournal(stored, journal)).toEqual({ action: "discard" });
+    ["a text", "hello"],
+    ["a list", []],
+    ["an object without a version", { name: "Garden party" }],
+  ])(
+    "a journal that is %s is no project and is discarded",
+    (_label, journal) => {
+      expect(decideJournal(stored, journal)).toEqual({ action: "discard" });
+    },
+  );
+
+  test("a journal that is a project but breaks the format is set aside, not deleted", () => {
+    const damaged = { ...newer, guests: "everyone" };
+
+    expect(decideJournal(stored, damaged)).toEqual({ action: "set-aside" });
+    expect(decideJournal(undefined, damaged)).toEqual({ action: "set-aside" });
   });
 
   test("a journal from a newer application is kept, with or without a stored copy", () => {
@@ -226,6 +290,32 @@ describe("recoverProject", () => {
 
     expect(await readRawProject(stored.id)).toEqual(stored);
     expect(readJournal(stored.id)).toEqual(fromTheFuture);
+  });
+
+  test("a journal that breaks the format is set aside as it is, and the stored copy stays", async () => {
+    const stored = createProject({ name: "Garden party", units: "metric" });
+    await writeProject(stored);
+    const damaged = { ...reviseProject(stored, { name: "Later" }), guests: 7 };
+    const text = JSON.stringify(damaged);
+    localStorage.setItem(`seat-planner:journal:${stored.id}`, text);
+
+    expect(await recoverProject(stored.id)).toBe(false);
+
+    expect(await readRawProject(stored.id)).toEqual(stored);
+    // Out of the way of the next edit, and still there, byte for byte.
+    expect(readJournal(stored.id)).toBeUndefined();
+    expect(readJournalAside(stored.id)).toBe(text);
+  });
+
+  test("a journal that is no project at all is removed", async () => {
+    const stored = createProject({ name: "Garden party", units: "metric" });
+    await writeProject(stored);
+    localStorage.setItem(`seat-planner:journal:${stored.id}`, '"hello"');
+
+    expect(await recoverProject(stored.id)).toBe(false);
+
+    expect(readJournal(stored.id)).toBeUndefined();
+    expect(readJournalAside(stored.id)).toBeNull();
   });
 
   test("does nothing without a journal", async () => {

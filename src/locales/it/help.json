@@ -29,7 +29,7 @@
     "guestsImage": "Il passaggio Invitati con l'elenco degli invitati del progetto di esempio",
     "venueImage": "Il passaggio Location con tre aree, sei tavoli e un tavolo selezionato",
     "seatingImage": "Il passaggio Posti con l'elenco degli invitati, la disposizione e gli invitati di un tavolo",
-    "exportImage": "Il passaggio Esporta con l'elenco dei controlli e l'anteprima della disposizione",
+    "exportImage": "Il passaggio Esporta con l'elenco di controllo e l'anteprima della disposizione",
     "sample": "Le immagini mostrano il progetto di esempio. Aprilo per provare ogni passaggio con un piano già compilato."
   },
   "yourData": {
@@ -107,11 +107,11 @@
     },
     "swapGuests": {
       "question": "Come scambio due invitati?",
-      "answer": "Trascina un invitato sul posto dell'altro. I due si scambiano di posto. Se l'invitato che trascini non aveva ancora un posto, l'altro resta senza posto."
+      "answer": "Trascina un invitato sul posto dell'altro. I due si scambiano di posto. Se l'invitato che trascini non aveva ancora un posto, l'altro resta senza tavolo."
     },
     "fullTable": {
       "question": "Perché non riesco ad aggiungere un invitato a un tavolo?",
-      "answer": "Il tavolo è completo: tutti i posti sono occupati, contando anche gli invitati che vi siedono senza un posto. Togli il posto a un invitato, oppure vai al passaggio Location e aggiungi un posto al tavolo."
+      "answer": "Il tavolo è completo: tutti i posti sono occupati, contando anche gli invitati che vi siedono senza un posto. Togli un invitato dal tavolo, oppure vai al passaggio Location e aggiungi un posto al tavolo."
     },
     "sharePlan": {
       "question": "Come condivido il piano con la location o il catering?",

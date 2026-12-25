@@ -37,10 +37,11 @@ down:
 logs:
     docker compose logs --follow
 
-# Run ESLint, the Prettier check and the check for home directory paths
+# Run ESLint, the Prettier check, the check for personal details and the check of the version
 lint:
     {{ run }} npm run lint
     scripts/check-home-paths.sh
+    scripts/check-version.sh
 
 # Format the code and the Markdown files
 format:
@@ -91,7 +92,7 @@ docker-lint:
 build:
     docker compose build web
 
-# Start the image of the current platform and request /healthz and /
+# Start the image of the current platform and check its pages, headers and user
 smoke:
     scripts/smoke.sh "linux/$(docker version --format '{{{{.Server.Arch}}')"
 
@@ -125,7 +126,7 @@ outdated:
 npm *args:
     {{ run }} npm {{ args }}
 
-# Remove the containers, volumes and build output of this project
+# Remove the containers, volumes, images and build output of this project
 clean:
     docker compose down --volumes --remove-orphans --rmi local
     {{ e2e_compose }} down --volumes --remove-orphans --rmi local

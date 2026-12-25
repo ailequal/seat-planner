@@ -5,6 +5,7 @@ import { createRoot } from "react-dom/client";
 import "./index.css";
 // Loads the translations before the first screen renders.
 import "./i18n/index.ts";
+import { installUnsavedWorkRescue } from "./features/project/rescueUnsavedWork.ts";
 import { installStaleFileRecovery } from "./lib/staleFiles.ts";
 import { router } from "./router.ts";
 import { requestPersistentStorage } from "./storage/persistentStorage.ts";
@@ -12,6 +13,9 @@ import { installPageLifecycle } from "./store/projectSession.ts";
 
 // Save unsaved work whenever the tab is hidden or closed.
 installPageLifecycle();
+
+// Download what the browser refused to save, when its project is left.
+installUnsavedWorkRescue();
 
 // Fetch the new version when a file of the old one is gone from the server.
 installStaleFileRecovery();

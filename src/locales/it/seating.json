@@ -50,7 +50,7 @@
     "seatGroupOption_one": "{{name}} ({{count}} senza tavolo)",
     "seatGroupOption_many": "{{name}} ({{count}} senza tavolo)",
     "seatGroupOption_other": "{{name}} ({{count}} senza tavolo)",
-    "seatGroupFull": "Questo tavolo è pieno.",
+    "seatGroupFull": "Questo tavolo è completo.",
     "seatGroupNone": "Ogni invitato di un gruppo ha un tavolo."
   },
   "canvas": {

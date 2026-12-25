@@ -17,6 +17,8 @@
  *    column 1 is the first name and column 2 is the last name.
  * 4. When there is a single column of names, each value is a full name: its
  *    first word is the first name and the rest is the last name.
+ *    A quotation mark that is not closed properly turns quoting off for
+ *    the whole text, so no row is swallowed by another.
  * 5. Names are tidied, empty rows are skipped, and a row needs at least one
  *    name. An apostrophe before `=`, `+`, `-` or `@` at the start of a cell
  *    is removed: it is how a spreadsheet marks a cell as text.
@@ -205,6 +207,9 @@ export function decodeFileText(bytes: Uint8Array): string {
 /** A delimiter that occurs in no line, which makes every line one cell. */
 const NO_DELIMITER = "\u001F";
 
+/** A quote character that occurs in no text, which turns quoting off. */
+const NO_QUOTE = "\u001E";
+
 /** How many lines from the top are looked at to find the delimiter. */
 const LINES_TO_SAMPLE = 50;
 
@@ -379,7 +384,9 @@ export function splitFullName(text: string): GuestName {
  * as the one already in the list.
  */
 function withoutTextMark(cell: string): string {
-  return cell.replace(/^'(?=[=+\-@])/, "");
+  // One apostrophe is the mark. Any after it belong to the text: the export
+  // adds one to a text that starts with apostrophes and such a sign.
+  return cell.replace(/^'(?='*[=+\-@])/, "");
 }
 
 /** True when a cell of a mark column says yes, in English or in Italian. */
@@ -398,12 +405,27 @@ export function previewGuestImport(
   existing: readonly GuestName[],
   options: ImportOptions = {},
 ): ImportResult {
-  const clean = text.replace(/^\uFEFF/, "");
-  const parsed = Papa.parse<string[]>(clean, {
-    delimiter: detectDelimiter(clean),
-    header: false,
-    skipEmptyLines: false,
-  });
+  // One kind of line ending. A file that mixes them, as one that was
+  // edited on two systems does, would otherwise lose a line break here and
+  // there, and two guests would become one.
+  const clean = text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+  const delimiter = detectDelimiter(clean);
+  const parse = (quoteChar: string) =>
+    Papa.parse<string[]>(clean, {
+      delimiter,
+      newline: "\n",
+      quoteChar,
+      header: false,
+      skipEmptyLines: false,
+    });
+  let parsed = parse('"');
+  if (parsed.errors.some((error) => error.type === "Quotes")) {
+    // A quotation mark that opens a cell and is never closed properly, as
+    // in the nickname of `"Gigi" Bianchi`, makes the rows after it part of
+    // that cell. The text is then read with quotation marks as ordinary
+    // characters, so every line stays a row.
+    parsed = parse(NO_QUOTE);
+  }
 
   const table = parsed.data.map((cells, index) => ({
     row: index + 1,
@@ -418,10 +440,12 @@ export function previewGuestImport(
   // A column counts only when some row has something in it. A stray
   // delimiter at the end of a line must not turn a list of full names into
   // a table with an empty second column.
-  const columnCount = Math.max(
-    ...filled.map(
-      ({ cells }) => cells.findLastIndex((cell) => cell !== "") + 1,
-    ),
+  // Counted in a loop: a file can have more rows than a function call can
+  // take arguments, and such a file must reach the row limit below.
+  const columnCount = filled.reduce(
+    (count, { cells }) =>
+      Math.max(count, cells.findLastIndex((cell) => cell !== "") + 1),
+    0,
   );
   const found = rolesFromHeader(first.cells, columnCount);
   const hasHeader = options.hasHeader ?? found !== null;

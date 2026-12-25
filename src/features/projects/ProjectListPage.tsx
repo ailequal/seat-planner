@@ -59,6 +59,8 @@ export function ProjectListPage() {
   } | null>(null);
   const [restoreError, setRestoreError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  /** True while a new project is being stored. */
+  const creatingNow = useRef(false);
 
   /** Shows the outcome of a change to one project and reloads the list. */
   async function report(
@@ -89,6 +91,12 @@ export function ProjectListPage() {
   }
 
   function create(input: { name: string; units: Units }) {
+    // A second Enter while the first project is being stored makes no
+    // second project.
+    if (creatingNow.current) {
+      return;
+    }
+    creatingNow.current = true;
     void guarded(async () => {
       const projectId = await createNewProject(input);
       setCreating(false);
@@ -97,6 +105,8 @@ export function ProjectListPage() {
         to: "/projects/$projectId/guests",
         params: { projectId },
       });
+    }).finally(() => {
+      creatingNow.current = false;
     });
   }
 
@@ -130,8 +140,20 @@ export function ProjectListPage() {
   function backUp(projectId?: string) {
     void guarded(async () => {
       const count = await backupProjects(APP_VERSION, projectId);
+      // A project that cannot be read is not in a file of all projects.
+      const leftOut =
+        projectId === undefined && state.status === "ready"
+          ? state.projects.filter((project) => project.status !== "ok").length
+          : 0;
       if (count === 0) {
         toast.info(t("messages.nothingToBackUp"));
+      } else if (leftOut > 0) {
+        toast.success(
+          [
+            t("messages.backedUp", { count }),
+            t("messages.backupLeftOut", { count: leftOut }),
+          ].join(" "),
+        );
       } else {
         toast.success(t("messages.backedUp", { count }));
       }
