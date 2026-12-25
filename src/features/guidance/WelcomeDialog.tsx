@@ -44,6 +44,7 @@ export function WelcomeDialog({
     <Dialog open={open} onOpenChange={(next) => !next && close()}>
       <DialogContent
         data-testid="welcome-dialog"
+        className="sm:max-w-md"
         // The keyboard starts on the main action, not on the first link.
         onOpenAutoFocus={(event) => {
           event.preventDefault();
@@ -80,9 +81,11 @@ export function WelcomeDialog({
           </Button>
         </p>
 
-        <DialogFooter className="sm:justify-between">
+        {/* The buttons go on a second line in a language where they are
+            too long for one, so the dialog never grows past its frame. */}
+        <DialogFooter className="sm:flex-wrap sm:justify-between">
           <LanguageSwitch />
-          <div className="flex gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
             <Button variant="outline" onClick={close}>
               {tCommon("actions.close")}
             </Button>

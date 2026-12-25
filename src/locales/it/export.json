@@ -74,7 +74,7 @@
   },
   "spreadsheet": {
     "title": "Foglio di calcolo",
-    "body": "Una riga per ogni invitato con gruppo, menù, note, area, tavolo e posto. Si apre in qualsiasi foglio di calcolo e si può importare di nuovo come elenco degli invitati.",
+    "body": "Una riga per ogni invitato con gruppo, menù, bambino, mobilità ridotta, note, risposta, area, tavolo e posto. Si apre in qualsiasi foglio di calcolo e si può importare di nuovo come elenco degli invitati.",
     "action": "Scarica i posti (CSV)"
   },
   "status": {

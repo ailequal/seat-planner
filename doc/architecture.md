@@ -46,10 +46,11 @@ src/
   assets/help/     pictures of the help, written by `just screenshots`
   components/ui/   shadcn/ui components
   i18n/            i18next setup and the test that compares the languages
-  locales/         en/ and it/, one JSON file per part of the application
+  locales/         one folder per language, one JSON file per part of the application
   lib/             small helpers: the version, recovery from files of an older version, the look of a plain list
   test/            setup shared by the unit tests
 e2e/               end-to-end tests, their helpers, and the measuring and screenshot tools
+public/            files served as they are: the icon and the sample guest list
 docker/            nginx configuration of the production image
 scripts/           shell scripts used by the just recipes
 doc/               this documentation
@@ -197,7 +198,7 @@ Three things say more about a guest than the name. Each has its own module in `s
 - **Replies** to the invitation are an optional field of a guest: `yes`, `no`, or nothing while the guest has not replied. `setReplyOfGuests` in `guests.ts` writes it and takes the place from a guest who says no. `expectedGuests` gives the guests the plan has to seat, which is everyone who has not said no. The steps, the status lines, the checklist and the printed files count those, and the spreadsheet lists every guest.
 - **Rules** are in `rules.ts`. A rule is a pair of guests and a kind. `ruleStatuses` says how each rule stands in the current seating, and the Seating step and the Export checklist show the broken ones.
 
-A group, a rule and an assignment point at other parts of the project by id. `migrateProject` brings those references in line when a project is read: `withConsistentSeating`, `withConsistentGroups` and `withConsistentRules` each return the same project when there is nothing to repair.
+A group, a rule and an assignment point at other parts of the project by id. `migrateProject` brings those references in line when a project is read: `withUniqueIds`, `withConsistentSeating`, `withConsistentGroups` and `withConsistentRules` each return the same project when there is nothing to repair.
 
 ## Export
 

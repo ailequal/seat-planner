@@ -6,7 +6,7 @@
   "backupAll": "Backup di tutti i progetti",
   "continue": {
     "title": "Riprendi da dove eri rimasto",
-    "action": "Continua \"{{name}}\""
+    "action": "Continua «{{name}}»"
   },
   "empty": {
     "title": "Ancora nessun progetto",
@@ -41,7 +41,7 @@
     "changed": "Modificato il {{date}}",
     "lastBackup": "Ultimo backup il {{date}}",
     "neverBackedUp": "Nessun backup",
-    "menu": "Azioni per \"{{name}}\"",
+    "menu": "Azioni per «{{name}}»",
     "rename": "Rinomina",
     "duplicate": "Duplica",
     "backup": "Backup",
@@ -66,7 +66,7 @@
     "description": "Il nuovo nome compare nell'elenco dei progetti e nei file esportati."
   },
   "deleteDialog": {
-    "title": "Eliminare \"{{name}}\"?",
+    "title": "Eliminare «{{name}}»?",
     "titleUnreadable": "Eliminare questo progetto?",
     "body": "Il progetto e tutto il suo contenuto saranno rimossi da questo browser. L'operazione non si può annullare. Scarica prima un backup se potrebbe servirti ancora.",
     "confirm": "Elimina progetto"

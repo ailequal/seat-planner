@@ -64,8 +64,11 @@ export function VenueToolbar({
   }
 
   return (
+    // A group and not a toolbar: every button is reached with the Tab key,
+    // and the Left and Right arrows stay free to move the selected items. The
+    // shortcuts leave those two keys to an element with the toolbar role.
     <div
-      role="toolbar"
+      role="group"
       aria-label={t("toolbar.label")}
       className="flex flex-wrap items-center gap-2 border-b bg-background px-4 py-2"
     >

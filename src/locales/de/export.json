@@ -66,7 +66,7 @@
   },
   "spreadsheet": {
     "title": "Tabelle",
-    "body": "Eine Zeile pro Gast mit Gruppe, Essen, Notizen, Bereich, Tisch und Platz. Die Datei lässt sich in jedem Tabellenprogramm öffnen und wieder als Gästeliste importieren.",
+    "body": "Eine Zeile pro Gast mit Gruppe, Essen, Kind, eingeschränkter Mobilität, Notizen, Antwort, Bereich, Tisch und Platz. Die Datei lässt sich in jedem Tabellenprogramm öffnen und wieder als Gästeliste importieren.",
     "action": "Sitzordnung herunterladen (CSV)"
   },
   "status": {

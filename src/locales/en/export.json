@@ -66,7 +66,7 @@
   },
   "spreadsheet": {
     "title": "Spreadsheet",
-    "body": "One row for each guest with group, meal, notes, area, table and seat. It opens in any spreadsheet and imports again as a guest list.",
+    "body": "One row for each guest with group, meal, child, reduced mobility, notes, reply, area, table and seat. It opens in any spreadsheet and imports again as a guest list.",
     "action": "Download the seating (CSV)"
   },
   "status": {

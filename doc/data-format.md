@@ -113,7 +113,7 @@ The application keeps these rules whenever it changes a project. A file edited b
 | `kind`     | `"together"` or `"apart"` | The same table, or different tables       |
 | `guestIds` | list of two texts         | The two guests. Their order means nothing |
 
-A rule moves nobody. The plan is checked against it: with both guests at a table, a `together` rule is kept at one table and broken at two, and an `apart` rule the other way round. While one of the two has no table, the rule is neither.
+A rule moves nobody. The plan is checked against it: with both guests at a table, a `together` rule is kept at one table and broken at two, and an `apart` rule the other way round. While one of the two has no table, the rule is neither. While one of the two is not coming, the rule asks for nothing and is shown as not coming.
 
 Two guests have one rule at most. Removing a guest removes the rules about them. When a project is read, a rule about a missing guest, about one guest twice, or about a pair or with an id that an earlier rule has, is dropped.
 
@@ -177,7 +177,7 @@ The Export step downloads these files. They are made in the browser from the ope
 | Catering PDF      | `<project>-catering.pdf`      | The totals of meals, children and guests with reduced mobility, then each table with the seat, the meal and the notes of its guests. Unseated guests are last. Guests who are not coming are not counted |
 | Seating CSV       | `<project>-seating.csv`       | One row per guest, in the order of the guest list, also for a guest who is not coming                                                                                                                    |
 
-`<project>` is the name of the project in lowercase letters, digits and hyphens, without accents.
+`<project>` is the name of the project in lowercase letters, digits and hyphens, without accents. It is cut at 60 characters, and it is `project` when the name holds no letter or digit.
 
 The seating CSV has the columns `first_name`, `last_name`, `group`, `meal`, `child`, `reduced_mobility`, `notes`, `reply`, `area`, `table` and `seat`, whatever the language of the interface. `child` and `reduced_mobility` hold `yes` or nothing. `reply` holds `yes`, `no` or nothing. Seats are counted from 1. The text is UTF-8 with a byte order mark and lines end with a carriage return and a line feed, which is what spreadsheets expect. A cell that starts with `=`, `+`, `-` or `@` gets a leading apostrophe, so a spreadsheet shows it as text and does not run it as a formula.
 
@@ -240,6 +240,13 @@ The file names are:
 | One project  | `<project-name>.seatplan.json`          |
 | All projects | `seat-planner-backup-<YYYY-MM-DD>.json` |
 
+The application downloads two more JSON files, each for data it could not open:
+
+| File                                  | File name                                     |
+| ------------------------------------- | --------------------------------------------- |
+| A stored record that cannot be opened | `seat-planner-record-<project id>.json`       |
+| A journal copy that was set aside     | `seat-planner-unsaved-copy-<project id>.json` |
+
 A restore also reads a file that holds one project without this envelope. That is the file the application downloads for a stored record it cannot open.
 
 ### Restore rules
@@ -264,7 +271,7 @@ Everything is stored under the origin of the page. The same application at anoth
 | Key                                            | Value                                                                                                     |
 | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | `seat-planner:journal:<project id>`            | Copy of a project whose latest change is not in IndexedDB yet                                             |
-| `seat-planner:language`                        | Chosen interface language, `en` or `it`                                                                   |
+| `seat-planner:language`                        | Chosen interface language: `en`, `it`, `fr`, `de` or `es`                                                 |
 | `seat-planner:last-project`                    | Id of the project that was open last                                                                      |
 | `seat-planner:welcome-seen`                    | `yes` once the welcome dialog was closed                                                                  |
 | `seat-planner:tips-dismissed`                  | JSON list of the tips the user has hidden                                                                 |
@@ -280,6 +287,12 @@ Deleting a project removes its journal entry, a journal copy that was set aside 
 | Key                        | Value                                                                                      |
 | -------------------------- | ------------------------------------------------------------------------------------------ |
 | `seat-planner:reloaded-at` | When this tab last reloaded itself for a new version, so it does not reload twice in a row |
+
+### BroadcastChannel
+
+| Channel name            | Carries                                                                             |
+| ----------------------- | ----------------------------------------------------------------------------------- |
+| `seat-planner:projects` | The news that a tab changed the stored projects or closed one. No data of a project |
 
 ### Web Locks
 

@@ -269,8 +269,9 @@ const NOT_COMING_WORDS = new Set([
 
 /**
  * Every word the import knows: the names of the columns for each use, and
- * the words of the mark and the reply columns. The help and the data format
- * document list them, and a test checks that they list every one.
+ * the words of the mark and the reply columns. The help lists them from
+ * here, the data format document lists them by hand, and a test checks that
+ * the document lists every one.
  */
 export const IMPORT_WORDS = {
   headers: HEADERS,
@@ -575,15 +576,15 @@ function withoutTextMark(cell: string): string {
   return cell.replace(/^'(?='*[=+\-@])/, "");
 }
 
-/** True when a cell of a mark column says yes, in English or in Italian. */
+/** True when a cell of a mark column says yes, in a language of the interface. */
 function isYes(cell: string): boolean {
   return YES_WORDS.has(cell.toLowerCase());
 }
 
 /**
- * The reply a cell of the reply column stands for, in English or in
- * Italian. Anything that is neither a yes nor a no is no reply: a cell such
- * as "maybe" or "asked twice" must not seat or unseat anyone.
+ * The reply a cell of the reply column stands for, in a language of the
+ * interface. Anything that is neither a yes nor a no is no reply: a cell
+ * such as "maybe" or "asked twice" must not seat or unseat anyone.
  */
 function replyOf(cell: string): GuestReply | "" {
   const word = cell.toLowerCase();

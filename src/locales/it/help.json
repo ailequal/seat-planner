@@ -35,9 +35,9 @@
   "yourData": {
     "title": "I tuoi dati",
     "where": "Tutto quello che inserisci è salvato in questo browser, su questo dispositivo. Seat planner non ha un server né un account, quindi nessun altro può vedere il tuo elenco degli invitati.",
-    "saving": "Il lavoro viene salvato mentre procedi, una frazione di secondo dopo ogni modifica. In alto nello schermo compare \"Salvato\" quando l'ultima modifica è stata memorizzata. Chiudere la scheda o il browser non fa perdere nulla.",
+    "saving": "Il lavoro viene salvato mentre procedi, una frazione di secondo dopo ogni modifica. In alto nello schermo compare «Salvato» quando l'ultima modifica è stata memorizzata. Chiudere la scheda o il browser non fa perdere nulla.",
     "backup": "Un backup è un file che contiene un progetto oppure tutti. Scaricalo dall'elenco dei progetti. Conserva i backup in un posto sicuro, come una cartella cloud o una chiavetta USB, perché i dati che esistono solo in un browser possono andare persi quando i dati del browser vengono cancellati.",
-    "restore": "Per recuperare dei progetti, scegli \"Ripristina da backup\" nell'elenco dei progetti e seleziona il file. Il ripristino non sostituisce mai un progetto esistente: i progetti ripristinati si aggiungono a quelli che hai già. Anche il file che Seat planner propone per un progetto che non riesce ad aprire si ripristina allo stesso modo, una volta aggiornata l'applicazione."
+    "restore": "Per recuperare dei progetti, scegli «Ripristina da backup» nell'elenco dei progetti e seleziona il file. Il ripristino non sostituisce mai un progetto esistente: i progetti ripristinati si aggiungono a quelli che hai già. Anche il file che Seat planner propone per un progetto che non riesce ad aprire si ripristina allo stesso modo, una volta aggiornata l'applicazione."
   },
   "faq": {
     "title": "Domande e risposte",
@@ -51,7 +51,7 @@
     },
     "moveComputer": {
       "question": "Come sposto un progetto su un altro computer?",
-      "answer": "Apri l'elenco dei progetti e scegli \"Backup\" sul progetto, oppure \"Backup di tutti i progetti\". Copia il file scaricato sull'altro computer, apri lì Seat planner e scegli \"Ripristina da backup\"."
+      "answer": "Apri l'elenco dei progetti e scegli «Backup» sul progetto, oppure «Backup di tutti i progetti». Copia il file scaricato sull'altro computer, apri lì Seat planner e scegli «Ripristina da backup»."
     },
     "offline": {
       "question": "L'applicazione funziona senza connessione?",
@@ -83,7 +83,7 @@
     },
     "areaKinds": {
       "question": "Che cosa significano interno, esterno e coperto?",
-      "answer": "Indicano che tipo di spazio è un'area. Interno è una sala all'interno di un edificio. Esterno è all'aperto, come un giardino o una terrazza. Coperto è all'esterno sotto un tetto, come un portico o un tendone. Ogni tipo è disegnato con un suo stile, così il piano mostra a colpo d'occhio quali tavoli sono esposti al tempo."
+      "answer": "Indicano che tipo di spazio è un'area. Interno è una sala all'interno di un edificio. Esterno è all'aperto, come un giardino o una terrazza. Coperto è all'esterno sotto un tetto, come un portico o un tendone. Ogni tipo è disegnato con un suo stile, così il piano mostra a colpo d'occhio quali tavoli sono esposti alle intemperie."
     },
     "lShapedRoom": {
       "question": "Come disegno una sala a forma di L?",
@@ -103,7 +103,7 @@
     },
     "seatLater": {
       "question": "Un invitato può stare a un tavolo senza un posto?",
-      "answer": "Sì. Rilascia l'invitato sul piano del tavolo, oppure scegli solo il tavolo dall'elenco. La riga di stato indica quanti invitati sono a un tavolo senza posto. Seleziona il tavolo e scegli \"Assegna i posti in ordine\" per dare a ciascuno il primo posto libero."
+      "answer": "Sì. Rilascia l'invitato sul piano del tavolo, oppure scegli solo il tavolo dall'elenco. La riga di stato indica quanti invitati sono a un tavolo senza posto. Seleziona il tavolo e scegli «Assegna i posti in ordine» per dare a ciascuno il primo posto libero."
     },
     "swapGuests": {
       "question": "Come scambio due invitati?",
@@ -131,11 +131,11 @@
     },
     "autoSeat": {
       "question": "L'applicazione può assegnare i posti al posto mio?",
-      "answer": "Può darti una prima disposizione. Nel passaggio Posti, \"Assegna un posto agli altri invitati\" mette ogni invitato senza tavolo che non ha detto di no su un posto libero, nell'ordine dell'elenco degli invitati e dei tavoli. Gli invitati che hai già sistemato non si spostano. Non tiene conto dei gruppi né delle regole, quindi controlla nella riga di stato le regole non rispettate e sposta le persone in seguito. Con Annulla modifica torni indietro in un colpo solo."
+      "answer": "Può darti una prima disposizione. Nel passaggio Posti, «Assegna un posto agli altri invitati» mette ogni invitato senza tavolo che non ha detto di no su un posto libero, nell'ordine dell'elenco degli invitati e dei tavoli. Gli invitati che hai già sistemato non si spostano. Non tiene conto dei gruppi né delle regole, quindi controlla nella riga di stato le regole non rispettate e sposta le persone in seguito. Con Annulla modifica torni indietro in un colpo solo."
     },
     "placeCards": {
       "question": "Come stampo i segnaposto?",
-      "answer": "Nel passaggio Esporta, scarica i segnaposto. Il file ha dieci cartoncini per pagina, ognuno con il nome di un invitato, il tavolo e il posto, nell'ordine dei tavoli. Il menù dell'invitato viene stampato in piccolo in fondo al cartoncino, a meno che tu non deselezioni \"Stampa il menù sui segnaposto\". Stampa il file su carta spessa e ritaglia lungo le linee tratteggiate."
+      "answer": "Nel passaggio Esporta, scarica i segnaposto. Il file ha dieci cartoncini per pagina, ognuno con il nome di un invitato, il tavolo e il posto, nell'ordine dei tavoli. Il menù dell'invitato viene stampato in piccolo in fondo al cartoncino, a meno che tu non deselezioni «Stampa il menù sui segnaposto». Stampa il file su carta spessa e ritaglia lungo le linee tratteggiate."
     },
     "tableCards": {
       "question": "Come stampo i segnatavolo e il tableau per l'ingresso?",
@@ -143,11 +143,11 @@
     },
     "groups": {
       "question": "A che cosa servono i gruppi?",
-      "answer": "Un gruppo riunisce invitati che stanno insieme, come una famiglia, gli amici o i colleghi. Crea i gruppi con il pulsante \"Gruppi\" del passaggio Invitati e scegli il gruppo di un invitato nella sua riga, oppure seleziona più invitati e usa \"Sposta nel gruppo\". Un invitato sta in un gruppo o in nessuno. Il gruppo dà il suo colore ai posti nel passaggio Posti, e i due elenchi degli invitati si possono limitare a un gruppo."
+      "answer": "Un gruppo riunisce invitati che stanno insieme, come una famiglia, gli amici o i colleghi. Crea i gruppi con il pulsante «Gruppi» del passaggio Invitati e scegli il gruppo di un invitato nella sua riga, oppure seleziona più invitati e usa «Sposta nel gruppo». Un invitato sta in un gruppo o in nessuno. Il gruppo dà il suo colore ai posti nel passaggio Posti, e i due elenchi degli invitati si possono limitare a un gruppo."
     },
     "seatGroup": {
       "question": "Come faccio sedere un intero gruppo a un tavolo?",
-      "answer": "Nel passaggio Posti, seleziona il tavolo e scegli \"Fai sedere un gruppo qui\" nel pannello a destra. I membri del gruppo che non hanno ancora un tavolo ricevono i posti liberi di quel tavolo, nell'ordine dell'elenco degli invitati. I membri che sono già seduti altrove restano dove sono. Per un gruppo più grande di un tavolo, fai lo stesso al tavolo successivo."
+      "answer": "Nel passaggio Posti, seleziona il tavolo e scegli «Fai sedere un gruppo qui» nel pannello a destra. I membri del gruppo che non hanno ancora un tavolo ricevono i posti liberi di quel tavolo, nell'ordine dell'elenco degli invitati. I membri che sono già seduti altrove restano dove sono. Per un gruppo più grande di un tavolo, fai lo stesso al tavolo successivo."
     },
     "guestDetails": {
       "question": "Come indico un menù, un bambino o la mobilità ridotta?",
@@ -159,7 +159,7 @@
     },
     "rules": {
       "question": "Come tengo due invitati insieme o separati?",
-      "answer": "Apri \"Regole per i posti\" nel passaggio Invitati o \"Regole\" nel passaggio Posti, scegli un invitato, \"siede con\" o \"non siede con\", e l'altro invitato. Oppure seleziona due invitati nell'elenco e fai clic su \"Tieni insieme\" o \"Tieni separati\". Una regola non sposta nessuno. Quando il piano non la rispetta, il passaggio Posti mostra un avviso sui due invitati, un bordo rosso sui loro posti e un conteggio nella riga di stato, e il passaggio Esporta la elenca prima dei file da scaricare."
+      "answer": "Apri «Regole per i posti» nel passaggio Invitati o «Regole» nel passaggio Posti, scegli un invitato, «siede con» o «non siede con», e l'altro invitato. Oppure seleziona due invitati nell'elenco e fai clic su «Tieni insieme» o «Tieni separati». Una regola non sposta nessuno. Quando il piano non la rispetta, il passaggio Posti mostra un avviso sui due invitati, un bordo rosso sui loro posti e un conteggio nella riga di stato, e il passaggio Esporta la elenca prima dei file da scaricare."
     },
     "editLayout": {
       "question": "Posso cambiare l'aspetto della disposizione in un programma di grafica?",
@@ -167,7 +167,7 @@
     },
     "catering": {
       "question": "Che cosa invio al catering?",
-      "answer": "La scheda per il catering del passaggio Esporta. Inizia con i totali: quanti menù di ogni tipo, quanti bambini e quanti invitati con mobilità ridotta. Poi elenca ogni tavolo con il posto, il menù e le note dei suoi invitati. Due modi di scrivere lo stesso menù, come \"vegetariano\" e \"Vegetariano\", vengono contati insieme."
+      "answer": "La scheda per il catering del passaggio Esporta. Inizia con i totali: quanti menù di ogni tipo, quanti bambini e quanti invitati con mobilità ridotta. Poi elenca ogni tavolo con il posto, il menù e le note dei suoi invitati. Due modi di scrivere lo stesso menù, come «vegetariano» e «Vegetariano», vengono contati insieme."
     }
   },
   "csvFormat": {
@@ -190,13 +190,13 @@
     "mobilityNames": "Mobilità ridotta: {{names}}",
     "notesNames": "Note: {{names}}",
     "marks": "Nelle colonne dei bambini e della mobilità ridotta, un invitato viene segnato con uno di questi valori: {{words}}. Con qualsiasi altro valore l'invitato non viene segnato.",
-    "mapping": "L'anteprima elenca le colonne del file con il loro uso. Quando una colonna ha un altro nome, scegli lì il suo uso. Quando la prima riga contiene nomi di colonna che non sono stati riconosciuti, seleziona \"La prima riga contiene i nomi delle colonne\".",
+    "mapping": "L'anteprima elenca le colonne del file con il loro uso. Quando una colonna ha un altro nome, scegli lì il suo uso. Quando la prima riga contiene nomi di colonna che non sono stati riconosciuti, seleziona «La prima riga contiene i nomi delle colonne».",
     "groups": "Un gruppo indicato nel file che il progetto non ha ancora viene creato dall'importazione.",
     "replyNames": "Risposta: {{names}}",
     "replies": "Nella colonna della risposta, un invitato viene con uno di quei valori, oppure con uno di questi: {{coming}}. Un invitato non viene con uno di questi: {{notComing}}. Con qualsiasi altro valore l'invitato non ha ancora risposto."
   },
   "keyboardShortcuts": {
     "title": "Scorciatoie da tastiera",
-    "intro": "Queste scorciatoie funzionano nel passaggio Location quando il cursore non è in un campo di testo. Annulla e ripeti funzionano in ogni passaggio."
+    "intro": "Queste scorciatoie funzionano nel passaggio Location quando il cursore non è in un campo di testo. «Annulla modifica» e «Ripeti modifica» funzionano in ogni passaggio."
   }
 }

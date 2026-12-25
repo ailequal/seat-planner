@@ -74,7 +74,7 @@
   },
   "spreadsheet": {
     "title": "Fichier CSV",
-    "body": "Une ligne par invité avec le groupe, le menu, les remarques, la zone, la table et la place. Il s'ouvre dans n'importe quel tableur et peut être réimporté comme liste des invités.",
+    "body": "Une ligne par invité avec le groupe, le menu, les enfants, la mobilité réduite, les remarques, la réponse, la zone, la table et la place. Il s'ouvre dans n'importe quel tableur et peut être réimporté comme liste des invités.",
     "action": "Télécharger le placement (CSV)"
   },
   "status": {

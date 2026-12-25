@@ -48,7 +48,8 @@ export default defineConfig([
   },
   {
     // Every text on a screen must come from the translation files, so it
-    // exists in English and in Italian. This fails on text typed into JSX.
+    // exists in every language of the interface. This fails on text typed
+    // into JSX.
     files: ["src/**/*.tsx"],
     ignores: ["src/**/*.test.tsx", "src/components/ui/**"],
     extends: [i18next.configs["flat/recommended"]],

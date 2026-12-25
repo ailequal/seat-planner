@@ -6,7 +6,7 @@
   "search": {
     "label": "Cerca invitati",
     "placeholder": "Cerca per nome",
-    "noMatch": "Nessun invitato corrisponde a \"{{query}}\"."
+    "noMatch": "Nessun invitato corrisponde a «{{query}}»."
   },
   "add": {
     "title": "Aggiungi un invitato",

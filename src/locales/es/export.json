@@ -74,7 +74,7 @@
   },
   "spreadsheet": {
     "title": "Hoja de cálculo",
-    "body": "Una fila por cada invitado con grupo, menú, notas, zona, mesa y asiento. Se abre en cualquier programa de hojas de cálculo y se puede volver a importar como lista de invitados.",
+    "body": "Una fila por cada invitado con grupo, menú, niño, movilidad reducida, notas, respuesta, zona, mesa y asiento. Se abre en cualquier programa de hojas de cálculo y se puede volver a importar como lista de invitados.",
     "action": "Descargar la asignación de asientos (CSV)"
   },
   "status": {
