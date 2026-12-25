@@ -1,13 +1,14 @@
 import type { RowSelectionState } from "@tanstack/react-table";
 import {
+  MailCheckIcon,
   ScaleIcon,
   SearchIcon,
   TagsIcon,
-  UnlinkIcon,
-  UsersRoundIcon,
   Trash2Icon,
+  UnlinkIcon,
   UploadIcon,
   UsersIcon,
+  UsersRoundIcon,
   XIcon,
 } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -36,11 +37,13 @@ import { groupSizes, setGroupOfGuests } from "@/domain/groups.ts";
 import {
   comparableName,
   countMeals,
+  countReplies,
   fullName,
   removeGuests,
+  setReplyOfGuests,
 } from "@/domain/guests.ts";
 import { guestPlaces } from "@/domain/planExport.ts";
-import type { Guest, RuleKind } from "@/domain/project.ts";
+import type { Guest, GuestReply, RuleKind } from "@/domain/project.ts";
 import { setRule } from "@/domain/rules.ts";
 import { Tip } from "@/features/guidance/Tip.tsx";
 import { StepScreen } from "@/features/project/StepScreen.tsx";
@@ -64,11 +67,15 @@ import { RulesDialog } from "./RulesDialog.tsx";
 /** The choice of the group filter that shows the guests without a group. */
 const NO_GROUP = "none";
 
+/** The choices of the reply filter. Empty shows every guest. */
+type ReplyFilter = "" | "none" | GuestReply;
+const REPLY_FILTERS = ["none", "yes", "no"] as const;
+
 /**
  * Step 1: the guest list. Guests come from a CSV file, from pasted names or
  * from the form, and can be searched, sorted, renamed, put in groups and
- * deleted. The meal, the marks and the notes of a guest are edited in the
- * table. Two selected guests can be kept together or apart, and the rules
+ * deleted. The reply to the invitation, the meal, the marks and the notes
+ * of a guest are edited in the table. Two selected guests can be kept together or apart, and the rules
  * of the project have their own dialog.
  */
 export function GuestsStep({ projectId }: { projectId: string }) {
@@ -83,6 +90,7 @@ export function GuestsStep({ projectId }: { projectId: string }) {
   const [managingGroups, setManagingGroups] = useState(false);
   const [managingRules, setManagingRules] = useState(false);
   const [chosenGroup, setChosenGroup] = useState("");
+  const [replyFilter, setReplyFilter] = useState<ReplyFilter>("");
   /** The guest whose row has the keyboard focus, if any. */
   const [activeGuestId, setActiveGuestId] = useState<string | null>(null);
   const language = currentLanguage();
@@ -98,25 +106,31 @@ export function GuestsStep({ projectId }: { projectId: string }) {
     chosenGroup === NO_GROUP || groups.some((group) => group.id === chosenGroup)
       ? chosenGroup
       : "";
-  // The guests the list shows: those of the chosen group whose name holds
-  // what was typed in the search field. The selection and its buttons work
-  // on these, so nothing is deleted or moved that is not in sight.
+  const replies = useMemo(() => countReplies(guests), [guests]);
+  // The guests the list shows: those of the chosen group and with the
+  // chosen reply whose name holds what was typed in the search field. The
+  // selection and its buttons work on these, so nothing is deleted or
+  // moved that is not in sight.
   //
-  // The guest whose row is in use stays, whatever the group filter says.
-  // Otherwise a guest would vanish the moment their group is changed in
-  // their row, before the wanted group is reached with the arrow keys.
+  // The guest whose row is in use stays, whatever the two filters say.
+  // Otherwise a guest would vanish the moment their group or their reply
+  // is changed in their row, before the wanted one is reached with the
+  // arrow keys.
   const shownGuests = useMemo(() => {
     const query = comparableName(search);
+    const inGroup = (guest: Guest) =>
+      groupFilter === "" ||
+      (groupFilter === NO_GROUP
+        ? guest.groupId === undefined
+        : guest.groupId === groupFilter);
+    const withReply = (guest: Guest) =>
+      replyFilter === "" || (guest.reply ?? "none") === replyFilter;
     return guests.filter(
       (guest) =>
-        (groupFilter === "" ||
-          guest.id === activeGuestId ||
-          (groupFilter === NO_GROUP
-            ? guest.groupId === undefined
-            : guest.groupId === groupFilter)) &&
+        (guest.id === activeGuestId || (inGroup(guest) && withReply(guest))) &&
         (query === "" || comparableName(fullName(guest)).includes(query)),
     );
-  }, [guests, groupFilter, activeGuestId, search]);
+  }, [guests, groupFilter, replyFilter, activeGuestId, search]);
   // The meals of every guest, not only of those the filter shows.
   const meals = useMemo(
     () => countMeals(guests, language).map((entry) => entry.meal),
@@ -157,6 +171,34 @@ export function GuestsStep({ projectId }: { projectId: string }) {
       group
         ? t("messages.movedToGroup", { count, name: group.name })
         : t("messages.removedFromGroup", { count }),
+    );
+  }
+
+  /** Sets the reply of the selected guests, as one undo step. */
+  function replyForSelection(reply: GuestReply | "") {
+    // The guests who gave that reply already do not change.
+    const changed = guests.filter(
+      (guest) =>
+        selectedIds.includes(guest.id) && (guest.reply ?? "") !== reply,
+    );
+    // A guest who says no leaves their table.
+    const unseated =
+      reply === "no"
+        ? changed.filter((guest) => places.get(guest.id)?.table).length
+        : 0;
+    if (
+      !editProject((current) => setReplyOfGuests(current, selectedIds, reply))
+    ) {
+      return;
+    }
+    const label = t(`replies.${reply || "none"}`);
+    toast.success(
+      [
+        t("messages.replySet", { count: changed.length, reply: label }),
+        ...(unseated > 0
+          ? [t("messages.leftTables", { count: unseated })]
+          : []),
+      ].join(" "),
     );
   }
 
@@ -297,12 +339,36 @@ export function GuestsStep({ projectId }: { projectId: string }) {
                   <option value={NO_GROUP}>{t("groups.none")}</option>
                 </select>
               )}
+              <select
+                aria-label={t("replies.filter")}
+                value={replyFilter}
+                onChange={(event) => {
+                  setReplyFilter(event.target.value as ReplyFilter);
+                  setActiveGuestId(null);
+                }}
+                className={`${SELECT_CLASS} w-48`}
+              >
+                <option value="">{t("replies.all")}</option>
+                {REPLY_FILTERS.map((reply) => (
+                  <option key={reply} value={reply}>
+                    {t("replies.filterOption", {
+                      label: t(`replies.${reply}`),
+                      count: replies[reply],
+                    })}
+                  </option>
+                ))}
+              </select>
               <p
                 className="text-sm text-muted-foreground"
                 data-testid="guest-count"
                 aria-live="polite"
               >
-                {t("count", { count: guests.length })}
+                {[
+                  t("count", { count: guests.length }),
+                  ...(replies.no > 0
+                    ? [t("replies.notComingCount", { count: replies.no })]
+                    : []),
+                ].join(", ")}
               </p>
             </div>
 
@@ -359,6 +425,24 @@ export function GuestsStep({ projectId }: { projectId: string }) {
                     </DropdownMenuContent>
                   </DropdownMenu>
                 )}
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="outline" size="sm">
+                      <MailCheckIcon />
+                      {t("replies.set")}
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    {(["yes", "no", ""] as const).map((reply) => (
+                      <DropdownMenuItem
+                        key={reply}
+                        onSelect={() => replyForSelection(reply)}
+                      >
+                        {t(`replies.${reply || "none"}`)}
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
                 <Button
                   variant="outline"
                   size="sm"
@@ -384,7 +468,11 @@ export function GuestsStep({ projectId }: { projectId: string }) {
             groups={groups}
             meals={meals}
             // The row in use matters only while a filter could hide it.
-            onActiveGuest={groupFilter === "" ? undefined : setActiveGuestId}
+            onActiveGuest={
+              groupFilter === "" && replyFilter === ""
+                ? undefined
+                : setActiveGuestId
+            }
             places={places}
             search={search}
             selection={selection}

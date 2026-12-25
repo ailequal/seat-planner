@@ -34,7 +34,9 @@
     "place": "Tavolo",
     "placeSeat": "{{table}}, posto {{seat}}",
     "placeNone": "Ancora nessun tavolo",
+    "placeNotComing": "Non viene",
     "group": "Gruppo",
+    "reply": "Risposta",
     "meal": "Menù",
     "child": "Bambino",
     "reducedMobility": "Mobilità ridotta",
@@ -42,7 +44,8 @@
     "mealOf": "Menù di {{name}}",
     "childOf": "{{name}} è un bambino",
     "reducedMobilityOf": "{{name}} ha mobilità ridotta",
-    "notesOf": "Note su {{name}}"
+    "notesOf": "Note su {{name}}",
+    "replyOf": "Risposta di {{name}}"
   },
   "selection": {
     "selected_one": "{{count}} invitato selezionato",
@@ -94,7 +97,14 @@
     "rule": {
       "together": "Regola aggiunta: {{first}} e {{second}} dovrebbero sedere allo stesso tavolo.",
       "apart": "Regola aggiunta: {{first}} e {{second}} non dovrebbero sedere allo stesso tavolo."
-    }
+    },
+    "replySet_one": "La risposta di {{count}} invitato ora è «{{reply}}».",
+    "replySet_many": "La risposta di {{count}} invitati ora è «{{reply}}».",
+    "replySet_other": "La risposta di {{count}} invitati ora è «{{reply}}».",
+    "leftTable": "{{name}} non viene e ha lasciato {{table}}.",
+    "leftTables_one": "{{count}} invitato ha lasciato il tavolo.",
+    "leftTables_many": "{{count}} invitati hanno lasciato il tavolo.",
+    "leftTables_other": "{{count}} invitati hanno lasciato il tavolo."
   },
   "importDialog": {
     "title": "Importa invitati",
@@ -174,7 +184,8 @@
         "meal": "Menù",
         "child": "Bambino",
         "reducedMobility": "Mobilità ridotta",
-        "notes": "Note"
+        "notes": "Note",
+        "reply": "Risposta"
       }
     }
   },
@@ -215,6 +226,18 @@
       "gray": "Grigio"
     },
     "readOnly": "I gruppi di questo progetto. In questa scheda non si possono modificare."
+  },
+  "replies": {
+    "none": "Nessuna risposta",
+    "yes": "Viene",
+    "no": "Non viene",
+    "filter": "Mostra la risposta",
+    "all": "Tutte le risposte",
+    "filterOption": "{{label}} ({{count}})",
+    "set": "Imposta la risposta",
+    "notComingCount_one": "{{count}} non viene",
+    "notComingCount_many": "{{count}} non vengono",
+    "notComingCount_other": "{{count}} non vengono"
   },
   "marks": {
     "child": "Bambino",

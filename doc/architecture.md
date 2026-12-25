@@ -194,6 +194,7 @@ Three things say more about a guest than the name. Each has its own module in `s
 
 - **Groups** are in `groups.ts`. A group has a name and one of eight colors, stored by name. `src/features/guests/groupColors.ts` holds the shades, so a shade can change without touching a stored project. The seat of a guest takes the fill of their group on the Seating step. `seatGroupAtTable` in `seating.ts` seats the members who have no table yet at one table.
 - **Details** are the meal, the child mark, the reduced mobility mark and the notes. They are optional fields of a guest, written by `setGuestDetails` in `guests.ts`, which stores a detail in one way only. The guest table edits them in place.
+- **Replies** to the invitation are an optional field of a guest: `yes`, `no`, or nothing while the guest has not replied. `setReplyOfGuests` in `guests.ts` writes it and takes the place from a guest who says no. `expectedGuests` gives the guests the plan has to seat, which is everyone who has not said no. The steps, the status lines, the checklist and the printed files count those, and the spreadsheet lists every guest.
 - **Rules** are in `rules.ts`. A rule is a pair of guests and a kind. `ruleStatuses` says how each rule stands in the current seating, and the Seating step and the Export checklist show the broken ones.
 
 A group, a rule and an assignment point at other parts of the project by id. `migrateProject` brings those references in line when a project is read: `withConsistentSeating`, `withConsistentGroups` and `withConsistentRules` each return the same project when there is nothing to repair.
@@ -214,7 +215,7 @@ The reasons are in [ADR 11](adr/0011-svg-layout-written-from-the-venue-data.md).
 
 The PDF files are built with jsPDF and set in Noto Sans, which ships inside the application. The library and the font are fetched on the first export. The reasons are in [ADR 10](adr/0010-pdf-files-built-in-the-browser-with-a-bundled-font.md).
 
-The layout PDF holds the drawing as shapes and texts. `layoutSvg.ts` writes the SVG file once more, set in Noto Sans and with its lines broken for that font, and svg2pdf.js converts it into the page. The browser measures those lines, so `pdf.ts` first makes the font known to the page. A layout with a character that Noto Sans does not have gets the image of the canvas, as every layout did before. `e2e/layout-pdf.spec.ts` checks that each text of the PDF stands where the SVG file has it, and that such a layout gets the image. The reasons are in [ADR 12](adr/0012-layout-pdf-converted-from-the-svg-drawing.md).
+The layout PDF holds the drawing as shapes and texts. `layoutSvg.ts` writes the SVG file once more, set in Noto Sans and with its lines broken for that font, and svg2pdf.js converts it into the page. The browser measures those lines, so `pdf.ts` first makes the font known to the page. A layout with a character that Noto Sans does not have gets the image of the canvas, as every layout did before, and so does any layout when the converter cannot be fetched. `e2e/layout-pdf.spec.ts` checks that each text of the PDF stands where the SVG file has it, and that such a layout gets the image. The reasons are in [ADR 12](adr/0012-layout-pdf-converted-from-the-svg-drawing.md).
 
 ## Keyboard shortcuts and messages
 

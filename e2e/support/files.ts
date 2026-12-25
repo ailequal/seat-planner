@@ -227,9 +227,15 @@ export function pdfTextRuns(pdf: Buffer): PdfTextRun[] {
   return runs;
 }
 
-/** How many pictures a PDF holds. */
+/**
+ * How many pictures a PDF holds. A picture with see-through parts is stored
+ * with a second image, its mask, which is not counted.
+ */
 export function pdfImageCount(pdf: Buffer): number {
-  return (pdf.toString("latin1").match(/\/Subtype\s*\/Image\b/g) ?? []).length;
+  const text = pdf.toString("latin1");
+  const images = text.match(/\/Subtype\s*\/Image\b/g) ?? [];
+  const masks = text.match(/\/SMask\s+\d+\s+\d+\s+R/g) ?? [];
+  return images.length - masks.length;
 }
 
 /** The number of pages of a PDF. */

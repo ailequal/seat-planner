@@ -153,6 +153,10 @@
       "question": "Come indico un menù, un bambino o la mobilità ridotta?",
       "answer": "Nella tabella del passaggio Invitati. Scrivi il menù o l'esigenza alimentare nella colonna Menù, seleziona Bambino o Mobilità ridotta, e scrivi il resto in Note. Un menù che hai già scritto viene suggerito per l'invitato successivo. Il passaggio Posti mostra un piccolo simbolo per ogni dettaglio, e la scheda per il catering li stampa tavolo per tavolo."
     },
+    "replies": {
+      "question": "Come segno chi viene?",
+      "answer": "Ogni invitato ha una risposta nell'elenco degli invitati: «Nessuna risposta», «Viene» o «Non viene». Sceglila nella riga dell'invitato, oppure seleziona più invitati e usa «Imposta la risposta». L'elenco si può limitare a una risposta, così vedi subito chi deve ancora rispondere. Un invitato che non viene resta nell'elenco, lascia il suo tavolo e non viene più contato tra gli invitati da sistemare. Gli elenchi stampati, i cartoncini e la scheda per il catering non lo riportano. Un invitato che non ha risposto conta come se venisse, quindi il suo posto resta riservato. Il foglio di calcolo riporta la risposta in una colonna a sé, e l'importazione legge una colonna chiamata risposta o rsvp."
+    },
     "rules": {
       "question": "Come tengo due invitati insieme o separati?",
       "answer": "Apri \"Regole per i posti\" nel passaggio Invitati o \"Regole\" nel passaggio Posti, scegli un invitato, \"siede con\" o \"non siede con\", e l'altro invitato. Oppure seleziona due invitati nell'elenco e fai clic su \"Tieni insieme\" o \"Tieni separati\". Una regola non sposta nessuno. Quando il piano non la rispetta, il passaggio Posti mostra un avviso sui due invitati, un bordo rosso sui loro posti e un conteggio nella riga di stato, e il passaggio Esporta la elenca prima dei file da scaricare."
@@ -169,7 +173,7 @@
   "csvFormat": {
     "title": "Formato CSV",
     "intro": "Un file CSV è una tabella in testo semplice che ogni foglio di calcolo può salvare. Seat planner legge un file con un invitato per riga.",
-    "columns": "Usa una colonna per il nome e una per il cognome. Il gruppo, il menù, i bambini, la mobilità ridotta e le note possono avere una colonna ciascuno. La riga di intestazione è facoltativa. Vengono riconosciuti questi nomi di colonna, in qualsiasi ordine e in maiuscolo o minuscolo:",
+    "columns": "Usa una colonna per il nome e una per il cognome. Il gruppo, il menù, i bambini, la mobilità ridotta, le note e la risposta all'invito possono avere una colonna ciascuno. La riga di intestazione è facoltativa. Vengono riconosciuti questi nomi di colonna, in qualsiasi ordine e in maiuscolo o minuscolo:",
     "firstNames": "Nome: first name, firstname, name, nome",
     "lastNames": "Cognome: last name, lastname, surname, cognome",
     "fullNames": "Nome completo: full name, guest, nome completo",
@@ -186,7 +190,9 @@
     "notesNames": "Note: notes, note, comment, comments, commenti",
     "marks": "Nelle colonne dei bambini e della mobilità ridotta, un invitato viene segnato con yes, y, true, 1, x, si, sì, s o vero. Con qualsiasi altro valore l'invitato non viene segnato.",
     "mapping": "L'anteprima elenca le colonne del file con il loro uso. Quando una colonna ha un altro nome, scegli lì il suo uso. Quando la prima riga contiene nomi di colonna che non sono stati riconosciuti, seleziona \"La prima riga contiene i nomi delle colonne\".",
-    "groups": "Un gruppo indicato nel file che il progetto non ha ancora viene creato dall'importazione."
+    "groups": "Un gruppo indicato nel file che il progetto non ha ancora viene creato dall'importazione.",
+    "replyNames": "Risposta: reply, rsvp, answer, attending, risposta, conferma, presenza",
+    "replies": "Nella colonna della risposta, un invitato viene con uno di quei valori, oppure con coming, attending, accepted, confirmed, viene, confermato o presente. Un invitato non viene con no, n, false, 0, not coming, declined, non viene, rifiutato o assente. Con qualsiasi altro valore l'invitato non ha ancora risposto."
   },
   "keyboardShortcuts": {
     "title": "Scorciatoie da tastiera",

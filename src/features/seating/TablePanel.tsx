@@ -16,7 +16,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { fullName } from "@/domain/guests.ts";
+import { fullName, isExpected } from "@/domain/guests.ts";
 import type { Group, Guest, Project } from "@/domain/project.ts";
 import type { RuleStatus } from "@/domain/rules.ts";
 import {
@@ -95,7 +95,10 @@ export const TablePanel = memo(function TablePanel({
     .map((group) => ({
       group,
       count: project.guests.filter(
-        (guest) => guest.groupId === group.id && !placed.has(guest.id),
+        (guest) =>
+          guest.groupId === group.id &&
+          isExpected(guest) &&
+          !placed.has(guest.id),
       ).length,
     }))
     .filter((entry) => entry.count > 0);

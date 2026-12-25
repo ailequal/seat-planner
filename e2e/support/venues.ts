@@ -18,7 +18,12 @@ export interface StoredPlan {
   units: string;
   createdAt: string;
   updatedAt: string;
-  guests: { id: string; firstName: string; lastName: string }[];
+  guests: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    reply?: string;
+  }[];
   groups: unknown[];
   areas: {
     id: string;
@@ -59,7 +64,7 @@ export interface StoredPlan {
 export function everyShapeProject(): StoredPlan {
   return {
     id: "every-shape",
-    schemaVersion: 2,
+    schemaVersion: 3,
     revision: 1,
     name: "Every shape",
     units: "metric",
@@ -628,7 +633,7 @@ export function hallPlan(input: {
   );
   return {
     id: "hall",
-    schemaVersion: 2,
+    schemaVersion: 3,
     revision: 1,
     name: "Hall plan",
     units: "metric",

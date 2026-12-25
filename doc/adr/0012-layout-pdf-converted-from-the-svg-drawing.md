@@ -38,7 +38,7 @@ We will put the layout into its PDF as shapes and texts, converted with svg2pdf.
 
 The SVG file for the PDF is a variant of the downloaded one: it names the font of the PDF files, and its texts are broken into lines with that font. We will make the bundled font known to the page under that name before the file is written, so the browser measures with the font the PDF prints.
 
-We will keep the image of the canvas for a layout that the font cannot print. When a text of the drawing holds a character without a glyph in the font, or a mark that joins the letter before it, the PDF holds the image as before.
+We will keep the image of the canvas for a layout that the font cannot print. When a text of the drawing holds a character without a glyph in the font, or a mark that joins the letter before it, the PDF holds the image as before. The same happens when the converter cannot be fetched or fails, so the user always gets a file.
 
 We will pass no SVG to the converter other than the one our writer produces.
 

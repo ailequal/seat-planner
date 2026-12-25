@@ -29,6 +29,11 @@ export function SeatingStatusBar({
     >
       <span role="status" className="flex flex-wrap gap-x-4 gap-y-1">
         <span>{t("status.guests", { count: summary.guests })}</span>
+        {summary.notComing > 0 && (
+          <span data-testid="not-coming-count">
+            {t("status.notComing", { count: summary.notComing })}
+          </span>
+        )}
         <span data-testid="seated-count">
           {t("status.seated", { count: summary.seated })}
         </span>

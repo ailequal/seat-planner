@@ -42,7 +42,7 @@ import {
   type NewGuest,
 } from "./guests.ts";
 import { newId } from "./ids.ts";
-import type { Group, Project } from "./project.ts";
+import type { Group, GuestReply, Project } from "./project.ts";
 
 /** A file with more data rows than this is refused. */
 export const MAX_IMPORT_ROWS = 2000;
@@ -60,6 +60,7 @@ export const COLUMN_ROLES = [
   "child",
   "reducedMobility",
   "notes",
+  "reply",
 ] as const;
 export type ColumnRole = (typeof COLUMN_ROLES)[number];
 
@@ -89,6 +90,15 @@ const HEADERS: Record<ColumnRole, ReadonlySet<string>> = {
     "accessibilità",
   ]),
   notes: new Set(["notes", "note", "comment", "comments", "commenti"]),
+  reply: new Set([
+    "reply",
+    "rsvp",
+    "answer",
+    "attending",
+    "risposta",
+    "conferma",
+    "presenza",
+  ]),
 };
 /** Headers that mean "first name" next to a last name, and "full name" alone. */
 const AMBIGUOUS_NAME_HEADERS = new Set(["name", "nome"]);
@@ -105,6 +115,34 @@ const YES_WORDS = new Set([
   "sì",
   "s",
   "vero",
+]);
+
+/** What a cell of the reply column holds for a guest who is coming. */
+const COMING_WORDS = new Set([
+  ...YES_WORDS,
+  "coming",
+  "attending",
+  "accepted",
+  "confirmed",
+  "viene",
+  "confermato",
+  "confermata",
+  "presente",
+]);
+
+/** What a cell of the reply column holds for a guest who is not coming. */
+const NOT_COMING_WORDS = new Set([
+  "no",
+  "n",
+  "false",
+  "0",
+  "falso",
+  "not coming",
+  "declined",
+  "non viene",
+  "rifiutato",
+  "rifiutata",
+  "assente",
 ]);
 
 /**
@@ -395,6 +433,20 @@ function isYes(cell: string): boolean {
 }
 
 /**
+ * The reply a cell of the reply column stands for, in English or in
+ * Italian. Anything that is neither a yes nor a no is no reply: a cell such
+ * as "maybe" or "asked twice" must not seat or unseat anyone.
+ */
+function replyOf(cell: string): GuestReply | "" {
+  const word = cell.toLocaleLowerCase();
+  return COMING_WORDS.has(word)
+    ? "yes"
+    : NOT_COMING_WORDS.has(word)
+      ? "no"
+      : "";
+}
+
+/**
  * Reads CSV or pasted text and reports what importing it would do.
  *
  * `existing` is the current guest list, used to find duplicates. `options`
@@ -495,6 +547,7 @@ export function previewGuestImport(
       child: isYes(at("child")),
       reducedMobility: isYes(at("reducedMobility")),
       notes: at("notes"),
+      reply: replyOf(at("reply")),
     };
     const key = guestKey(name);
     if (seen.has(key)) {
@@ -576,6 +629,7 @@ export function importGuests(
     child: row.child,
     reducedMobility: row.reducedMobility,
     notes: row.notes,
+    reply: row.reply,
   }));
 
   return {

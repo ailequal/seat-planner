@@ -56,6 +56,7 @@ const QUESTIONS = [
   "rejectedRows",
   "groups",
   "guestDetails",
+  "replies",
   "rules",
   "areaKinds",
   "lShapedRoom",
@@ -189,10 +190,12 @@ export function HelpPage() {
           <li>{t("csvFormat.childNames")}</li>
           <li>{t("csvFormat.mobilityNames")}</li>
           <li>{t("csvFormat.notesNames")}</li>
+          <li>{t("csvFormat.replyNames")}</li>
         </ul>
         <p>{t("csvFormat.noHeader")}</p>
         <p>{t("csvFormat.oneColumn")}</p>
         <p>{t("csvFormat.marks")}</p>
+        <p>{t("csvFormat.replies")}</p>
         <p>{t("csvFormat.mapping")}</p>
         <p>{t("csvFormat.groups")}</p>
         <p>{t("csvFormat.details")}</p>

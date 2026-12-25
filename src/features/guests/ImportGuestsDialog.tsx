@@ -530,6 +530,7 @@ function NameRows({ rows, testId }: { rows: ImportRow[]; testId?: string }) {
       row.child ? t("marks.child") : "",
       row.reducedMobility ? t("marks.reducedMobility") : "",
       row.notes,
+      row.reply === "" ? "" : t(`replies.${row.reply}`),
     ]
       .filter((part) => part !== "")
       .join("  ·  ");

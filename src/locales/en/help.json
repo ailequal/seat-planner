@@ -153,6 +153,10 @@
       "question": "How do I note a meal, a child or reduced mobility?",
       "answer": "In the table of the Guests step. Type the meal or the dietary need in the Meal column, tick Child or Reduced mobility, and write anything else in Notes. A meal you have typed once is suggested for the next guest. The Seating step shows a small mark for each detail, and the catering sheet prints them table by table."
     },
+    "replies": {
+      "question": "How do I note who is coming?",
+      "answer": "Every guest has a reply in the guest list: \"No reply yet\", \"Coming\" or \"Not coming\". Choose it in the row of the guest, or select several guests and use \"Set reply\". The list can be narrowed to one reply, which shows at a glance who still has to answer. A guest who is not coming stays in the list, leaves their table, and is no longer counted as a guest to seat. The printed lists, the cards and the catering sheet leave such a guest out. A guest who has not replied counts as coming, so a seat is kept. The spreadsheet holds the reply in its own column, and the import reads a column named reply or rsvp."
+    },
     "rules": {
       "question": "How do I keep two guests together or apart?",
       "answer": "Open \"Seating rules\" on the Guests step or \"Rules\" on the Seating step, choose a guest, \"sits with\" or \"does not sit with\", and the other guest. Or select two guests in the guest list and click \"Keep together\" or \"Keep apart\". A rule moves nobody. When the plan breaks one, the Seating step shows a warning on the two guests, a red outline on their seats and a count in the status line, and the Export step lists it before the downloads."
@@ -169,7 +173,7 @@
   "csvFormat": {
     "title": "CSV format",
     "intro": "A CSV file is a plain text table that every spreadsheet can save. Seat planner reads a file with one guest per row.",
-    "columns": "Use one column for the first name and one for the last name. The group, the meal, a child, reduced mobility and notes can have a column each. A header row is optional. These column names are recognized, in any order and in upper or lower case:",
+    "columns": "Use one column for the first name and one for the last name. The group, the meal, a child, reduced mobility, notes and the reply to the invitation can have a column each. A header row is optional. These column names are recognized, in any order and in upper or lower case:",
     "firstNames": "First name: first name, firstname, name, nome",
     "lastNames": "Last name: last name, lastname, surname, cognome",
     "fullNames": "Full name: full name, guest, nome completo",
@@ -186,7 +190,9 @@
     "notesNames": "Notes: notes, note, comment, comments, commenti",
     "marks": "In the child and the reduced mobility column, a guest is marked by yes, y, true, 1, x, si, sì, s or vero. Any other value leaves the guest unmarked.",
     "mapping": "The preview lists the columns of the file with their use. When a column has another name, choose its use there. When the first row holds column names that were not recognized, tick \"The first row holds the column names\".",
-    "groups": "A group that the file names and the project does not have yet is created by the import."
+    "groups": "A group that the file names and the project does not have yet is created by the import.",
+    "replyNames": "Reply: reply, rsvp, answer, attending, risposta, conferma, presenza",
+    "replies": "In the reply column, a guest is coming with one of those values, or with coming, attending, accepted, confirmed, viene, confermato or presente. A guest is not coming with no, n, false, 0, not coming, declined, non viene, rifiutato or assente. Any other value means that the guest has not replied yet."
   },
   "keyboardShortcuts": {
     "title": "Keyboard shortcuts",

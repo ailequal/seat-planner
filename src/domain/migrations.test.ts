@@ -406,3 +406,113 @@ describe("data that cannot be opened", () => {
     expect(issues.some((issue) => issue.startsWith("name"))).toBe(true);
   });
 });
+
+describe("a project of version 2", () => {
+  const fixtures = import.meta.glob<{ default: unknown }>(
+    "./fixtures/project-v2.json",
+    { eager: true },
+  );
+  const raw = fixtures["./fixtures/project-v2.json"]?.default;
+
+  test("opens with everything it had, and is marked to be saved", () => {
+    const before = raw as Record<string, unknown>;
+
+    const result = migrateProject(raw);
+
+    expect(result).toMatchObject({ ok: true, migrated: true });
+    expect(result.ok && result.project).toMatchObject({
+      ...before,
+      schemaVersion: CURRENT_SCHEMA_VERSION,
+    });
+  });
+
+  test("has guests who have not replied to the invitation", () => {
+    const result = migrateProject(raw);
+
+    expect(
+      result.ok && result.project.guests.every((guest) => !("reply" in guest)),
+    ).toBe(true);
+  });
+
+  test("is not modified by the upgrade", () => {
+    const before = structuredClone(raw);
+
+    migrateProject(raw);
+
+    expect(raw).toEqual(before);
+  });
+});
+
+describe("the reply of a guest in a file", () => {
+  const base = {
+    ...createProject({ name: "Edited by hand", units: "metric" as const }),
+    tables: [
+      {
+        id: "t",
+        label: "Table",
+        capacity: 4,
+        x: 0,
+        y: 0,
+        rotation: 0,
+        shape: "round" as const,
+        diameter: 100,
+      },
+    ],
+  };
+
+  test("is kept as it is stored", () => {
+    const result = migrateProject({
+      ...base,
+      guests: [
+        { id: "a", firstName: "A", lastName: "", reply: "yes" },
+        { id: "b", firstName: "B", lastName: "", reply: "no" },
+        { id: "c", firstName: "C", lastName: "" },
+      ],
+    });
+
+    expect(result).toMatchObject({ ok: true, migrated: false });
+    expect(
+      result.ok && result.project.guests.map((guest) => guest.reply),
+    ).toEqual(["yes", "no", undefined]);
+  });
+
+  test("that is no reply the application knows makes the project unreadable", () => {
+    const result = migrateProject({
+      ...base,
+      guests: [{ id: "a", firstName: "A", lastName: "", reply: "maybe" }],
+    });
+
+    expect(result).toMatchObject({ ok: false, failure: { kind: "invalid" } });
+  });
+
+  test("takes the place from a guest who is not coming, and asks to save", () => {
+    const result = migrateProject({
+      ...base,
+      guests: [
+        { id: "a", firstName: "A", lastName: "", reply: "no" },
+        { id: "b", firstName: "B", lastName: "" },
+      ],
+      assignments: [
+        { guestId: "a", tableId: "t", seatIndex: 0 },
+        { guestId: "b", tableId: "t", seatIndex: 1 },
+      ],
+    });
+
+    expect(result).toMatchObject({ ok: true, migrated: true });
+    expect(result.ok && result.project.assignments).toEqual([
+      { guestId: "b", tableId: "t", seatIndex: 1 },
+    ]);
+  });
+
+  test("a project of a later format is refused", () => {
+    expect(
+      migrateProject({ ...base, schemaVersion: CURRENT_SCHEMA_VERSION + 1 }),
+    ).toEqual({
+      ok: false,
+      failure: {
+        kind: "newer-version",
+        foundVersion: CURRENT_SCHEMA_VERSION + 1,
+      },
+    });
+  });
+});

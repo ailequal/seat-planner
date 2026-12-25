@@ -342,12 +342,12 @@ describe("the seating CSV", () => {
   test("has one row per guest in the order of the guest list", () => {
     expect(seatingCsv(party())).toBe(
       [
-        "\uFEFFfirst_name,last_name,group,meal,child,reduced_mobility,notes,area,table,seat",
-        "Zoë,Álvarez,,,,,,Hall,Table 1,",
-        "Bruno,Sample,,,,,,,,",
-        "Anna,Sample,,,,,,Hall,Table 1,3",
-        "Cher,,,,,,,Garden,Table 2,1",
-        "Dario,Example,,,,,,,Table 3,2",
+        "\uFEFFfirst_name,last_name,group,meal,child,reduced_mobility,notes,reply,area,table,seat",
+        "Zoë,Álvarez,,,,,,,Hall,Table 1,",
+        "Bruno,Sample,,,,,,,,,",
+        "Anna,Sample,,,,,,,Hall,Table 1,3",
+        "Cher,,,,,,,,Garden,Table 2,1",
+        "Dario,Example,,,,,,,,Table 3,2",
         "",
       ].join("\r\n"),
     );
@@ -364,7 +364,7 @@ describe("the seating CSV", () => {
     };
 
     expect(seatingCsv(project)).toContain(
-      'Anna,Sample,"Family, close",,,,,,,\r\nBruno,Sample,,,,,,,,\r\n',
+      'Anna,Sample,"Family, close",,,,,,,,\r\nBruno,Sample,,,,,,,,,\r\n',
     );
   });
 
@@ -386,7 +386,7 @@ describe("the seating CSV", () => {
     };
 
     expect(seatingCsv(project)).toContain(
-      'Anna,Sample,,No gluten,yes,yes,"Arrives late, after the ceremony",,,\r\nBruno,Sample,,,,,,,,\r\n',
+      'Anna,Sample,,No gluten,yes,yes,"Arrives late, after the ceremony",,,,\r\nBruno,Sample,,,,,,,,,\r\n',
     );
   });
 
@@ -399,7 +399,7 @@ describe("the seating CSV", () => {
     };
 
     expect(seatingCsv(project)).toContain(
-      '"Maria ""Mimi""","De Luca, Jr.",,,,,,,,\r\n',
+      '"Maria ""Mimi""","De Luca, Jr.",,,,,,,,,\r\n',
     );
   });
 
@@ -409,12 +409,12 @@ describe("the seating CSV", () => {
       guests: [{ id: "1", firstName: "=SUM(A1)", lastName: "@home" }],
     };
 
-    expect(seatingCsv(project)).toContain(`"'=SUM(A1)","'@home",,,,,,,,\r\n`);
+    expect(seatingCsv(project)).toContain(`"'=SUM(A1)","'@home",,,,,,,,,\r\n`);
   });
 
   test("a project without guests gives the header only", () => {
     expect(seatingCsv(createProject({ name: "X", units: "metric" }))).toBe(
-      "\uFEFFfirst_name,last_name,group,meal,child,reduced_mobility,notes,area,table,seat\r\n",
+      "\uFEFFfirst_name,last_name,group,meal,child,reduced_mobility,notes,reply,area,table,seat\r\n",
     );
   });
 
@@ -444,6 +444,7 @@ describe("the seating CSV", () => {
         child: fc.boolean(),
         reducedMobility: fc.boolean(),
         notes: name,
+        reply: fc.constantFrom("" as const, "yes" as const, "no" as const),
       })
       .filter((each) => each.firstName !== "" || each.lastName !== "");
 
@@ -500,7 +501,9 @@ describe("the checklist", () => {
   test("counts what is still unfinished", () => {
     expect(exportChecklist(party(), 50)).toEqual({
       guests: 5,
+      notComing: 0,
       tables: 3,
+      withoutReply: 0,
       unseated: 1,
       withoutSeat: 1,
       missingSeats: 0,
@@ -711,5 +714,170 @@ describe("the catering sheet", () => {
       tables: [],
       unseated: [],
     });
+  });
+});
+
+describe("a guest who is not coming", () => {
+  /** The party, where Anna, who had seat 3 of Table 1, said no. */
+  function withoutAnna(): Project {
+    const project = party();
+    return {
+      ...project,
+      guests: project.guests.map((guest) =>
+        guest.id === "anna"
+          ? { ...guest, reply: "no" as const, meal: "Fish" }
+          : guest.id === "zoe"
+            ? { ...guest, reply: "yes" as const, meal: "Fish" }
+            : guest,
+      ),
+      assignments: project.assignments.filter(
+        (assignment) => assignment.guestId !== "anna",
+      ),
+    };
+  }
+  const ids = (places: { guest: { id: string } }[]) =>
+    places.map((place) => place.guest.id);
+
+  test("is in the list of places, without a place", () => {
+    const place = guestPlaces(withoutAnna()).find(
+      (each) => each.guest.id === "anna",
+    );
+
+    expect(place).toMatchObject({ table: null, area: null, seatNumber: null });
+  });
+
+  test("is not on the printed guest list", () => {
+    expect(ids(guestListRows(withoutAnna(), "en"))).toEqual([
+      "zoe",
+      "cher",
+      "dario",
+      "bruno",
+    ]);
+  });
+
+  test("gets no place card", () => {
+    expect(ids(placeCards(withoutAnna()))).toEqual([
+      "zoe",
+      "cher",
+      "dario",
+      "bruno",
+    ]);
+  });
+
+  test("is not cooked for", () => {
+    const sheet = cateringSheet(withoutAnna());
+
+    expect(sheet.guests).toBe(4);
+    expect(sheet.meals).toEqual([{ meal: "Fish", count: 1 }]);
+    expect(sheet.withoutMeal).toBe(3);
+    expect(ids(sheet.unseated)).toEqual(["bruno"]);
+    expect(sheet.tables.flatMap((table) => ids(table.guests))).toEqual([
+      "zoe",
+      "cher",
+      "dario",
+    ]);
+  });
+
+  test("is not on the seating chart", () => {
+    expect(
+      seatingChart(withoutAnna()).flatMap((entry) =>
+        entry.guests.map((guest) => guest.id),
+      ),
+    ).toEqual(["zoe", "cher", "dario"]);
+  });
+
+  test("has a row in the spreadsheet, with the reply and no place", () => {
+    expect(seatingCsv(withoutAnna()).split("\r\n")).toEqual([
+      "\uFEFFfirst_name,last_name,group,meal,child,reduced_mobility,notes,reply,area,table,seat",
+      "Zoë,Álvarez,,Fish,,,,yes,Hall,Table 1,",
+      "Bruno,Sample,,,,,,,,,",
+      "Anna,Sample,,Fish,,,,no,,,",
+      "Cher,,,,,,,,Garden,Table 2,1",
+      "Dario,Example,,,,,,,,Table 3,2",
+      "",
+    ]);
+  });
+
+  test("comes back from the spreadsheet with the same reply", () => {
+    const result = previewGuestImport(seatingCsv(withoutAnna()), []);
+
+    expect(result.ok && result.preview.rows.map((row) => row.reply)).toEqual([
+      "yes",
+      "",
+      "no",
+      "",
+      "",
+    ]);
+  });
+
+  test("is not counted by the checklist, which counts the open replies", () => {
+    expect(exportChecklist(withoutAnna(), 50)).toMatchObject({
+      guests: 4,
+      // Bruno, Cher and Dario have not replied.
+      withoutReply: 3,
+      unseated: 1,
+      withoutSeat: 1,
+      missingSeats: 0,
+    });
+  });
+
+  test("needs no seat: a plan is short of seats for the others only", () => {
+    const project = withoutAnna();
+    project.tables = project.tables.slice(0, 1);
+    project.assignments = [];
+
+    // Four seats for four guests who may come.
+    expect(exportChecklist(project, 50).missingSeats).toBe(0);
+    project.guests = party().guests;
+    expect(exportChecklist(project, 50).missingSeats).toBe(1);
+  });
+});
+
+describe("a plan where every guest said no", () => {
+  test("has nobody to seat, and says how many are not coming", () => {
+    const project = party();
+    project.guests = project.guests.map((guest) => ({ ...guest, reply: "no" }));
+    project.assignments = [];
+
+    const checklist = exportChecklist(project, 50);
+
+    expect(checklist).toMatchObject({
+      guests: 0,
+      notComing: 5,
+      withoutReply: 0,
+      unseated: 0,
+      missingSeats: 0,
+    });
+    expect(isPlanComplete(checklist)).toBe(false);
+    expect(guestListRows(project)).toEqual([]);
+    expect(placeCards(project)).toEqual([]);
+    expect(cateringSheet(project).guests).toBe(0);
+  });
+});
+
+describe("open replies on the checklist", () => {
+  test("are not counted in a plan that notes no reply at all", () => {
+    expect(exportChecklist(party(), 50).withoutReply).toBe(0);
+  });
+
+  test("keep a plan from being complete until everyone has replied", () => {
+    const seated: Project = {
+      ...party(),
+      guests: [
+        { id: "zoe", firstName: "Zoë", lastName: "Álvarez", reply: "yes" },
+        { id: "anna", firstName: "Anna", lastName: "Sample" },
+      ],
+      tables: [round("Table 1", 4, 300, 300)],
+      assignments: [
+        { guestId: "zoe", tableId: "Table 1", seatIndex: 0 },
+        { guestId: "anna", tableId: "Table 1", seatIndex: 2 },
+      ],
+    };
+
+    expect(exportChecklist(seated, 50).withoutReply).toBe(1);
+    expect(isPlanComplete(exportChecklist(seated, 50))).toBe(false);
+
+    seated.guests = seated.guests.map((guest) => ({ ...guest, reply: "yes" }));
+    expect(isPlanComplete(exportChecklist(seated, 50))).toBe(true);
   });
 });

@@ -16,7 +16,7 @@ import { newId } from "./ids.ts";
  * Version of the stored project format. Raise it whenever the shape changes,
  * and add a matching step to `migrations.ts` so older projects still open.
  */
-export const CURRENT_SCHEMA_VERSION = 2;
+export const CURRENT_SCHEMA_VERSION = 3;
 
 export const UnitsSchema = z.enum(["metric", "us"]);
 /** The measurement system a project is shown in. */
@@ -65,6 +65,10 @@ export const GroupSchema = z.object({
  */
 export type Group = z.infer<typeof GroupSchema>;
 
+export const GuestReplySchema = z.enum(["yes", "no"]);
+/** What a guest answered to the invitation: coming, or not coming. */
+export type GuestReply = z.infer<typeof GuestReplySchema>;
+
 export const GuestSchema = z.object({
   id: IdSchema,
   firstName: z.string(),
@@ -82,6 +86,11 @@ export const GuestSchema = z.object({
   reducedMobility: z.boolean().optional(),
   /** Anything else worth knowing. Missing when there is nothing. */
   notes: z.string().optional(),
+  /**
+   * The answer to the invitation. Missing while the guest has not replied.
+   * A guest who said no stays in the list and has no place.
+   */
+  reply: GuestReplySchema.optional(),
 });
 /**
  * One person to seat. The details are optional: a guest without them is

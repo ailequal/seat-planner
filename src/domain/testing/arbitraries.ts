@@ -96,6 +96,9 @@ function guestOf(groups: readonly Group[]): fc.Arbitrary<Guest> {
       notes: fc.option(fc.constantFrom("High chair", 'Says "no" to nuts'), {
         nil: undefined,
       }),
+      reply: fc.option(fc.constantFrom("yes" as const, "no" as const), {
+        nil: undefined,
+      }),
     })
     .map(withoutUndefined);
 }

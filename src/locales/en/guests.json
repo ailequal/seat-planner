@@ -33,7 +33,9 @@
     "place": "Table",
     "placeSeat": "{{table}}, seat {{seat}}",
     "placeNone": "No table yet",
+    "placeNotComing": "Not coming",
     "group": "Group",
+    "reply": "Reply",
     "meal": "Meal",
     "child": "Child",
     "reducedMobility": "Reduced mobility",
@@ -41,7 +43,8 @@
     "mealOf": "Meal of {{name}}",
     "childOf": "{{name}} is a child",
     "reducedMobilityOf": "{{name}} has reduced mobility",
-    "notesOf": "Notes about {{name}}"
+    "notesOf": "Notes about {{name}}",
+    "replyOf": "Reply of {{name}}"
   },
   "selection": {
     "selected_one": "{{count}} guest selected",
@@ -86,7 +89,12 @@
     "rule": {
       "together": "Rule added: {{first}} and {{second}} should sit at the same table.",
       "apart": "Rule added: {{first}} and {{second}} should not share a table."
-    }
+    },
+    "replySet_one": "The reply of {{count}} guest is now \"{{reply}}\".",
+    "replySet_other": "The reply of {{count}} guests is now \"{{reply}}\".",
+    "leftTable": "{{name}} is not coming and left {{table}}.",
+    "leftTables_one": "{{count}} guest left their table.",
+    "leftTables_other": "{{count}} guests left their table."
   },
   "importDialog": {
     "title": "Import guests",
@@ -161,7 +169,8 @@
         "meal": "Meal",
         "child": "Child",
         "reducedMobility": "Reduced mobility",
-        "notes": "Notes"
+        "notes": "Notes",
+        "reply": "Reply"
       }
     }
   },
@@ -201,6 +210,17 @@
       "gray": "Gray"
     },
     "readOnly": "The groups of this project. They cannot be changed in this tab."
+  },
+  "replies": {
+    "none": "No reply yet",
+    "yes": "Coming",
+    "no": "Not coming",
+    "filter": "Show reply",
+    "all": "All replies",
+    "filterOption": "{{label}} ({{count}})",
+    "set": "Set reply",
+    "notComingCount_one": "{{count}} not coming",
+    "notComingCount_other": "{{count}} not coming"
   },
   "marks": {
     "child": "Child",

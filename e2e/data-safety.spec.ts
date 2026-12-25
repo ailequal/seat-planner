@@ -593,7 +593,7 @@ test.describe("a project saved before groups, details and rules", () => {
     const stored = await readStoredProject(page, OLD_PROJECT.id);
 
     expect(stored).toMatchObject({
-      schemaVersion: 2,
+      schemaVersion: 3,
       name: "Old wedding",
       guests: OLD_PROJECT.guests,
       tables: OLD_PROJECT.tables,

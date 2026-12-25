@@ -109,3 +109,39 @@ describe("the export step", () => {
     ).toBe(true);
   });
 });
+
+describe("guests who are not coming", () => {
+  const declined = { ...guest("b"), reply: "no" as const };
+
+  test("need no seat for the venue to be complete", () => {
+    const plan = project({
+      guests: [guest("a"), declined],
+      tables: [table("t", 1)],
+    });
+
+    expect(completedSteps(plan).venue).toBe(true);
+    expect(
+      completedSteps({ ...plan, guests: [guest("a"), guest("b")] }).venue,
+    ).toBe(false);
+  });
+
+  test("need no table for the seating to be complete", () => {
+    const plan = project({
+      guests: [guest("a"), declined],
+      tables: [table("t", 2)],
+      assignments: [{ guestId: "a", tableId: "t" }],
+    });
+
+    expect(completedSteps(plan).seating).toBe(true);
+  });
+
+  test("alone make a guest list, and nothing to seat", () => {
+    const plan = project({ guests: [declined], tables: [table("t", 2)] });
+
+    expect(completedSteps(plan)).toMatchObject({
+      guests: true,
+      venue: true,
+      seating: false,
+    });
+  });
+});

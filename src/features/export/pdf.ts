@@ -220,19 +220,8 @@ function fontCovers(doc: jsPDF, texts: string[]): boolean {
   return true;
 }
 
-/**
- * The layout on one page: the header, the drawing as large as the page
- * allows, and under it the legend of the areas and the totals.
- *
- * The drawing goes in as shapes and texts, converted from its SVG file by
- * svg2pdf.js, so the page stays sharp at any size and its names can be
- * searched. https://github.com/yWorks/svg2pdf.js
- *
- * When a text of the drawing has a character that the font of the PDF does
- * not have, the drawing goes in as a picture, in which the browser has
- * drawn every character with a font of the computer.
- */
-export async function layoutPdf(input: {
+/** What the layout PDF is made from. */
+interface LayoutPdfInput {
   /**
    * The drawing as an SVG file that names `PDF_FONT`, or `null` when it
    * could not be made.
@@ -246,7 +235,43 @@ export async function layoutPdf(input: {
   footer: PdfFooter;
   legend: LegendItem[];
   totals: string;
-}): Promise<Blob> {
+}
+
+/**
+ * The layout on one page: the header, the drawing as large as the page
+ * allows, and under it the legend of the areas and the totals.
+ *
+ * The drawing goes in as shapes and texts, converted from its SVG file by
+ * svg2pdf.js, so the page stays sharp at any size and its names can be
+ * searched. https://github.com/yWorks/svg2pdf.js
+ *
+ * The drawing goes in as a picture, in which the browser has drawn every
+ * character with a font of the computer, in two cases: a text of the
+ * drawing has a character that the font of the PDF does not have, or the
+ * converter did not load or failed. The user gets a file either way.
+ */
+export async function layoutPdf(input: LayoutPdfInput): Promise<Blob> {
+  const element = input.drawing
+    ? new DOMParser().parseFromString(input.drawing.svg, "image/svg+xml")
+        .documentElement
+    : null;
+  if (element?.localName === "svg") {
+    try {
+      return await layoutPage(input, element);
+    } catch (error) {
+      // The converter is fetched when it is first needed, which fails
+      // without a connection. The page is started again with the picture.
+      console.error(error);
+    }
+  }
+  return layoutPage(input, null);
+}
+
+/** Builds the page, with the drawing from `svg` or else as a picture. */
+async function layoutPage(
+  input: LayoutPdfInput,
+  svg: Element | null,
+): Promise<Blob> {
   const { doc } = await newDocument(input.paper, input.orientation);
   const { width, height } = pageSize(doc);
   const top = drawHeader(doc, input.header);
@@ -265,24 +290,16 @@ export async function layoutPdf(input: {
     };
   };
 
-  const element = input.drawing
-    ? new DOMParser().parseFromString(input.drawing.svg, "image/svg+xml")
-        .documentElement
-    : null;
   if (
+    svg &&
     input.drawing &&
-    element?.localName === "svg" &&
     fontCovers(
       doc,
-      [...element.querySelectorAll("text")].map((text) => text.textContent),
+      [...svg.querySelectorAll("text")].map((text) => text.textContent),
     )
   ) {
     const { svg2pdf } = await import("svg2pdf.js");
-    await svg2pdf(
-      element,
-      doc,
-      placed(input.drawing.width / input.drawing.height),
-    );
+    await svg2pdf(svg, doc, placed(input.drawing.width / input.drawing.height));
   } else {
     const canvas = input.picture();
     const box = placed(canvas.width / canvas.height);

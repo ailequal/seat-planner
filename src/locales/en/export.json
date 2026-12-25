@@ -9,6 +9,7 @@
     "intro": "Nothing here blocks a download. Fix what matters to you, or export the plan as it is.",
     "complete": "The plan is complete. Every guest has a seat.",
     "noGuests": "There are no guests yet.",
+    "nobodyComing": "Every guest said no to the invitation.",
     "noTables": "There are no tables yet.",
     "unseated_one": "{{count}} guest has no table.",
     "unseated_other": "{{count}} guests have no table.",
@@ -26,7 +27,9 @@
     "goToVenue": "Go to Venue",
     "goToSeating": "Go to Seating",
     "brokenRules_one": "{{count}} seating rule is broken.",
-    "brokenRules_other": "{{count}} seating rules are broken."
+    "brokenRules_other": "{{count}} seating rules are broken.",
+    "withoutReply_one": "{{count}} guest has not replied yet.",
+    "withoutReply_other": "{{count}} guests have not replied yet."
   },
   "paper": {
     "label": "Paper size of the PDF files",

@@ -1,6 +1,7 @@
 import { CircleCheckIcon, TriangleAlertIcon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { expectedGuests } from "@/domain/guests.ts";
 import type { Project } from "@/domain/project.ts";
 import type { VenueWarnings } from "@/domain/venueGeometry.ts";
 
@@ -21,7 +22,8 @@ export function VenueStatusBar({
     (total, table) => total + table.capacity,
     0,
   );
-  const guests = project.guests.length;
+  // A guest who is not coming needs no seat.
+  const guests = expectedGuests(project).length;
   const missing = Math.max(0, guests - seats);
 
   const problems = [

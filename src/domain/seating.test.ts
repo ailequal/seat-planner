@@ -371,6 +371,7 @@ describe("the summary", () => {
 
     expect(seatingSummary(project)).toEqual({
       guests: 6,
+      notComing: 0,
       seated: 3,
       unseated: 3,
       withoutSeat: 1,
@@ -704,5 +705,97 @@ describe("seating the remaining guests", () => {
         expect(withConsistentSeating(project)).toBe(project);
       }),
     );
+  });
+});
+
+describe("a guest who is not coming", () => {
+  /** The party, where B said no and A said yes. */
+  function withReplies(): Project {
+    const project = party();
+    return {
+      ...project,
+      guests: project.guests.map((guest) =>
+        guest.id === "b"
+          ? { ...guest, reply: "no" as const }
+          : guest.id === "a"
+            ? { ...guest, reply: "yes" as const }
+            : guest,
+      ),
+    };
+  }
+
+  test("cannot be given a table or a seat", () => {
+    const project = withReplies();
+
+    expect(assignGuest(project, "b", "t4")).toEqual({
+      ok: false,
+      reason: "not-found",
+    });
+    expect(assignGuest(project, "b", "t4", 0)).toEqual({
+      ok: false,
+      reason: "not-found",
+    });
+    expect(assignGuest(project, "a", "t4", 0).ok).toBe(true);
+  });
+
+  test("is not counted as a guest to seat", () => {
+    const project = seat(withReplies(), "a", "t4", 0);
+
+    expect(seatingSummary(project)).toMatchObject({
+      guests: 5,
+      notComing: 1,
+      seated: 1,
+      unseated: 4,
+    });
+  });
+
+  test("gets no seat when the remaining guests are seated", () => {
+    const result = seatRemainingGuests(withReplies());
+
+    // Six seats for five guests: the guest who is not coming waits nowhere.
+    expect(result?.seated).toBe(5);
+    expect(
+      result?.change.assignments.map((assignment) => assignment.guestId),
+    ).toEqual(["a", "c", "d", "e", "f"]);
+  });
+
+  test("gets no seat when the group is seated at a table", () => {
+    const project: Project = {
+      ...withReplies(),
+      groups: [{ id: "family", name: "Family", color: "red" }],
+    };
+    project.guests = project.guests.map((guest) =>
+      ["a", "b", "c"].includes(guest.id)
+        ? { ...guest, groupId: "family" }
+        : guest,
+    );
+
+    const result = seatGroupAtTable(project, "family", "t4");
+
+    expect(result?.seated).toBe(2);
+    expect(result?.left).toBe(0);
+    expect(
+      result?.change.assignments.map((assignment) => assignment.guestId),
+    ).toEqual(["a", "c"]);
+  });
+
+  test("loses the place a file from elsewhere gives them", () => {
+    const project: Project = {
+      ...withReplies(),
+      assignments: [
+        { guestId: "a", tableId: "t4", seatIndex: 0 },
+        { guestId: "b", tableId: "t4", seatIndex: 1 },
+        { guestId: "c", tableId: "t2" },
+      ],
+    };
+
+    const consistent = withConsistentSeating(project);
+
+    expect(consistent.assignments).toEqual([
+      { guestId: "a", tableId: "t4", seatIndex: 0 },
+      { guestId: "c", tableId: "t2" },
+    ]);
+    // A project that keeps the rule is the very same object.
+    expect(withConsistentSeating(consistent)).toBe(consistent);
   });
 });

@@ -1,8 +1,13 @@
+import * as fc from "fast-check";
 import { describe, expect, test } from "vitest";
 
 import {
   addGuests,
   countMeals,
+  countReplies,
+  expectedGuests,
+  isExpected,
+  setReplyOfGuests,
   cleanName,
   comparableName,
   fullName,
@@ -14,6 +19,7 @@ import {
   setGuestDetails,
 } from "./guests.ts";
 import { createProject, type Project, ProjectSchema } from "./project.ts";
+import { project as anyProject } from "./testing/arbitraries.ts";
 
 function projectWith(guests: [string, string][]): Project {
   const project = createProject({ name: "Garden party", units: "metric" });
@@ -310,6 +316,7 @@ describe("the details of a guest", () => {
       child: false,
       reducedMobility: false,
       notes: "",
+      reply: "",
     });
   });
 
@@ -437,6 +444,194 @@ describe("counting meals", () => {
   test("leaves out guests without a meal", () => {
     expect(countMeals([guest("a"), guest("b", ""), guest("c", "  ")])).toEqual(
       [],
+    );
+  });
+});
+
+describe("the reply of a guest to the invitation", () => {
+  /** Three guests at one table, the first two on seats. */
+  function seated(): Project {
+    return {
+      ...projectWith([
+        ["Anna", "Example"],
+        ["Bruno", "Sample"],
+        ["Carla", "Test"],
+      ]),
+      tables: [
+        {
+          id: "t1",
+          label: "Table 1",
+          capacity: 4,
+          x: 0,
+          y: 0,
+          rotation: 0,
+          shape: "round",
+          diameter: 150,
+        },
+      ],
+      assignments: [
+        { guestId: "guest-1", tableId: "t1", seatIndex: 0 },
+        { guestId: "guest-2", tableId: "t1", seatIndex: 1 },
+        { guestId: "guest-3", tableId: "t1" },
+      ],
+    };
+  }
+  const after = (project: Project, ids: string[], reply: "" | "yes" | "no") => {
+    const change = setReplyOfGuests(project, ids, reply);
+    if (!change) {
+      throw new Error("Nothing changed.");
+    }
+    const next = { ...project, ...change };
+    expect(ProjectSchema.safeParse(next).success).toBe(true);
+    return next;
+  };
+
+  test("is missing until the guest replies, and everyone is expected", () => {
+    const project = seated();
+
+    expect(project.guests.every(isExpected)).toBe(true);
+    expect(expectedGuests(project)).toHaveLength(3);
+    expect(countReplies(project.guests)).toEqual({ yes: 0, no: 0, none: 3 });
+  });
+
+  test("yes is stored, and the guest keeps the seat", () => {
+    const next = after(seated(), ["guest-1"], "yes");
+
+    expect(next.guests[0]).toEqual({
+      id: "guest-1",
+      firstName: "Anna",
+      lastName: "Example",
+      reply: "yes",
+    });
+    expect(next.assignments).toEqual(seated().assignments);
+    expect(countReplies(next.guests)).toEqual({ yes: 1, no: 0, none: 2 });
+  });
+
+  test("no keeps the guest in the list and frees the place", () => {
+    const next = after(seated(), ["guest-1", "guest-3"], "no");
+
+    expect(next.guests.map((guest) => guest.reply)).toEqual([
+      "no",
+      undefined,
+      "no",
+    ]);
+    expect(next.assignments).toEqual([
+      { guestId: "guest-2", tableId: "t1", seatIndex: 1 },
+    ]);
+    expect(expectedGuests(next).map((guest) => guest.id)).toEqual(["guest-2"]);
+    expect(countReplies(next.guests)).toEqual({ yes: 0, no: 2, none: 1 });
+  });
+
+  test("a guest who comes after all does not get the old seat back", () => {
+    const declined = after(seated(), ["guest-1"], "no");
+
+    const next = after(declined, ["guest-1"], "yes");
+
+    expect(next.guests[0]?.reply).toBe("yes");
+    expect(
+      next.assignments.some((assignment) => assignment.guestId === "guest-1"),
+    ).toBe(false);
+  });
+
+  test("taking the reply back leaves nothing stored", () => {
+    const replied = after(seated(), ["guest-2"], "yes");
+
+    const next = after(replied, ["guest-2"], "");
+
+    expect(next.guests[1]).toEqual({
+      id: "guest-2",
+      firstName: "Bruno",
+      lastName: "Sample",
+    });
+  });
+
+  test("keeps the other details, and a change of details keeps the reply", () => {
+    let project = seated();
+    project = {
+      ...project,
+      ...setGuestDetails(project, "guest-1", { meal: "Fish", child: true }),
+    };
+
+    project = after(project, ["guest-1"], "no");
+    project = {
+      ...project,
+      ...setGuestDetails(project, "guest-1", { notes: "Sends a gift" }),
+    };
+
+    expect(project.guests[0]).toEqual({
+      id: "guest-1",
+      firstName: "Anna",
+      lastName: "Example",
+      meal: "Fish",
+      child: true,
+      notes: "Sends a gift",
+      reply: "no",
+    });
+    expect(project.guests.map((guest) => guestDetails(guest).reply)).toEqual([
+      "no",
+      "",
+      "",
+    ]);
+  });
+
+  test("changes nothing for the same reply or a guest who does not exist", () => {
+    const project = after(seated(), ["guest-1"], "yes");
+
+    expect(setReplyOfGuests(project, ["guest-1"], "yes")).toBeNull();
+    expect(setReplyOfGuests(project, ["guest-2"], "")).toBeNull();
+    expect(setReplyOfGuests(project, ["nobody"], "no")).toBeNull();
+    expect(setReplyOfGuests(project, [], "no")).toBeNull();
+  });
+
+  test("changes only the guests whose reply differs", () => {
+    const project = after(seated(), ["guest-1"], "yes");
+
+    const change = setReplyOfGuests(project, ["guest-1", "guest-2"], "yes");
+
+    // The guest who had that reply is the very same object as before.
+    expect(change?.guests[0]).toBe(project.guests[0]);
+    expect(change?.guests[1]?.reply).toBe("yes");
+    expect(change?.assignments).toBe(project.assignments);
+  });
+
+  test("a new guest can come with a reply", () => {
+    const empty = createProject({ name: "X", units: "metric" });
+
+    const { guests } = addGuests(empty, [
+      { firstName: "Anna", lastName: "", reply: "no" },
+      { firstName: "Bruno", lastName: "", reply: "" },
+      { firstName: "Carla", lastName: "" },
+    ]);
+
+    expect(guests.map((guest) => guest.reply)).toEqual([
+      "no",
+      undefined,
+      undefined,
+    ]);
+  });
+
+  test("for any project, a guest who says no has no place afterwards", async () => {
+    await fc.assert(
+      fc.property(anyProject, fc.nat(), (project, pick) => {
+        const guest = project.guests[pick % Math.max(1, project.guests.length)];
+        if (!guest) {
+          return;
+        }
+        const change = setReplyOfGuests(project, [guest.id], "no");
+        const next = { ...project, ...change };
+
+        expect(ProjectSchema.safeParse(next).success).toBe(true);
+        expect(next.guests).toHaveLength(project.guests.length);
+        expect(next.assignments.some((each) => each.guestId === guest.id)).toBe(
+          false,
+        );
+        // Nobody else moved.
+        expect(
+          next.assignments.filter((each) => each.guestId !== guest.id),
+        ).toEqual(
+          project.assignments.filter((each) => each.guestId !== guest.id),
+        );
+      }),
     );
   });
 });
