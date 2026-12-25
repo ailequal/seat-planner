@@ -67,6 +67,14 @@ function longDate(date: Date, locale: string): string {
   return new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(date);
 }
 
+/**
+ * What a list of guests prints when it has nobody to list: the project has
+ * no guests, or every guest said no to the invitation.
+ */
+function noGuestsText(project: Project, t: ExportContext["t"]): string {
+  return project.guests.length > 0 ? t("pdf.nobodyComing") : t("pdf.noGuests");
+}
+
 /** The date of the event as it is printed, or `null` when it is not set. */
 function eventDateText(project: Project, locale: string): string | null {
   return project.eventDate
@@ -233,7 +241,7 @@ export function guestListDocument(
       ],
       muted: row.table === null,
     })),
-    emptyText: t("pdf.noGuests"),
+    emptyText: noGuestsText(project, t),
   });
 }
 
@@ -355,7 +363,7 @@ export function cateringDocument(
           ],
     columns: [t("pdf.seat"), t("pdf.guest"), t("pdf.meal"), t("pdf.notes")],
     blocks,
-    emptyText: t("pdf.noGuests"),
+    emptyText: noGuestsText(project, t),
   });
 }
 
@@ -384,7 +392,7 @@ export function placeCardsDocument(
         : "",
       meal: withMeal ? guestDetails(card.guest).meal : "",
     })),
-    emptyText: t("pdf.noGuests"),
+    emptyText: noGuestsText(project, t),
   });
 }
 
@@ -400,7 +408,12 @@ export function tableCardsDocument(
   return tableCardsPdf({
     paper: listPaper(paper),
     labels: tableCards(project).map((table) => table.label),
-    emptyText: context.t("pdf.noTables"),
+    // A table without a name gets no card, so a venue can have tables and
+    // no card.
+    emptyText:
+      project.tables.length > 0
+        ? context.t("pdf.noNamedTables")
+        : context.t("pdf.noTables"),
   });
 }
 

@@ -738,7 +738,7 @@ test.describe("in Italian", () => {
       "4 invitati, 1 non viene",
     );
     await expect(
-      page.getByLabel("Mostra la risposta").locator("option"),
+      page.getByLabel("Mostra risposta").locator("option"),
     ).toHaveText([
       "Tutte le risposte",
       "Nessuna risposta (3)",

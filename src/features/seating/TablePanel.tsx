@@ -233,9 +233,11 @@ export const TablePanel = memo(function TablePanel({
       )}
 
       {withoutSeat.length > 0 && (
-        <section className="grid gap-2 rounded-md bg-muted p-3">
+        // One column that is as wide as the panel and no wider: without it
+        // a long name makes the list wider than the panel.
+        <section className="grid grid-cols-1 gap-2 rounded-md bg-muted p-3">
           <h3 className="text-sm font-medium">{t("tablePanel.withoutSeat")}</h3>
-          <ul className="grid gap-1">
+          <ul className="grid grid-cols-1 gap-1">
             {withoutSeat.map((guest) => (
               <GuestLine
                 key={guest.id}
@@ -261,7 +263,7 @@ export const TablePanel = memo(function TablePanel({
         </section>
       )}
 
-      <section className="grid gap-1">
+      <section className="grid grid-cols-1 gap-1">
         <div className="flex items-center justify-between gap-2">
           <h3 className="text-sm font-medium">{t("tablePanel.seats")}</h3>
           {seated > 0 && (
@@ -281,7 +283,7 @@ export const TablePanel = memo(function TablePanel({
             {t("tablePanel.noGuests")}
           </p>
         )}
-        <ol className="grid gap-1" data-testid="table-seats">
+        <ol className="grid grid-cols-1 gap-1" data-testid="table-seats">
           {Array.from({ length: table.capacity }, (_, index) => {
             const guest = bySeat.get(index);
             return (

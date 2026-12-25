@@ -68,7 +68,7 @@
   },
   "tip": {
     "title": "Parti da un foglio di calcolo?",
-    "body": "Salva il foglio come file CSV con una colonna per i nomi e una per i cognomi, poi importalo qui. Vengono lette anche le colonne per il gruppo, il menù e le note. Vedrai un'anteprima prima che venga aggiunto qualcosa.",
+    "body": "Salva il foglio come file CSV con una colonna per i nomi e una per i cognomi, poi importalo qui. Vengono lette anche le colonne per il gruppo, il menù, le note e la risposta all'invito. Vedrai un'anteprima prima che venga aggiunto qualcosa.",
     "sample": "Scarica un file di esempio",
     "dismiss": "Nascondi questo suggerimento"
   },
@@ -112,7 +112,7 @@
     "fileTab": "Da un file",
     "pasteTab": "Incolla i nomi",
     "fileLabel": "File CSV",
-    "fileHint": "Un file con una colonna per il nome e una per il cognome, separate da virgole, punti e virgola o tabulazioni. La riga di intestazione è facoltativa. Vengono lette anche le colonne per il gruppo, il menù, i bambini, la mobilità ridotta e le note.",
+    "fileHint": "Un file con una colonna per il nome e una per il cognome, separate da virgole, punti e virgola o tabulazioni. La riga di intestazione è facoltativa. Vengono lette anche le colonne per il gruppo, il menù, i bambini, la mobilità ridotta, le note e la risposta all'invito.",
     "sample": "Scarica un file di esempio",
     "pasteLabel": "Nomi",
     "pasteHint": "Un invitato per riga. La prima parola è il nome e il resto è il cognome.",
@@ -138,7 +138,8 @@
       "title_many": "{{count}} duplicati",
       "title_other": "{{count}} duplicati",
       "body": "Questi nomi sono già nell'elenco oppure compaiono prima nel file. Vengono saltati.",
-      "include": "Aggiungi anche i duplicati"
+      "include": "Aggiungi anche i duplicati",
+      "bodyIncluded": "Questi nomi sono già nell'elenco oppure compaiono prima nel file. Vengono aggiunti comunque."
     },
     "rejected": {
       "title_one": "{{count}} riga è stata scartata",
@@ -231,7 +232,7 @@
     "none": "Nessuna risposta",
     "yes": "Viene",
     "no": "Non viene",
-    "filter": "Mostra la risposta",
+    "filter": "Mostra risposta",
     "all": "Tutte le risposte",
     "filterOption": "{{label}} ({{count}})",
     "set": "Imposta la risposta",
@@ -266,7 +267,8 @@
     "states": {
       "kept": "Rispettata",
       "broken": "Non rispettata",
-      "open": "Senza tavolo"
+      "open": "Senza tavolo",
+      "absent": "Non viene"
     },
     "keepTogether": "Tieni insieme",
     "keepApart": "Tieni separati",

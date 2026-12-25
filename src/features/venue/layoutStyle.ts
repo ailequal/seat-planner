@@ -160,8 +160,17 @@ export function nameBox(table: Table, seat: Seat): TextBox {
   };
 }
 
-/** The name written next to a seat: the first name and the initial of the last. */
+/**
+ * The name written next to a seat: the first name and the initial of the
+ * last. A guest with a last name only is written with that name, since an
+ * initial alone says nothing.
+ */
 export function seatName(guest: Guest): string {
-  const last = [...guest.lastName.trim()][0];
-  return last ? `${guest.firstName} ${last}.`.trim() : guest.firstName;
+  const first = guest.firstName.trim();
+  const last = guest.lastName.trim();
+  const initial = [...last][0];
+  if (first === "") {
+    return last;
+  }
+  return initial ? `${first} ${initial}.` : first;
 }

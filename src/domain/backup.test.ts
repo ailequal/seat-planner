@@ -237,6 +237,18 @@ describe("file names", () => {
       "seat-planner-backup-2026-12-24.json",
     );
   });
+
+  test("the date is the day of the user, not of universal time", () => {
+    // Half past midnight on the user's clock, whatever the time zone is.
+    const afterMidnight = new Date(2027, 0, 5, 0, 30);
+
+    expect(allProjectsBackupFileName(afterMidnight)).toBe(
+      "seat-planner-backup-2027-01-05.json",
+    );
+    expect(allProjectsBackupFileName(new Date(2027, 11, 31, 23, 59))).toBe(
+      "seat-planner-backup-2027-12-31.json",
+    );
+  });
 });
 
 describe("the backup reminder", () => {

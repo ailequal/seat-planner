@@ -13,7 +13,8 @@
  * 2. The first row is a header when one of its cells is a known name
  *    column, or two of its cells are known columns of any kind.
  * 3. With a header, each known column gets its use: first name, last name,
- *    full name, group, meal, child, reduced mobility or notes. Without one,
+ *    full name, group, meal, child, reduced mobility, notes or reply.
+ *    Without one,
  *    column 1 is the first name and column 2 is the last name.
  * 4. When there is a single column of names, each value is a full name: its
  *    first word is the first name and the rest is the last name.
@@ -144,6 +145,18 @@ const NOT_COMING_WORDS = new Set([
   "rifiutata",
   "assente",
 ]);
+
+/**
+ * Every word the import knows: the names of the columns for each use, and
+ * the words of the mark and the reply columns. The help and the data format
+ * document list them, and a test checks that they list every one.
+ */
+export const IMPORT_WORDS = {
+  headers: HEADERS,
+  yes: YES_WORDS,
+  coming: COMING_WORDS,
+  notComing: NOT_COMING_WORDS,
+} as const;
 
 /**
  * A row of the file that holds a guest. `row` counts from 1, as in a
@@ -309,7 +322,9 @@ function detectDelimiter(text: string): string {
 }
 
 function normalizeHeader(cell: string): string {
-  return cleanName(cell.replace(/_/g, " ")).toLocaleLowerCase();
+  // Not the lowercase of the browser's language: in Turkish the lowercase
+  // of "I" is not "i", and "FIRST NAME" would not be found.
+  return cleanName(cell.replace(/_/g, " ")).toLowerCase();
 }
 
 type Roles = (ColumnRole | null)[];
@@ -429,7 +444,7 @@ function withoutTextMark(cell: string): string {
 
 /** True when a cell of a mark column says yes, in English or in Italian. */
 function isYes(cell: string): boolean {
-  return YES_WORDS.has(cell.toLocaleLowerCase());
+  return YES_WORDS.has(cell.toLowerCase());
 }
 
 /**
@@ -438,7 +453,7 @@ function isYes(cell: string): boolean {
  * as "maybe" or "asked twice" must not seat or unseat anyone.
  */
 function replyOf(cell: string): GuestReply | "" {
-  const word = cell.toLocaleLowerCase();
+  const word = cell.toLowerCase();
   return COMING_WORDS.has(word)
     ? "yes"
     : NOT_COMING_WORDS.has(word)

@@ -85,9 +85,17 @@ A change to `src/storage` or `src/store` needs a test that fails without it.
 
 A new control, dialog or menu gets a line in this file.
 
+### Tests of long texts and of features together
+
+`e2e/layout-fit.spec.ts` opens every step at 1280 pixels, in both languages, with names and labels as long as a user may make them. It fails when a control reaches past the edge of its panel, when a screen scrolls sideways, or when a name of ordinary length is cut. A new column or a new control in a panel gets checked there.
+
+`e2e/replies-combined.spec.ts` uses the reply of a guest together with the seating rules, the three filters of the guest list, Undo and Redo, the import, backup, restore and duplicate. `e2e/venue-edits.spec.ts` covers the edits of the venue that reach the guests or the view, and `e2e/project-frame.spec.ts` the project settings and the records the project list cannot read.
+
+`src/locales/helpWords.test.ts` compares the column names and the words that the help and the data format document list with those the import accepts.
+
 ### Tests of exported files
 
-`e2e/export.spec.ts` downloads each file and reads it back. `e2e/support/files.ts` extracts the text a PDF prints by applying the glyph table of its embedded font, so a test can ask whether an accented name is in the file. The downloaded files are also copied to `test-results/`, where they can be opened and looked at. `pdfTextRuns` in the same file also gives the page, the place and the size of each text. `e2e/layout-pdf.spec.ts` uses it to compare the place of every text of the layout PDF with the SVG file. `e2e/print-cards.spec.ts` uses it for the seating chart and the table cards: that nothing is printed outside the page, that the text grows with the paper, and that each table card holds its name upright and upside down.
+`e2e/export.spec.ts` downloads each file and reads it back. `e2e/support/files.ts` extracts the text a PDF prints by applying the glyph table of its embedded font, so a test can ask whether an accented name is in the file. The downloaded files are also copied to `test-results/`, where they can be opened and looked at. `pdfTextRuns` in the same file also gives the page, the place and the size of each text. `e2e/layout-pdf.spec.ts` uses it to compare the place of every text of the layout PDF with the SVG file. `e2e/export-edge.spec.ts` covers the files at their edges: a deep venue, a venue without text, tables without a name, a plan where nobody comes and a download that fails. `e2e/print-cards.spec.ts` uses it for the seating chart and the table cards: that nothing is printed outside the page, that the text grows with the paper, and that each table card holds its name upright and upside down.
 
 ### Measuring a large plan
 

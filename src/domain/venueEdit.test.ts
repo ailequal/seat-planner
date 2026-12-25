@@ -112,6 +112,12 @@ describe("normalizeRotation", () => {
 });
 
 describe("nextLabel", () => {
+  test("starts where it is told, for a name whose first use has no number", () => {
+    expect(nextLabel(["Hall"], "Hall", 2)).toBe("Hall 2");
+    expect(nextLabel(["Hall", "Hall 2"], "Hall", 2)).toBe("Hall 3");
+    expect(nextLabel(["Hall", "hall 3"], "Hall", 2)).toBe("Hall 2");
+  });
+
   test("starts at 1", () => {
     expect(nextLabel([], "Table")).toBe("Table 1");
   });

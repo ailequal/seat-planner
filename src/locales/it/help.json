@@ -19,13 +19,13 @@
     "title": "Per iniziare",
     "intro": "Un progetto è il piano di un matrimonio. Lo costruisci in quattro passaggi, mostrati in alto nello schermo. Puoi spostarti liberamente da uno all'altro.",
     "guestsTitle": "1. Invitati",
-    "guestsBody": "Importa l'elenco degli invitati da un file CSV, oppure scrivi i nomi. Metti in un gruppo gli invitati che stanno insieme, indica un menù, un bambino o la mobilità ridotta, e stabilisci quali invitati devono o non devono sedere allo stesso tavolo.",
+    "guestsBody": "Importa l'elenco degli invitati da un file CSV, oppure scrivi i nomi. Metti in un gruppo gli invitati che stanno insieme, indica chi viene, un menù, un bambino o la mobilità ridotta, e stabilisci quali invitati devono o non devono sedere allo stesso tavolo.",
     "venueTitle": "2. Location",
     "venueBody": "Disegna in scala le aree della location. Indica per ciascuna se è interna, esterna o coperta. Poi disponi i tavoli e gli elementi, come la pista da ballo e il bar.",
     "seatingTitle": "3. Posti",
     "seatingBody": "Assegna a ogni invitato un tavolo e un posto. Un invitato può essere prima messo a un tavolo e ricevere il posto in seguito. Ogni posto ha il colore del gruppo dell'invitato, e un bordo rosso quando il piano non rispetta una regola.",
     "exportTitle": "4. Esporta",
-    "exportBody": "Controlla che cosa manca ancora, poi scarica il piano come PDF o come immagine, con gli elenchi, i segnaposto e la scheda per il catering.",
+    "exportBody": "Controlla che cosa manca ancora, poi scarica il piano come PDF o come immagine, con gli elenchi, il tableau, i segnaposto, i segnatavolo e la scheda per il catering.",
     "guestsImage": "Il passaggio Invitati con l'elenco degli invitati del progetto di esempio",
     "venueImage": "Il passaggio Location con tre aree, sei tavoli e un tavolo selezionato",
     "seatingImage": "Il passaggio Posti con l'elenco degli invitati, la disposizione e gli invitati di un tavolo",
@@ -75,7 +75,7 @@
     },
     "csvFormat": {
       "question": "Quale formato CSV mi serve?",
-      "answer": "Un file con un invitato per riga, una colonna per il nome e una per il cognome. Vengono lette anche le colonne per il gruppo, il menù, i bambini, la mobilità ridotta e le note. Come separatori funzionano virgole, punti e virgola e tabulazioni, e la riga di intestazione è facoltativa. La sezione Formato CSV qui sopra elenca i nomi di colonna riconosciuti."
+      "answer": "Un file con un invitato per riga, una colonna per il nome e una per il cognome. Vengono lette anche le colonne per il gruppo, il menù, i bambini, la mobilità ridotta, le note e la risposta all'invito. Come separatori funzionano virgole, punti e virgola e tabulazioni, e la riga di intestazione è facoltativa. La sezione Formato CSV qui sopra elenca i nomi di colonna riconosciuti."
     },
     "rejectedRows": {
       "question": "Perché alcune righe sono state scartate durante l'importazione?",
@@ -107,7 +107,7 @@
     },
     "swapGuests": {
       "question": "Come scambio due invitati?",
-      "answer": "Trascina un invitato sul posto dell'altro. I due si scambiano di posto. Se l'invitato che trascini non aveva ancora un posto, l'altro resta senza tavolo."
+      "answer": "Trascina un invitato sul posto dell'altro. I due si scambiano di posto. Se l'invitato che trascini non aveva ancora un tavolo, l'altro resta senza tavolo."
     },
     "fullTable": {
       "question": "Perché non riesco ad aggiungere un invitato a un tavolo?",
@@ -122,16 +122,16 @@
       "answer": "Scegli il formato carta nel passaggio Esporta prima di scaricare il PDF della disposizione. A3 e Tabloid danno un poster della sala. La pagina si orienta da sola per una location larga o profonda. Il disegno nel PDF è fatto di forme e testi, quindi una tipografia può ingrandirlo a qualsiasi dimensione e resta nitido. Lo stesso vale per il disegno SVG. L'immagine serve per un'applicazione per le foto."
     },
     "pdfLetters": {
-      "question": "Perché alcune lettere sono riquadri vuoti in un PDF?",
-      "answer": "I file PDF usano un carattere che contiene lettere latine, greche e cirilliche. Un nome in un'altra scrittura, come il cinese o l'arabo, non può essere stampato con questo carattere negli elenchi e sui cartoncini. La disposizione mostra ogni lettera: il suo PDF contiene allora il disegno come immagine, meno nitida quando viene ingrandita, mentre l'immagine e il disegno SVG non hanno questo limite."
+      "question": "Perché in un PDF mancano alcune lettere?",
+      "answer": "I file PDF usano un carattere che contiene lettere latine, greche e cirilliche. Un nome in un'altra scrittura, come il cinese o l'arabo, non può essere stampato con questo carattere: negli elenchi, sui cartoncini e sul tableau il suo posto resta vuoto. La disposizione mostra ogni lettera: il suo PDF contiene allora il disegno come immagine, meno nitida quando viene ingrandita, mentre l'immagine e il disegno SVG non hanno questo limite."
     },
     "spreadsheet": {
       "question": "Posso aprire i posti in un foglio di calcolo?",
-      "answer": "Sì. Scarica i posti come CSV dal passaggio Esporta e aprilo in Excel, Numbers, LibreOffice o Fogli Google. Contiene una riga per ogni invitato con gruppo, menù, bambino, mobilità ridotta, note, area, tavolo e posto. Lo stesso file si può importare di nuovo come elenco degli invitati, con i gruppi e i dettagli."
+      "answer": "Sì. Scarica i posti come CSV dal passaggio Esporta e aprilo in Excel, Numbers, LibreOffice o Fogli Google. Contiene una riga per ogni invitato con gruppo, menù, bambino, mobilità ridotta, note, risposta, area, tavolo e posto. Lo stesso file si può importare di nuovo come elenco degli invitati, con i gruppi, i dettagli e le risposte."
     },
     "autoSeat": {
       "question": "L'applicazione può assegnare i posti al posto mio?",
-      "answer": "Può darti una prima disposizione. Nel passaggio Posti, \"Assegna un posto agli altri invitati\" mette ogni invitato senza tavolo su un posto libero, nell'ordine dell'elenco degli invitati e dei tavoli. Gli invitati che hai già sistemato non si spostano. Non tiene conto dei gruppi né delle regole, quindi controlla nella riga di stato le regole non rispettate e sposta le persone in seguito. Con Annulla modifica torni indietro in un colpo solo."
+      "answer": "Può darti una prima disposizione. Nel passaggio Posti, \"Assegna un posto agli altri invitati\" mette ogni invitato senza tavolo che non ha detto di no su un posto libero, nell'ordine dell'elenco degli invitati e dei tavoli. Gli invitati che hai già sistemato non si spostano. Non tiene conto dei gruppi né delle regole, quindi controlla nella riga di stato le regole non rispettate e sposta le persone in seguito. Con Annulla modifica torni indietro in un colpo solo."
     },
     "placeCards": {
       "question": "Come stampo i segnaposto?",
@@ -139,7 +139,7 @@
     },
     "tableCards": {
       "question": "Come stampo i segnatavolo e il tableau per l'ingresso?",
-      "answer": "Si trovano entrambi nel passaggio Esporta. I segnatavolo riportano il nome di ogni tavolo, due cartoncini per pagina: ritaglia lungo la linea tratteggiata e piega ogni cartoncino a metà in corrispondenza dei segni, così sta in piedi sul tavolo e si legge da entrambi i lati. Il tableau è un cartellone con ogni tavolo e i nomi dei suoi invitati, in ordine alfabetico per ogni tavolo. Occupa una sola pagina del formato che scegli, e il testo è grande quanto quella pagina permette: per un matrimonio numeroso scegli A3 o Tabloid."
+      "answer": "Si trovano entrambi nel passaggio Esporta. I segnatavolo riportano il nome di ogni tavolo, due cartoncini per pagina: ritaglia lungo la linea tratteggiata e piega ogni cartoncino a metà in corrispondenza dei segni, così sta in piedi sul tavolo e si legge da entrambi i lati. Il tableau è un cartellone con ogni tavolo che ha un invitato e i nomi dei suoi invitati, in ordine alfabetico per ogni tavolo. Occupa una sola pagina del formato che scegli, e il testo è grande quanto quella pagina permette: per un matrimonio numeroso scegli A3 o Tabloid. Un piano troppo grande per una pagina continua su più pagine."
     },
     "groups": {
       "question": "A che cosa servono i gruppi?",
@@ -163,7 +163,7 @@
     },
     "editLayout": {
       "question": "Posso cambiare l'aspetto della disposizione in un programma di grafica?",
-      "answer": "Sì. Scarica il disegno (SVG) nel passaggio Esporta e aprilo in un programma che modifica i file SVG, come Inkscape. Ogni area, tavolo, posto e nome è una forma o un testo a sé, quindi puoi cambiare caratteri, colori e dimensioni per il tableau de mariage. I testi usano il carattere Arial, e un computer che non lo ha mostra un carattere simile."
+      "answer": "Sì. Scarica il disegno (SVG) nel passaggio Esporta e aprilo in un programma che modifica i file SVG, come Inkscape. Ogni area, tavolo, posto e nome è una forma o un testo a sé, quindi puoi cambiare caratteri, colori e dimensioni per un cartello di benvenuto. I testi usano il carattere Arial, e un computer che non lo ha mostra un carattere simile."
     },
     "catering": {
       "question": "Che cosa invio al catering?",
@@ -175,7 +175,7 @@
     "intro": "Un file CSV è una tabella in testo semplice che ogni foglio di calcolo può salvare. Seat planner legge un file con un invitato per riga.",
     "columns": "Usa una colonna per il nome e una per il cognome. Il gruppo, il menù, i bambini, la mobilità ridotta, le note e la risposta all'invito possono avere una colonna ciascuno. La riga di intestazione è facoltativa. Vengono riconosciuti questi nomi di colonna, in qualsiasi ordine e in maiuscolo o minuscolo:",
     "firstNames": "Nome: first name, firstname, name, nome",
-    "lastNames": "Cognome: last name, lastname, surname, cognome",
+    "lastNames": "Cognome: last name, lastname, surname, family name, cognome",
     "fullNames": "Nome completo: full name, guest, nome completo",
     "noHeader": "Senza riga di intestazione, la colonna 1 è il nome e la colonna 2 è il cognome.",
     "oneColumn": "Un file con una sola colonna di nomi viene letto come nomi completi: la prima parola è il nome e il resto è il cognome.",
@@ -186,13 +186,13 @@
     "groupNames": "Gruppo: group, gruppo, household",
     "mealNames": "Menù: meal, menu, menù, diet, pasto, dieta",
     "childNames": "Bambino: child, kid, bambino, bambina",
-    "mobilityNames": "Mobilità ridotta: reduced mobility, mobility, accessibility, mobilità ridotta, accessibilità",
+    "mobilityNames": "Mobilità ridotta: reduced mobility, mobility, accessibility, mobilità ridotta, mobilita ridotta, accessibilità",
     "notesNames": "Note: notes, note, comment, comments, commenti",
     "marks": "Nelle colonne dei bambini e della mobilità ridotta, un invitato viene segnato con yes, y, true, 1, x, si, sì, s o vero. Con qualsiasi altro valore l'invitato non viene segnato.",
     "mapping": "L'anteprima elenca le colonne del file con il loro uso. Quando una colonna ha un altro nome, scegli lì il suo uso. Quando la prima riga contiene nomi di colonna che non sono stati riconosciuti, seleziona \"La prima riga contiene i nomi delle colonne\".",
     "groups": "Un gruppo indicato nel file che il progetto non ha ancora viene creato dall'importazione.",
     "replyNames": "Risposta: reply, rsvp, answer, attending, risposta, conferma, presenza",
-    "replies": "Nella colonna della risposta, un invitato viene con uno di quei valori, oppure con coming, attending, accepted, confirmed, viene, confermato o presente. Un invitato non viene con no, n, false, 0, not coming, declined, non viene, rifiutato o assente. Con qualsiasi altro valore l'invitato non ha ancora risposto."
+    "replies": "Nella colonna della risposta, un invitato viene con uno di quei valori, oppure con coming, attending, accepted, confirmed, viene, confermato, confermata o presente. Un invitato non viene con no, n, false, 0, falso, not coming, declined, non viene, rifiutato, rifiutata o assente. Con qualsiasi altro valore l'invitato non ha ancora risposto."
   },
   "keyboardShortcuts": {
     "title": "Scorciatoie da tastiera",

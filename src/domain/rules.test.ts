@@ -187,6 +187,36 @@ describe("how a rule stands", () => {
     expect(states(project).feud).toBe("broken");
   });
 
+  test("asks for nothing while one of the two is not coming", () => {
+    const project = seated({ anna: "t1", carla: "t1" });
+    const declined = (ids: string[]): Project => ({
+      ...project,
+      guests: project.guests.map((guest) =>
+        ids.includes(guest.id) ? { ...guest, reply: "no" as const } : guest,
+      ),
+    });
+
+    // Bruno of the couple, then Dario of the feud, then both of a pair.
+    expect(states(declined(["bruno"]))).toEqual({
+      couple: "absent",
+      feud: "open",
+    });
+    expect(states(declined(["dario"])).feud).toBe("absent");
+    expect(states(declined(["carla", "dario"])).feud).toBe("absent");
+    expect(brokenRules(declined(["bruno", "dario"]))).toEqual([]);
+  });
+
+  test("counts again when the guest comes after all", () => {
+    const project: Project = {
+      ...seated({ anna: "t1", bruno: "t2" }),
+    };
+    project.guests = project.guests.map((guest) =>
+      guest.id === "bruno" ? { ...guest, reply: "yes" as const } : guest,
+    );
+
+    expect(states(project).couple).toBe("broken");
+  });
+
   test("comes with the two guests of the rule", () => {
     const [first] = ruleStatuses(party());
 

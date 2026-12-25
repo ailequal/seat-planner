@@ -65,7 +65,7 @@
   },
   "tip": {
     "title": "Coming from a spreadsheet?",
-    "body": "Save the sheet as a CSV file with one column for first names and one for last names, then import it here. Columns for the group, the meal and the notes are read too. You see a preview before anything is added.",
+    "body": "Save the sheet as a CSV file with one column for first names and one for last names, then import it here. Columns for the group, the meal, the notes and the reply to the invitation are read too. You see a preview before anything is added.",
     "sample": "Download a sample file",
     "dismiss": "Hide this tip"
   },
@@ -102,7 +102,7 @@
     "fileTab": "From a file",
     "pasteTab": "Paste names",
     "fileLabel": "CSV file",
-    "fileHint": "A file with a first name and a last name column, separated by commas, semicolons or tabs. A header row is optional. Columns for the group, the meal, a child, reduced mobility and notes are read too.",
+    "fileHint": "A file with a first name and a last name column, separated by commas, semicolons or tabs. A header row is optional. Columns for the group, the meal, a child, reduced mobility, notes and the reply to the invitation are read too.",
     "sample": "Download a sample file",
     "pasteLabel": "Names",
     "pasteHint": "One guest per line. The first word is the first name and the rest is the last name.",
@@ -125,7 +125,8 @@
       "title_one": "{{count}} duplicate",
       "title_other": "{{count}} duplicates",
       "body": "These names are already in the list or appear earlier in the file. They are skipped.",
-      "include": "Add the duplicates as well"
+      "include": "Add the duplicates as well",
+      "bodyIncluded": "These names are already in the list or appear earlier in the file. They are added as well."
     },
     "rejected": {
       "title_one": "{{count}} row was rejected",
@@ -249,7 +250,8 @@
     "states": {
       "kept": "Kept",
       "broken": "Broken",
-      "open": "Not seated yet"
+      "open": "Not seated yet",
+      "absent": "Not coming"
     },
     "keepTogether": "Keep together",
     "keepApart": "Keep apart",

@@ -19,13 +19,13 @@
     "title": "Getting started",
     "intro": "A project is the plan of one wedding. You build it in four steps, shown at the top of the screen. You can move between them freely.",
     "guestsTitle": "1. Guests",
-    "guestsBody": "Import the guest list from a CSV file, or type the names. Put the guests who belong together in a group, note a meal, a child or reduced mobility, and say which guests should or should not share a table.",
+    "guestsBody": "Import the guest list from a CSV file, or type the names. Put the guests who belong together in a group, note who is coming, a meal, a child or reduced mobility, and say which guests should or should not share a table.",
     "venueTitle": "2. Venue",
     "venueBody": "Draw the areas of the venue to scale. Mark each one as indoor, outdoor or covered. Then place the tables and the fixtures, such as the dance floor and the bar.",
     "seatingTitle": "3. Seating",
     "seatingBody": "Assign each guest to a table and a seat. A guest can sit at a table first and get a seat later. Each seat has the color of the guest's group, and a red outline when the plan breaks a seating rule.",
     "exportTitle": "4. Export",
-    "exportBody": "Check what is still unfinished, then download the plan as a PDF or an image, with the lists, the place cards and the catering sheet.",
+    "exportBody": "Check what is still unfinished, then download the plan as a PDF or an image, with the lists, the seating chart, the place cards, the table cards and the catering sheet.",
     "guestsImage": "The Guests step with the guest list of the sample project",
     "venueImage": "The Venue step with three areas, six tables and a selected table",
     "seatingImage": "The Seating step with the guest list, the layout and the guests of one table",
@@ -75,7 +75,7 @@
     },
     "csvFormat": {
       "question": "Which CSV format do I need?",
-      "answer": "A file with one guest per row, a column for the first name and a column for the last name. Columns for the group, the meal, a child, reduced mobility and notes are read too. Commas, semicolons and tabs all work as separators, and a header row is optional. The CSV format section above lists the column names that are recognized."
+      "answer": "A file with one guest per row, a column for the first name and a column for the last name. Columns for the group, the meal, a child, reduced mobility, notes and the reply to the invitation are read too. Commas, semicolons and tabs all work as separators, and a header row is optional. The CSV format section above lists the column names that are recognized."
     },
     "rejectedRows": {
       "question": "Why were some rows rejected during import?",
@@ -122,16 +122,16 @@
       "answer": "Choose the paper size on the Export step before you download the layout PDF. A3 and Tabloid give a poster of the room. The page turns by itself to fit a wide or a deep venue. The drawing in the PDF is made of shapes and texts, so a print shop can enlarge it to any size and it stays sharp. The SVG drawing does the same. The image is for a photo application."
     },
     "pdfLetters": {
-      "question": "Why are some letters empty boxes in a PDF?",
-      "answer": "The PDF files use a font that holds Latin, Greek and Cyrillic letters. A name in another script, such as Chinese or Arabic, cannot be printed with it in the lists and on the cards. The layout shows every letter: its PDF then holds the drawing as a picture, which is less sharp when it is enlarged, and the image and the SVG drawing are not affected."
+      "question": "Why are some letters missing in a PDF?",
+      "answer": "The PDF files use a font that holds Latin, Greek and Cyrillic letters. A name in another script, such as Chinese or Arabic, cannot be printed with it: in the lists, on the cards and on the seating chart its place stays empty. The layout shows every letter: its PDF then holds the drawing as a picture, which is less sharp when it is enlarged, and the image and the SVG drawing are not affected."
     },
     "spreadsheet": {
       "question": "Can I open the seating in a spreadsheet?",
-      "answer": "Yes. Download the seating as CSV from the Export step and open it in Excel, Numbers, LibreOffice or Google Sheets. It has one row for each guest with group, meal, child, reduced mobility, notes, area, table and seat. The same file imports again as a guest list, with the groups and the details."
+      "answer": "Yes. Download the seating as CSV from the Export step and open it in Excel, Numbers, LibreOffice or Google Sheets. It has one row for each guest with group, meal, child, reduced mobility, notes, reply, area, table and seat. The same file imports again as a guest list, with the groups, the details and the replies."
     },
     "autoSeat": {
       "question": "Can the application seat the guests for me?",
-      "answer": "It can give a first arrangement. On the Seating step, \"Seat the remaining guests\" puts every guest without a table on a free seat, in the order of the guest list and of the tables. Guests you already placed do not move. It does not look at groups or seating rules, so check the status line for broken rules and move people afterwards. Undo takes the whole arrangement back."
+      "answer": "It can give a first arrangement. On the Seating step, \"Seat the remaining guests\" puts every guest without a table who has not said no on a free seat, in the order of the guest list and of the tables. Guests you already placed do not move. It does not look at groups or seating rules, so check the status line for broken rules and move people afterwards. Undo takes the whole arrangement back."
     },
     "placeCards": {
       "question": "How do I print place cards?",
@@ -139,7 +139,7 @@
     },
     "tableCards": {
       "question": "How do I print table cards and a seating chart for the entrance?",
-      "answer": "Both are on the Export step. The table cards have the name of each table, two cards to a page: cut along the dashed line and fold each card in half at the marks, so it stands on the table and reads from both sides. The seating chart is a poster with every table and the names of its guests, in the order of the alphabet at each table. It takes one page of the paper size you choose, and the text is as large as that page allows, so choose A3 or Tabloid for a large wedding."
+      "answer": "Both are on the Export step. The table cards have the name of each table, two cards to a page: cut along the dashed line and fold each card in half at the marks, so it stands on the table and reads from both sides. The seating chart is a poster with every table that has a guest and the names of its guests, in the order of the alphabet at each table. It takes one page of the paper size you choose, and the text is as large as that page allows, so choose A3 or Tabloid for a large wedding. A plan that is too large for one page continues on more pages."
     },
     "groups": {
       "question": "What are groups for?",
@@ -175,7 +175,7 @@
     "intro": "A CSV file is a plain text table that every spreadsheet can save. Seat planner reads a file with one guest per row.",
     "columns": "Use one column for the first name and one for the last name. The group, the meal, a child, reduced mobility, notes and the reply to the invitation can have a column each. A header row is optional. These column names are recognized, in any order and in upper or lower case:",
     "firstNames": "First name: first name, firstname, name, nome",
-    "lastNames": "Last name: last name, lastname, surname, cognome",
+    "lastNames": "Last name: last name, lastname, surname, family name, cognome",
     "fullNames": "Full name: full name, guest, nome completo",
     "noHeader": "Without a header row, column 1 is the first name and column 2 is the last name.",
     "oneColumn": "A file with a single column of names is read as full names: the first word is the first name and the rest is the last name.",
@@ -186,13 +186,13 @@
     "groupNames": "Group: group, gruppo, household",
     "mealNames": "Meal: meal, menu, menù, diet, pasto, dieta",
     "childNames": "Child: child, kid, bambino, bambina",
-    "mobilityNames": "Reduced mobility: reduced mobility, mobility, accessibility, mobilità ridotta, accessibilità",
+    "mobilityNames": "Reduced mobility: reduced mobility, mobility, accessibility, mobilità ridotta, mobilita ridotta, accessibilità",
     "notesNames": "Notes: notes, note, comment, comments, commenti",
     "marks": "In the child and the reduced mobility column, a guest is marked by yes, y, true, 1, x, si, sì, s or vero. Any other value leaves the guest unmarked.",
     "mapping": "The preview lists the columns of the file with their use. When a column has another name, choose its use there. When the first row holds column names that were not recognized, tick \"The first row holds the column names\".",
     "groups": "A group that the file names and the project does not have yet is created by the import.",
     "replyNames": "Reply: reply, rsvp, answer, attending, risposta, conferma, presenza",
-    "replies": "In the reply column, a guest is coming with one of those values, or with coming, attending, accepted, confirmed, viene, confermato or presente. A guest is not coming with no, n, false, 0, not coming, declined, non viene, rifiutato or assente. Any other value means that the guest has not replied yet."
+    "replies": "In the reply column, a guest is coming with one of those values, or with coming, attending, accepted, confirmed, viene, confermato, confermata or presente. A guest is not coming with no, n, false, 0, falso, not coming, declined, non viene, rifiutato, rifiutata or assente. Any other value means that the guest has not replied yet."
   },
   "keyboardShortcuts": {
     "title": "Keyboard shortcuts",

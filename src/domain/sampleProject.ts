@@ -7,7 +7,8 @@
  * outdoor area, round tables and a head table, fixtures, groups of guests,
  * guests with a meal, a child or reduced mobility, guests with a seat,
  * guests at a table without a seat, guests still to be seated, a seating
- * rule that the plan keeps and one that it breaks.
+ * rule that the plan keeps and one that it breaks. It notes no reply to
+ * the invitation: every guest of the sample is still to answer.
  *
  * It is an ordinary project. The user can change it, export it or delete
  * it, and nothing marks it as special once it is created.

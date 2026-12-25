@@ -6,6 +6,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- "Fit to view" shows the whole venue, however large it is.
+- A seating rule with a guest who is not coming is shown as "Not coming" and asks for nothing until the guest comes after all.
+- The printed lists and the place cards say that no guest is coming when every guest said no, and the table cards say that no table has a name when none has one.
+- A second area of a kind is named with the number 2, such as "Hall 2".
+- A guest with a last name only is written with that name next to the seat, and no longer with its first letter.
+- The backup file of all projects carries the date of the user's day.
+- The help and the texts of the screens name the reply to the invitation, the seating chart and the table cards where they apply.
+
+### Fixed
+
+- The guest list cut a name of ordinary length since it has the reply column.
+- In the Seating step, a long table name pushed the seat list of a guest out of its column, and a long guest name hid the buttons that take a guest from a table.
+- The import of a guest list found no column names and no reply words written in capital letters in a browser set to Turkish.
+- The preview of an import said that duplicates are skipped also when they were added.
+
 ## [0.9.0] - 2026-12-25
 
 ### Added

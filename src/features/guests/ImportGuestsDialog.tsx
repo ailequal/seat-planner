@@ -339,7 +339,9 @@ function ImportGuestsContent({ onDone }: { onDone: () => void }) {
                 })}
               </h3>
               <p className="text-sm text-muted-foreground">
-                {t("importDialog.duplicates.body")}
+                {includeDuplicates
+                  ? t("importDialog.duplicates.bodyIncluded")
+                  : t("importDialog.duplicates.body")}
               </p>
               <NameRows rows={preview.duplicates} />
               <div className="flex items-center gap-2">

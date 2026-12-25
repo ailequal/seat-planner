@@ -45,7 +45,7 @@ The image runs on macOS with Apple silicon and on Linux x64.
 
 ## Develop
 
-Every command runs in a container through `just`. Nothing else has to be installed.
+Every command runs through `just`, and the Node tooling runs in containers. `just check` also needs curl.
 
 ```bash
 just          # list every command
