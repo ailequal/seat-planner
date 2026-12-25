@@ -109,6 +109,12 @@ IndexedDB is the lasting home of a project. The journal holds a change only for 
 
 When the tab is hidden or closed, the session starts the IndexedDB write without waiting for the 300 ms. Nothing depends on that write finishing, because the journal already holds the change.
 
+### Text that is still in a field
+
+Some fields keep what is typed to themselves and change the project when the field is left or Enter is pressed: the names, the meal and the notes of a guest, the name of a group, and the fields of the properties panel of the venue. That keeps one typed word from becoming ten undo steps.
+
+Such a field can go away without being left, when the page is reloaded or closed, or when the back button of the browser changes the screen. Every such field therefore registers with `useCommitOnLeave` in `src/features/shell/pendingInput.ts`. Its text is handed over when the field goes away, and when the page is hidden or about to unload, before the session saves.
+
 ### When the application starts
 
 Before a project is opened or listed, recovery compares the journal copy of each project with the stored copy. The copy with the higher `revision` wins. A journal copy that is not newer is removed.
@@ -129,6 +135,8 @@ Two tabs that edit the same project would overwrite each other. The application 
 - A second tab cannot take the lock, so it shows the project read-only.
 - The browser releases the lock when the first tab closes. The second tab then reads the project again and becomes editable.
 - The project list takes the same lock before it renames or deletes a project.
+- A tab that changes the stored projects from its project list, or that closes a project, says so on a `BroadcastChannel`. A tab that shows the project list reads the projects again when it hears that, and whenever it is shown again or gets the focus back. Such a read takes no lock and writes nothing.
+- A browser can keep a page for its back button and bring it back as it was, after it released the lock. A page that comes back that way with a project open loads itself again and opens the project the ordinary way.
 
 ## Opening and closing in order
 
@@ -150,7 +158,7 @@ The project store checks every edit against the project format before it applies
 
 A stored project is validated every time it is read. A record that breaks the format, or that a newer version of the application wrote, is never changed or removed by the application.
 
-The project list shows such a record with two actions: download it exactly as it is stored, or delete it.
+The project list shows such a record with two actions: download it exactly as it is stored, or delete it. The downloaded file can be restored like a backup once the application can read it, for example after an update.
 
 ## The venue editor
 

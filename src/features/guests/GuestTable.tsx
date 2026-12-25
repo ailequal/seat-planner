@@ -46,6 +46,7 @@ import {
 } from "@/domain/guests.ts";
 import type { GuestPlace } from "@/domain/planExport.ts";
 import type { Group, Guest } from "@/domain/project.ts";
+import { useCommitOnLeave } from "@/features/shell/pendingInput.ts";
 import { toast } from "@/features/shell/toast.ts";
 import { currentLanguage } from "@/i18n/index.ts";
 import { SELECT_CLASS } from "@/lib/selectClass.ts";
@@ -490,6 +491,8 @@ function TextCell({
       onCommit(cleaned);
     }
   }
+
+  useCommitOnLeave(commit);
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === "Enter") {

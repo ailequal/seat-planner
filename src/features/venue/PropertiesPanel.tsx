@@ -42,11 +42,11 @@ import {
 } from "@/domain/venueGeometry.ts";
 import { currentLanguage } from "@/i18n/index.ts";
 import { editProject } from "@/store/projectStore.ts";
+import { useCommitOnLeave } from "@/features/shell/pendingInput.ts";
 import { toast } from "@/features/shell/toast.ts";
 
 import { LengthField, NumberInput } from "./LengthField.tsx";
 import { rotateSelection } from "./venueActions.ts";
-import { useCommitOnUnmount } from "./useCommitOnUnmount.ts";
 
 /**
  * The panel on the right of the venue. It shows the properties of the
@@ -207,7 +207,7 @@ function TextField({
     }
   }
 
-  useCommitOnUnmount(commit);
+  useCommitOnLeave(commit);
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === "Enter") {

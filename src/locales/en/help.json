@@ -37,7 +37,7 @@
     "where": "Everything you enter is stored in this browser, on this device. Seat planner has no server and no account, so nobody else can see your guest list.",
     "saving": "Your work is saved as you go, a fraction of a second after each change. The top of the screen shows \"Saved\" when the latest change is stored. Closing the tab or the browser does not lose anything.",
     "backup": "A backup is a file that holds one project or all of them. Download one from the project list. Keep backups somewhere safe, such as a cloud folder or a USB drive, because data that lives only in a browser can be lost when the browser's data is cleared.",
-    "restore": "To bring projects back, choose \"Restore from backup\" in the project list and pick the file. Restoring never replaces an existing project: restored projects are added next to the ones you have."
+    "restore": "To bring projects back, choose \"Restore from backup\" in the project list and pick the file. Restoring never replaces an existing project: restored projects are added next to the ones you have. The file that Seat planner offers for a project it cannot open can be restored in the same way, once the application has been updated."
   },
   "faq": {
     "title": "Questions and answers",

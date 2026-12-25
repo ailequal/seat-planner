@@ -7,6 +7,9 @@
  * A change to an existing project takes that project's lock first. If another
  * tab is editing it, the change is refused with "open-elsewhere", because
  * that tab would overwrite it with its own copy on its next save.
+ *
+ * Every change is announced to the other tabs, so a project list that is
+ * shown elsewhere reads the projects again.
  */
 import {
   allProjectsBackupFileName,
@@ -37,6 +40,7 @@ import {
   clearJournalAside,
   readJournal,
 } from "@/storage/journal.ts";
+import { announceProjectListChange } from "@/storage/projectListChanges.ts";
 import { tryAcquireProjectLock } from "@/storage/projectLock.ts";
 import {
   readAllRawProjects,
@@ -86,15 +90,28 @@ export type LibraryResult =
  * Lists every stored project, the most recently changed first.
  *
  * Work left in the journal by a closed tab is recovered first, so the list
- * never shows a project older than what the user last saw.
+ * never shows a project older than what the user last saw. When storage
+ * refuses to take that work, the list shows the journal copy all the same:
+ * it is what opens, and what a backup holds.
+ *
+ * With `recover: false` nothing is recovered and nothing is written: the
+ * list is only read, journal copies included. A list that is shown reads
+ * itself again this way whenever another tab may have changed something,
+ * which happens often and must not take the lock of any project.
  */
-export async function listProjects(): Promise<ProjectSummary[]> {
+export async function listProjects(
+  options: { recover?: boolean } = {},
+): Promise<ProjectSummary[]> {
   await whenProjectClosed();
-  await recoverAllProjects();
+  if (options.recover !== false) {
+    await recoverAllProjects();
+  }
 
   const summaries: ProjectSummary[] = [];
   for (const [id, raw] of await readAllRawProjects()) {
-    const result = migrateProject(raw);
+    const newest = newestCopy(id, raw);
+    // Without a readable newest copy, the stored record says why.
+    const result = newest.ok ? newest : migrateProject(raw);
     if (result.ok) {
       const { project } = result;
       summaries.push({
@@ -167,6 +184,7 @@ export async function createNewProject(input: {
     units: input.units,
   });
   await writeProject(validated(project));
+  announceProjectListChange();
   return project.id;
 }
 
@@ -189,6 +207,7 @@ export async function createSample(input: {
     ),
   });
   await writeProject(project);
+  announceProjectListChange();
   return project.id;
 }
 
@@ -256,6 +275,7 @@ async function changeStoredProject(
       return { ok: false, reason: "not-found" };
     }
     await writeProject(validated(change(result.project)));
+    announceProjectListChange();
     return { ok: true };
   } finally {
     lock.release();
@@ -293,6 +313,7 @@ export async function duplicateProject(
     ),
   );
   await writeProject(copy);
+  announceProjectListChange();
   return { ok: true, id: copy.id };
 }
 
@@ -315,6 +336,7 @@ export async function deleteProject(projectId: string): Promise<LibraryResult> {
     if (getLastProjectId() === projectId) {
       setLastProjectId(null);
     }
+    announceProjectListChange();
     return { ok: true };
   } finally {
     lock.release();
@@ -414,5 +436,6 @@ export async function restoreBackup(text: string): Promise<RestoreResult> {
   // One transaction: when the browser refuses, none of them is stored, and
   // trying again does not leave some of them twice.
   await writeProjects(copies);
+  announceProjectListChange();
   return { ok: true, count: copies.length };
 }

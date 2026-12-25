@@ -9,6 +9,11 @@
  * then runs every project through the migrations and the schema. A file is
  * accepted only when all of its projects are valid, so a restore is all or
  * nothing.
+ *
+ * One more kind of file is read: a single project without the envelope.
+ * That is what the application downloads for a stored record it cannot
+ * open, so a record saved by a newer version can be restored once the
+ * application is updated, in this browser or in another.
  */
 import * as z from "zod";
 
@@ -40,7 +45,7 @@ export interface Backup {
 }
 
 export type BackupFailure =
-  /** The file is not JSON at all. */
+  /** The file is not JSON at all, or it was cut short. */
   | { kind: "not-json" }
   /** The file is JSON but not a Seat planner backup. */
   | { kind: "not-a-backup" }
@@ -75,7 +80,23 @@ export function serializeBackup(backup: Backup): string {
 }
 
 /**
- * Reads the text of a backup file.
+ * Tells whether the content of a file is one project as it is stored,
+ * without the envelope of a backup: an object with a schema version and no
+ * backup mark.
+ */
+function isBareProject(json: unknown): boolean {
+  return (
+    typeof json === "object" &&
+    json !== null &&
+    !Array.isArray(json) &&
+    !("format" in json) &&
+    "schemaVersion" in json &&
+    typeof json.schemaVersion === "number"
+  );
+}
+
+/**
+ * Reads the text of a backup file, or of a file with one stored record.
  *
  * Returns every project in the current format, or the first reason the file
  * cannot be used. Nothing is returned for a file that is only partly valid.
@@ -103,16 +124,22 @@ export function parseBackup(text: string): BackupResult {
     return { ok: false, failure: { kind: "newer-version" } };
   }
 
-  const envelope = BackupEnvelopeSchema.safeParse(json);
-  if (!envelope.success) {
-    return { ok: false, failure: { kind: "not-a-backup" } };
+  let entries: unknown[];
+  if (isBareProject(json)) {
+    entries = [json];
+  } else {
+    const envelope = BackupEnvelopeSchema.safeParse(json);
+    if (!envelope.success) {
+      return { ok: false, failure: { kind: "not-a-backup" } };
+    }
+    entries = envelope.data.projects;
   }
-  if (envelope.data.projects.length === 0) {
+  if (entries.length === 0) {
     return { ok: false, failure: { kind: "empty" } };
   }
 
   const projects: Project[] = [];
-  for (const [index, raw] of envelope.data.projects.entries()) {
+  for (const [index, raw] of entries.entries()) {
     const result = migrateProject(raw);
     if (!result.ok) {
       return { ok: false, failure: toBackupFailure(result.failure, index) };

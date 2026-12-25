@@ -233,6 +233,8 @@ The file names are:
 | One project  | `<project-name>.seatplan.json`          |
 | All projects | `seat-planner-backup-<YYYY-MM-DD>.json` |
 
+A restore also reads a file that holds one project without this envelope. That is the file the application downloads for a stored record it cannot open.
+
 ### Restore rules
 
 - **All or nothing.** The whole file is validated before anything is written. One damaged project refuses the file.

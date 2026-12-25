@@ -76,8 +76,11 @@ describe("files that must be refused", () => {
 
   test.each([
     ["a JSON file of another kind", { name: "package", version: "1.0.0" }],
-    ["a bare project without the backup envelope", validProject],
     ["a list", [validProject]],
+    [
+      "an object with a schema version that is no number",
+      { schemaVersion: "2" },
+    ],
     ["null", null],
   ])("%s", (_label, content) => {
     expect(parseBackup(JSON.stringify(content))).toEqual({
@@ -152,6 +155,61 @@ describe("files that must be refused", () => {
     expect(parseBackup(text)).toMatchObject({
       ok: false,
       failure: { kind: "invalid-project", index: 0 },
+    });
+  });
+});
+
+describe("a file with one stored record, without the envelope", () => {
+  const stored = createProject({
+    name: "Garden party",
+    units: "metric",
+    now: NOW,
+  });
+
+  test("is read as a backup of that one project", () => {
+    expect(parseBackup(JSON.stringify(stored, null, 2))).toEqual({
+      ok: true,
+      projects: [stored],
+    });
+  });
+
+  test("any project is read back equal to the original", async () => {
+    await fc.assert(
+      fc.property(anyProject, (project) => {
+        expect(parseBackup(JSON.stringify(project))).toEqual({
+          ok: true,
+          projects: [project],
+        });
+      }),
+    );
+  });
+
+  test("is refused when it comes from a newer application", () => {
+    const newer = { ...stored, schemaVersion: CURRENT_SCHEMA_VERSION + 1 };
+
+    expect(parseBackup(JSON.stringify(newer))).toEqual({
+      ok: false,
+      failure: { kind: "newer-version" },
+    });
+  });
+
+  test("is refused when it is damaged, with the reasons", () => {
+    const damaged = { ...stored, guests: "nobody" };
+
+    const result = parseBackup(JSON.stringify(damaged));
+
+    expect(result).toMatchObject({
+      ok: false,
+      failure: { kind: "invalid-project", index: 0 },
+    });
+  });
+
+  test("a backup envelope is never taken for one, whatever else it holds", () => {
+    const odd = { ...stored, format: BACKUP_FORMAT };
+
+    expect(parseBackup(JSON.stringify(odd))).toEqual({
+      ok: false,
+      failure: { kind: "not-a-backup" },
     });
   });
 });

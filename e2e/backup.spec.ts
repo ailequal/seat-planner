@@ -366,12 +366,99 @@ test.describe("restoring", () => {
   });
 });
 
+test.describe("a file with one stored record, as the application downloads it", () => {
+  test("is restored as a project next to the others", async ({ page }) => {
+    await openProjectList(page);
+    const projectId = await createProject(page, "Garden party");
+    await expectSaved(page);
+    const record = await readStoredProject(page, projectId);
+    await openProjectList(page);
+
+    await restore(
+      page,
+      `seat-planner-record-${projectId}.json`,
+      `${JSON.stringify(record, null, 2)}\n`,
+    );
+
+    await expect(page.getByText("1 project restored")).toBeVisible();
+    await expect(page.getByTestId("project-card")).toHaveCount(2);
+    await expect(
+      page.getByText("Garden party (2)", { exact: true }),
+    ).toBeVisible();
+    expect(await readStoredProject(page, projectId)).toEqual(record);
+  });
+
+  test("of an older format is restored with its guests and its seating", async ({
+    page,
+  }) => {
+    await openProjectList(page);
+
+    await restore(
+      page,
+      "seat-planner-record-large-project.json",
+      JSON.stringify(largeProject(12, 3)),
+    );
+
+    await expect(page.getByText("1 project restored")).toBeVisible();
+    await projectCard(page, "Large wedding")
+      .getByRole("link", { name: "Open" })
+      .click();
+    await expect(openProjectName(page)).toHaveText("Large wedding");
+    await expect(page.getByTestId("guest-row")).toHaveCount(12);
+  });
+});
+
+test.describe("work that storage refused and the journal kept", () => {
+  test("is in the project list and in a backup, and is stored after a reload", async ({
+    page,
+  }) => {
+    await openProjectList(page);
+    const projectId = await createProject(page, "Garden party");
+    await expectSaved(page);
+    await page.evaluate(() => {
+      IDBObjectStore.prototype.put = function refuse() {
+        throw new DOMException(
+          "The quota has been exceeded.",
+          "QuotaExceededError",
+        );
+      };
+    });
+    await page.getByRole("button", { name: /^Project settings/ }).click();
+    const dialog = page.getByRole("dialog", { name: "Project settings" });
+    await dialog.getByLabel("Project name").fill("Kept by the journal");
+    await dialog.getByRole("button", { name: "Save" }).click();
+    await expect(page.getByTestId("save-error-notice")).toBeVisible();
+
+    await page.getByRole("link", { name: "Seat planner" }).click();
+
+    // The list shows the work, not the older copy that storage holds.
+    await expect(projectCard(page, "Kept by the journal")).toBeVisible();
+    const backup = await download(page, () =>
+      chooseCardAction(page, "Kept by the journal", "Back up"),
+    );
+    expect(
+      (JSON.parse(backup.text) as { projects: { name: string }[] }).projects,
+    ).toMatchObject([{ name: "Kept by the journal" }]);
+    expect(await readStoredProject(page, projectId)).toMatchObject({
+      name: "Garden party",
+    });
+
+    // The reload gives the page a working IndexedDB again.
+    await page.reload();
+
+    await expect(projectCard(page, "Kept by the journal")).toBeVisible();
+    await expect
+      .poll(async () => (await readStoredProject(page, projectId))?.name)
+      .toBe("Kept by the journal");
+  });
+});
+
 test.describe("files that are refused", () => {
   const cases: { label: string; text: string; message: RegExp }[] = [
     {
       label: "a file that is not JSON",
       text: "first name;last name\nAnna;Example",
-      message: /This file is not a Seat planner backup/,
+      message: /This file cannot be read as a backup/,
     },
     {
       label: "a JSON file of another kind",
@@ -381,7 +468,7 @@ test.describe("files that are refused", () => {
     {
       label: "a backup that was cut short",
       text: backupFile([largeProject(5, 2)]).slice(0, 200),
-      message: /This file is not a Seat planner backup/,
+      message: /it is damaged or incomplete/,
     },
     {
       label: "a backup with no project",
@@ -400,6 +487,16 @@ test.describe("files that are refused", () => {
         { ...largeProject(5, 2), guests: "everyone" },
       ]),
       message: /Project 2 in this backup is damaged/,
+    },
+    {
+      label: "a file with one stored record that is damaged",
+      text: JSON.stringify({ ...largeProject(5, 2), guests: "everyone" }),
+      message: /Project 1 in this backup is damaged/,
+    },
+    {
+      label: "a file with one stored record from a newer version",
+      text: JSON.stringify({ ...largeProject(5, 2), schemaVersion: 99 }),
+      message: /made by a newer version of Seat planner/,
     },
   ];
 

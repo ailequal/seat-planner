@@ -6,10 +6,15 @@ import "./index.css";
 // Loads the translations before the first screen renders.
 import "./i18n/index.ts";
 import { installUnsavedWorkRescue } from "./features/project/rescueUnsavedWork.ts";
+import { installPendingInputCommit } from "./features/shell/pendingInput.ts";
 import { installStaleFileRecovery } from "./lib/staleFiles.ts";
 import { router } from "./router.ts";
 import { requestPersistentStorage } from "./storage/persistentStorage.ts";
 import { installPageLifecycle } from "./store/projectSession.ts";
+
+// Hand over text that is still in a field when the page goes away. First,
+// so that the text is part of what the next listeners save.
+installPendingInputCommit();
 
 // Save unsaved work whenever the tab is hidden or closed.
 installPageLifecycle();

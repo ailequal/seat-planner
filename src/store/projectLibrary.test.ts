@@ -230,6 +230,62 @@ describe("listing", () => {
 
     expect(summary).toMatchObject({ name: "Typed before closing" });
   });
+
+  test("shows journaled work also when storage refuses to take it", async () => {
+    const project = createProject({ name: "Garden party", units: "metric" });
+    await writeProject(project);
+    writeJournal(
+      reviseProject(project, {
+        name: "Typed before closing",
+        guests: [{ id: "g1", firstName: "Anna", lastName: "Example" }],
+      }),
+    );
+    const refusal = vi
+      .spyOn(repository, "writeProject")
+      .mockRejectedValue(new Error("The disk is full."));
+
+    const [summary] = await listProjects();
+
+    refusal.mockRestore();
+    expect(summary).toMatchObject({
+      name: "Typed before closing",
+      guestCount: 1,
+    });
+    // Nothing was written, and the journal still holds the work.
+    expect(await readRawProject(project.id)).toEqual(project);
+    expect(readJournal(project.id)).toMatchObject({
+      name: "Typed before closing",
+    });
+  });
+
+  test("read without recovery shows journaled work and writes nothing", async () => {
+    const project = createProject({ name: "Garden party", units: "metric" });
+    await writeProject(project);
+    const typed = reviseProject(project, { name: "Typed before closing" });
+    writeJournal(typed);
+    const writes = vi.spyOn(repository, "writeProject");
+
+    const [summary] = await listProjects({ recover: false });
+
+    expect(summary).toMatchObject({ name: "Typed before closing" });
+    expect(writes).not.toHaveBeenCalled();
+    writes.mockRestore();
+    expect(await readRawProject(project.id)).toEqual(project);
+    expect(readJournal(project.id)).toEqual(typed);
+  });
+
+  test("shows the stored project when its journal comes from a newer version", async () => {
+    const project = createProject({ name: "Garden party", units: "metric" });
+    await writeProject(project);
+    localStorage.setItem(
+      `seat-planner:journal:${project.id}`,
+      JSON.stringify({ ...project, schemaVersion: 99, name: "From later" }),
+    );
+
+    const [summary] = await listProjects();
+
+    expect(summary).toMatchObject({ status: "ok", name: "Garden party" });
+  });
 });
 
 describe("renaming", () => {
