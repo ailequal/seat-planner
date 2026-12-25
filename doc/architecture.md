@@ -200,7 +200,7 @@ A group, a rule and an assignment point at other parts of the project by id. `mi
 
 ## Export
 
-The Export step builds every file in the browser. `src/domain/planExport.ts` decides what the files contain: the rows of the guest list, the blocks of the tables, the catering sheet, the text of the CSV and the checklist of what is unfinished. `src/features/export` adds the words of the current language and produces the files.
+The Export step builds every file in the browser. `src/domain/planExport.ts` decides what the files contain: the rows of the guest list, the blocks of the tables, the tables of the seating chart, the order of the place cards and the table cards, the catering sheet, the text of the CSV and the checklist of what is unfinished. `src/features/export` adds the words of the current language and produces the files.
 
 The layout on the Export screen is drawn with the same shapes as the venue editor, on white and without the grid. The image and the layout PDF are that drawing rendered at a higher resolution, so the preview is what the file shows.
 

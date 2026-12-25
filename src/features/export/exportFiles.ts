@@ -13,7 +13,9 @@ import {
   guestListRows,
   layoutOrientation,
   placeCards,
+  seatingChart,
   seatingCsv,
+  tableCards,
   tablesByArea,
 } from "@/domain/planExport.ts";
 import type { Area, Project } from "@/domain/project.ts";
@@ -33,6 +35,8 @@ import {
   type PdfFooter,
   type PdfHeader,
   placeCardsPdf,
+  seatingChartPdf,
+  tableCardsPdf,
   tableListPdf,
 } from "./pdf.ts";
 
@@ -60,15 +64,20 @@ function longDate(date: Date, locale: string): string {
   return new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(date);
 }
 
+/** The date of the event as it is printed, or `null` when it is not set. */
+function eventDateText(project: Project, locale: string): string | null {
+  return project.eventDate
+    ? // A date without a time is read in local time, so the day stays the same.
+      longDate(new Date(`${project.eventDate}T00:00:00`), locale)
+    : null;
+}
+
 function frame(
   project: Project,
   documentTitle: string,
   { t, locale }: ExportContext,
 ): { header: PdfHeader; footer: PdfFooter } {
-  const eventDate = project.eventDate
-    ? // A date without a time is read in local time, so the day stays the same.
-      longDate(new Date(`${project.eventDate}T00:00:00`), locale)
-    : null;
+  const eventDate = eventDateText(project, locale);
   return {
     header: {
       title: project.name,
@@ -332,6 +341,43 @@ export function placeCardsDocument(
       meal: withMeal ? guestDetails(card.guest).meal : "",
     })),
     emptyText: t("pdf.noGuests"),
+  });
+}
+
+/**
+ * A card for each table with its name, as a PDF. A card folds in half and
+ * stands on the table.
+ */
+export function tableCardsDocument(
+  project: Project,
+  paper: PaperSize,
+  context: ExportContext,
+): Promise<Blob> {
+  return tableCardsPdf({
+    paper: listPaper(paper),
+    labels: tableCards(project).map((table) => table.label),
+    emptyText: context.t("pdf.noTables"),
+  });
+}
+
+/**
+ * The seating chart for the entrance as a PDF: one page of the chosen paper
+ * with every occupied table and the names of its guests.
+ */
+export function seatingChartDocument(
+  project: Project,
+  paper: PaperSize,
+  context: ExportContext,
+): Promise<Blob> {
+  return seatingChartPdf({
+    paper,
+    title: project.name,
+    subtitle: eventDateText(project, context.locale) ?? "",
+    blocks: seatingChart(project, context.language).map((entry) => ({
+      heading: entry.table.label,
+      names: entry.guests.map(fullName),
+    })),
+    emptyText: context.t("pdf.noSeated"),
   });
 }
 

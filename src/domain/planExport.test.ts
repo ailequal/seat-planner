@@ -12,7 +12,9 @@ import {
   layoutBounds,
   layoutOrientation,
   placeCards,
+  seatingChart,
   seatingCsv,
+  tableCards,
   tablesByArea,
   cateringSheet,
 } from "./planExport.ts";
@@ -197,6 +199,142 @@ describe("the place cards", () => {
     const ids = placeCards(party()).map((card) => card.guest.id);
 
     expect([...ids].sort()).toEqual(["anna", "bruno", "cher", "dario", "zoe"]);
+  });
+});
+
+describe("the table cards", () => {
+  test("follow the areas, with the tables outside every area last", () => {
+    const project = party();
+    // The garden is listed before the hall.
+    project.areas.reverse();
+
+    expect(tableCards(project).map((table) => table.label)).toEqual([
+      "Table 2",
+      "Table 1",
+      "Table 3",
+    ]);
+  });
+
+  test("include a table without guests", () => {
+    const project = party();
+    project.assignments = [];
+
+    expect(tableCards(project)).toHaveLength(3);
+  });
+
+  test("leave out a table without a label, whose card would be blank", () => {
+    const project = party();
+    project.tables = project.tables.map((table, index) =>
+      index === 1 ? { ...table, label: "  " } : table,
+    );
+
+    expect(tableCards(project).map((table) => table.label)).toEqual([
+      "Table 1",
+      "Table 3",
+    ]);
+  });
+});
+
+describe("the seating chart", () => {
+  test("lists each table with its guests by last name", () => {
+    const chart = seatingChart(party()).map((entry) => [
+      entry.table.label,
+      entry.guests.map((guest) => guest.id),
+    ]);
+
+    expect(chart).toEqual([
+      // Zoë Álvarez has no seat and Anna Sample has seat 3: the alphabet
+      // decides, not the seat.
+      ["Table 1", ["zoe", "anna"]],
+      ["Table 2", ["cher"]],
+      ["Table 3", ["dario"]],
+    ]);
+  });
+
+  test("leaves out a table without guests and a guest without a table", () => {
+    const project = party();
+    project.assignments = project.assignments.filter(
+      (assignment) => assignment.tableId !== "Table 2",
+    );
+
+    const chart = seatingChart(project);
+
+    expect(chart.map((entry) => entry.table.label)).toEqual([
+      "Table 1",
+      "Table 3",
+    ]);
+    expect(
+      chart.flatMap((entry) => entry.guests.map((guest) => guest.id)),
+    ).toEqual(["zoe", "anna", "dario"]);
+  });
+
+  test("sorts in the alphabet of the language", () => {
+    const project: Project = {
+      ...party(),
+      guests: [
+        { id: "z", firstName: "Zed", lastName: "Zimmer" },
+        { id: "a-ring", firstName: "Åsa", lastName: "Åberg" },
+        { id: "a", firstName: "Ada", lastName: "Abel" },
+      ],
+      assignments: ["z", "a-ring", "a"].map((guestId) => ({
+        guestId,
+        tableId: "Table 1",
+      })),
+    };
+    const order = (language: string) =>
+      seatingChart(project, language)[0]?.guests.map((guest) => guest.id);
+
+    // Swedish puts "Å" after "Z". English reads it as an "A".
+    expect(order("sv")).toEqual(["a", "z", "a-ring"]);
+    expect(order("en")).toEqual(["a", "a-ring", "z"]);
+  });
+
+  test("is empty when no guest has a table", () => {
+    const project = party();
+    project.assignments = [];
+
+    expect(seatingChart(project)).toEqual([]);
+  });
+
+  test("holds every guest with a table exactly once, for any plan", async () => {
+    await fc.assert(
+      fc.property(
+        fc.array(fc.tuple(trickyName, trickyName, fc.nat(3)), {
+          maxLength: 30,
+        }),
+        (people) => {
+          const project: Project = {
+            ...party(),
+            guests: people.map(([firstName, lastName], index) => ({
+              id: `g${index}`,
+              firstName: firstName || "x",
+              lastName,
+            })),
+            tables: [
+              round("Table 1", 30, 300, 300),
+              round("Table 2", 30, 1500, 300),
+              round("Table 3", 30, 5000, 5000),
+            ],
+            // Table 0 means no table.
+            assignments: people.flatMap(([, , table], index) =>
+              table === 0
+                ? []
+                : [{ guestId: `g${index}`, tableId: `Table ${table}` }],
+            ),
+          };
+          const ids = seatingChart(project).flatMap((entry) =>
+            entry.guests.map((guest) => guest.id),
+          );
+
+          expect([...ids].sort()).toEqual(
+            project.assignments.map((each) => each.guestId).sort(),
+          );
+          expect(
+            seatingChart(project).every((entry) => entry.guests.length > 0),
+          ).toBe(true);
+        },
+      ),
+    );
   });
 });
 
@@ -468,6 +606,9 @@ describe("file names", () => {
     ["guestsPdf", "citta-alta-guests.pdf"],
     ["tablesPdf", "citta-alta-tables.pdf"],
     ["placeCardsPdf", "citta-alta-place-cards.pdf"],
+    ["tableCardsPdf", "citta-alta-table-cards.pdf"],
+    ["seatingChartPdf", "citta-alta-seating-chart.pdf"],
+    ["cateringPdf", "citta-alta-catering.pdf"],
     ["seatingCsv", "citta-alta-seating.csv"],
   ] as const)("%s is named %s", (file, expected) => {
     expect(exportFileName("Città Alta", file)).toBe(expected);

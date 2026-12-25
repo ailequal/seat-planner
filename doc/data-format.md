@@ -161,16 +161,18 @@ The preview lists every column with its use, and the user can overrule both the 
 
 The Export step downloads these files. They are made in the browser from the open project and are not stored.
 
-| File            | Name                        | Content                                                                                                                                                       |
-| --------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Layout image    | `<project>-layout.png`      | The whole venue with a margin, at up to three pixels per centimeter                                                                                           |
-| Layout drawing  | `<project>-layout.svg`      | The same drawing as shapes and texts that a drawing program can open and change, sharp at any size                                                            |
-| Layout PDF      | `<project>-layout.pdf`      | The same drawing on one page, with the name, date, legend and totals                                                                                          |
-| Guest list PDF  | `<project>-guests.pdf`      | Guests by last name with area, table and seat. Unseated guests are last                                                                                       |
-| Tables PDF      | `<project>-tables.pdf`      | One block per table, grouped by area, with seat numbers and names                                                                                             |
-| Place cards PDF | `<project>-place-cards.pdf` | One card per guest with name, table and seat, ten to a page, in the order of the tables. The meal is at the foot of the card, unless the user switches it off |
-| Catering PDF    | `<project>-catering.pdf`    | The totals of meals, children and guests with reduced mobility, then each table with the seat, the meal and the notes of its guests. Unseated guests are last |
-| Seating CSV     | `<project>-seating.csv`     | One row per guest, in the order of the guest list                                                                                                             |
+| File              | Name                          | Content                                                                                                                                                                      |
+| ----------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Layout image      | `<project>-layout.png`        | The whole venue with a margin, at up to three pixels per centimeter                                                                                                          |
+| Layout drawing    | `<project>-layout.svg`        | The same drawing as shapes and texts that a drawing program can open and change, sharp at any size                                                                           |
+| Layout PDF        | `<project>-layout.pdf`        | The same drawing on one page, with the name, date, legend and totals                                                                                                         |
+| Guest list PDF    | `<project>-guests.pdf`        | Guests by last name with area, table and seat. Unseated guests are last                                                                                                      |
+| Tables PDF        | `<project>-tables.pdf`        | One block per table, grouped by area, with seat numbers and names                                                                                                            |
+| Seating chart PDF | `<project>-seating-chart.pdf` | A poster for the entrance on the chosen paper: every table with a guest and the names of its guests, by last name. One page, unless the plan does not fit at a readable size |
+| Place cards PDF   | `<project>-place-cards.pdf`   | One card per guest with name, table and seat, ten to a page, in the order of the tables. The meal is at the foot of the card, unless the user switches it off                |
+| Table cards PDF   | `<project>-table-cards.pdf`   | One card per table with its name, two to a page. A card folds in half and shows the name on both sides. A table without a name gets no card                                  |
+| Catering PDF      | `<project>-catering.pdf`      | The totals of meals, children and guests with reduced mobility, then each table with the seat, the meal and the notes of its guests. Unseated guests are last                |
+| Seating CSV       | `<project>-seating.csv`       | One row per guest, in the order of the guest list                                                                                                                            |
 
 `<project>` is the name of the project in lowercase letters, digits and hyphens, without accents.
 

@@ -24,6 +24,7 @@ import {
   pdfPageCount,
   pdfPageSize,
   pdfText,
+  pdfTextRuns,
   pngSize,
 } from "./support/files.ts";
 
@@ -111,6 +112,22 @@ test.describe("an empty project", () => {
 
     expect(pdfText(guests.bytes)).toContain("There are no guests.");
     expect(pdfText(tables.bytes)).toContain("There are no tables.");
+  });
+
+  test("the cards and the chart say that there is nothing to print", async ({
+    page,
+  }) => {
+    await openStep(page, "Export");
+
+    const cards = await download(page, "Download the table cards (PDF)");
+    const chart = await download(page, "Download the seating chart (PDF)");
+
+    expect(pdfText(cards.bytes)).toEqual(["There are no tables."]);
+    expect(pdfText(chart.bytes)).toEqual([
+      "Città Alta",
+      "No guest has a table yet.",
+    ]);
+    expect(pdfPageCount(chart.bytes)).toBe(1);
   });
 
   test("the checklist links to the step that fixes each point", async ({
@@ -348,6 +365,72 @@ test.describe("a plan with guests, tables and seats", () => {
     // 16 seats, 4 of them taken.
     expect(text.filter((piece) => piece === "Free")).toHaveLength(12);
     expect(text).not.toContain("Bruno Sample");
+  });
+
+  test("the seating chart is one page with each table and its guests by name", async ({
+    page,
+  }) => {
+    const file = await download(page, "Download the seating chart (PDF)");
+
+    expect(file.fileName).toBe("citta-alta-seating-chart.pdf");
+    expect(pdfPageCount(file.bytes)).toBe(1);
+    // A poster lies on its side, on A4 for a metric project.
+    expect(pdfPageSize(file.bytes)).toEqual({ width: 842, height: 595 });
+    // The guests of a table by last name. The guest without a table and
+    // the free seats are not on a chart for the entrance.
+    expect(pdfText(file.bytes)).toEqual([
+      "Città Alta",
+      "Table 1",
+      "Zoë Álvarez",
+      "José García",
+      "Table 2",
+      "Anna D'Angelo",
+      "Łukasz Nowak",
+      "Дмитрий Иванов",
+    ]);
+  });
+
+  test("the seating chart prints on the chosen paper, with larger text", async ({
+    page,
+  }) => {
+    const nameSize = (bytes: Buffer) =>
+      pdfTextRuns(bytes).find((run) => run.text === "José García")?.size ?? 0;
+    const small = await download(page, "Download the seating chart (PDF)");
+
+    await page.getByLabel("Paper size of the PDF files").selectOption("a3");
+    const large = await download(page, "Download the seating chart (PDF)");
+
+    expect(pdfPageSize(large.bytes)).toEqual({ width: 1191, height: 842 });
+    expect(pdfPageCount(large.bytes)).toBe(1);
+    expect(nameSize(small.bytes)).toBeGreaterThan(0);
+    expect(nameSize(large.bytes)).toBeGreaterThan(nameSize(small.bytes));
+  });
+
+  test("the table cards hold the name of each table twice, once upside down", async ({
+    page,
+  }) => {
+    const file = await download(page, "Download the table cards (PDF)");
+
+    expect(file.fileName).toBe("citta-alta-table-cards.pdf");
+    // Two cards to a page, upright, on A4 for a metric project.
+    expect(pdfPageCount(file.bytes)).toBe(1);
+    expect(pdfPageSize(file.bytes)).toEqual({ width: 595, height: 842 });
+    const runs = pdfTextRuns(file.bytes);
+    expect(runs.map((run) => [run.text, run.turned])).toEqual([
+      ["Table 1", false],
+      ["Table 1", true],
+      ["Table 2", false],
+      ["Table 2", true],
+    ]);
+    // The two halves of a card are as far from its fold as each other. The
+    // first card is the upper half of the page, with its fold at 3/4 of it.
+    const [front, back] = runs;
+    const fold = 842 * 0.75;
+    expect(front?.size).toBe(back?.size);
+    expect((back?.y ?? 0) - fold).toBeCloseTo(fold - (front?.y ?? 0), 0);
+    // A turned text starts at its right end: the two starts are mirrored
+    // around the middle of the page.
+    expect((back?.x ?? 0) - 595 / 2).toBeCloseTo(595 / 2 - (front?.x ?? 0), 0);
   });
 
   test("the place cards hold one card for each guest, in the order of the tables", async ({

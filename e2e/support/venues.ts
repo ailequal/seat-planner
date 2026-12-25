@@ -593,3 +593,67 @@ export function everyShapeProject(): StoredPlan {
     rules: [],
   };
 }
+
+/**
+ * A hall with round tables in rows of ten, and guests at their seats. The
+ * tables are named "Table 1" onward and the guests "Guest 1 Sample" onward,
+ * unless the caller names them.
+ */
+export function hallPlan(input: {
+  tables: number;
+  guestsPerTable: number;
+  tableLabel?: (index: number) => string;
+  guestName?: (index: number) => { firstName: string; lastName: string };
+}): StoredPlan {
+  const rows = Math.ceil(input.tables / 10);
+  const tables = Array.from({ length: input.tables }, (_, index) => ({
+    id: `t${index}`,
+    label: input.tableLabel?.(index) ?? `Table ${index + 1}`,
+    capacity: Math.max(1, input.guestsPerTable),
+    x: 250 + (index % 10) * 320,
+    y: 250 + Math.floor(index / 10) * 350,
+    rotation: 0,
+    shape: "round",
+    diameter: 150,
+  }));
+  const guests = Array.from(
+    { length: input.tables * input.guestsPerTable },
+    (_, index) => ({
+      id: `g${index}`,
+      ...(input.guestName?.(index) ?? {
+        firstName: `Guest ${index + 1}`,
+        lastName: "Sample",
+      }),
+    }),
+  );
+  return {
+    id: "hall",
+    schemaVersion: 2,
+    revision: 1,
+    name: "Hall plan",
+    units: "metric",
+    createdAt: "2026-12-24T09:00:00.000Z",
+    updatedAt: "2026-12-24T10:00:00.000Z",
+    guests,
+    groups: [],
+    areas: [
+      {
+        id: "a1",
+        name: "Hall",
+        kind: "indoor",
+        x: 0,
+        y: 0,
+        width: 3400,
+        depth: 150 + rows * 350,
+      },
+    ],
+    tables,
+    fixtures: [],
+    assignments: guests.map((guest, index) => ({
+      guestId: guest.id,
+      tableId: `t${Math.floor(index / input.guestsPerTable)}`,
+      seatIndex: index % input.guestsPerTable,
+    })),
+    rules: [],
+  };
+}

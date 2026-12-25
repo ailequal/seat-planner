@@ -30,7 +30,7 @@
   },
   "paper": {
     "label": "Paper size of the PDF files",
-    "hint": "The layout prints on this size. The lists print on A4 or Letter.",
+    "hint": "The layout and the seating chart print on this size. The lists and the cards print on A4 or Letter.",
     "a4": "A4",
     "a3": "A3",
     "letter": "Letter",
@@ -55,6 +55,11 @@
     "title": "Tables",
     "body": "One block for each table, grouped by area, with the seat numbers and the names.",
     "action": "Download the tables (PDF)"
+  },
+  "seatingChart": {
+    "title": "Seating chart",
+    "body": "A poster for the entrance: every table with the names of its guests, on one page of the chosen paper size. The text is as large as the page allows.",
+    "action": "Download the seating chart (PDF)"
   },
   "spreadsheet": {
     "title": "Spreadsheet",
@@ -85,6 +90,7 @@
     "totals": "Guests: {{guests}}   Seated: {{seated}}   Tables: {{tables}}   Seats: {{seats}}",
     "noGuests": "There are no guests.",
     "noTables": "There are no tables.",
+    "noSeated": "No guest has a table yet.",
     "cardPlace": "{{table}}  ·  Seat {{seat}}",
     "cateringTitle": "Catering sheet",
     "totalsTitle": "Totals",
@@ -109,6 +115,11 @@
     "body": "A card for each guest with their name, table and seat, ten to a page, in the order of the tables. A meal is printed small at the foot of the card. Cut along the dashed lines.",
     "action": "Download the place cards (PDF)",
     "withMeal": "Print the meal on the cards"
+  },
+  "tableCards": {
+    "title": "Table cards",
+    "body": "A card for each table with its name, two to a page. Cut along the dashed line and fold each card in half: it stands on the table and reads from both sides.",
+    "action": "Download the table cards (PDF)"
   },
   "catering": {
     "title": "Catering sheet",

@@ -5,7 +5,9 @@ import {
   FileTextIcon,
   IdCardIcon,
   ImageIcon,
+  LayoutGridIcon,
   LoaderCircleIcon,
+  TentIcon,
 } from "lucide-react";
 import { type ReactNode, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -39,7 +41,9 @@ import {
   layoutDrawing,
   layoutImage,
   placeCardsDocument,
+  seatingChartDocument,
   seatingSpreadsheet,
+  tableCardsDocument,
   tableListDocument,
 } from "./exportFiles.ts";
 import { LayoutPreview, type LayoutPreviewHandle } from "./LayoutPreview.tsx";
@@ -56,8 +60,8 @@ const PDF_PIXELS = 5000;
 /**
  * Step 4: export. A checklist says what is still unfinished, then each file
  * has its own download: the layout as a PDF, an image and a drawing, the guest
- * list, the tables, the place cards and the catering sheet as PDF, and the
- * seating as a spreadsheet.
+ * list, the tables, the seating chart, the place cards, the table cards and
+ * the catering sheet as PDF, and the seating as a spreadsheet.
  *
  * Every file is made in the browser. A read-only tab can export too, since
  * exporting changes nothing in the plan.
@@ -288,6 +292,23 @@ export function ExportStep({ projectId }: { projectId: string }) {
           }
         />
         <ExportCard
+          icon={<LayoutGridIcon />}
+          title={t("seatingChart.title")}
+          body={t("seatingChart.body")}
+          actions={
+            <DownloadButton
+              label={t("seatingChart.action")}
+              working={busy === "seatingChartPdf"}
+              blocked={busy !== null}
+              onClick={() =>
+                void download("seatingChartPdf", () =>
+                  seatingChartDocument(project, paper, context),
+                )
+              }
+            />
+          }
+        />
+        <ExportCard
           icon={<IdCardIcon />}
           title={t("placeCards.title")}
           body={t("placeCards.body")}
@@ -317,6 +338,23 @@ export function ExportStep({ projectId }: { projectId: string }) {
             </div>
           )}
         </ExportCard>
+        <ExportCard
+          icon={<TentIcon />}
+          title={t("tableCards.title")}
+          body={t("tableCards.body")}
+          actions={
+            <DownloadButton
+              label={t("tableCards.action")}
+              working={busy === "tableCardsPdf"}
+              blocked={busy !== null}
+              onClick={() =>
+                void download("tableCardsPdf", () =>
+                  tableCardsDocument(project, paper, context),
+                )
+              }
+            />
+          }
+        />
         <ExportCard
           icon={<UtensilsIcon />}
           title={t("catering.title")}

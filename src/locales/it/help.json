@@ -137,6 +137,10 @@
       "question": "Come stampo i segnaposto?",
       "answer": "Nel passaggio Esporta, scarica i segnaposto. Il file ha dieci cartoncini per pagina, ognuno con il nome di un invitato, il tavolo e il posto, nell'ordine dei tavoli. Il menù dell'invitato viene stampato in piccolo in fondo al cartoncino, a meno che tu non deselezioni \"Stampa il menù sui segnaposto\". Stampa il file su carta spessa e ritaglia lungo le linee tratteggiate."
     },
+    "tableCards": {
+      "question": "Come stampo i segnatavolo e il tableau per l'ingresso?",
+      "answer": "Si trovano entrambi nel passaggio Esporta. I segnatavolo riportano il nome di ogni tavolo, due cartoncini per pagina: ritaglia lungo la linea tratteggiata e piega ogni cartoncino a metà in corrispondenza dei segni, così sta in piedi sul tavolo e si legge da entrambi i lati. Il tableau è un cartellone con ogni tavolo e i nomi dei suoi invitati, in ordine alfabetico per ogni tavolo. Occupa una sola pagina del formato che scegli, e il testo è grande quanto quella pagina permette: per un matrimonio numeroso scegli A3 o Tabloid."
+    },
     "groups": {
       "question": "A che cosa servono i gruppi?",
       "answer": "Un gruppo riunisce invitati che stanno insieme, come una famiglia, gli amici o i colleghi. Crea i gruppi con il pulsante \"Gruppi\" del passaggio Invitati e scegli il gruppo di un invitato nella sua riga, oppure seleziona più invitati e usa \"Sposta nel gruppo\". Un invitato sta in un gruppo o in nessuno. Il gruppo dà il suo colore ai posti nel passaggio Posti, e i due elenchi degli invitati si possono limitare a un gruppo."

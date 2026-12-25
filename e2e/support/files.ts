@@ -75,8 +75,19 @@ function pdfStreams(pdf: Buffer): string[] {
  */
 export function pdfText(pdf: Buffer): string[] {
   const streams = pdfStreams(pdf);
+  const characters = glyphCharacters(streams);
 
-  // The glyph to character tables of the embedded fonts.
+  const pieces: string[] = [];
+  for (const stream of streams) {
+    for (const [, hex] of stream.matchAll(/<([0-9a-fA-F]+)>\s*Tj/g)) {
+      pieces.push(decoded(characters, hex ?? ""));
+    }
+  }
+  return pieces;
+}
+
+/** The glyph to character tables of the embedded fonts. */
+function glyphCharacters(streams: string[]): Map<string, string> {
   const characters = new Map<string, string>();
   for (const stream of streams) {
     for (const block of stream.matchAll(/beginbfchar([\s\S]*?)endbfchar/g)) {
@@ -93,19 +104,98 @@ export function pdfText(pdf: Buffer): string[] {
       }
     }
   }
+  return characters;
+}
 
-  const pieces: string[] = [];
+/** The text of a run of glyph numbers. */
+function decoded(characters: Map<string, string>, hex: string): string {
+  return (hex.match(/.{4}/g) ?? [])
+    .map((glyph) => characters.get(glyph.toLowerCase()) ?? "\uFFFD")
+    .join("");
+}
+
+/** A piece of text of a PDF with where and how it is printed. */
+export interface PdfTextRun {
+  text: string;
+  /** The page, counted from 1. */
+  page: number;
+  /** Where the text starts, in points from the left and the bottom edge. */
+  x: number;
+  y: number;
+  /** The font size in points. */
+  size: number;
+  /** True for a text that is printed upside down. */
+  turned: boolean;
+}
+
+/**
+ * The text a PDF prints, with the page, the place and the size of each
+ * piece, in drawing order.
+ *
+ * Works for the PDFs of this application, where every page with text has
+ * one content stream and jsPDF places text with `Td`, `Tm` and `T*`.
+ */
+export function pdfTextRuns(pdf: Buffer): PdfTextRun[] {
+  const streams = pdfStreams(pdf);
+  const characters = glyphCharacters(streams);
+  const number = "(-?[\\d.]+)";
+  const operator = new RegExp(
+    [
+      `${number}\\s+Tf`,
+      `${number}\\s+TL`,
+      `${number}\\s+${number}\\s+${number}\\s+${number}\\s+${number}\\s+${number}\\s+Tm`,
+      `${number}\\s+${number}\\s+Td`,
+      `(T\\*)`,
+      `<([0-9a-fA-F]+)>\\s*Tj`,
+    ].join("|"),
+    "g",
+  );
+
+  const runs: PdfTextRun[] = [];
+  let page = 0;
   for (const stream of streams) {
-    for (const [, hex] of stream.matchAll(/<([0-9a-fA-F]+)>\s*Tj/g)) {
-      const glyphs = (hex ?? "").match(/.{4}/g) ?? [];
-      pieces.push(
-        glyphs
-          .map((glyph) => characters.get(glyph.toLowerCase()) ?? "\uFFFD")
-          .join(""),
-      );
+    const blocks = [...stream.matchAll(/\bBT\b([\s\S]*?)\bET\b/g)].filter(
+      (block) => /Tj/.test(block[1] ?? ""),
+    );
+    if (blocks.length === 0) {
+      continue;
+    }
+    page += 1;
+    for (const block of blocks) {
+      let size = 0;
+      let leading = 0;
+      let x = 0;
+      let y = 0;
+      let turned = false;
+      for (const match of (block[1] ?? "").matchAll(operator)) {
+        const [, tf, tl, a, , , d, e, f, dx, dy, nextLine, hex] = match;
+        if (tf !== undefined) {
+          size = Number(tf);
+        } else if (tl !== undefined) {
+          leading = Number(tl);
+        } else if (a !== undefined) {
+          turned = Number(a) < 0 && Number(d) < 0;
+          x = Number(e);
+          y = Number(f);
+        } else if (dx !== undefined) {
+          x += Number(dx);
+          y += Number(dy);
+        } else if (nextLine !== undefined) {
+          y -= leading;
+        } else if (hex !== undefined) {
+          runs.push({
+            text: decoded(characters, hex),
+            page,
+            x,
+            y,
+            size,
+            turned,
+          });
+        }
+      }
     }
   }
-  return pieces;
+  return runs;
 }
 
 /** The number of pages of a PDF. */
