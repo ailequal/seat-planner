@@ -373,7 +373,7 @@ test.describe("the file", () => {
       page.getByText("every-shape-layout.svg was downloaded."),
     ).toBeVisible();
     await expect(
-      page.getByText("a design program can open it and change"),
+      page.getByText("A design program can open the SVG drawing and change"),
     ).toBeVisible();
   });
 

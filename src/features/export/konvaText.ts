@@ -14,11 +14,25 @@ import { DRAWING_FONT } from "@/features/venue/layoutStyle.ts";
 
 import type { BreakText } from "./layoutSvg.ts";
 
-/** The lines of a text as the canvas would draw them. */
-export const breakTextLikeCanvas: BreakText = (request) => {
+/**
+ * Breaks a text as the canvas would if it drew with the given font. The
+ * browser must know the font already: with a font that is still loading it
+ * measures with another one.
+ */
+export function breakTextIn(fontFamily: string): BreakText {
+  return (request) => linesOf(request, fontFamily);
+}
+
+/** The lines of a text as the canvas draws them. */
+export const breakTextLikeCanvas: BreakText = breakTextIn(DRAWING_FONT);
+
+function linesOf(
+  request: Parameters<BreakText>[0],
+  fontFamily: string,
+): ReturnType<BreakText> {
   const node = new Konva.Text({
     text: request.text,
-    fontFamily: DRAWING_FONT,
+    fontFamily,
     fontSize: request.fontSize,
     fontStyle: request.bold ? "bold" : "normal",
     lineHeight: request.lineHeight,
@@ -38,4 +52,4 @@ export const breakTextLikeCanvas: BreakText = (request) => {
   } finally {
     node.destroy();
   }
-};
+}

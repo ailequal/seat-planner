@@ -128,25 +128,52 @@ export interface PdfTextRun {
   turned: boolean;
 }
 
+/** A matrix of a PDF, as the six numbers of `cm` and `Tm`. */
+type Matrix = [number, number, number, number, number, number];
+
+const IDENTITY: Matrix = [1, 0, 0, 1, 0, 0];
+
+/** The matrix that applies `first` and then `second`. */
+function combined(first: Matrix, second: Matrix): Matrix {
+  const [a, b, c, d, e, f] = first;
+  const [g, h, i, j, k, l] = second;
+  return [
+    a * g + b * i,
+    a * h + b * j,
+    c * g + d * i,
+    c * h + d * j,
+    e * g + f * i + k,
+    e * h + f * j + l,
+  ];
+}
+
 /**
  * The text a PDF prints, with the page, the place and the size of each
- * piece, in drawing order.
+ * piece, in drawing order. The place and the size are those on the page:
+ * the matrices that a drawing sets around its texts are applied.
  *
  * Works for the PDFs of this application, where every page with text has
- * one content stream and jsPDF places text with `Td`, `Tm` and `T*`.
+ * one content stream, and text is placed with `Td`, `Tm` and `T*` inside
+ * the matrices of `q`, `cm` and `Q`.
  */
 export function pdfTextRuns(pdf: Buffer): PdfTextRun[] {
   const streams = pdfStreams(pdf);
   const characters = glyphCharacters(streams);
   const number = "(-?[\\d.]+)";
+  const six = Array.from({ length: 6 }, () => number).join("\\s+");
+  const alone = (name: string) => `(?<![\\w./<])(${name})(?![\\w.*>])`;
   const operator = new RegExp(
     [
-      `${number}\\s+Tf`,
-      `${number}\\s+TL`,
-      `${number}\\s+${number}\\s+${number}\\s+${number}\\s+${number}\\s+${number}\\s+Tm`,
-      `${number}\\s+${number}\\s+Td`,
-      `(T\\*)`,
+      `${six}\\s+cm(?!\\w)`,
+      `${six}\\s+Tm(?!\\w)`,
+      `${number}\\s+${number}\\s+Td(?!\\w)`,
+      `${number}\\s+Tf(?!\\w)`,
+      `${number}\\s+TL(?!\\w)`,
       `<([0-9a-fA-F]+)>\\s*Tj`,
+      `(T\\*)`,
+      alone("BT"),
+      alone("q"),
+      alone("Q"),
     ].join("|"),
     "g",
   );
@@ -154,48 +181,55 @@ export function pdfTextRuns(pdf: Buffer): PdfTextRun[] {
   const runs: PdfTextRun[] = [];
   let page = 0;
   for (const stream of streams) {
-    const blocks = [...stream.matchAll(/\bBT\b([\s\S]*?)\bET\b/g)].filter(
-      (block) => /Tj/.test(block[1] ?? ""),
-    );
-    if (blocks.length === 0) {
+    if (!/\bBT\b[\s\S]*?Tj[\s\S]*?\bET\b/.test(stream)) {
       continue;
     }
     page += 1;
-    for (const block of blocks) {
-      let size = 0;
-      let leading = 0;
-      let x = 0;
-      let y = 0;
-      let turned = false;
-      for (const match of (block[1] ?? "").matchAll(operator)) {
-        const [, tf, tl, a, , , d, e, f, dx, dy, nextLine, hex] = match;
-        if (tf !== undefined) {
-          size = Number(tf);
-        } else if (tl !== undefined) {
-          leading = Number(tl);
-        } else if (a !== undefined) {
-          turned = Number(a) < 0 && Number(d) < 0;
-          x = Number(e);
-          y = Number(f);
-        } else if (dx !== undefined) {
-          x += Number(dx);
-          y += Number(dy);
-        } else if (nextLine !== undefined) {
-          y -= leading;
-        } else if (hex !== undefined) {
-          runs.push({
-            text: decoded(characters, hex),
-            page,
-            x,
-            y,
-            size,
-            turned,
-          });
-        }
+    let current: Matrix = IDENTITY;
+    const saved: Matrix[] = [];
+    let text: Matrix = IDENTITY;
+    let size = 0;
+    let leading = 0;
+    for (const match of stream.matchAll(operator)) {
+      const values = match.slice(1).map((value) => Number(value));
+      const given = (from: number) => match[from + 1] !== undefined;
+      if (given(0)) {
+        current = combined(values.slice(0, 6) as Matrix, current);
+      } else if (given(6)) {
+        text = values.slice(6, 12) as Matrix;
+      } else if (given(12)) {
+        text = combined([1, 0, 0, 1, values[12] ?? 0, values[13] ?? 0], text);
+      } else if (given(14)) {
+        size = values[14] ?? 0;
+      } else if (given(15)) {
+        leading = values[15] ?? 0;
+      } else if (given(16)) {
+        const [a, b, c, d, x, y] = combined(text, current);
+        runs.push({
+          text: decoded(characters, match[17] ?? ""),
+          page,
+          x,
+          y,
+          size: size * Math.sqrt(Math.abs(a * d - b * c)),
+          turned: a < 0 && d < 0,
+        });
+      } else if (given(17)) {
+        text = combined([1, 0, 0, 1, 0, -leading], text);
+      } else if (given(18)) {
+        text = IDENTITY;
+      } else if (given(19)) {
+        saved.push(current);
+      } else if (given(20)) {
+        current = saved.pop() ?? IDENTITY;
       }
     }
   }
   return runs;
+}
+
+/** How many pictures a PDF holds. */
+export function pdfImageCount(pdf: Buffer): number {
+  return (pdf.toString("latin1").match(/\/Subtype\s*\/Image\b/g) ?? []).length;
 }
 
 /** The number of pages of a PDF. */

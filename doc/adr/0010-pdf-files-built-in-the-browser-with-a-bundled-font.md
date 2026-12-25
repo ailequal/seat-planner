@@ -4,7 +4,8 @@ description: >-
   The exported PDF files are built in the browser with jsPDF and
   jsPDF-AutoTable, with Noto Sans shipped inside the application, because
   there is no server and the standard PDF fonts cannot print accented names.
-  The layout goes into its PDF as an image of the canvas.
+  The layout went into its PDF as an image of the canvas, which ADR 12
+  changed.
 status: accepted
 date: 2026-12-24
 ---
@@ -16,6 +17,8 @@ Date: 2026-12-24
 ## Status
 
 Accepted
+
+Amended by [ADR 12](0012-layout-pdf-converted-from-the-svg-drawing.md): the layout goes into its PDF as shapes and texts, and as an image only when the font cannot print a name.
 
 ## Context
 

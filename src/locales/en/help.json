@@ -119,11 +119,11 @@
     },
     "printLarge": {
       "question": "How do I print the layout on a large sheet?",
-      "answer": "Choose the paper size on the Export step before you download the layout PDF. A3 and Tabloid give a poster of the room. The page turns by itself to fit a wide or a deep venue. For any other size, download the image and print it from a photo application. A print shop that asks for a file that stays sharp at any size takes the SVG drawing."
+      "answer": "Choose the paper size on the Export step before you download the layout PDF. A3 and Tabloid give a poster of the room. The page turns by itself to fit a wide or a deep venue. The drawing in the PDF is made of shapes and texts, so a print shop can enlarge it to any size and it stays sharp. The SVG drawing does the same. The image is for a photo application."
     },
     "pdfLetters": {
       "question": "Why are some letters empty boxes in a PDF?",
-      "answer": "The PDF files use a font that holds Latin, Greek and Cyrillic letters. A name in another script, such as Chinese or Arabic, cannot be printed with it. The layout image and the SVG drawing are not affected, so use one of them for those plans."
+      "answer": "The PDF files use a font that holds Latin, Greek and Cyrillic letters. A name in another script, such as Chinese or Arabic, cannot be printed with it in the lists and on the cards. The layout shows every letter: its PDF then holds the drawing as a picture, which is less sharp when it is enlarged, and the image and the SVG drawing are not affected."
     },
     "spreadsheet": {
       "question": "Can I open the seating in a spreadsheet?",

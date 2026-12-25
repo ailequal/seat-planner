@@ -119,11 +119,11 @@
     },
     "printLarge": {
       "question": "Come stampo la disposizione su un foglio grande?",
-      "answer": "Scegli il formato carta nel passaggio Esporta prima di scaricare il PDF della disposizione. A3 e Tabloid danno un poster della sala. La pagina si orienta da sola per una location larga o profonda. Per qualsiasi altro formato, scarica l'immagine e stampala da un'applicazione per le foto. A una tipografia che chiede un file nitido a qualsiasi dimensione puoi dare il disegno SVG."
+      "answer": "Scegli il formato carta nel passaggio Esporta prima di scaricare il PDF della disposizione. A3 e Tabloid danno un poster della sala. La pagina si orienta da sola per una location larga o profonda. Il disegno nel PDF è fatto di forme e testi, quindi una tipografia può ingrandirlo a qualsiasi dimensione e resta nitido. Lo stesso vale per il disegno SVG. L'immagine serve per un'applicazione per le foto."
     },
     "pdfLetters": {
       "question": "Perché alcune lettere sono riquadri vuoti in un PDF?",
-      "answer": "I file PDF usano un carattere che contiene lettere latine, greche e cirilliche. Un nome in un'altra scrittura, come il cinese o l'arabo, non può essere stampato con questo carattere. L'immagine della disposizione e il disegno SVG non hanno questo limite, quindi usa uno dei due per questi piani."
+      "answer": "I file PDF usano un carattere che contiene lettere latine, greche e cirilliche. Un nome in un'altra scrittura, come il cinese o l'arabo, non può essere stampato con questo carattere negli elenchi e sui cartoncini. La disposizione mostra ogni lettera: il suo PDF contiene allora il disegno come immagine, meno nitida quando viene ingrandita, mentre l'immagine e il disegno SVG non hanno questo limite."
     },
     "spreadsheet": {
       "question": "Posso aprire i posti in un foglio di calcolo?",
