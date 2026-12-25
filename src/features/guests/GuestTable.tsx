@@ -202,6 +202,8 @@ export function GuestTable({
               return (
                 <TableHead
                   key={columnId}
+                  // A name needs room to be read, whatever else the row holds.
+                  className={columnId === "group" ? undefined : "min-w-28"}
                   aria-sort={
                     direction === "asc"
                       ? "ascending"
@@ -243,7 +245,7 @@ export function GuestTable({
             <TableHead className="w-20 text-center leading-tight whitespace-normal">
               {t("table.reducedMobility")}
             </TableHead>
-            <TableHead className="min-w-28">{t("table.notes")}</TableHead>
+            <TableHead className="min-w-20">{t("table.notes")}</TableHead>
             <TableHead>{t("table.place")}</TableHead>
             <TableHead className="w-12" />
           </TableRow>
@@ -324,7 +326,7 @@ export function GuestTable({
                             ),
                           )
                         }
-                        className={`${SELECT_CLASS} w-36 border-transparent hover:border-input`}
+                        className={`${SELECT_CLASS} w-32 border-transparent hover:border-input`}
                       >
                         <option value="">{t("groups.none")}</option>
                         {groups.map((each) => (

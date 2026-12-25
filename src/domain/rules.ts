@@ -11,6 +11,7 @@
  * the reason why nothing changes. The caller applies the change as one
  * edit.
  */
+import { isExpected } from "./guests.ts";
 import { newId } from "./ids.ts";
 import type { Guest, Project, Rule, RuleKind } from "./project.ts";
 
@@ -101,8 +102,10 @@ export function removeRule(
  * - `kept`: both guests have a table and the rule holds.
  * - `broken`: both guests have a table and the rule does not hold.
  * - `open`: one of the two has no table yet, so nothing can be said.
+ * - `absent`: one of the two is not coming. The rule asks for nothing while
+ *   that is so, and counts again when the guest comes after all.
  */
-export type RuleState = "kept" | "broken" | "open";
+export type RuleState = "kept" | "broken" | "open" | "absent";
 
 /** A rule with its two guests and how it stands. */
 export interface RuleStatus {
@@ -130,7 +133,9 @@ export function ruleStatuses(project: Project): RuleStatus[] {
     const firstTable = tableOf.get(first.id);
     const secondTable = tableOf.get(second.id);
     let state: RuleState = "open";
-    if (firstTable !== undefined && secondTable !== undefined) {
+    if (!isExpected(first) || !isExpected(second)) {
+      state = "absent";
+    } else if (firstTable !== undefined && secondTable !== undefined) {
       const together = firstTable === secondTable;
       state = together === (rule.kind === "together") ? "kept" : "broken";
     }

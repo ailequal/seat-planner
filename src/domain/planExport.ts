@@ -268,7 +268,7 @@ export const SEATING_CSV_COLUMNS = [
  * - A cell that starts with `=`, `+`, `-` or `@` gets a leading apostrophe,
  *   so a spreadsheet shows it as text and does not run it as a formula.
  * - The file imports again as a guest list: the import reads the names,
- *   the group and the details, and ignores the place.
+ *   the group, the details and the reply, and ignores the place.
  */
 export function seatingCsv(project: Project): string {
   const rows = guestPlaces(project).map((place) => {

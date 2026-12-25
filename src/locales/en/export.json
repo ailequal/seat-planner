@@ -51,7 +51,7 @@
   },
   "guestList": {
     "title": "Guest list",
-    "body": "Every guest by last name, with area, table and seat. Guests without a table come last.",
+    "body": "The guests by last name, with area, table and seat. Guests without a table come last. Guests who are not coming are left out.",
     "action": "Download the guest list (PDF)"
   },
   "tableList": {
@@ -61,7 +61,7 @@
   },
   "seatingChart": {
     "title": "Seating chart",
-    "body": "A poster for the entrance: every table with the names of its guests, on one page of the chosen paper size. The text is as large as the page allows.",
+    "body": "A poster for the entrance: every table that has a guest, with the names of its guests, on one page of the chosen paper size. The text is as large as the page allows. A very large plan continues on more pages.",
     "action": "Download the seating chart (PDF)"
   },
   "spreadsheet": {
@@ -92,7 +92,9 @@
     "tableHeading": "{{label}}: {{seated}} of {{capacity}}",
     "totals": "Guests: {{guests}}   Seated: {{seated}}   Tables: {{tables}}   Seats: {{seats}}",
     "noGuests": "There are no guests.",
+    "nobodyComing": "No guest is coming.",
     "noTables": "There are no tables.",
+    "noNamedTables": "No table has a name.",
     "noSeated": "No guest has a table yet.",
     "cardPlace": "{{table}}  ·  Seat {{seat}}",
     "cateringTitle": "Catering sheet",
@@ -115,7 +117,7 @@
   },
   "placeCards": {
     "title": "Place cards",
-    "body": "A card for each guest with their name, table and seat, ten to a page, in the order of the tables. A meal is printed small at the foot of the card. Cut along the dashed lines.",
+    "body": "A card for each guest who has not said no, with their name, table and seat, ten to a page, in the order of the tables. A meal is printed small at the foot of the card. Cut along the dashed lines.",
     "action": "Download the place cards (PDF)",
     "withMeal": "Print the meal on the cards"
   },

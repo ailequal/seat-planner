@@ -44,7 +44,7 @@ We will put the layout into its PDF as an image of the canvas, rendered at print
 
 The files are made without a server and without a request to another origin. The same code names the file, picks the paper and lays out the page in every browser.
 
-Names in Latin, Greek and Cyrillic letters print correctly, and tests can read them back from the file. A name in a script the font does not hold, such as Chinese, prints as empty boxes in a PDF. The image export is not affected, because the browser draws it with the fonts of the system.
+Names in Latin, Greek and Cyrillic letters print correctly, and tests can read them back from the file. A name in a script the font does not hold, such as Chinese, prints as nothing in a PDF. The image export is not affected, because the browser draws it with the fonts of the system.
 
 The application grows by two font files of about 630 kilobytes each and by the library. They are separate files that are fetched on the first export only, so the start of the application is not slower. jsPDF embeds only the letters a file uses, so each PDF stays small.
 

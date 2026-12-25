@@ -174,7 +174,11 @@ export function projectBackupFileName(project: Project): string {
 
 /** File name for the backup of all projects, such as `seat-planner-backup-2026-12-24.json`. */
 export function allProjectsBackupFileName(now: Date = new Date()): string {
-  return `seat-planner-backup-${now.toISOString().slice(0, 10)}.json`;
+  // The date of the user's own day. Shortly after midnight, the date of
+  // universal time is still the day before in Europe.
+  const two = (value: number) => String(value).padStart(2, "0");
+  const date = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+  return `seat-planner-backup-${date}.json`;
 }
 
 /** A project without a backup for this many days gets a reminder. */

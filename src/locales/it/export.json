@@ -59,7 +59,7 @@
   },
   "guestList": {
     "title": "Elenco degli invitati",
-    "body": "Tutti gli invitati per cognome, con area, tavolo e posto. Gli invitati senza tavolo sono in fondo.",
+    "body": "Gli invitati per cognome, con area, tavolo e posto. Gli invitati senza tavolo sono in fondo. Gli invitati che non vengono non sono riportati.",
     "action": "Scarica l'elenco degli invitati (PDF)"
   },
   "tableList": {
@@ -69,7 +69,7 @@
   },
   "seatingChart": {
     "title": "Tableau de mariage",
-    "body": "Un cartellone per l'ingresso: ogni tavolo con i nomi dei suoi invitati, su una sola pagina del formato scelto. Il testo è grande quanto la pagina permette.",
+    "body": "Un cartellone per l'ingresso: ogni tavolo che ha un invitato, con i nomi dei suoi invitati, su una sola pagina del formato scelto. Il testo è grande quanto la pagina permette. Un piano molto grande continua su più pagine.",
     "action": "Scarica il tableau (PDF)"
   },
   "spreadsheet": {
@@ -100,7 +100,9 @@
     "tableHeading": "{{label}}: {{seated}} su {{capacity}}",
     "totals": "Invitati: {{guests}}   A un tavolo: {{seated}}   Tavoli: {{tables}}   Posti: {{seats}}",
     "noGuests": "Non ci sono invitati.",
+    "nobodyComing": "Nessun invitato viene.",
     "noTables": "Non ci sono tavoli.",
+    "noNamedTables": "Nessun tavolo ha un nome.",
     "noSeated": "Nessun invitato ha ancora un tavolo.",
     "cardPlace": "{{table}}  ·  Posto {{seat}}",
     "cateringTitle": "Scheda per il catering",
@@ -126,7 +128,7 @@
   },
   "placeCards": {
     "title": "Segnaposto",
-    "body": "Un cartoncino per ogni invitato con nome, tavolo e posto, dieci per pagina, nell'ordine dei tavoli. Il menù viene stampato in piccolo in fondo al cartoncino. Ritaglia lungo le linee tratteggiate.",
+    "body": "Un cartoncino per ogni invitato che non ha detto di no, con nome, tavolo e posto, dieci per pagina, nell'ordine dei tavoli. Il menù viene stampato in piccolo in fondo al cartoncino. Ritaglia lungo le linee tratteggiate.",
     "action": "Scarica i segnaposto (PDF)",
     "withMeal": "Stampa il menù sui segnaposto"
   },

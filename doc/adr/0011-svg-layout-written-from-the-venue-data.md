@@ -18,6 +18,8 @@ Date: 2026-12-25
 
 Accepted
 
+Amended by [ADR 12](0012-layout-pdf-converted-from-the-svg-drawing.md): the layout PDF is converted from this SVG file, and its text can be searched.
+
 ## Context
 
 The layout leaves the application as a picture: a PNG file, and a picture inside the layout PDF ([ADR 10](0010-pdf-files-built-in-the-browser-with-a-bundled-font.md)). A picture is sharp only up to its size, and nobody can change it. People who make a welcome board for the day, or who hand the plan to a designer, need a drawing whose texts, colors and shapes can still be edited. SVG is the format that drawing programs share for that.

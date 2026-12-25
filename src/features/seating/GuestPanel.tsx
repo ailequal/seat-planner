@@ -417,7 +417,7 @@ const GuestRow = memo(function GuestRow({
           onActive(null);
         }
       }}
-      className={`grid gap-1 border-b px-2 py-1.5 ${
+      className={`grid grid-cols-1 gap-1 border-b px-2 py-1.5 ${
         selected ? "bg-accent" : ""
       }`}
     >
@@ -485,7 +485,8 @@ const GuestRow = memo(function GuestRow({
               placeGuest(guest.id, event.target.value);
             }
           }}
-          className={`${SELECT_CLASS} flex-1`}
+          // A long table name is cut, so the list of seats keeps its place.
+          className={`${SELECT_CLASS} min-w-0 flex-1`}
         >
           <option value="">{t("guestPanel.unseatedOption")}</option>
           {active ? (
@@ -512,7 +513,7 @@ const GuestRow = memo(function GuestRow({
               placeGuest(guest.id, tableId, Number(event.target.value));
             }
           }}
-          className={`${SELECT_CLASS} w-32`}
+          className={`${SELECT_CLASS} w-32 shrink-0`}
         >
           <option value="">{t("guestPanel.noSeatOption")}</option>
           {active && tableId ? (

@@ -66,11 +66,17 @@ export function kindOfItem(
 
 /**
  * The first label of the form "Table 1", "Table 2" that no existing item
- * uses. `prefix` is the word in the interface language.
+ * uses. `prefix` is the word in the interface language. The count starts
+ * at `first`: the second "Hall" of a venue is "Hall 2", after a first one
+ * that has no number.
  */
-export function nextLabel(existing: readonly string[], prefix: string): string {
+export function nextLabel(
+  existing: readonly string[],
+  prefix: string,
+  first = 1,
+): string {
   const taken = new Set(existing.map((label) => label.trim().toLowerCase()));
-  let number = 1;
+  let number = first;
   while (taken.has(`${prefix} ${number}`.toLowerCase())) {
     number += 1;
   }

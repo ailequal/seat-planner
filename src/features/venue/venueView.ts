@@ -15,6 +15,12 @@ import { viewKey } from "@/storage/settings.ts";
 
 export const MIN_SCALE = 0.1;
 export const MAX_SCALE = 4;
+/**
+ * The smallest zoom "Fit to view" may choose. A venue can be far larger
+ * than the smallest zoom of the buttons shows, and fitting must show all of
+ * it: positions reach one kilometer from the origin.
+ */
+const FIT_MIN_SCALE = 0.004;
 
 /** Space left around the venue when it is fitted to the view, in pixels. */
 const FIT_PADDING_PX = 48;
@@ -49,8 +55,13 @@ const INITIAL_VIEW: VenueViewState = {
 
 export const useVenueView = create<VenueViewState>()(() => INITIAL_VIEW);
 
-function clampScale(scale: number): number {
-  return Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale));
+/**
+ * Keeps a zoom within its limits. `from` is the zoom before the change:
+ * when "Fit to view" has gone below the smallest zoom, zooming out stays
+ * there and does not jump back up to the limit.
+ */
+function clampScale(scale: number, from: number = MIN_SCALE): number {
+  return Math.min(MAX_SCALE, Math.max(Math.min(MIN_SCALE, from), scale));
 }
 
 /** Converts a point on the canvas, in pixels, to venue centimeters. */
@@ -79,7 +90,7 @@ export function centerOfView(view = useVenueView.getState()): Point {
  */
 export function zoomAt(anchor: Point, factor: number): void {
   const view = useVenueView.getState();
-  const scale = clampScale(view.scale * factor);
+  const scale = clampScale(view.scale * factor, view.scale);
   const fixed = screenToVenue(anchor, view);
   useVenueView.setState({
     scale,
@@ -111,10 +122,15 @@ export function fitToView(bounds: Bounds | null): void {
   }
   const width = Math.max(1, bounds.right - bounds.left);
   const height = Math.max(1, bounds.bottom - bounds.top);
-  const scale = clampScale(
-    Math.min(
-      (size.width - 2 * FIT_PADDING_PX) / width,
-      (size.height - 2 * FIT_PADDING_PX) / height,
+  // Not the limit of the zoom buttons: a large venue must fit too.
+  const scale = Math.min(
+    MAX_SCALE,
+    Math.max(
+      FIT_MIN_SCALE,
+      Math.min(
+        (size.width - 2 * FIT_PADDING_PX) / width,
+        (size.height - 2 * FIT_PADDING_PX) / height,
+      ),
     ),
   );
   useVenueView.setState({

@@ -36,9 +36,10 @@ export interface LayoutPreviewHandle {
  * The layout as it is exported: the whole venue on white, without the grid,
  * with the seat numbers and the name of each guest next to their seat.
  *
- * What is on screen is the same drawing that goes into the image and the
- * PDF, only at a lower resolution, so the user sees the file before
- * downloading it.
+ * What is on screen is the drawing that goes into the image, only at a
+ * lower resolution, so the user sees the file before downloading it. The
+ * PDF holds the SVG file of the same drawing, or this picture when its font
+ * cannot print a text.
  */
 export function LayoutPreview({
   project,

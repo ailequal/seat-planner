@@ -64,7 +64,7 @@ export function addAreaOfKind(kind: AreaKind, name: string): void {
   const names = project.areas.map((area) => area.name);
   const { change, id } = addArea(project, {
     kind,
-    name: names.includes(name) ? nextLabel(names, name) : name,
+    name: names.includes(name) ? nextLabel(names, name, 2) : name,
     ...position,
     ...size,
   });
