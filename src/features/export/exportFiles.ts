@@ -16,12 +16,14 @@ import {
   seatingCsv,
   tablesByArea,
 } from "@/domain/planExport.ts";
-import type { Project } from "@/domain/project.ts";
-import { seatingSummary } from "@/domain/seating.ts";
+import type { Area, Project } from "@/domain/project.ts";
+import { seatingSummary, type TableOccupancy } from "@/domain/seating.ts";
 import type { PaperSize } from "@/domain/units.ts";
 import type { Bounds } from "@/domain/venueGeometry.ts";
 import { COLOR } from "@/features/venue/venueColors.ts";
 
+import { breakTextLikeCanvas } from "./konvaText.ts";
+import { layoutSvg } from "./layoutSvg.ts";
 import {
   cateringPdf,
   type CateringPdfBlock,
@@ -39,6 +41,10 @@ export interface ExportContext {
   t: TFunction<"export">;
   /** The names of the kinds of area, for the legend. */
   areaKinds: Record<"indoor" | "outdoor" | "covered", string>;
+  /** The label of an area on the drawing, with its kind and its size. */
+  areaLabel: (area: Area) => string;
+  /** How full a table is, as the drawing says it, such as "3/8". */
+  occupancyLabel: (seated: number, capacity: number) => string;
   /** Such as "en" or "it". Decides how names are sorted. */
   language: string;
   /** Such as "en-GB". Decides how dates are written. */
@@ -92,6 +98,28 @@ export function layoutImage(canvas: HTMLCanvasElement): Promise<Blob> {
       }
     }, "image/png");
   });
+}
+
+/**
+ * The layout as an SVG file: a drawing that stays sharp at any size and
+ * that a drawing program can open and change.
+ */
+export function layoutDrawing(
+  project: Project,
+  occupancy: Map<string, TableOccupancy>,
+  bounds: Bounds,
+  context: ExportContext,
+): Blob {
+  const svg = layoutSvg({
+    project,
+    occupancy,
+    bounds,
+    title: `${project.name}  ·  ${context.t("pdf.layoutTitle")}`,
+    areaLabel: context.areaLabel,
+    occupancyLabel: context.occupancyLabel,
+    breakText: breakTextLikeCanvas,
+  });
+  return new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
 }
 
 /** The layout as a one-page PDF on the chosen paper. */

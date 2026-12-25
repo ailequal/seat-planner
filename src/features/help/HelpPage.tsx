@@ -69,6 +69,7 @@ const QUESTIONS = [
   "sharePlan",
   "catering",
   "printLarge",
+  "editLayout",
   "pdfLetters",
   "spreadsheet",
   "autoSeat",

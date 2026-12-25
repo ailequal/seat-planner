@@ -115,15 +115,15 @@
     },
     "sharePlan": {
       "question": "How do I share the plan with the venue or the caterer?",
-      "answer": "Open the Export step and download the files you need: the layout as a PDF or an image, the guest list, the tables, the catering sheet and the spreadsheet. Then send them by email or message. The files are made in your browser and nothing is uploaded."
+      "answer": "Open the Export step and download the files you need: the layout as a PDF, an image or a drawing, the guest list, the tables, the catering sheet and the spreadsheet. Then send them by email or message. The files are made in your browser and nothing is uploaded."
     },
     "printLarge": {
       "question": "How do I print the layout on a large sheet?",
-      "answer": "Choose the paper size on the Export step before you download the layout PDF. A3 and Tabloid give a poster of the room. The page turns by itself to fit a wide or a deep venue. For any other size, download the image and print it from a photo application."
+      "answer": "Choose the paper size on the Export step before you download the layout PDF. A3 and Tabloid give a poster of the room. The page turns by itself to fit a wide or a deep venue. For any other size, download the image and print it from a photo application. A print shop that asks for a file that stays sharp at any size takes the SVG drawing."
     },
     "pdfLetters": {
       "question": "Why are some letters empty boxes in a PDF?",
-      "answer": "The PDF files use a font that holds Latin, Greek and Cyrillic letters. A name in another script, such as Chinese or Arabic, cannot be printed with it. The layout image is not affected, so use the image for those plans."
+      "answer": "The PDF files use a font that holds Latin, Greek and Cyrillic letters. A name in another script, such as Chinese or Arabic, cannot be printed with it. The layout image and the SVG drawing are not affected, so use one of them for those plans."
     },
     "spreadsheet": {
       "question": "Can I open the seating in a spreadsheet?",
@@ -152,6 +152,10 @@
     "rules": {
       "question": "How do I keep two guests together or apart?",
       "answer": "Open \"Seating rules\" on the Guests step or \"Rules\" on the Seating step, choose a guest, \"sits with\" or \"does not sit with\", and the other guest. Or select two guests in the guest list and click \"Keep together\" or \"Keep apart\". A rule moves nobody. When the plan breaks one, the Seating step shows a warning on the two guests, a red outline on their seats and a count in the status line, and the Export step lists it before the downloads."
+    },
+    "editLayout": {
+      "question": "Can I change the look of the layout in a design program?",
+      "answer": "Yes. Download the drawing (SVG) on the Export step and open it in a program that edits SVG files, such as Inkscape. Every area, table, seat and name is a shape or a text of its own, so you can change fonts, colors and sizes for a welcome board. The texts are set in Arial, and a computer without it shows a similar font."
     },
     "catering": {
       "question": "What do I send to the caterer?",

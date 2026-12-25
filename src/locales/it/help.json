@@ -115,15 +115,15 @@
     },
     "sharePlan": {
       "question": "Come condivido il piano con la location o il catering?",
-      "answer": "Apri il passaggio Esporta e scarica i file che ti servono: la disposizione come PDF o immagine, l'elenco degli invitati, i tavoli, la scheda per il catering e il foglio di calcolo. Poi inviali per email o messaggio. I file vengono creati nel tuo browser e non viene caricato nulla."
+      "answer": "Apri il passaggio Esporta e scarica i file che ti servono: la disposizione come PDF, immagine o disegno, l'elenco degli invitati, i tavoli, la scheda per il catering e il foglio di calcolo. Poi inviali per email o messaggio. I file vengono creati nel tuo browser e non viene caricato nulla."
     },
     "printLarge": {
       "question": "Come stampo la disposizione su un foglio grande?",
-      "answer": "Scegli il formato carta nel passaggio Esporta prima di scaricare il PDF della disposizione. A3 e Tabloid danno un poster della sala. La pagina si orienta da sola per una location larga o profonda. Per qualsiasi altro formato, scarica l'immagine e stampala da un'applicazione per le foto."
+      "answer": "Scegli il formato carta nel passaggio Esporta prima di scaricare il PDF della disposizione. A3 e Tabloid danno un poster della sala. La pagina si orienta da sola per una location larga o profonda. Per qualsiasi altro formato, scarica l'immagine e stampala da un'applicazione per le foto. A una tipografia che chiede un file nitido a qualsiasi dimensione puoi dare il disegno SVG."
     },
     "pdfLetters": {
       "question": "Perché alcune lettere sono riquadri vuoti in un PDF?",
-      "answer": "I file PDF usano un carattere che contiene lettere latine, greche e cirilliche. Un nome in un'altra scrittura, come il cinese o l'arabo, non può essere stampato con questo carattere. L'immagine della disposizione non ha questo limite, quindi usa l'immagine per questi piani."
+      "answer": "I file PDF usano un carattere che contiene lettere latine, greche e cirilliche. Un nome in un'altra scrittura, come il cinese o l'arabo, non può essere stampato con questo carattere. L'immagine della disposizione e il disegno SVG non hanno questo limite, quindi usa uno dei due per questi piani."
     },
     "spreadsheet": {
       "question": "Posso aprire i posti in un foglio di calcolo?",
@@ -152,6 +152,10 @@
     "rules": {
       "question": "Come tengo due invitati insieme o separati?",
       "answer": "Apri \"Regole per i posti\" nel passaggio Invitati o \"Regole\" nel passaggio Posti, scegli un invitato, \"siede con\" o \"non siede con\", e l'altro invitato. Oppure seleziona due invitati nell'elenco e fai clic su \"Tieni insieme\" o \"Tieni separati\". Una regola non sposta nessuno. Quando il piano non la rispetta, il passaggio Posti mostra un avviso sui due invitati, un bordo rosso sui loro posti e un conteggio nella riga di stato, e il passaggio Esporta la elenca prima dei file da scaricare."
+    },
+    "editLayout": {
+      "question": "Posso cambiare l'aspetto della disposizione in un programma di grafica?",
+      "answer": "Sì. Scarica il disegno (SVG) nel passaggio Esporta e aprilo in un programma che modifica i file SVG, come Inkscape. Ogni area, tavolo, posto e nome è una forma o un testo a sé, quindi puoi cambiare caratteri, colori e dimensioni per il tableau de mariage. I testi usano il carattere Arial, e un computer che non lo ha mostra un carattere simile."
     },
     "catering": {
       "question": "Che cosa invio al catering?",

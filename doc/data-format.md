@@ -164,6 +164,7 @@ The Export step downloads these files. They are made in the browser from the ope
 | File            | Name                        | Content                                                                                                                                                       |
 | --------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Layout image    | `<project>-layout.png`      | The whole venue with a margin, at up to three pixels per centimeter                                                                                           |
+| Layout drawing  | `<project>-layout.svg`      | The same drawing as shapes and texts that a drawing program can open and change, sharp at any size                                                            |
 | Layout PDF      | `<project>-layout.pdf`      | The same drawing on one page, with the name, date, legend and totals                                                                                          |
 | Guest list PDF  | `<project>-guests.pdf`      | Guests by last name with area, table and seat. Unseated guests are last                                                                                       |
 | Tables PDF      | `<project>-tables.pdf`      | One block per table, grouped by area, with seat numbers and names                                                                                             |

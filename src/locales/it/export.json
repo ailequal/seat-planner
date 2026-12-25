@@ -49,6 +49,8 @@
     "preview": "Anteprima della disposizione esportata",
     "empty": "La location è vuota, quindi non c'è ancora una disposizione da esportare.",
     "image": "Scarica l'immagine (PNG)",
+    "svg": "Scarica il disegno (SVG)",
+    "formats": "Il PDF serve per la stampa e l'immagine per la condivisione. Il disegno SVG resta nitido a qualsiasi dimensione, e un programma di grafica può aprirlo e cambiarne testi, colori e forme.",
     "pdf": "Scarica la disposizione (PDF)"
   },
   "guestList": {

@@ -28,6 +28,7 @@ import { downloadBlob } from "@/storage/download.ts";
 import { markOpenProjectExported } from "@/store/projectSession.ts";
 import { useProject, useProjectStore } from "@/store/projectStore.ts";
 import { toast } from "@/features/shell/toast.ts";
+import { areaLabel } from "@/features/venue/areaLabel.ts";
 
 import { ExportChecklist } from "./ExportChecklist.tsx";
 import {
@@ -35,6 +36,7 @@ import {
   type ExportContext,
   guestListDocument,
   layoutDocument,
+  layoutDrawing,
   layoutImage,
   placeCardsDocument,
   seatingSpreadsheet,
@@ -53,7 +55,7 @@ const PDF_PIXELS = 5000;
 
 /**
  * Step 4: export. A checklist says what is still unfinished, then each file
- * has its own download: the layout as an image and as a PDF, the guest
+ * has its own download: the layout as a PDF, an image and a drawing, the guest
  * list, the tables, the place cards and the catering sheet as PDF, and the
  * seating as a spreadsheet.
  *
@@ -104,6 +106,9 @@ export function ExportStep({ projectId }: { projectId: string }) {
       outdoor: tVenue("areaKinds.outdoor"),
       covered: tVenue("areaKinds.covered"),
     },
+    areaLabel: (area) => areaLabel(tVenue, area, project.units, language),
+    occupancyLabel: (seated, capacity) =>
+      tVenue("canvas.occupancy", { seated, capacity }),
   };
 
   /** Makes a file, hands it to the browser and reports how it went. */
@@ -214,6 +219,20 @@ export function ExportStep({ projectId }: { projectId: string }) {
                 )
               }
             />
+            <DownloadButton
+              label={t("layout.svg")}
+              working={busy === "layoutSvg"}
+              blocked={busy !== null}
+              disabled={bounds === null}
+              onClick={() =>
+                void download("layoutSvg", () => {
+                  if (!bounds) {
+                    throw new Error("The venue is empty.");
+                  }
+                  return layoutDrawing(project, occupancy, bounds, context);
+                })
+              }
+            />
           </>
         }
       >
@@ -230,6 +249,7 @@ export function ExportStep({ projectId }: { projectId: string }) {
             {t("layout.empty")}
           </p>
         )}
+        <p className="text-sm text-muted-foreground">{t("layout.formats")}</p>
       </ExportCard>
 
       <div className="grid gap-6 md:grid-cols-2">

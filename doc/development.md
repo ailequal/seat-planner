@@ -63,11 +63,11 @@ It must pass. It runs the same checks on every machine, because it runs them in 
 
 ## Tests
 
-| Level      | Tool                     | Where                 | Covers                                                                                |
-| ---------- | ------------------------ | --------------------- | ------------------------------------------------------------------------------------- |
-| Unit       | Vitest                   | `src/**/*.test.ts`    | The `domain`, `storage` and `store` layers, the translations and the helpers in `lib` |
-| Property   | fast-check               | Inside the unit tests | Rules that must hold for any project, such as a round trip                            |
-| End-to-end | Playwright with Chromium | `e2e/*.spec.ts`       | Whole flows in a real browser, against the production image                           |
+| Level      | Tool                     | Where                 | Covers                                                                                                                |
+| ---------- | ------------------------ | --------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Unit       | Vitest                   | `src/**/*.test.ts`    | The `domain`, `storage` and `store` layers, the SVG writer, the translations and the helpers in `lib`                 |
+| Property   | fast-check               | Inside the unit tests | Rules that must hold for any project, such as a round trip                                                            |
+| End-to-end | Playwright with Chromium | `e2e/*.spec.ts`       | Whole flows in a real browser, against the production image. One test also draws the SVG file with Firefox and WebKit |
 
 ### Data safety tests
 

@@ -245,6 +245,14 @@ test("a plan with 400 guests and 50 tables", async ({ page, context }) => {
   ).toBeVisible();
   out.exportOpen = Date.now() - start;
 
+  const drawing = page.waitForEvent("download");
+  start = Date.now();
+  await page
+    .getByRole("button", { name: "Download the drawing (SVG)" })
+    .click();
+  await drawing;
+  out.exportSvg = Date.now() - start;
+
   const width = Math.max(...Object.keys(out).map((name) => name.length));
   console.log(
     [

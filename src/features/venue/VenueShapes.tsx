@@ -24,18 +24,27 @@ import {
   initials,
   type TableOccupancy,
 } from "@/domain/seating.ts";
-import { formatLength } from "@/domain/units.ts";
 import {
   type Point,
-  rotatePoint,
-  type Seat,
   SEAT_RADIUS_CM,
   seatsOfTable,
-  splitRectangularSeats,
 } from "@/domain/venueGeometry.ts";
 import { GROUP_SHADES } from "@/features/guests/groupColors.ts";
 import { currentLanguage } from "@/i18n/index.ts";
 
+import { areaLabel } from "./areaLabel.ts";
+import {
+  AREA_STYLE,
+  FIXTURE_STYLE,
+  fixtureFontSize,
+  HATCH_STYLE,
+  NAME_STYLE,
+  nameBox,
+  SEAT_STYLE,
+  seatName,
+  TABLE_STYLE,
+  tableLabelWidth,
+} from "./layoutStyle.ts";
 import { COLOR } from "./venueColors.ts";
 
 /**
@@ -74,22 +83,25 @@ export interface DragProps {
 let hatchPattern: HTMLCanvasElement | null = null;
 function coveredPattern(): HTMLCanvasElement {
   if (!hatchPattern) {
+    const tile = HATCH_STYLE.tilePixels;
     const canvas = document.createElement("canvas");
-    canvas.width = 16;
-    canvas.height = 16;
+    canvas.width = tile;
+    canvas.height = tile;
     const context = canvas.getContext("2d");
     if (context) {
       context.fillStyle = COLOR.area.covered.fill;
-      context.fillRect(0, 0, 16, 16);
-      context.strokeStyle = "#cbd5e1";
-      context.lineWidth = 2;
+      context.fillRect(0, 0, tile, tile);
+      context.strokeStyle = HATCH_STYLE.color;
+      context.lineWidth = HATCH_STYLE.linePixels;
+      // One stripe across the tile, and the two halves at its corners that
+      // meet the stripes of the tiles next to it.
       context.beginPath();
-      context.moveTo(-4, 20);
-      context.lineTo(20, -4);
+      context.moveTo(-4, tile + 4);
+      context.lineTo(tile + 4, -4);
       context.moveTo(-4, 4);
       context.lineTo(4, -4);
-      context.moveTo(12, 20);
-      context.lineTo(20, 12);
+      context.moveTo(tile - 4, tile + 4);
+      context.lineTo(tile + 4, tile - 4);
       context.stroke();
     }
     hatchPattern = canvas;
@@ -114,14 +126,8 @@ export function AreaShape({
   selected: boolean;
 } & DragProps) {
   const { t } = useTranslation("venue");
-  const language = currentLanguage();
   const colors = COLOR.area[area.kind];
-  const label = t("canvas.areaLabel", {
-    name: area.name,
-    kind: t(`areaKinds.${area.kind}`),
-    width: formatLength(area.width, units, "area", language),
-    depth: formatLength(area.depth, units, "area", language),
-  });
+  const label = areaLabel(t, area, units, currentLanguage());
 
   return (
     <Group x={position.x} y={position.y} id={area.id} {...drag}>
@@ -131,20 +137,19 @@ export function AreaShape({
         {...(area.kind === "covered"
           ? {
               fillPatternImage: coveredPattern() as unknown as HTMLImageElement,
-              // One tile of the pattern covers 40 centimeters.
-              fillPatternScale: { x: 2.5, y: 2.5 },
+              fillPatternScale: { x: HATCH_STYLE.scale, y: HATCH_STYLE.scale },
             }
           : { fill: colors.fill })}
         stroke={selected ? COLOR.selected : colors.stroke}
-        strokeWidth={selected ? 3 : 2}
+        strokeWidth={selected ? 3 : AREA_STYLE.strokeWidth}
         strokeScaleEnabled={false}
-        dash={area.kind === "outdoor" ? [10, 6] : undefined}
+        dash={area.kind === "outdoor" ? [...AREA_STYLE.outdoorDash] : undefined}
       />
       <Text
-        x={12}
-        y={12}
+        x={AREA_STYLE.label.x}
+        y={AREA_STYLE.label.y}
         text={label}
-        fontSize={24}
+        fontSize={AREA_STYLE.label.fontSize}
         fontStyle="bold"
         fill={COLOR.textMuted}
         listening={false}
@@ -187,10 +192,10 @@ export function FixtureShape({
               ? COLOR.overlap
               : COLOR.fixtureStroke
         }
-        strokeWidth={selected || overlapping ? 3 : 1.5}
+        strokeWidth={selected || overlapping ? 3 : FIXTURE_STYLE.strokeWidth}
         strokeScaleEnabled={false}
-        dash={[8, 5]}
-        cornerRadius={6}
+        dash={[...FIXTURE_STYLE.dash]}
+        cornerRadius={FIXTURE_STYLE.cornerRadius}
       />
       <Text
         x={-fixture.width / 2}
@@ -200,7 +205,7 @@ export function FixtureShape({
         align="center"
         verticalAlign="middle"
         text={fixture.label}
-        fontSize={Math.min(26, fixture.depth * 0.4)}
+        fontSize={fixtureFontSize(fixture)}
         fill={COLOR.textMuted}
         listening={false}
       />
@@ -210,7 +215,7 @@ export function FixtureShape({
 
 /** Colors that only the Seating step uses. */
 const SEATING_COLOR = {
-  occupied: "#dbeafe",
+  occupied: SEAT_STYLE.occupiedFill,
   full: "#ecfdf5",
   target: "#bbf7d0",
   targetStroke: "#16a34a",
@@ -281,15 +286,16 @@ export function TableShape({
           ? COLOR.outside
           : COLOR.tableStroke;
   const strokeWidth =
-    isTableTarget || selected || overlapping || outside ? 3 : 1.5;
+    isTableTarget || selected || overlapping || outside
+      ? 3
+      : TABLE_STYLE.strokeWidth;
   const fill = isTableTarget
     ? SEATING_COLOR.target
     : isFull
       ? SEATING_COLOR.full
       : COLOR.table;
   const dashed = outside && !selected && !overlapping && !isTableTarget;
-  const labelWidth =
-    table.shape === "round" ? table.diameter : Math.max(table.width, 120);
+  const labelWidth = tableLabelWidth(table);
 
   return (
     <Group
@@ -359,7 +365,9 @@ export function TableShape({
                       : COLOR.seatStroke
               }
               strokeWidth={
-                isSeatTarget || isSelectedGuest || inConflict ? 3 : 1
+                isSeatTarget || isSelectedGuest || inConflict
+                  ? 3
+                  : SEAT_STYLE.strokeWidth
               }
               strokeScaleEnabled={false}
             />
@@ -375,7 +383,11 @@ export function TableShape({
                   ? initials(guest)
                   : String(seat.index + 1)
               }
-              fontSize={guest && seatText === "initials" ? 16 : 18}
+              fontSize={
+                guest && seatText === "initials"
+                  ? SEAT_STYLE.initialsFontSize
+                  : SEAT_STYLE.numberFontSize
+              }
               fontStyle={guest ? "bold" : "normal"}
               fill={guest ? COLOR.text : COLOR.textMuted}
               listening={false}
@@ -402,7 +414,7 @@ export function TableShape({
           stroke={stroke}
           strokeWidth={strokeWidth}
           strokeScaleEnabled={false}
-          cornerRadius={4}
+          cornerRadius={TABLE_STYLE.cornerRadius}
           dash={dashed ? [8, 5] : undefined}
         />
       )}
@@ -410,14 +422,14 @@ export function TableShape({
         // Centered on the table and turned back, so it reads upright.
         rotation={-table.rotation}
         offsetX={labelWidth / 2}
-        offsetY={24}
+        offsetY={TABLE_STYLE.label.height / 2}
         width={labelWidth}
-        height={48}
+        height={TABLE_STYLE.label.height}
         align="center"
         verticalAlign="middle"
         text={`${table.label}\n${t("canvas.occupancy", { seated, capacity: table.capacity })}`}
-        fontSize={20}
-        lineHeight={1.15}
+        fontSize={TABLE_STYLE.label.fontSize}
+        lineHeight={TABLE_STYLE.label.lineHeight}
         fill={COLOR.text}
         listening={false}
       />
@@ -461,13 +473,13 @@ export function TableNames({
             <Text
               {...nameBox(table, seat)}
               text={seatName(guest)}
-              fontSize={NAME_FONT_SIZE}
-              lineHeight={NAME_LINE_HEIGHT}
+              fontSize={NAME_STYLE.fontSize}
+              lineHeight={NAME_STYLE.lineHeight}
               wrap="word"
               ellipsis
               fill={COLOR.text}
-              stroke="#ffffff"
-              strokeWidth={3}
+              stroke={NAME_STYLE.haloColor}
+              strokeWidth={NAME_STYLE.haloWidth}
               fillAfterStrokeEnabled
             />
           </Group>
@@ -475,67 +487,4 @@ export function TableNames({
       })}
     </Group>
   );
-}
-
-const NAME_FONT_SIZE = 15;
-const NAME_LINE_HEIGHT = 1.15;
-/** A name takes two lines at most. */
-const NAME_HEIGHT = Math.ceil(NAME_FONT_SIZE * NAME_LINE_HEIGHT * 2);
-const NAME_WIDTH = 150;
-const NAME_GAP = 4;
-
-/**
- * Where the name of a guest is written, relative to the center of the seat.
- *
- * The name goes on the side of the seat that faces away from the table, so
- * the table never covers it: above or below the seat, or to its left or
- * right. Along the long side of a rectangular table the names stand side by
- * side, so each one is as wide as the room a seat has.
- *
- * `seat` is the seat before the rotation of the table. The box is in the
- * frame of the seat, which is turned back to read upright.
- */
-function nameBox(table: Table, seat: Seat) {
-  let outward: Point;
-  let width = NAME_WIDTH;
-  if (table.shape === "round") {
-    const length = Math.hypot(seat.x, seat.y) || 1;
-    outward = { x: seat.x / length, y: seat.y / length };
-  } else if (Math.abs(seat.y) > table.depth / 2) {
-    const split = splitRectangularSeats(table);
-    const count = Math.max(1, seat.y < 0 ? split.top : split.bottom);
-    outward = { x: 0, y: Math.sign(seat.y) };
-    width = Math.max(40, Math.min(NAME_WIDTH, table.width / count - 6));
-  } else {
-    outward = { x: Math.sign(seat.x), y: 0 };
-  }
-  const direction = rotatePoint(outward, table.rotation);
-  const reach = SEAT_RADIUS_CM + NAME_GAP;
-
-  if (Math.abs(direction.y) >= Math.abs(direction.x) - 0.01) {
-    const below = direction.y > 0;
-    return {
-      x: -width / 2,
-      y: below ? reach : -reach - NAME_HEIGHT,
-      width,
-      height: NAME_HEIGHT,
-      align: "center",
-      verticalAlign: below ? "top" : "bottom",
-    } as const;
-  }
-  const right = direction.x > 0;
-  return {
-    x: right ? reach : -reach - NAME_WIDTH,
-    y: -NAME_HEIGHT / 2,
-    width: NAME_WIDTH,
-    height: NAME_HEIGHT,
-    align: right ? "left" : "right",
-    verticalAlign: "middle",
-  } as const;
-}
-
-/** The name written next to a seat: the first name and the initial of the last. */
-function seatName(guest: Guest): string {
-  const last = [...guest.lastName.trim()][0];
-  return last ? `${guest.firstName} ${last}.`.trim() : guest.firstName;
 }
