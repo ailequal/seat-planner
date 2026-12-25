@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Seating chart for the entrance as a PDF: every table with the names of its guests on one page of the chosen paper size, with the text as large as the page allows.
+- Table cards as a PDF, two to a page, which fold in half to stand on the table and show its name on both sides.
+- Answer in the help about printing the table cards and the seating chart.
+
 ## [0.8.0] - 2026-12-25
 
 ### Added

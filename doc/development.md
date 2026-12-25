@@ -87,7 +87,7 @@ A new control, dialog or menu gets a line in this file.
 
 ### Tests of exported files
 
-`e2e/export.spec.ts` downloads each file and reads it back. `e2e/support/files.ts` extracts the text a PDF prints by applying the glyph table of its embedded font, so a test can ask whether an accented name is in the file. The downloaded files are also copied to `test-results/`, where they can be opened and looked at.
+`e2e/export.spec.ts` downloads each file and reads it back. `e2e/support/files.ts` extracts the text a PDF prints by applying the glyph table of its embedded font, so a test can ask whether an accented name is in the file. The downloaded files are also copied to `test-results/`, where they can be opened and looked at. `pdfTextRuns` in the same file also gives the page, the place and the size of each text. `e2e/print-cards.spec.ts` uses it for the seating chart and the table cards: that nothing is printed outside the page, that the text grows with the paper, and that each table card holds its name upright and upside down.
 
 ### Measuring a large plan
 

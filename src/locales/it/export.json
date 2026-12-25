@@ -37,7 +37,7 @@
   },
   "paper": {
     "label": "Formato carta dei file PDF",
-    "hint": "La disposizione viene stampata in questo formato. Gli elenchi in A4 o Letter.",
+    "hint": "La disposizione e il tableau vengono stampati in questo formato. Gli elenchi e i cartoncini in A4 o Letter.",
     "a4": "A4",
     "a3": "A3",
     "letter": "Letter",
@@ -62,6 +62,11 @@
     "title": "Tavoli",
     "body": "Un riquadro per ogni tavolo, raggruppati per area, con i numeri dei posti e i nomi.",
     "action": "Scarica i tavoli (PDF)"
+  },
+  "seatingChart": {
+    "title": "Tableau de mariage",
+    "body": "Un cartellone per l'ingresso: ogni tavolo con i nomi dei suoi invitati, su una sola pagina del formato scelto. Il testo è grande quanto la pagina permette.",
+    "action": "Scarica il tableau (PDF)"
   },
   "spreadsheet": {
     "title": "Foglio di calcolo",
@@ -92,6 +97,7 @@
     "totals": "Invitati: {{guests}}   A un tavolo: {{seated}}   Tavoli: {{tables}}   Posti: {{seats}}",
     "noGuests": "Non ci sono invitati.",
     "noTables": "Non ci sono tavoli.",
+    "noSeated": "Nessun invitato ha ancora un tavolo.",
     "cardPlace": "{{table}}  ·  Posto {{seat}}",
     "cateringTitle": "Scheda per il catering",
     "totalsTitle": "Totali",
@@ -119,6 +125,11 @@
     "body": "Un cartoncino per ogni invitato con nome, tavolo e posto, dieci per pagina, nell'ordine dei tavoli. Il menù viene stampato in piccolo in fondo al cartoncino. Ritaglia lungo le linee tratteggiate.",
     "action": "Scarica i segnaposto (PDF)",
     "withMeal": "Stampa il menù sui segnaposto"
+  },
+  "tableCards": {
+    "title": "Segnatavolo",
+    "body": "Un cartoncino per ogni tavolo con il suo nome, due per pagina. Ritaglia lungo la linea tratteggiata e piega ogni cartoncino a metà: sta in piedi sul tavolo e si legge da entrambi i lati.",
+    "action": "Scarica i segnatavolo (PDF)"
   },
   "catering": {
     "title": "Scheda per il catering",

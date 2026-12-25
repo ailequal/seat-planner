@@ -72,17 +72,25 @@ export function guestListRows(
   project: Project,
   language?: string,
 ): GuestPlace[] {
-  const collator = new Intl.Collator(language, { sensitivity: "base" });
-  const sortKey = (guest: Guest) => guest.lastName || guest.firstName;
+  const byName = nameOrder(language);
   return guestPlaces(project).sort((a, b) => {
     if ((a.table === null) !== (b.table === null)) {
       return a.table === null ? 1 : -1;
     }
-    return (
-      collator.compare(sortKey(a.guest), sortKey(b.guest)) ||
-      collator.compare(a.guest.firstName, b.guest.firstName)
-    );
+    return byName(a.guest, b.guest);
   });
+}
+
+/**
+ * Compares two guests by last name, then by first name, in the alphabet of
+ * the given language. A guest with one name only is sorted by that name.
+ */
+function nameOrder(language?: string): (a: Guest, b: Guest) => number {
+  const collator = new Intl.Collator(language, { sensitivity: "base" });
+  const sortKey = (guest: Guest) => guest.lastName || guest.firstName;
+  return (a, b) =>
+    collator.compare(sortKey(a), sortKey(b)) ||
+    collator.compare(a.firstName, b.firstName);
 }
 
 /** One table as it is printed: its seats in order, then the guests without a seat. */
@@ -156,6 +164,52 @@ export function placeCards(project: Project): GuestPlace[] {
   }
   // What is left has no table.
   return [...ordered, ...places.values()];
+}
+
+/**
+ * The tables that get a table card, in the order the cards are laid out:
+ * area by area as the areas are listed, with the tables outside every area
+ * last. A table without a label gets no card, since the card would be blank.
+ *
+ * An empty table gets a card too: the cards are often printed before the
+ * last guests have a place.
+ */
+export function tableCards(project: Project): Table[] {
+  return tablesByArea(project)
+    .flatMap((block) => block.tables.map((entry) => entry.table))
+    .filter((table) => table.label.trim() !== "");
+}
+
+/** One table of the seating chart, with the guests who sit at it. */
+export interface ChartTable {
+  table: Table;
+  /** The guests of the table by last name, then by first name. */
+  guests: Guest[];
+}
+
+/**
+ * The seating chart that hangs at the entrance: every table with at least
+ * one guest, in the order of the areas, with the names of its guests.
+ *
+ * The guests of a table are in the order of the alphabet and not of the
+ * seats: a person who reads the chart looks for a name, and learns the seat
+ * from the place card on the table.
+ */
+export function seatingChart(
+  project: Project,
+  language?: string,
+): ChartTable[] {
+  const byName = nameOrder(language);
+  return tablesByArea(project)
+    .flatMap((block) => block.tables)
+    .map(({ table, seats, withoutSeat }) => ({
+      table,
+      guests: [
+        ...seats.filter((guest): guest is Guest => guest !== null),
+        ...withoutSeat,
+      ].sort(byName),
+    }))
+    .filter((entry) => entry.guests.length > 0);
 }
 
 /**
@@ -456,7 +510,9 @@ export const EXPORT_FILES = {
   layoutPdf: { suffix: "layout", extension: "pdf" },
   guestsPdf: { suffix: "guests", extension: "pdf" },
   tablesPdf: { suffix: "tables", extension: "pdf" },
+  seatingChartPdf: { suffix: "seating-chart", extension: "pdf" },
   placeCardsPdf: { suffix: "place-cards", extension: "pdf" },
+  tableCardsPdf: { suffix: "table-cards", extension: "pdf" },
   cateringPdf: { suffix: "catering", extension: "pdf" },
   seatingCsv: { suffix: "seating", extension: "csv" },
 } as const;

@@ -571,20 +571,74 @@ export interface PlaceCard {
   meal: string;
 }
 
+/** How a text on a card shrinks to fit. Sizes are in points. */
+interface CardFit {
+  /** The text starts at this size. */
+  start: number;
+  /** The size goes down by this much at a time. */
+  step: number;
+  /** At this size and below, the text may take several lines. */
+  wrapFrom: number;
+  /** The smallest size the text is ever set in. */
+  smallest: number;
+  /** How many lines the text may take. */
+  lines: number;
+  /** How many lines the text gets when it fits in no other way. */
+  lastResortLines: number;
+}
+
+/**
+ * The largest size at which a text fits a card, with its lines. The text
+ * stays on one line while it can. At the smaller sizes it goes on several
+ * lines, broken at a space or after a hyphen.
+ *
+ * When nothing fits, because one word is wider than the card or the text is
+ * very long, the text is set at the smallest size, broken wherever a line
+ * ends, and marked where it is cut. The font of the document must be set.
+ */
+function fitOnCard(
+  doc: jsPDF,
+  text: string,
+  room: number,
+  fit: CardFit,
+): { size: number; lines: string[] } {
+  for (let size = fit.start; size >= fit.smallest; size -= fit.step) {
+    doc.setFontSize(size);
+    const wrapped = wrapName(doc, text, room);
+    if (
+      wrapped.fits &&
+      (wrapped.lines.length === 1 ||
+        (size <= fit.wrapFrom && wrapped.lines.length <= fit.lines))
+    ) {
+      return { size, lines: wrapped.lines };
+    }
+  }
+  doc.setFontSize(fit.smallest);
+  const all = doc.splitTextToSize(text, room) as string[];
+  const lines = all.slice(0, fit.lastResortLines);
+  if (all.length > lines.length) {
+    lines[lines.length - 1] = `${lines.at(-1) ?? ""}…`;
+  }
+  return { size: fit.smallest, lines };
+}
+
+/** The length of one point in millimeters. */
+const MM_PER_POINT = 0.3528;
+
 const CARD_COLUMNS = 2;
 const CARD_ROWS = 5;
 const CARD_MARGIN = 10;
-/** The name starts at this size, in points, and shrinks to fit the card. */
-const CARD_NAME_SIZE = 20;
-/** Below this size a name may take several lines. */
-const CARD_NAME_MIN_SIZE = 12;
-/** The smallest size a name is ever set in. */
-const CARD_NAME_SMALLEST_SIZE = 8;
-const CARD_NAME_LINES = 3;
+/** A name starts at 20 points, and may take three lines from 12 points down. */
+const CARD_NAME_FIT: CardFit = {
+  start: 20,
+  step: 1,
+  wrapFrom: 12,
+  smallest: 8,
+  lines: 3,
+  lastResortLines: 8,
+};
 /** How many lines the meal gets at the foot of a card. */
 const CARD_MEAL_LINES = 2;
-/** How many lines a name gets when it fits in no other way. */
-const CARD_LAST_RESORT_LINES = 8;
 
 /**
  * Place cards, ten to a page, with dashed lines to cut along. Each card
@@ -629,38 +683,12 @@ export async function placeCardsPdf(input: {
     doc.rect(left, top, card.width, card.height);
     doc.setLineDashPattern([], 0);
 
-    // The largest size at which the name fits on one line. A long name
-    // goes on up to three lines at the smaller sizes.
     const room = card.width - 14;
     doc.setFont(FONT, "bold");
-    let size = CARD_NAME_SIZE;
-    let lines: string[] = [];
-    for (; size >= CARD_NAME_SMALLEST_SIZE; size -= 1) {
-      doc.setFontSize(size);
-      const wrapped = wrapName(doc, entry.name, room);
-      lines = wrapped.lines;
-      if (
-        wrapped.fits &&
-        (lines.length === 1 ||
-          (size <= CARD_NAME_MIN_SIZE && lines.length <= CARD_NAME_LINES))
-      ) {
-        break;
-      }
-    }
-    if (size < CARD_NAME_SMALLEST_SIZE) {
-      // Nothing fits: one word is wider than the card, or the name is very
-      // long. At the smallest size it is broken wherever the line ends, on
-      // as many lines as the card holds, and marked when it is cut.
-      size = CARD_NAME_SMALLEST_SIZE;
-      doc.setFontSize(size);
-      const all = doc.splitTextToSize(entry.name, room) as string[];
-      lines = all.slice(0, CARD_LAST_RESORT_LINES);
-      if (all.length > lines.length) {
-        lines[lines.length - 1] = `${lines.at(-1) ?? ""}…`;
-      }
-    }
+    const { size, lines } = fitOnCard(doc, entry.name, room, CARD_NAME_FIT);
+    doc.setFontSize(size);
     // Points to millimeters, with the line spacing.
-    const lineHeight = size * 0.3528 * 1.15;
+    const lineHeight = size * MM_PER_POINT * 1.15;
     const blockHeight = (lines.length - 1) * lineHeight;
     const nameTop =
       top + card.height / 2 - blockHeight / 2 - (entry.place ? 2 : -2);
@@ -694,7 +722,7 @@ export async function placeCardsPdf(input: {
       if (all.length > meal.length) {
         meal[meal.length - 1] = `${meal.at(-1) ?? ""}…`;
       }
-      const mealLineHeight = 8 * 0.3528 * 1.15;
+      const mealLineHeight = 8 * MM_PER_POINT * 1.15;
       doc.text(
         meal,
         center,
@@ -704,5 +732,475 @@ export async function placeCardsPdf(input: {
     }
   });
 
+  return doc.output("blob");
+}
+
+/** Two table cards to a page, one above the other. */
+const TABLE_CARDS_PER_PAGE = 2;
+/** White space beside the name on a table card, in millimeters. */
+const TABLE_CARD_SIDE = 20;
+/** A table name starts at 80 points, and may take two lines from 44 points down. */
+const TABLE_CARD_FIT: CardFit = {
+  start: 80,
+  step: 2,
+  wrapFrom: 44,
+  smallest: 18,
+  lines: 2,
+  lastResortLines: 3,
+};
+/** How tall a capital letter of Noto Sans is, as a part of the font size. */
+const CAP_HEIGHT = 0.714;
+
+/**
+ * Table cards, two to a page. A card is cut out along the dashed line and
+ * folded in half along the marks at its edges, so it stands on the table
+ * like a tent. The name of the table is printed on both halves, and upside
+ * down on the upper one, so it reads from both sides of the table.
+ *
+ * A name that is too wide for the card is set smaller, and on two lines
+ * when it is still too wide.
+ */
+export async function tableCardsPdf(input: {
+  paper: PaperSize;
+  /** The name of each table, in the order of the cards. */
+  labels: string[];
+  /** Printed in place of the cards when there are no tables. */
+  emptyText: string;
+}): Promise<Blob> {
+  const { doc } = await newDocument(input.paper, "portrait");
+  const { width, height } = pageSize(doc);
+  const cardHeight = height / TABLE_CARDS_PER_PAGE;
+  /** One half of a folded card. */
+  const faceHeight = cardHeight / 2;
+  const center = width / 2;
+
+  if (input.labels.length === 0) {
+    doc.setFontSize(10);
+    doc.setTextColor(...INK);
+    doc.text(input.emptyText, MARGIN, MARGIN + 5);
+  }
+
+  input.labels.forEach((label, index) => {
+    const slot = index % TABLE_CARDS_PER_PAGE;
+    if (index > 0 && slot === 0) {
+      doc.addPage();
+    }
+    const top = slot * cardHeight;
+
+    doc.setDrawColor(190, 185, 180);
+    doc.setLineWidth(0.2);
+    if (slot === 0) {
+      // The line to cut along, between the two cards of the page.
+      doc.setLineDashPattern([1.5, 1.5], 0);
+      doc.line(0, cardHeight, width, cardHeight);
+      doc.setLineDashPattern([], 0);
+    }
+    // The fold, marked at both edges so no line crosses the card.
+    const fold = top + faceHeight;
+    doc.line(0, fold, 8, fold);
+    doc.line(width - 8, fold, width, fold);
+
+    doc.setFont(FONT, "bold");
+    const { size, lines } = fitOnCard(
+      doc,
+      label,
+      width - TABLE_CARD_SIDE * 2,
+      TABLE_CARD_FIT,
+    );
+    doc.setFontSize(size);
+    doc.setTextColor(...INK);
+    const lineHeight = size * MM_PER_POINT * 1.15;
+    // Where the first line stands for the name to be in the middle of a
+    // half, counted from the middle of that half.
+    const first =
+      (size * MM_PER_POINT * CAP_HEIGHT - (lines.length - 1) * lineHeight) / 2;
+
+    lines.forEach((line, row) => {
+      const offset = first + row * lineHeight;
+      // The lower half, read from the front of the standing card.
+      doc.text(line, center, fold + faceHeight / 2 + offset, {
+        align: "center",
+      });
+      // The upper half, turned around the middle of that half. A turned
+      // text starts at its right end, so it is placed without an alignment.
+      doc.text(
+        line,
+        center + doc.getTextWidth(line) / 2,
+        top + faceHeight / 2 - offset,
+        { angle: 180 },
+      );
+    });
+  });
+
+  return doc.output("blob");
+}
+
+/** One table of the seating chart. */
+export interface ChartPdfBlock {
+  /** The name of the table. */
+  heading: string;
+  /** The names of its guests. */
+  names: string[];
+}
+
+/** The sizes of the names on the seating chart, in points, for an A4 page. */
+const CHART_LARGEST_SIZE = 24;
+const CHART_SMALLEST_SIZE = 6;
+/** The size a chart is set in when it takes several pages. */
+const CHART_PAGES_SIZE = 8;
+/** How much larger than a name the name of a table is. */
+const CHART_HEADING_RATIO = 1.3;
+const CHART_LINE_HEIGHT = 1.3;
+const CHART_MOST_COLUMNS = 12;
+/** How many lines a long name and a long name of a table may take. */
+const CHART_NAME_LINES = 3;
+const CHART_HEADING_LINES = 2;
+
+/** One table of the chart with its texts broken into lines. */
+interface ChartBlock {
+  heading: string[];
+  /** The lines of each name. */
+  names: string[][];
+}
+
+/** How the tables of the chart are set on the page. Lengths in millimeters. */
+interface ChartGrid {
+  /** The size of the names, in points. */
+  size: number;
+  columns: number;
+  /** Where the first column starts. */
+  left: number;
+  columnWidth: number;
+  gutter: number;
+  /** The height of a line of names and of the name of a table. */
+  line: number;
+  headingLine: number;
+  /** The space between two rows of tables. */
+  rowGap: number;
+}
+
+/**
+ * The seating chart that hangs at the entrance: the name of the plan, then
+ * every table with the names of its guests, in columns.
+ *
+ * The chart takes one page. The names are as large as the page allows, and
+ * the number of columns follows from that size. A name that is wider than
+ * its column goes on up to three lines, so one long name does not make the
+ * whole chart small. Only a plan that does not fit at the smallest readable
+ * size continues on more pages.
+ */
+export async function seatingChartPdf(input: {
+  paper: PaperSize;
+  /** The name of the plan, at the top of the page. */
+  title: string;
+  /** The line under the name, such as the date. Empty for none. */
+  subtitle: string;
+  blocks: ChartPdfBlock[];
+  /** Printed in place of the tables when no guest has a table. */
+  emptyText: string;
+}): Promise<Blob> {
+  const { doc } = await newDocument(input.paper, "landscape");
+  const { width, height } = pageSize(doc);
+  // A larger page gets larger text. An A4 page is 297 millimeters wide.
+  const scale = width / 297;
+  const center = width / 2;
+
+  doc.setFont(FONT, "bold");
+  doc.setFontSize(26 * scale);
+  doc.setTextColor(...INK);
+  doc.text(
+    fitted(doc, input.title, width - MARGIN * 2),
+    center,
+    MARGIN + 9 * scale,
+    { align: "center" },
+  );
+  let top = MARGIN + 15 * scale;
+  if (input.subtitle !== "") {
+    doc.setFont(FONT, "normal");
+    doc.setFontSize(11 * scale);
+    doc.setTextColor(...MUTED);
+    doc.text(
+      fitted(doc, input.subtitle, width - MARGIN * 2),
+      center,
+      MARGIN + 16 * scale,
+      { align: "center" },
+    );
+    top = MARGIN + 22 * scale;
+  }
+
+  if (input.blocks.length === 0) {
+    doc.setFont(FONT, "normal");
+    doc.setFontSize(10 * scale);
+    doc.setTextColor(...INK);
+    doc.text(input.emptyText, center, top + 8 * scale, { align: "center" });
+    return doc.output("blob");
+  }
+
+  const room = { width: width - MARGIN * 2, height: height - MARGIN - top };
+
+  // The width of a text at a size of one point. Each text is measured once.
+  const measured = {
+    normal: new Map<string, number>(),
+    bold: new Map<string, number>(),
+  };
+  const unitsOf = (text: string, style: "normal" | "bold"): number => {
+    const known = measured[style].get(text);
+    if (known !== undefined) {
+      return known;
+    }
+    doc.setFont(FONT, style);
+    const units = doc.getStringUnitWidth(text);
+    measured[style].set(text, units);
+    return units;
+  };
+  const widestName = Math.max(
+    0,
+    ...input.blocks.flatMap((block) =>
+      block.names.map((name) => unitsOf(name, "normal")),
+    ),
+  );
+  const widestHeading = Math.max(
+    ...input.blocks.map((block) => unitsOf(block.heading, "bold")),
+  );
+
+  const grid = (size: number, columns: number): ChartGrid => {
+    const gutter = size * MM_PER_POINT * 2.5;
+    // A column is no wider than its widest text needs with some air, so
+    // the tables of a small plan stand together in the middle of the page.
+    const columnWidth = Math.min(
+      (room.width - (columns - 1) * gutter) / columns,
+      Math.max(widestName, widestHeading * CHART_HEADING_RATIO) *
+        size *
+        MM_PER_POINT *
+        1.25,
+    );
+    return {
+      size,
+      columns,
+      left:
+        MARGIN +
+        (room.width - columns * columnWidth - (columns - 1) * gutter) / 2,
+      columnWidth,
+      gutter,
+      line: size * MM_PER_POINT * CHART_LINE_HEIGHT,
+      headingLine:
+        size * CHART_HEADING_RATIO * MM_PER_POINT * CHART_LINE_HEIGHT,
+      rowGap: size * MM_PER_POINT * 1.6,
+    };
+  };
+
+  /**
+   * The lines of a text in a column that holds `width` at a size of one
+   * point. A line ends at a space or after a hyphen. `null` when a word
+   * alone is wider than the column, or the text needs more than `most`
+   * lines.
+   */
+  const broken = (
+    text: string,
+    style: "normal" | "bold",
+    width: number,
+    most: number,
+  ): string[] | null => {
+    if (unitsOf(text, style) <= width) {
+      return [text];
+    }
+    const parts =
+      text.match(/[^ -]*[ -]?/g)?.filter((part) => part !== "") ?? [];
+    const lines: string[] = [];
+    let line = "";
+    for (const part of parts) {
+      if (line !== "" && unitsOf((line + part).trimEnd(), style) > width) {
+        lines.push(line.trimEnd());
+        line = part;
+      } else {
+        line += part;
+      }
+    }
+    if (line.trim() !== "") {
+      lines.push(line.trimEnd());
+    }
+    return lines.length <= most &&
+      lines.every((each) => unitsOf(each, style) <= width)
+      ? lines
+      : null;
+  };
+  /** The tables with their texts broken for a grid, or `null` when one does not fit. */
+  const setIn = (at: ChartGrid): ChartBlock[] | null => {
+    const width = at.columnWidth / (at.size * MM_PER_POINT);
+    const blocks: ChartBlock[] = [];
+    for (const block of input.blocks) {
+      const heading = broken(
+        block.heading,
+        "bold",
+        width / CHART_HEADING_RATIO,
+        CHART_HEADING_LINES,
+      );
+      if (!heading) {
+        return null;
+      }
+      const names: string[][] = [];
+      for (const name of block.names) {
+        const lines = broken(name, "normal", width, CHART_NAME_LINES);
+        if (!lines) {
+          return null;
+        }
+        names.push(lines);
+      }
+      blocks.push({ heading, names });
+    }
+    return blocks;
+  };
+
+  const blockHeight = (at: ChartGrid, block: ChartBlock) =>
+    block.heading.length * at.headingLine +
+    at.line * 0.4 +
+    block.names.reduce((lines, name) => lines + name.length, 0) * at.line;
+  /** The blocks in rows of as many as there are columns. */
+  const rowsOf = (blocks: ChartBlock[], at: ChartGrid) => {
+    const rows: ChartBlock[][] = [];
+    for (let index = 0; index < blocks.length; index += at.columns) {
+      rows.push(blocks.slice(index, index + at.columns));
+    }
+    return rows;
+  };
+  const rowHeight = (at: ChartGrid, row: ChartBlock[]) =>
+    Math.max(...row.map((block) => blockHeight(at, block)));
+  const totalHeight = (at: ChartGrid, blocks: ChartBlock[]) => {
+    const rows = rowsOf(blocks, at);
+    return (
+      rows.reduce((total, row) => total + rowHeight(at, row), 0) +
+      (rows.length - 1) * at.rowGap
+    );
+  };
+
+  /** Draws one row of tables with its top at `y`. */
+  const drawRow = (at: ChartGrid, row: ChartBlock[], y: number) => {
+    // A row that is not full stands in the middle of the page.
+    const left =
+      at.left + ((at.columns - row.length) * (at.columnWidth + at.gutter)) / 2;
+    row.forEach((block, column) => {
+      const middle =
+        left + column * (at.columnWidth + at.gutter) + at.columnWidth / 2;
+      doc.setFont(FONT, "bold");
+      doc.setFontSize(at.size * CHART_HEADING_RATIO);
+      doc.setTextColor(...ACCENT);
+      block.heading.forEach((line, index) => {
+        doc.text(line, middle, y + (index + 0.78) * at.headingLine, {
+          align: "center",
+        });
+      });
+      const headingEnd = y + block.heading.length * at.headingLine;
+      const rule = Math.min(at.columnWidth, at.size * MM_PER_POINT * 6) / 2;
+      doc.setDrawColor(...ACCENT);
+      doc.setLineWidth(at.size * MM_PER_POINT * 0.06);
+      doc.line(
+        middle - rule,
+        headingEnd + at.line * 0.05,
+        middle + rule,
+        headingEnd + at.line * 0.05,
+      );
+      doc.setFont(FONT, "normal");
+      doc.setFontSize(at.size);
+      doc.setTextColor(...INK);
+      block.names.flat().forEach((line, index) => {
+        doc.text(
+          line,
+          middle,
+          headingEnd + at.line * 0.4 + (index + 0.78) * at.line,
+          { align: "center" },
+        );
+      });
+    });
+  };
+
+  // The largest size at which everything fits on the page. Of the numbers
+  // of columns that fit at that size, the one whose rows and columns are
+  // closest to the shape of the page.
+  let chosen: { at: ChartGrid; blocks: ChartBlock[] } | null = null;
+  for (
+    let size = CHART_LARGEST_SIZE * scale;
+    size >= CHART_SMALLEST_SIZE && chosen === null;
+    size -= 0.5
+  ) {
+    let closest = Infinity;
+    for (let columns = 1; columns <= CHART_MOST_COLUMNS; columns += 1) {
+      const at = grid(size, columns);
+      const blocks = setIn(at);
+      if (!blocks || totalHeight(at, blocks) > room.height) {
+        continue;
+      }
+      const rows = Math.ceil(blocks.length / columns);
+      const distance = Math.abs(
+        Math.log(columns / rows / (room.width / room.height)),
+      );
+      if (distance < closest) {
+        closest = distance;
+        chosen = { at, blocks };
+      }
+    }
+  }
+
+  if (chosen) {
+    const { at, blocks } = chosen;
+    // What is left of the page is shared above and below the tables.
+    let y = top + (room.height - totalHeight(at, blocks)) / 2;
+    for (const row of rowsOf(blocks, at)) {
+      drawRow(at, row, y);
+      y += rowHeight(at, row) + at.rowGap;
+    }
+    return doc.output("blob");
+  }
+
+  // The plan is too large for one page: it continues on as many as it
+  // needs, with as many columns as the widest name allows. Every text
+  // takes one line here, and is cut when even that is too wide.
+  let at = grid(CHART_PAGES_SIZE, 1);
+  for (let columns = 2; columns <= CHART_MOST_COLUMNS; columns += 1) {
+    const narrower = grid(CHART_PAGES_SIZE, columns);
+    if (
+      Math.max(widestName, widestHeading * CHART_HEADING_RATIO) *
+        narrower.size *
+        MM_PER_POINT >
+      narrower.columnWidth
+    ) {
+      break;
+    }
+    at = narrower;
+  }
+  const oneLine = (text: string, style: "normal" | "bold", size: number) => {
+    doc.setFont(FONT, style);
+    doc.setFontSize(size);
+    return fitted(doc, text, at.columnWidth);
+  };
+  // A table with more guests than a page holds goes on in a second block.
+  // The first page holds the fewest, under the name of the plan.
+  const namesPerBlock = Math.max(
+    1,
+    Math.floor((room.height - at.headingLine - at.line * 0.4) / at.line),
+  );
+  const blocks = input.blocks.flatMap((block) => {
+    const heading = [
+      oneLine(block.heading, "bold", at.size * CHART_HEADING_RATIO),
+    ];
+    const parts: ChartBlock[] = [];
+    for (let from = 0; from < block.names.length; from += namesPerBlock) {
+      parts.push({
+        heading,
+        names: block.names
+          .slice(from, from + namesPerBlock)
+          .map((name) => [oneLine(name, "normal", at.size)]),
+      });
+    }
+    return parts;
+  });
+  let y = top;
+  for (const row of rowsOf(blocks, at)) {
+    if (y + rowHeight(at, row) > height - MARGIN && y > MARGIN) {
+      doc.addPage();
+      y = MARGIN;
+    }
+    drawRow(at, row, y);
+    y += rowHeight(at, row) + at.rowGap;
+  }
   return doc.output("blob");
 }

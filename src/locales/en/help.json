@@ -137,6 +137,10 @@
       "question": "How do I print place cards?",
       "answer": "On the Export step, download the place cards. The file has ten cards to a page, each with the name of a guest and their table and seat, in the order of the tables. The meal of a guest is printed small at the foot of the card, unless you untick \"Print the meal on the cards\". Print the file on thick paper and cut along the dashed lines."
     },
+    "tableCards": {
+      "question": "How do I print table cards and a seating chart for the entrance?",
+      "answer": "Both are on the Export step. The table cards have the name of each table, two cards to a page: cut along the dashed line and fold each card in half at the marks, so it stands on the table and reads from both sides. The seating chart is a poster with every table and the names of its guests, in the order of the alphabet at each table. It takes one page of the paper size you choose, and the text is as large as that page allows, so choose A3 or Tabloid for a large wedding."
+    },
     "groups": {
       "question": "What are groups for?",
       "answer": "A group holds guests who belong together, such as a family, friends or colleagues. Make groups with the \"Groups\" button of the Guests step and choose the group of a guest in their row, or select several guests and use \"Move to group\". A guest is in one group or in none. The group gives its color to the seats on the Seating step, and both guest lists can be narrowed to one group."

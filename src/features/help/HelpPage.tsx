@@ -74,6 +74,7 @@ const QUESTIONS = [
   "spreadsheet",
   "autoSeat",
   "placeCards",
+  "tableCards",
 ] as const;
 
 /** The sections of the page, in order. Their ids are the link targets. */
