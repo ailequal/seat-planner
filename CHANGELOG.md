@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [Unreleased]
 
+## [0.7.2] - 2026-12-25
+
 ### Added
 
 - Restore of a file with one stored record, as the application downloads it for a project it cannot open.
@@ -240,7 +242,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 - Help page with a guide, a section about your data and answers to common questions.
 - Docker setup to run the application on your own computer.
 
-[Unreleased]: https://github.com/ailequal/seat-planner/compare/v0.7.1...HEAD
+[Unreleased]: https://github.com/ailequal/seat-planner/compare/v0.7.2...HEAD
+[0.7.2]: https://github.com/ailequal/seat-planner/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/ailequal/seat-planner/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/ailequal/seat-planner/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/ailequal/seat-planner/compare/v0.5.0...v0.6.0
