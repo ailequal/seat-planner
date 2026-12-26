@@ -382,14 +382,11 @@ export function placeCardsDocument(
     paper: listPaper(paper),
     cards: placeCards(project).map((card) => ({
       name: fullName(card.guest),
-      place: card.table
-        ? card.seatNumber === null
-          ? card.table.label
-          : t("pdf.cardPlace", {
-              table: card.table.label,
-              seat: card.seatNumber,
-            })
-        : "",
+      table: card.table?.label ?? "",
+      place: (table) =>
+        card.seatNumber === null
+          ? table
+          : t("pdf.cardPlace", { table, seat: card.seatNumber }),
       meal: withMeal ? guestDetails(card.guest).meal : "",
     })),
     emptyText: noGuestsText(project, t),

@@ -48,6 +48,8 @@ The layout PDF stays sharp at any size, its names can be searched and copied, an
 
 The application has one more dependency, and it is loaded with the first layout PDF only. The converter decides how a shape of the SVG file becomes a shape of the PDF. A part of SVG that it does not cover would be drawn wrong or not at all, so a change to the SVG writer has to stay within the plain parts that the converter handles, and has to be looked at in the PDF as well.
 
+The converter scales a text through the text matrix of the PDF, which makes the letters smaller and leaves the width of a line as it is. An outlined text, such as the white around a name, would get an outline in the measures of the page, ten times too wide for a usual venue. The application therefore gives each outlined text the width it has on the page before it passes the SVG to the converter, and a test compares that width with the SVG file.
+
 The layout PDF no longer breaks every line exactly where the image and the screen do, since its texts are set in another font. A long name can be cut one letter earlier or later.
 
 The layout PDF is made in two ways, and both need tests: one for a plan in Latin, Greek or Cyrillic letters and one for every other plan. A plan can move from one to the other when a single guest is added.

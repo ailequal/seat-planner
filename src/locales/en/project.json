@@ -29,6 +29,11 @@
     "title": "This project is open in another tab",
     "body": "You can look at it here, but not change it. Close the other tab and this one becomes editable by itself."
   },
+  "oneTab": {
+    "title": "Edit this project in one tab only",
+    "body": "At this address the browser cannot tell that a project is open in two tabs. A second tab that changes this project would overwrite the changes made here. An address that starts with https does not have this limit.",
+    "dismiss": "Understood"
+  },
   "saveError": {
     "title": "Your latest changes are not saved yet",
     "body": "The browser refused to save, usually because the disk is full. Your changes are still here and saving is tried again every few seconds. Download a backup now to be safe.",

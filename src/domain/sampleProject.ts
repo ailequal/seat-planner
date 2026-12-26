@@ -199,11 +199,14 @@ export function createSampleProject(input: {
 
   const headTable = tableAt(texts.headTable, head, 6, 1.5);
   const rounds = [
-    // Four in the hall, around the dance floor, and one in the garden.
-    [2.5, 4],
-    [9.5, 4],
-    [2.5, 7.1],
-    [9.5, 7.1],
+    // Four in the hall, around the dance floor, and one in the garden. The
+    // two rows stand far enough apart for the names between them: on the
+    // tighter grid of the US units, a name under the upper table and one
+    // over the lower table were printed on top of each other.
+    [2.5, 3.8],
+    [9.5, 3.8],
+    [2.5, 7.2],
+    [9.5, 7.2],
     [22, 4.5],
   ].map(([x = 0, y = 0], index) =>
     tableAt(`${texts.table} ${index + 1}`, roundOfEight, x, y),

@@ -56,6 +56,36 @@ export function readJournal(
   }
 }
 
+/**
+ * True when a journal copy of the project exists whose text cannot be read:
+ * it is not JSON, for example because the browser lost a part of it.
+ *
+ * `readJournal` reports such a copy as no journal. Recovery asks here, so
+ * that it can move the text out of the way before the next edit writes over
+ * it.
+ */
+export function hasDamagedJournal(
+  projectId: string,
+  storage: Storage = localStorage,
+): boolean {
+  let text: string | null;
+  try {
+    text = storage.getItem(journalKey(projectId));
+  } catch {
+    // Storage is not readable. There is nothing to move.
+    return false;
+  }
+  if (text === null) {
+    return false;
+  }
+  try {
+    JSON.parse(text);
+    return false;
+  } catch {
+    return true;
+  }
+}
+
 /** Removes the journal copy of a project. */
 export function clearJournal(
   projectId: string,

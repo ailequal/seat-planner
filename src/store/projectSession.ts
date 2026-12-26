@@ -17,6 +17,9 @@
  * 5. If the tab is hidden or closed first, `saveBeforePageGoesAway` starts
  *    the IndexedDB write without waiting for the delay.
  * 6. On the next start, recovery keeps whichever copy is newer.
+ * 7. Each successful write is announced to the other tabs. A tab that shows
+ *    the same project read-only reads it again, so it never shows a plan
+ *    that the editing tab has left behind.
  *
  * IndexedDB is the lasting home of a project. The journal is a safety net
  * that holds a change only for the fraction of a second before IndexedDB
@@ -32,7 +35,10 @@ import {
   readJournalAside,
   writeJournal,
 } from "@/storage/journal.ts";
-import { announceProjectListChange } from "@/storage/projectListChanges.ts";
+import {
+  announceProjectListChange,
+  onProjectListChange,
+} from "@/storage/projectListChanges.ts";
 import {
   type ProjectLock,
   tryAcquireProjectLock,
@@ -95,6 +101,8 @@ interface OpenSession {
   lock: ProjectLock | null;
   queue: SaveQueue<Project> | null;
   stopWatchingStore: (() => void) | null;
+  /** Stops a read-only tab from following the tab that edits. */
+  stopFollowing: (() => void) | null;
   /** Revision of the copy this session wrote to the journal, if any. */
   journalRevision: number | null;
   /** Aborted on close, to stop waiting for a lock held by another tab. */
@@ -146,6 +154,7 @@ export function openProject(projectId: string): Promise<void> {
       lock: null,
       queue: null,
       stopWatchingStore: null,
+      stopFollowing: null,
       journalRevision: null,
       waitingForLock: new AbortController(),
     };
@@ -204,6 +213,9 @@ function reportFailure(opened: OpenSession): void {
 
 /** Reads the project with the lock held, then starts saving its changes. */
 async function readAndEdit(opened: OpenSession): Promise<void> {
+  // This tab edits from now on. What it shows is its own work.
+  opened.stopFollowing?.();
+  opened.stopFollowing = null;
   try {
     // Bring back work that a closed tab left in the journal.
     await recoverProject(opened.projectId);
@@ -242,6 +254,9 @@ async function readAndEdit(opened: OpenSession): Promise<void> {
         clearJournal(saved.id);
         opened.journalRevision = null;
       }
+      // A tab that shows this project read-only reads it again, and a
+      // project list in another tab shows its new counts.
+      announceProjectListChange();
     },
   });
   opened.queue = queue;
@@ -280,7 +295,38 @@ async function readOnly(opened: OpenSession): Promise<void> {
   if (project) {
     loadProject(project.value);
     useSessionStore.setState({ status: "ready", readOnly: true });
+    follow(opened);
   }
+}
+
+/**
+ * Keeps a read-only tab up to date: whenever another tab says that the
+ * stored projects changed, the project is read again and shown when it is
+ * newer.
+ *
+ * A second tab is a way to look at one part of a plan while working on
+ * another. Without this it would go on showing the plan as it was when the
+ * tab was opened, with nothing on the screen to say so.
+ */
+function follow(opened: OpenSession): void {
+  opened.stopFollowing = onProjectListChange(() => {
+    void enqueue(async () => {
+      // The project was closed meanwhile, or this tab edits it by now.
+      if (session !== opened || opened.lock) {
+        return;
+      }
+      try {
+        const result = migrateProject(await readRawProject(opened.projectId));
+        const shown = useProjectStore.getState().project;
+        if (result.ok && result.project.revision !== shown?.revision) {
+          loadProject(result.project);
+        }
+      } catch {
+        // The browser refused the read. The tab keeps what it shows, and
+        // reads again with the next change.
+      }
+    });
+  });
 }
 
 /**
@@ -349,6 +395,7 @@ async function closeNow(): Promise<void> {
   session = null;
   closed.waitingForLock.abort();
   closed.stopWatchingStore?.();
+  closed.stopFollowing?.();
 
   const { queue } = closed;
   if (queue) {

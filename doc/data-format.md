@@ -268,15 +268,16 @@ Everything is stored under the origin of the page. The same application at anoth
 
 ### localStorage
 
-| Key                                            | Value                                                                                                     |
-| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `seat-planner:journal:<project id>`            | Copy of a project whose latest change is not in IndexedDB yet                                             |
-| `seat-planner:language`                        | Chosen interface language: `en`, `it`, `fr`, `de` or `es`                                                 |
-| `seat-planner:last-project`                    | Id of the project that was open last                                                                      |
-| `seat-planner:welcome-seen`                    | `yes` once the welcome dialog was closed                                                                  |
-| `seat-planner:tips-dismissed`                  | JSON list of the tips the user has hidden                                                                 |
-| `seat-planner:view:<project id>`               | Zoom and scroll position of the venue canvas for that project, with the size of the canvas they were for  |
-| `seat-planner:unreadable-journal:<project id>` | A journal copy that breaks the format, set aside as it was. Kept until the user deletes it or the project |
+| Key                                            | Value                                                                                                    |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `seat-planner:journal:<project id>`            | Copy of a project whose latest change is not in IndexedDB yet                                            |
+| `seat-planner:language`                        | Chosen interface language: `en`, `it`, `fr`, `de` or `es`                                                |
+| `seat-planner:last-project`                    | Id of the project that was open last                                                                     |
+| `seat-planner:last-step`                       | The step of that project that was on the screen last: `guests`, `venue`, `seating` or `export`           |
+| `seat-planner:welcome-seen`                    | `yes` once the welcome dialog was closed                                                                 |
+| `seat-planner:tips-dismissed`                  | JSON list of the tips the user has hidden                                                                |
+| `seat-planner:view:<project id>`               | Zoom and scroll position of the venue canvas for that project, with the size of the canvas they were for |
+| `seat-planner:unreadable-journal:<project id>` | A journal copy that cannot be read, set aside as it was. Kept until the user deletes it or the project   |
 
 The journal entries are temporary. Each one is removed as soon as IndexedDB holds the same change. See [how a change reaches storage](architecture.md#how-a-change-reaches-storage).
 
@@ -290,9 +291,9 @@ Deleting a project removes its journal entry, a journal copy that was set aside 
 
 ### BroadcastChannel
 
-| Channel name            | Carries                                                                             |
-| ----------------------- | ----------------------------------------------------------------------------------- |
-| `seat-planner:projects` | The news that a tab changed the stored projects or closed one. No data of a project |
+| Channel name            | Carries                                                                                       |
+| ----------------------- | --------------------------------------------------------------------------------------------- |
+| `seat-planner:projects` | The news that a tab changed the stored projects, or saved or closed one. No data of a project |
 
 ### Web Locks
 

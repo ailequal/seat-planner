@@ -29,6 +29,11 @@
     "title": "Dieses Projekt ist in einem anderen Tab geöffnet",
     "body": "Hier kannst du es ansehen, aber nicht ändern. Schließe den anderen Tab, dann lässt es sich hier von selbst wieder bearbeiten."
   },
+  "oneTab": {
+    "title": "Bearbeite dieses Projekt nur in einem Tab",
+    "body": "Unter dieser Adresse kann der Browser nicht erkennen, ob ein Projekt in zwei Tabs geöffnet ist. Ein zweiter Tab, der dieses Projekt ändert, würde die Änderungen von hier überschreiben. Eine Adresse, die mit https beginnt, hat diese Einschränkung nicht.",
+    "dismiss": "Verstanden"
+  },
   "saveError": {
     "title": "Deine letzten Änderungen sind noch nicht gespeichert",
     "body": "Der Browser hat das Speichern verweigert, meist weil kein Speicherplatz mehr frei ist. Deine Änderungen sind noch hier, und das Speichern wird alle paar Sekunden erneut versucht. Lade zur Sicherheit jetzt ein Backup herunter.",

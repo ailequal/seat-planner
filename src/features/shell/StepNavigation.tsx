@@ -25,11 +25,15 @@ export function StepNavigation({ project }: { project: Project }) {
               to={STEP_ROUTES[step]}
               params={{ projectId: project.id }}
               data-complete={completed[step]}
-              className="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+              className="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm hover:bg-accent hover:text-accent-foreground"
               // The router marks the active link with aria-current="page".
               activeProps={{
                 className: "bg-accent font-medium text-foreground",
               }}
+              // The gray of the other steps is set here and not above: two
+              // colors on one link would leave the choice to the order of
+              // the style sheet, and the current step came out gray on gray.
+              inactiveProps={{ className: "text-muted-foreground" }}
             >
               {t("steps.numbered", {
                 number: index + 1,

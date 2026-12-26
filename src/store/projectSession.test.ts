@@ -163,6 +163,27 @@ describe("saving", () => {
     expect((await stored(project.id)).name).toBe("Garden wedding");
   });
 
+  test("each save is announced to the other tabs, which may show the same project", async () => {
+    const project = await seed();
+    await openProject(project.id);
+    // A second channel of the same name stands for another tab.
+    const otherTab = new BroadcastChannel("seat-planner:projects");
+    const heard = new Promise((resolve) => {
+      otherTab.onmessage = (event) => resolve(event.data);
+    });
+
+    changeProject({ name: "Garden wedding" });
+
+    try {
+      expect(await heard).toBe("changed");
+      expect(await readRawProject(project.id)).toMatchObject({
+        name: "Garden wedding",
+      });
+    } finally {
+      otherTab.close();
+    }
+  });
+
   test("an undo reaches storage too", async () => {
     const project = await seed();
     await openProject(project.id);

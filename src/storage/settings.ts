@@ -1,14 +1,16 @@
 /**
  * Small preferences of this browser, kept in `localStorage`.
  *
- * They belong to the browser, not to a project: which project was open last,
- * whether the welcome dialog was seen, and where the canvas of each project
+ * They belong to the browser, not to a project: which project was open last
+ * and at which step, whether the welcome dialog was seen, and where the canvas of each project
  * was scrolled to. Losing them costs the user nothing but a click, so every
  * read falls back to a default and every write may fail silently.
  *
  * The interface language is stored by the i18next language detector under
  * its own key, see `src/i18n/index.ts`.
  */
+
+import { type Step, STEPS } from "@/domain/steps.ts";
 
 const KEY_PREFIX = "seat-planner:";
 
@@ -49,6 +51,19 @@ export function getLastProjectId(): string | null {
 
 export function setLastProjectId(projectId: string | null): void {
   write("last-project", projectId);
+}
+
+/**
+ * The step of that project that was on the screen last. "Continue" opens
+ * the project there, where the user left off, and not at its first step.
+ */
+export function getLastStep(): Step | null {
+  const stored = read("last-step");
+  return STEPS.find((step) => step === stored) ?? null;
+}
+
+export function setLastStep(step: Step): void {
+  write("last-step", step);
 }
 
 /** Whether the welcome dialog was already shown and closed in this browser. */

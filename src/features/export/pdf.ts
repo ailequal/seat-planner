@@ -149,6 +149,28 @@ function fitted(doc: jsPDF, text: string, width: number): string {
 }
 
 /** Writes the header and returns where the content starts. */
+/**
+ * A line that holds a name, with the name cut until the line has the width
+ * at the current font. `line` writes the line for a name. What stands around
+ * the name stays whole: on a place card that is the seat, which a guest
+ * needs more than the end of a long name of a table.
+ */
+function fittedAround(
+  doc: jsPDF,
+  name: string,
+  line: (name: string) => string,
+  width: number,
+): string {
+  if (doc.getTextWidth(line(name)) <= width) {
+    return line(name);
+  }
+  let cut = name;
+  while (cut.length > 1 && doc.getTextWidth(line(`${cut}…`)) > width) {
+    cut = cut.slice(0, -1);
+  }
+  return line(`${cut.trimEnd()}…`);
+}
+
 function drawHeader(doc: jsPDF, header: PdfHeader): number {
   const width = pageSize(doc).width - MARGIN * 2;
   doc.setFont(FONT, "bold");
@@ -218,6 +240,36 @@ function fontCovers(doc: jsPDF, texts: string[]): boolean {
     }
   }
   return true;
+}
+
+/**
+ * Gives the outline of every outlined text the width it has on a page where
+ * the drawing is `pageWidth` wide.
+ *
+ * svg2pdf.js draws a shape in the measures of the drawing and a text in the
+ * measures of the page: it scales a text through the text matrix of the PDF,
+ * which changes the size of the letters and not the width of a line. An
+ * outline of 3 in a drawing of 25 meters would be 3 mm wide on the page, ten
+ * times too much, and the white around a name would hide the seats next to
+ * it. https://github.com/yWorks/svg2pdf.js
+ */
+function scaleTextOutlines(svg: Element, pageWidth: number): void {
+  const drawingWidth = Number(
+    svg
+      .getAttribute("viewBox")
+      ?.trim()
+      .split(/[\s,]+/)[2],
+  );
+  if (!(drawingWidth > 0)) {
+    return;
+  }
+  const scale = pageWidth / drawingWidth;
+  for (const text of svg.querySelectorAll("text[stroke-width]")) {
+    const width = Number(text.getAttribute("stroke-width"));
+    if (width > 0) {
+      text.setAttribute("stroke-width", String(width * scale));
+    }
+  }
 }
 
 /** What the layout PDF is made from. */
@@ -299,7 +351,9 @@ async function layoutPage(
     )
   ) {
     const { svg2pdf } = await import("svg2pdf.js");
-    await svg2pdf(svg, doc, placed(input.drawing.width / input.drawing.height));
+    const box = placed(input.drawing.width / input.drawing.height);
+    scaleTextOutlines(svg, box.width);
+    await svg2pdf(svg, doc, box);
   } else {
     const canvas = input.picture();
     const box = placed(canvas.width / canvas.height);
@@ -692,8 +746,14 @@ export async function cateringPdf(input: {
 /** One place card: the name of a guest and where they sit. */
 export interface PlaceCard {
   name: string;
-  /** Such as "Table 4 · Seat 2". Empty for a guest without a table. */
-  place: string;
+  /** The name of the table. Empty for a guest without a table. */
+  table: string;
+  /**
+   * The line under the name for a name of the table, such as
+   * "Table 4 · Seat 2". It is asked again with a shorter name when the line
+   * is too wide, so a long name is cut and the seat stays on the card.
+   */
+  place: (table: string) => string;
   /** The meal of the guest, printed small at the foot of the card. Empty for none. */
   meal: string;
 }
@@ -818,19 +878,19 @@ export async function placeCardsPdf(input: {
     const lineHeight = size * MM_PER_POINT * 1.15;
     const blockHeight = (lines.length - 1) * lineHeight;
     const nameTop =
-      top + card.height / 2 - blockHeight / 2 - (entry.place ? 2 : -2);
+      top + card.height / 2 - blockHeight / 2 - (entry.table ? 2 : -2);
     doc.setTextColor(...INK);
     doc.text(lines, center, nameTop, {
       align: "center",
       lineHeightFactor: 1.15,
     });
 
-    if (entry.place) {
+    if (entry.table) {
       doc.setFont(FONT, "normal");
       doc.setFontSize(10);
       doc.setTextColor(...MUTED);
       doc.text(
-        fitted(doc, entry.place, room),
+        fittedAround(doc, entry.table, entry.place, room),
         center,
         nameTop + blockHeight + 8,
         {
@@ -978,6 +1038,14 @@ const CHART_PAGES_SIZE = 8;
 /** How much larger than a name the name of a table is. */
 const CHART_HEADING_RATIO = 1.3;
 const CHART_LINE_HEIGHT = 1.3;
+/**
+ * The line under the name of a table, as parts of a line of names: how far
+ * under the name it is drawn, and the room it takes before the first guest.
+ * The line stays clear of the letters that reach under their line, such as
+ * the g and the p of "Tavolo degli sposi".
+ */
+const CHART_RULE_DROP = 0.2;
+const CHART_RULE_ROOM = 0.55;
 const CHART_MOST_COLUMNS = 12;
 /** How many lines a long name and a long name of a table may take. */
 const CHART_NAME_LINES = 3;
@@ -1204,7 +1272,7 @@ export async function seatingChartPdf(input: {
 
   const blockHeight = (at: ChartGrid, block: ChartBlock) =>
     block.heading.length * at.headingLine +
-    at.line * 0.4 +
+    at.line * CHART_RULE_ROOM +
     block.names.reduce((lines, name) => lines + name.length, 0) * at.line;
   /** The blocks in rows of as many as there are columns. */
   const rowsOf = (blocks: ChartBlock[], at: ChartGrid) => {
@@ -1246,9 +1314,9 @@ export async function seatingChartPdf(input: {
       doc.setLineWidth(at.size * MM_PER_POINT * 0.06);
       doc.line(
         middle - rule,
-        headingEnd + at.line * 0.05,
+        headingEnd + at.line * CHART_RULE_DROP,
         middle + rule,
-        headingEnd + at.line * 0.05,
+        headingEnd + at.line * CHART_RULE_DROP,
       );
       doc.setFont(FONT, "normal");
       doc.setFontSize(at.size);
@@ -1257,7 +1325,7 @@ export async function seatingChartPdf(input: {
         doc.text(
           line,
           middle,
-          headingEnd + at.line * 0.4 + (index + 0.78) * at.line,
+          headingEnd + at.line * CHART_RULE_ROOM + (index + 0.78) * at.line,
           { align: "center" },
         );
       });
@@ -1327,7 +1395,9 @@ export async function seatingChartPdf(input: {
   // The first page holds the fewest, under the name of the plan.
   const namesPerBlock = Math.max(
     1,
-    Math.floor((room.height - at.headingLine - at.line * 0.4) / at.line),
+    Math.floor(
+      (room.height - at.headingLine - at.line * CHART_RULE_ROOM) / at.line,
+    ),
   );
   const blocks = input.blocks.flatMap((block) => {
     const heading = [

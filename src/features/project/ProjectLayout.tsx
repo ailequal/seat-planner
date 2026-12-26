@@ -1,4 +1,4 @@
-import { Link, Outlet } from "@tanstack/react-router";
+import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import {
   DownloadIcon,
   EyeIcon,
@@ -21,8 +21,11 @@ import {
   projectBackupFileName,
   serializeBackup,
 } from "@/domain/backup.ts";
+import { STEPS } from "@/domain/steps.ts";
 import { APP_VERSION } from "@/lib/appVersion.ts";
 import { downloadTextFile } from "@/storage/download.ts";
+import { tabsAreKeptApart } from "@/storage/projectLock.ts";
+import { setLastStep } from "@/storage/settings.ts";
 import {
   closeProject,
   deleteUnreadableCopy,
@@ -47,6 +50,7 @@ export function ProjectLayout({ projectId }: { projectId: string }) {
   const { t: tCommon } = useTranslation();
   const status = useSessionStore((state) => state.status);
   const sessionProjectId = useSessionStore((state) => state.projectId);
+  const readOnly = useSessionStore((state) => state.readOnly);
   const project = useProject();
 
   useEffect(() => {
@@ -55,6 +59,20 @@ export function ProjectLayout({ projectId }: { projectId: string }) {
       void closeProject();
     };
   }, [projectId]);
+
+  // The step on the screen is remembered, so "Continue" in the project list
+  // returns to it. A tab that only looks at the project does not count.
+  const step = useRouterState({
+    select: (state) =>
+      STEPS.find((each) => state.location.pathname.endsWith(`/${each}`)),
+  });
+  const editing =
+    sessionProjectId === projectId && status === "ready" && !readOnly;
+  useEffect(() => {
+    if (editing && step) {
+      setLastStep(step);
+    }
+  }, [editing, step]);
 
   const backToProjects = (
     <Button asChild>
@@ -132,18 +150,23 @@ function ProjectNotices() {
   // appear in the middle of the work.
   const [openedAt] = useState(() => new Date());
   const [postponed, setPostponed] = useState(false);
+  // The browser keeps two tabs apart only on a secure address. Elsewhere
+  // the user is told once per opened project.
+  const [understood, setUnderstood] = useState(false);
+  const oneTabOnly = !readOnly && !understood && !tabsAreKeptApart();
   const remind =
     !readOnly &&
     !failed &&
     !postponed &&
     project !== null &&
     needsBackupReminder(project, openedAt);
-  if (!readOnly && !failed && !remind && !setAside) {
+  if (!readOnly && !failed && !remind && !setAside && !oneTabOnly) {
     return null;
   }
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-6 pt-4">
       <ReadOnlyNotice />
+      {oneTabOnly && <OneTabNotice onDismiss={() => setUnderstood(true)} />}
       <SaveErrorNotice />
       <UnreadableCopyNotice />
       {remind && <BackupReminder onPostpone={() => setPostponed(true)} />}
@@ -247,6 +270,27 @@ function ReadOnlyNotice() {
       <EyeIcon />
       <AlertTitle>{t("readOnly.title")}</AlertTitle>
       <AlertDescription>{t("readOnly.body")}</AlertDescription>
+    </Alert>
+  );
+}
+
+/**
+ * Shown where the browser cannot keep two tabs on one project apart: on an
+ * address that is not secure it offers no locks, so a second tab would
+ * edit too and each save of one tab would undo the work of the other.
+ */
+function OneTabNotice({ onDismiss }: { onDismiss: () => void }) {
+  const { t } = useTranslation("project");
+  return (
+    <Alert data-testid="one-tab-notice">
+      <TriangleAlertIcon />
+      <AlertTitle>{t("oneTab.title")}</AlertTitle>
+      <AlertDescription>{t("oneTab.body")}</AlertDescription>
+      <AlertAction>
+        <Button variant="outline" size="sm" onClick={onDismiss}>
+          {t("oneTab.dismiss")}
+        </Button>
+      </AlertAction>
     </Alert>
   );
 }

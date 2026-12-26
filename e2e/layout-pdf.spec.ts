@@ -15,6 +15,7 @@ import {
   pdfImageCount,
   pdfPageCount,
   pdfText,
+  pdfTextOutlines,
   pdfTextRuns,
 } from "./support/files.ts";
 import {
@@ -419,6 +420,27 @@ test.describe("the layout PDF", () => {
     );
     expect(names).toHaveLength(800);
     expect(new Set(names).size).toBe(400);
+  });
+
+  test("draws the white around a name as thin as the SVG file has it", async ({
+    page,
+  }) => {
+    await openExportOf(page, plainShapes());
+    const svg = (await download(page, SVG_BUTTON)).bytes.toString("utf8");
+    const outlined =
+      /<text[^>]*font-size="([\d.]+)"[^>]*stroke-width="([\d.]+)"/.exec(svg);
+    const inSvg = Number(outlined?.[2]) / Number(outlined?.[1]);
+    expect(inSvg).toBeGreaterThan(0);
+
+    const file = await download(page, PDF_BUTTON);
+
+    // The white line around a name is as wide, against its letters, as in
+    // the SVG file. A wider one hides the seats next to the name.
+    const outlines = pdfTextOutlines(file.bytes);
+    expect(outlines.length).toBeGreaterThan(0);
+    for (const outline of outlines) {
+      expect(outline.width / outline.size).toBeCloseTo(inSvg, 2);
+    }
   });
 
   test("leaves the image and the SVG file as they were", async ({ page }) => {

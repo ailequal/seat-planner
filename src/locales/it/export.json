@@ -64,7 +64,7 @@
   },
   "tableList": {
     "title": "Tavoli",
-    "body": "Un riquadro per ogni tavolo, raggruppati per area, con i numeri dei posti e i nomi.",
+    "body": "Un riquadro per ogni tavolo, area per area, con i numeri dei posti e i nomi.",
     "action": "Scarica i tavoli (PDF)"
   },
   "seatingChart": {

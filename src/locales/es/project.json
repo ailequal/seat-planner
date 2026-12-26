@@ -29,6 +29,11 @@
     "title": "Este proyecto está abierto en otra pestaña",
     "body": "Aquí puedes consultarlo, pero no cambiarlo. Cierra la otra pestaña y podrás editarlo en esta sin hacer nada más."
   },
+  "oneTab": {
+    "title": "Edita este proyecto en una sola pestaña",
+    "body": "En esta dirección el navegador no puede saber si un proyecto está abierto en dos pestañas. Una segunda pestaña que cambie este proyecto sobrescribiría los cambios hechos aquí. Una dirección que empieza por https no tiene este límite.",
+    "dismiss": "Entendido"
+  },
   "saveError": {
     "title": "Tus últimos cambios aún no se han guardado",
     "body": "El navegador no ha permitido guardar, normalmente porque el disco está lleno. Tus cambios siguen aquí y se intenta guardar de nuevo cada pocos segundos. Descarga ahora una copia de seguridad para mayor tranquilidad.",

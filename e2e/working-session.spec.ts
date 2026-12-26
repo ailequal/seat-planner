@@ -442,6 +442,33 @@ test.describe("a reload in the middle of the work", () => {
 });
 
 test.describe("several tabs", () => {
+  test("a tab that only looks at a project shows what the editing tab saves", async ({
+    page,
+    context,
+  }) => {
+    await openProjectList(page);
+    await createProject(page, "Garden party");
+    await addGuest(page, "Anna", "Ferri");
+    await expectSaved(page);
+    const looking = await context.newPage();
+    await looking.goto(page.url());
+    await expect(looking.getByTestId("read-only-notice")).toBeVisible();
+    await expect(looking.getByLabel("Notes about Anna Ferri")).toBeVisible();
+
+    await addGuest(page, "Marco", "Conti");
+    await renameOpenProject(page, "Garden wedding");
+    await expectSaved(page);
+
+    // No reload and no click: the second tab follows the first.
+    await expect(openProjectName(looking)).toHaveText("Garden wedding");
+    await expect(looking.getByLabel("Notes about Marco Conti")).toBeVisible();
+    // It still only looks, and still takes over when the first one closes.
+    await expect(looking.getByTestId("read-only-notice")).toBeVisible();
+    await page.close({ runBeforeUnload: true });
+    await expect(looking.getByTestId("read-only-notice")).toBeHidden();
+    await expect(openProjectName(looking)).toHaveText("Garden wedding");
+  });
+
   test("an edit made right before the editing tab closes is in the tab that takes over", async ({
     page,
     context,

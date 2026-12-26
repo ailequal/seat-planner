@@ -29,6 +29,15 @@ function lockManager(): LockManager | undefined {
 const UNGUARDED_LOCK: ProjectLock = { release: () => undefined };
 
 /**
+ * Whether this browser keeps two tabs on one project apart. It does not on
+ * an address that is not secure, such as a plain HTTP address on a home
+ * network: there every tab may edit, and the screen has to say so.
+ */
+export function tabsAreKeptApart(): boolean {
+  return lockManager() !== undefined;
+}
+
+/**
  * Takes the lock of a project if no other tab holds it.
  *
  * Returns the lock, or `null` when another tab is editing the project.

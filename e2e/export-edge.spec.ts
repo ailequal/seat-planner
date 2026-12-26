@@ -231,6 +231,29 @@ test.describe("tables without a name", () => {
   });
 });
 
+test.describe("the place cards", () => {
+  test("cut a long name of a table and keep the seat", async ({ page }) => {
+    const plan = hallPlan({
+      tables: 1,
+      guestsPerTable: 2,
+      tableLabel: () =>
+        "The table of the couple and of their dearest witnesses",
+    });
+    await open(page, plan);
+
+    const text = pdfText(
+      (await download(page, "Download the place cards (PDF)")).bytes,
+    );
+
+    // The name of the table is cut, with a mark. The seat, which a guest
+    // looks for on the card, stays whole.
+    const places = text.filter((piece) => piece.includes("·"));
+    expect(places).toHaveLength(2);
+    expect(places[0]).toMatch(/^The table of the couple.*… {2}· {2}Seat 1$/);
+    expect(places[1]).toMatch(/^The table of the couple.*… {2}· {2}Seat 2$/);
+  });
+});
+
 test.describe("a plan where every guest said no", () => {
   test("the lists say that nobody is coming, and not that there are no guests", async ({
     page,

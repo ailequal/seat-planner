@@ -120,7 +120,7 @@ Such a field can go away without being left, when the page is reloaded or closed
 
 Before a project is opened or listed, recovery compares the journal copy of each project with the stored copy. The copy with the higher `revision` wins. A journal copy that is not newer is removed.
 
-A journal copy that is a project but breaks the format is never deleted. It is moved to a key of its own, exactly as it was, and the project opens as it was last saved with a notice that offers the copy as a download. A journal copy from a newer version of the application stays where it is and blocks editing.
+A journal copy that cannot be read is never deleted, whether it is a project that breaks the format or a text that is not JSON at all. It is moved to a key of its own, exactly as it was, and the project opens as it was last saved with a notice that offers the copy as a download. A journal copy from a newer version of the application stays where it is and blocks editing.
 
 ### When the browser refuses to save
 
@@ -133,10 +133,11 @@ When the journal refuses the change too, the memory of the tab is the only place
 Two tabs that edit the same project would overwrite each other. The application prevents this with the Web Locks API.
 
 - A tab takes a lock named after the project when it opens it for editing.
-- A second tab cannot take the lock, so it shows the project read-only.
+- A second tab cannot take the lock, so it shows the project read-only. It reads the project again after every save of the editing tab, so it shows the plan as it is now.
 - The browser releases the lock when the first tab closes. The second tab then reads the project again and becomes editable.
 - The project list takes the same lock before it renames or deletes a project.
-- A tab that changes the stored projects from its project list, or that closes a project, says so on a `BroadcastChannel`. A tab that shows the project list reads the projects again when it hears that, and whenever it is shown again or gets the focus back. Such a read takes no lock and writes nothing.
+- A tab that changes the stored projects from its project list, or that saves or closes a project, says so on a `BroadcastChannel`. A tab that shows the project list reads the projects again when it hears that, and whenever it is shown again or gets the focus back. Such a read takes no lock and writes nothing.
+- A browser offers Web Locks only on a secure address: HTTPS or the own computer. On a plain HTTP address, such as a copy on another computer of the home network, every tab can edit. A notice on the open project says so, because a second tab would overwrite the work of the first.
 - A browser can keep a page for its back button and bring it back as it was, after it released the lock. A page that comes back that way with a project open loads itself again and opens the project the ordinary way.
 
 ## Opening and closing in order
