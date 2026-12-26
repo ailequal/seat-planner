@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-26
+
 ### Added
 
 - A second tab that shows a project read-only follows the tab that edits it: it shows each change as soon as it is saved, without a reload.
@@ -344,7 +346,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 - Help page with a guide, a section about your data and answers to common questions.
 - Docker setup to run the application on your own computer.
 
-[Unreleased]: https://github.com/ailequal/seat-planner/compare/v0.10.1...HEAD
+[Unreleased]: https://github.com/ailequal/seat-planner/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/ailequal/seat-planner/compare/v0.10.1...v0.11.0
 [0.10.1]: https://github.com/ailequal/seat-planner/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/ailequal/seat-planner/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/ailequal/seat-planner/compare/v0.9.0...v0.9.1
