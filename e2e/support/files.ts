@@ -227,6 +227,90 @@ export function pdfTextRuns(pdf: Buffer): PdfTextRun[] {
   return runs;
 }
 
+/** A text of a PDF that is drawn as an outline, without a filling. */
+export interface PdfTextOutline {
+  text: string;
+  /** How wide the line of the outline is on the page, in points. */
+  width: number;
+  /** The font size on the page, in points. */
+  size: number;
+}
+
+/**
+ * The texts a PDF draws as an outline, with the width of that line and the
+ * size of the letters, both as they come out on the page.
+ *
+ * A PDF scales a line with the matrices of `cm` only. The matrix of a text,
+ * `Tm`, makes the letters larger or smaller and leaves the line as it is.
+ */
+export function pdfTextOutlines(pdf: Buffer): PdfTextOutline[] {
+  const streams = pdfStreams(pdf);
+  const characters = glyphCharacters(streams);
+  const number = "(-?[\\d.]+)";
+  const six = Array.from({ length: 6 }, () => number).join("\\s+");
+  const alone = (name: string) => `(?<![\\w./<])(${name})(?![\\w.*>])`;
+  const operator = new RegExp(
+    [
+      `${six}\\s+cm(?!\\w)`,
+      `${six}\\s+Tm(?!\\w)`,
+      `${number}\\s+Tf(?!\\w)`,
+      `${number}\\s+w(?!\\w)`,
+      `${number}\\s+Tr(?!\\w)`,
+      `<([0-9a-fA-F]+)>\\s*Tj`,
+      alone("BT"),
+      alone("q"),
+      alone("Q"),
+    ].join("|"),
+    "g",
+  );
+  const scale = ([a, b, c, d]: Matrix) => Math.sqrt(Math.abs(a * d - b * c));
+
+  const outlines: PdfTextOutline[] = [];
+  for (const stream of streams) {
+    if (!/\bBT\b[\s\S]*?Tj[\s\S]*?\bET\b/.test(stream)) {
+      continue;
+    }
+    let state = { matrix: IDENTITY, lineWidth: 1, mode: 0 };
+    const saved: (typeof state)[] = [];
+    let text: Matrix = IDENTITY;
+    let size = 0;
+    for (const match of stream.matchAll(operator)) {
+      const values = match.slice(1).map((value) => Number(value));
+      const given = (from: number) => match[from + 1] !== undefined;
+      if (given(0)) {
+        state = {
+          ...state,
+          matrix: combined(values.slice(0, 6) as Matrix, state.matrix),
+        };
+      } else if (given(6)) {
+        text = values.slice(6, 12) as Matrix;
+      } else if (given(12)) {
+        size = values[12] ?? 0;
+      } else if (given(13)) {
+        state = { ...state, lineWidth: values[13] ?? 0 };
+      } else if (given(14)) {
+        state = { ...state, mode: values[14] ?? 0 };
+      } else if (given(15)) {
+        // Mode 1 draws the outline of the letters and does not fill them.
+        if (state.mode === 1) {
+          outlines.push({
+            text: decoded(characters, match[16] ?? ""),
+            width: state.lineWidth * scale(state.matrix),
+            size: size * scale(combined(text, state.matrix)),
+          });
+        }
+      } else if (given(16)) {
+        text = IDENTITY;
+      } else if (given(17)) {
+        saved.push(state);
+      } else if (given(18)) {
+        state = saved.pop() ?? state;
+      }
+    }
+  }
+  return outlines;
+}
+
 /**
  * How many pictures a PDF holds. A picture with see-through parts is stored
  * with a second image, its mask, which is not counted.

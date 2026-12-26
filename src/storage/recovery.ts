@@ -7,6 +7,7 @@ import type { Project } from "@/domain/project.ts";
 
 import {
   clearJournal,
+  hasDamagedJournal,
   listJournalIds,
   readJournal,
   setJournalAside,
@@ -78,11 +79,21 @@ export function decideJournal(
  * Applies the journal of one project, if it holds newer work. The caller
  * must hold the lock of the project.
  *
+ * A journal copy that cannot be read, whether its text is damaged or it is
+ * a project that breaks the format, is set aside as it is.
+ *
  * Returns `true` when the stored copy was replaced.
  */
 export async function recoverProject(projectId: string): Promise<boolean> {
   const journal = readJournal(projectId);
   if (journal === undefined) {
+    if (hasDamagedJournal(projectId)) {
+      // The text of the copy cannot be read at all. It may still hold work
+      // that a person can get out of it, and the next edit would write
+      // over it, so it is moved out of the way like a copy that breaks the
+      // format.
+      setJournalAside(projectId);
+    }
     return false;
   }
 

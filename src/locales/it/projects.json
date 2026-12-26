@@ -68,7 +68,7 @@
   "deleteDialog": {
     "title": "Eliminare «{{name}}»?",
     "titleUnreadable": "Eliminare questo progetto?",
-    "body": "Il progetto e tutto il suo contenuto saranno rimossi da questo browser. L'operazione non si può annullare. Scarica prima un backup se potrebbe servirti ancora.",
+    "body": "Il progetto e tutto il suo contenuto saranno rimossi da questo browser. L'operazione non si può annullare. Scarica prima un backup, nel caso ti serva ancora.",
     "confirm": "Elimina progetto"
   },
   "messages": {

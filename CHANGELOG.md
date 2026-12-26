@@ -6,6 +6,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [Unreleased]
 
+### Added
+
+- A second tab that shows a project read-only follows the tab that edits it: it shows each change as soon as it is saved, without a reload.
+- Notice on a project that is opened from a plain HTTP address, where the browser does not keep two tabs apart.
+
+### Changed
+
+- "Continue" in the project list opens the step that was open last. Before, it always opened the Guests step.
+- The current step at the top of the screen is written in the color of the text. Before, it was gray on a gray field.
+- The Italian texts quote «Annulla modifica» wherever they name that button.
+- Ten Italian sentences are corrected: a wrong preposition, a wrong agreement, a text that only fitted a boy, and two messages that put a preposition before the name of a table.
+- The sample project leaves more room between its two rows of tables.
+
+### Fixed
+
+- The layout PDF draws the white around each name as thin as the image does. Before, it was ten times wider and hid parts of the seats next to the name.
+- A place card keeps the seat when the name of its table is long. Before, the line was cut at its end and the seat was lost.
+- On the seating chart, the line under the name of a table no longer touches letters that reach under their line, such as g and p.
+- In the sample project in US units, two names between Table 1 and Table 3 are no longer printed on top of each other.
+- Projects, guests and tables can be created when the application is opened from a plain HTTP address on another computer. Before, every such action failed.
+- An unsaved copy of a project whose text is damaged is set aside and offered as a download. Before, the next edit wrote over it.
+
 ## [0.10.1] - 2026-12-25
 
 ### Changed

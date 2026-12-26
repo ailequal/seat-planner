@@ -144,7 +144,7 @@
     "title_one": "Eliminare e togliere il tavolo a {{count}} invitato?",
     "title_many": "Eliminare e togliere il tavolo a {{count}} invitati?",
     "title_other": "Eliminare e togliere il tavolo a {{count}} invitati?",
-    "body": "Gli invitati restano nell'elenco e perdono il tavolo. Puoi recuperare tutto con Annulla modifica.",
+    "body": "Gli invitati restano nell'elenco e perdono il tavolo. Puoi recuperare tutto con «Annulla modifica».",
     "confirm": "Elimina"
   },
   "tip": {

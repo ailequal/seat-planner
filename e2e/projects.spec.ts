@@ -189,6 +189,16 @@ test.describe("a project", () => {
       "aria-current",
       "page",
     );
+    // The current step is written in the color of the text, and the other
+    // steps in gray. Gray on the gray of the current step is hard to read.
+    const colorOf = (name: string) =>
+      steps
+        .getByRole("link", { name })
+        .evaluate((link) => getComputedStyle(link).color);
+    expect(await colorOf("2. Venue")).toBe(
+      await page.evaluate(() => getComputedStyle(document.body).color),
+    );
+    expect(await colorOf("3. Seating")).not.toBe(await colorOf("2. Venue"));
   });
 
   test("changes its units without changing anything else", async ({ page }) => {

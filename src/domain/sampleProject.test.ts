@@ -8,6 +8,7 @@ import { ruleStatuses, withConsistentRules } from "./rules.ts";
 import { createSampleProject, type SampleTexts } from "./sampleProject.ts";
 import { seatingSummary } from "./seating.ts";
 import { UNIT_SETTINGS } from "./units.ts";
+import { seatsOfTable } from "./venueGeometry.ts";
 
 const texts: SampleTexts = {
   hall: "Hall",
@@ -79,6 +80,23 @@ describe.each(["metric", "us"] as const)(
         tightSeating: 0,
         missingSeats: 0,
       });
+    });
+
+    test("leaves room for the names between the two rows of tables", () => {
+      const [, upper, , lower] = project.tables;
+      const reach = (table: (typeof project.tables)[number]) =>
+        Math.max(
+          ...seatsOfTable(table).map((seat) => Math.abs(seat.y - table.y)),
+        );
+      // A name stands outside its seat. Two lines of names with some air
+      // need about half a meter between the two rows of seats.
+      const between =
+        (lower?.y ?? 0) -
+        (upper?.y ?? 0) -
+        (upper ? reach(upper) : 0) -
+        (lower ? reach(lower) : 0);
+
+      expect(between).toBeGreaterThanOrEqual(90);
     });
 
     test("leaves a little to do: guests without a seat and guests without a table", () => {

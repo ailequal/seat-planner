@@ -29,6 +29,11 @@
     "title": "Ce projet est ouvert dans un autre onglet",
     "body": "Vous pouvez le consulter ici, mais pas le modifier. Fermez l'autre onglet et celui-ci redeviendra modifiable de lui-même."
   },
+  "oneTab": {
+    "title": "Modifiez ce projet dans un seul onglet",
+    "body": "À cette adresse, le navigateur ne peut pas savoir si un projet est ouvert dans deux onglets. Un second onglet qui modifie ce projet écraserait les modifications faites ici. Une adresse qui commence par https n'a pas cette limite.",
+    "dismiss": "Compris"
+  },
   "saveError": {
     "title": "Vos dernières modifications ne sont pas encore enregistrées",
     "body": "Le navigateur a refusé d'enregistrer, le plus souvent parce que le disque est plein. Vos modifications sont toujours là, et l'enregistrement est retenté toutes les quelques secondes. Par sécurité, téléchargez une sauvegarde maintenant.",

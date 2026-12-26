@@ -3,7 +3,7 @@
  * lose work. These tests are a gate: none of them may be skipped.
  */
 import { mkdtemp, readFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { networkInterfaces, tmpdir } from "node:os";
 import path from "node:path";
 
 import { chromium, expect, type Page, test } from "@playwright/test";
@@ -225,6 +225,26 @@ test.describe("the session continues", () => {
 
     await expect(openProjectName(page)).toHaveText("Garden party");
     expect(projectIdFromAddress(page)).toBe(projectId);
+  });
+
+  test("continuing returns to the step that was open, also after a restart of the page", async ({
+    page,
+  }) => {
+    await openProjectList(page);
+    await createProject(page, "Garden party");
+    await page.getByRole("link", { name: "3. Seating" }).click();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Seating" }),
+    ).toBeVisible();
+
+    await openProjectList(page);
+    await page.reload();
+    await page.getByRole("link", { name: 'Continue "Garden party"' }).click();
+
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Seating" }),
+    ).toBeVisible();
+    await expect(page).toHaveURL(/\/seating$/);
   });
 });
 
@@ -699,6 +719,92 @@ test.describe("an unsaved copy that cannot be read", () => {
     await page.reload();
     await expect(openProjectName(page)).toHaveText("Garden wedding");
     await expect(notice).toBeHidden();
+  });
+
+  test("with a text that is cut short is set aside too, and an edit does not write over it", async ({
+    page,
+  }) => {
+    await openProjectList(page);
+    const projectId = await createProject(page, "Garden party");
+    await expectSaved(page);
+    const address = page.url();
+    await page.getByRole("link", { name: "Seat planner" }).click();
+    await expect(projectCard(page, "Garden party")).toBeVisible();
+    // What is left of a copy that the browser stored only in part.
+    const text = `{"id":"${projectId}","name":"Edited la`;
+    await page.evaluate(
+      ([key, value]) => localStorage.setItem(key ?? "", value ?? ""),
+      [`seat-planner:journal:${projectId}`, text],
+    );
+
+    await page.goto(address);
+    await page.reload();
+
+    const notice = page.getByTestId("unreadable-copy-notice");
+    await expect(notice).toBeVisible();
+    await expect(openProjectName(page)).toHaveText("Garden party");
+
+    await renameOpenProject(page, "Garden wedding");
+    await expectSaved(page);
+
+    const download = page.waitForEvent("download");
+    await notice.getByRole("button", { name: "Download the copy" }).click();
+    expect(await readFile(await (await download).path(), "utf8")).toBe(text);
+  });
+});
+
+test.describe("at an address that is not secure", () => {
+  /**
+   * The application at the address of its container on the network. A
+   * browser treats only HTTPS and the own computer as secure, and offers
+   * neither Web Locks nor `crypto.randomUUID` anywhere else.
+   */
+  function plainAddress(): string {
+    const address = Object.values(networkInterfaces())
+      .flat()
+      .find((each) => each?.family === "IPv4" && !each.internal)?.address;
+    if (!address) {
+      throw new Error("This computer has no address besides localhost.");
+    }
+    return `http://${address}:8080`;
+  }
+
+  test("a project is created, saved and reopened", async ({ page }) => {
+    await page.goto(`${plainAddress()}/`);
+    expect(await page.evaluate(() => window.isSecureContext)).toBe(false);
+
+    await createProject(page, "Garden party");
+    await renameOpenProject(page, "Garden wedding");
+    await expectSaved(page);
+    await page.reload();
+
+    await expect(openProjectName(page)).toHaveText("Garden wedding");
+  });
+
+  test("a notice says that the browser does not keep two tabs apart", async ({
+    page,
+  }) => {
+    await page.goto(`${plainAddress()}/`);
+    await createProject(page, "Garden party");
+
+    const notice = page.getByTestId("one-tab-notice");
+    await expect(notice).toContainText("Edit this project in one tab only");
+    await notice.getByRole("button", { name: "Understood" }).click();
+    await expect(notice).toBeHidden();
+
+    // It is said again the next time the project is opened.
+    await page.reload();
+    await expect(notice).toBeVisible();
+  });
+
+  test("the notice is not shown where the browser keeps tabs apart", async ({
+    page,
+  }) => {
+    await openProjectList(page);
+    await createProject(page, "Garden party");
+    await expectSaved(page);
+
+    await expect(page.getByTestId("one-tab-notice")).toBeHidden();
   });
 });
 

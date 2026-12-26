@@ -29,6 +29,11 @@
     "title": "Questo progetto è aperto in un'altra scheda",
     "body": "Qui puoi consultarlo, ma non modificarlo. Chiudi l'altra scheda e questa diventerà modificabile da sola."
   },
+  "oneTab": {
+    "title": "Modifica questo progetto in una sola scheda",
+    "body": "A questo indirizzo il browser non può sapere se un progetto è aperto in due schede. Una seconda scheda che modifica questo progetto sovrascriverebbe le modifiche fatte qui. Un indirizzo che inizia con https non ha questo limite.",
+    "dismiss": "Ho capito"
+  },
   "saveError": {
     "title": "Le ultime modifiche non sono ancora salvate",
     "body": "Il browser ha rifiutato il salvataggio, di solito perché il disco è pieno. Le modifiche sono ancora qui e il salvataggio viene ritentato ogni pochi secondi. Scarica subito un backup per sicurezza.",

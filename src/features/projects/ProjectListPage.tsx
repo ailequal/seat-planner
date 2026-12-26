@@ -15,7 +15,8 @@ import type { Units } from "@/domain/project.ts";
 import { WelcomeDialog } from "@/features/guidance/WelcomeDialog.tsx";
 import { StatusScreen } from "@/features/project/StatusScreen.tsx";
 import { APP_VERSION } from "@/lib/appVersion.ts";
-import { getLastProjectId } from "@/storage/settings.ts";
+import { getLastProjectId, getLastStep } from "@/storage/settings.ts";
+import { STEP_ROUTES } from "@/features/shell/stepRoutes.ts";
 import { toast } from "@/features/shell/toast.ts";
 import {
   backupProjects,
@@ -252,7 +253,8 @@ export function ProjectListPage() {
           </h2>
           <Button asChild>
             <Link
-              to="/projects/$projectId/guests"
+              // Where the user left off: the step that was open last.
+              to={STEP_ROUTES[getLastStep() ?? "guests"]}
               params={{ projectId: lastProject.id }}
             >
               {t("continue.action", { name: lastProject.name })}

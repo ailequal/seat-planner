@@ -307,6 +307,24 @@ describe("recoverProject", () => {
     expect(readJournalAside(stored.id)).toBe(text);
   });
 
+  test("a journal whose text is damaged is set aside as it is, before an edit can write over it", async () => {
+    const stored = projectAtRevision(2);
+    await writeProject(stored);
+    // What is left of a copy that the browser stored only in part.
+    const text = `{"id":"${stored.id}","name":"Garden wed`;
+    localStorage.setItem(`seat-planner:journal:${stored.id}`, text);
+
+    await expect(recoverProject(stored.id)).resolves.toBe(false);
+
+    expect(readJournalAside(stored.id)).toBe(text);
+    expect(listJournalIds()).toEqual([]);
+    expect(await readRawProject(stored.id)).toEqual(stored);
+
+    // The next edit writes a journal of its own and leaves that text alone.
+    writeJournal(reviseProject(stored, { name: "Edited" }));
+    expect(readJournalAside(stored.id)).toBe(text);
+  });
+
   test("a journal that is no project at all is removed", async () => {
     const stored = createProject({ name: "Garden party", units: "metric" });
     await writeProject(stored);

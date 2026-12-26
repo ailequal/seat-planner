@@ -42,7 +42,7 @@
     "reducedMobility": "Mobilità ridotta",
     "notes": "Note",
     "mealOf": "Menù di {{name}}",
-    "childOf": "{{name}} è un bambino",
+    "childOf": "Bambino: {{name}}",
     "reducedMobilityOf": "{{name}} ha mobilità ridotta",
     "notesOf": "Note su {{name}}",
     "replyOf": "Risposta di {{name}}"
@@ -58,7 +58,7 @@
     "title_one": "Eliminare {{count}} invitato?",
     "title_many": "Eliminare {{count}} invitati?",
     "title_other": "Eliminare {{count}} invitati?",
-    "body": "Gli invitati vengono rimossi dall'elenco, i loro posti ai tavoli tornano liberi e le regole che li riguardano vengono rimosse. Puoi recuperarli con Annulla modifica.",
+    "body": "Gli invitati vengono rimossi dall'elenco, i loro posti ai tavoli tornano liberi e le regole che li riguardano vengono rimosse. Puoi recuperarli con «Annulla modifica».",
     "confirm": "Elimina"
   },
   "empty": {
@@ -82,7 +82,7 @@
     "deleted_many": "{{count}} invitati eliminati.",
     "deleted_other": "{{count}} invitati eliminati.",
     "groupAdded": "Gruppo {{name}} aggiunto.",
-    "groupDeleted": "Gruppo {{name}} eliminato. Annulla modifica lo recupera.",
+    "groupDeleted": "Gruppo {{name}} eliminato. «Annulla modifica» lo recupera.",
     "movedToGroup_one": "{{count}} invitato spostato in {{name}}.",
     "movedToGroup_many": "{{count}} invitati spostati in {{name}}.",
     "movedToGroup_other": "{{count}} invitati spostati in {{name}}.",
@@ -93,7 +93,7 @@
     "groupsCreated_many": "Sono stati creati {{count}} gruppi.",
     "groupsCreated_other": "Sono stati creati {{count}} gruppi.",
     "ruleAdded": "Regola aggiunta.",
-    "ruleRemoved": "Regola rimossa. Annulla modifica la recupera.",
+    "ruleRemoved": "Regola rimossa. «Annulla modifica» la recupera.",
     "rule": {
       "together": "Regola aggiunta: {{first}} e {{second}} dovrebbero sedere allo stesso tavolo.",
       "apart": "Regola aggiunta: {{first}} e {{second}} non dovrebbero sedere allo stesso tavolo."
@@ -193,7 +193,7 @@
   "groups": {
     "manage": "Gruppi",
     "title": "Gruppi",
-    "description": "Un gruppo riunisce invitati che stanno insieme, come una famiglia. Il suo colore segna i loro posti nella disposizione. Ogni modifica viene mantenuta subito, e Annulla modifica la toglie.",
+    "description": "Un gruppo riunisce invitati che stanno insieme, come una famiglia. Il suo colore segna i loro posti nella disposizione. Ogni modifica viene mantenuta subito, e «Annulla modifica» la toglie.",
     "empty": "Ancora nessun gruppo.",
     "name": "Nome del gruppo {{name}}",
     "color": "Colore di {{name}}",
