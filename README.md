@@ -64,6 +64,10 @@ Read more in the `doc` folder:
 
 Seat planner is built for desktop computers and tested in Google Chrome. Other recent desktop browsers may work but are not tested. Phones are not supported.
 
+## Author
+
+Seat planner is made by [Elia Pari](https://www.eliapari.com).
+
 ## License
 
 [MIT](LICENSE)

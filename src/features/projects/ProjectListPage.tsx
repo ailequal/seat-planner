@@ -16,6 +16,7 @@ import { WelcomeDialog } from "@/features/guidance/WelcomeDialog.tsx";
 import { StatusScreen } from "@/features/project/StatusScreen.tsx";
 import { APP_VERSION } from "@/lib/appVersion.ts";
 import { getLastProjectId, getLastStep } from "@/storage/settings.ts";
+import { AuthorCredit } from "@/features/shell/AuthorCredit.tsx";
 import { STEP_ROUTES } from "@/features/shell/stepRoutes.ts";
 import { toast } from "@/features/shell/toast.ts";
 import {
@@ -317,6 +318,10 @@ export function ProjectListPage() {
           ))}
         </ul>
       )}
+
+      <footer className="border-t pt-4 text-sm text-muted-foreground">
+        <AuthorCredit />
+      </footer>
 
       <NewProjectDialog
         open={creating}

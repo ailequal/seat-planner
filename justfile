@@ -71,7 +71,8 @@ perf:
     {{ e2e_compose }} up --build --detach --wait web
     {{ e2e_compose }} run --rm --build --env PERF=1 e2e npx playwright test --workers 1
 
-# Take the screenshots of the help again, in every language, into src/assets/help
+# Take the screenshots of the help again, in every language, into src/assets/help,
+# and the picture of a shared link into public
 screenshots:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -81,6 +82,7 @@ screenshots:
     rm -rf src/assets/help
     mkdir -p src/assets/help
     cp -R test-results/help/. src/assets/help/
+    cp test-results/social/social-preview.png public/social-preview.png
     echo "The screenshots are in src/assets/help"
 
 # Run `docker build --check` and hadolint on the Dockerfile

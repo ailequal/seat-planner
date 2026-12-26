@@ -31,6 +31,7 @@ import { Button } from "@/components/ui/button";
 import { IMPORT_WORDS } from "@/domain/guestImport.ts";
 import type { Step } from "@/domain/steps.ts";
 import { useOpenSample } from "@/features/projects/useOpenSample.ts";
+import { AuthorCredit } from "@/features/shell/AuthorCredit.tsx";
 import { toast } from "@/features/shell/toast.ts";
 import { ShortcutsList } from "@/features/venue/ShortcutsList.tsx";
 import { currentLanguage, type Language } from "@/i18n/index.ts";
@@ -338,10 +339,11 @@ export function HelpPage() {
         </Accordion>
       </section>
 
-      <footer className="border-t pt-4 text-sm text-muted-foreground">
+      <footer className="flex flex-wrap justify-between gap-x-6 gap-y-1 border-t pt-4 text-sm text-muted-foreground">
         <p data-testid="app-version">
           {t("version", { version: APP_VERSION })}
         </p>
+        <AuthorCredit />
       </footer>
     </div>
   );

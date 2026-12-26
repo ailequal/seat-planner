@@ -69,6 +69,20 @@ test.describe("the project list", () => {
     ).toBeVisible();
   });
 
+  test("names the author with a link, as the Help page does", async ({
+    page,
+  }) => {
+    for (const address of ["/", "/#/help"]) {
+      await page.goto(address);
+
+      const credit = page.getByTestId("author-credit");
+      await expect(credit).toHaveText("Made by Elia Pari");
+      await expect(
+        credit.getByRole("link", { name: "Elia Pari" }),
+      ).toHaveAttribute("href", "https://www.eliapari.com");
+    }
+  });
+
   test("a new project needs a name", async ({ page }) => {
     await openProjectList(page);
     await page.getByRole("button", { name: "New project" }).click();
