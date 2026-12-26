@@ -5,6 +5,8 @@
  * This is a tool, not a test. Run it with `just screenshots` after a change
  * that the screenshots should show. It writes the images to
  * `test-results/help`, and the recipe copies them into `src/assets/help`.
+ * It also takes the picture that a shared link shows, which the recipe
+ * copies to `public/social-preview.png`.
  *
  * The sample project holds invented names only, so the images can be
  * published.
@@ -98,6 +100,14 @@ for (const language of LANGUAGE_CODES) {
         .selectOption({ index: 2 });
       await expect(page.getByTestId("table-seats")).toBeVisible();
       await shot("seating");
+      if (language === "en") {
+        // The picture a chat or a social network shows next to a link to the
+        // application: the upper part of the screen, about 1.91 wide to 1 high.
+        await page.screenshot({
+          path: "test-results/social/social-preview.png",
+          clip: { x: 0, y: 0, width: 1280, height: 672 },
+        });
+      }
 
       await page.getByRole("link", { name: exported }).click();
       await expect(

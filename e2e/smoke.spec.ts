@@ -22,10 +22,34 @@ for (const basePath of BASE_PATHS) {
     test("loads the application", async ({ page }) => {
       await openProjectList(page, basePath);
 
-      await expect(page).toHaveTitle("Seat planner");
+      await expect(page).toHaveTitle(
+        "Seat planner: wedding seating chart and table plan",
+      );
       await expect(
         page.getByRole("link", { name: "Seat planner" }),
       ).toBeVisible();
+    });
+
+    test("tells a search engine and a shared link what it is", async ({
+      page,
+    }) => {
+      await openProjectList(page, basePath);
+      const head = page.locator("head");
+
+      await expect(head.locator('meta[name="description"]')).toHaveAttribute(
+        "content",
+        /wedding/,
+      );
+      await expect(head.locator('link[rel="canonical"]')).toHaveAttribute(
+        "href",
+        "https://ailequal.github.io/seat-planner/",
+      );
+      // The picture of a shared link is a file of the build.
+      const picture = await page.request.get(
+        new URL("social-preview.png", page.url()).href,
+      );
+      expect(picture.ok()).toBe(true);
+      expect(picture.headers()["content-type"]).toBe("image/png");
     });
 
     test("loads and saves a project", async ({ page }) => {

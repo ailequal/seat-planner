@@ -1,5 +1,6 @@
 {
   "appName": "Seat planner",
+  "madeBy": "Realizzato da <author>{{name}}</author>",
   "actions": {
     "cancel": "Annulla",
     "close": "Chiudi",

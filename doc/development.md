@@ -37,7 +37,7 @@ Run `just` to list every recipe with its description.
 | `just smoke`                   | Starts the image of the current platform and checks its pages, its headers and that it does not run as root            |
 | `just smoke-all`               | Does the same for `linux/arm64` and `linux/amd64`                                                                      |
 | `just perf`                    | Prints how long interactions take with 400 guests and 50 tables                                                        |
-| `just screenshots`             | Takes the pictures of the help again, in every language                                                                |
+| `just screenshots`             | Takes the pictures of the help again, in every language, and the picture of a shared link                              |
 | `just check`                   | Runs `lint`, `typecheck`, `test`, `e2e`, `docker-lint` and `smoke`                                                     |
 | `just site`                    | Builds the static files into `dist/`                                                                                   |
 | `just release`                 | Creates the tag and the GitHub release of the current version                                                          |
@@ -111,6 +111,14 @@ Run it before and after a change to a list, the canvas or the stores, and compar
 The "Getting started" section of the Help page shows a picture of each step, in every language of the interface. `just screenshots` takes them from the sample project in a real browser and writes them to `src/assets/help`. The sample project holds invented names only.
 
 Run it after a change that the pictures should show, look at the new images and commit them. It is not part of `just check`.
+
+The same recipe takes `public/social-preview.png`, the picture that a chat or a social network shows next to a link to the application.
+
+### What a search engine reads
+
+`index.html` holds the title, the description, the author and the tags of a shared link. They are in English and name the public copy, `https://ailequal.github.io/seat-planner/`, as the canonical address, so a copy at another address points a search engine to it. Change these addresses when you publish a copy of your own.
+
+A `robots.txt` file is not part of the build. A search engine reads it only at the root of a host, and GitHub Pages serves this project under a path.
 
 ### End-to-end tests run on localhost
 

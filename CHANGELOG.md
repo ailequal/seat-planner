@@ -10,6 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 - A second tab that shows a project read-only follows the tab that edits it: it shows each change as soon as it is saved, without a reload.
 - Notice on a project that is opened from a plain HTTP address, where the browser does not keep two tabs apart.
+- The project list and the Help page name the author, with a link to the author's site.
+- A link to the application that is shared in a chat or on a social network shows a title, a description and a picture.
 
 ### Changed
 
@@ -18,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 - The Italian texts quote «Annulla modifica» wherever they name that button.
 - Ten Italian sentences are corrected: a wrong preposition, a wrong agreement, a text that only fitted a boy, and two messages that put a preposition before the name of a table.
 - The sample project leaves more room between its two rows of tables.
+- The title and the description of the page say what the application does, for search engines. The browser tab shows "Seat planner: wedding seating chart and table plan".
 
 ### Fixed
 

@@ -47,10 +47,10 @@ src/
   components/ui/   shadcn/ui components
   i18n/            i18next setup and the test that compares the languages
   locales/         one folder per language, one JSON file per part of the application
-  lib/             small helpers: the version, recovery from files of an older version, the look of a plain list
+  lib/             small helpers: the version, the author, recovery from files of an older version, the look of a plain list
   test/            setup shared by the unit tests
 e2e/               end-to-end tests, their helpers, and the measuring and screenshot tools
-public/            files served as they are: the icon and the sample guest list
+public/            files served as they are: the icon, the sample guest list and the picture of a shared link
 docker/            nginx configuration of the production image
 scripts/           shell scripts used by the just recipes
 doc/               this documentation
