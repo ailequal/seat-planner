@@ -92,7 +92,7 @@
     },
     "replySet_one": "Die Antwort von {{count}} Gast ist jetzt „{{reply}}“.",
     "replySet_other": "Die Antwort von {{count}} Gästen ist jetzt „{{reply}}“.",
-    "leftTable": "{{name}} kommt nicht und hat {{table}} verlassen.",
+    "leftTable": "{{table}}: {{name}} kommt nicht und hat den Tisch verlassen.",
     "leftTables_one": "{{count}} Gast hat seinen Tisch verlassen.",
     "leftTables_other": "{{count}} Gäste haben ihren Tisch verlassen."
   },

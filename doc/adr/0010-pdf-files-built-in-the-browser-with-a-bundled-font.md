@@ -20,6 +20,8 @@ Accepted
 
 Amended by [ADR 12](0012-layout-pdf-converted-from-the-svg-drawing.md): the layout goes into its PDF as shapes and texts, and as an image only when the font cannot print a name.
 
+Amended by [ADR 14](0014-text-the-pdf-font-cannot-print-as-pictures.md): a text that the font cannot print goes into every PDF as a picture, and no longer prints as nothing.
+
 ## Context
 
 A finished plan leaves the application as files: the layout, the guest list and the list of tables. The people who receive them print them, so the files are PDF.

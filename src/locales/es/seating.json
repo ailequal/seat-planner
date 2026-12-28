@@ -85,7 +85,7 @@
     "unseat": "Suelta aquí para quitar de la mesa"
   },
   "messages": {
-    "tableFull": "{{label}} está completa. Quita a un invitado o añade un asiento.",
+    "tableFull": "{{label}}: la mesa está completa. Quita a un invitado o añade un asiento.",
     "filled_one": "Se ha dado asiento a {{count}} invitado.",
     "filled_many": "Se ha dado asiento a {{count}} invitados.",
     "filled_other": "Se ha dado asiento a {{count}} invitados.",
@@ -95,9 +95,9 @@
     "cleared_one": "{{label}}: {{count}} invitado ha dejado la mesa.",
     "cleared_many": "{{label}}: {{count}} invitados han dejado la mesa.",
     "cleared_other": "{{label}}: {{count}} invitados han dejado la mesa.",
-    "groupSeated_one": "Se ha dado asiento en {{label}} a {{count}} invitado de {{name}}.",
-    "groupSeated_many": "Se ha dado asiento en {{label}} a {{count}} invitados de {{name}}.",
-    "groupSeated_other": "Se ha dado asiento en {{label}} a {{count}} invitados de {{name}}.",
+    "groupSeated_one": "{{label}}: se ha dado asiento a {{count}} invitado del grupo {{name}}.",
+    "groupSeated_many": "{{label}}: se ha dado asiento a {{count}} invitados del grupo {{name}}.",
+    "groupSeated_other": "{{label}}: se ha dado asiento a {{count}} invitados del grupo {{name}}.",
     "groupLeft_one": "No ha cabido {{count}} más.",
     "groupLeft_many": "No han cabido {{count}} más.",
     "groupLeft_other": "No han cabido {{count}} más."

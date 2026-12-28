@@ -89,4 +89,4 @@ A fixture is a thing of the venue that is not a table, such as the dance floor o
 - **The names in the alphabet** are sorted as the language sorts them.
 - **The exported files** are written in the language of the interface. Their file names and the column names of the spreadsheet stay English.
 - **The pictures of the help** are taken once per language with `just screenshots`.
-- **The font of the PDF files** holds Latin letters with their accents. A language in another script needs another font first.
+- **The font of the PDF files** holds Latin, Greek and Cyrillic letters. A name in another script is printed as a picture, which is right for a name and wrong for the texts of a whole language: a language in another script needs another font first.

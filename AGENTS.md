@@ -185,10 +185,11 @@ Lasting technical decisions are recorded in [doc/adr](doc/adr/), in the Nygard f
 - [7. i18next with bundled translations](doc/adr/0007-i18next-with-bundled-translations.md): the texts of every language are JSON files bundled into the build.
 - [8. Konva canvas with a DOM path for every action](doc/adr/0008-konva-canvas-with-a-dom-path-for-every-action.md): the venue is drawn on a canvas, and every canvas action also exists as an ordinary control.
 - [9. Pointer events and geometry for dragging guests](doc/adr/0009-pointer-events-and-geometry-for-dragging-guests.md): a guest is dragged onto the canvas with plain pointer events, and the drop target comes from the venue geometry, without a drag and drop library.
-- [10. PDF files built in the browser with a bundled font](doc/adr/0010-pdf-files-built-in-the-browser-with-a-bundled-font.md): PDF files are made in the browser with jsPDF and an embedded Noto Sans. ADR 12 changed how the layout goes in.
+- [10. PDF files built in the browser with a bundled font](doc/adr/0010-pdf-files-built-in-the-browser-with-a-bundled-font.md): PDF files are made in the browser with jsPDF and an embedded Noto Sans. ADR 12 changed how the layout goes in, and ADR 14 what happens to a name the font cannot print.
 - [11. SVG layout written from the venue data](doc/adr/0011-svg-layout-written-from-the-venue-data.md): the SVG file of the layout is written by the application itself, from the same measures as the canvas, and a test compares the two drawings.
 - [12. Layout PDF converted from the SVG drawing](doc/adr/0012-layout-pdf-converted-from-the-svg-drawing.md): the layout goes into its PDF as shapes and texts, converted by svg2pdf.js from the SVG file, and as an image only when the font of the PDF cannot print a name.
 - [13. Five languages, bundled and translated for meaning](doc/adr/0013-five-languages-bundled-and-translated-for-meaning.md): the interface is in English, Italian, French, German and Spanish, all bundled, each translated for its meaning with the terms of a glossary and read by a second reader.
+- [14. Text the PDF font cannot print goes in as pictures](doc/adr/0014-text-the-pdf-font-cannot-print-as-pictures.md): a text with a character that the font of the PDF files lacks is drawn by the browser and put into the page as a picture, in every PDF file.
 
 ## Important Rules
 

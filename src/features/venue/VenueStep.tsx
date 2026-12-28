@@ -134,6 +134,10 @@ export function VenueStep({ projectId }: { projectId: string }) {
       options: { ignoreInputs: true },
     },
     { hotkey: SHORTCUTS.zoomIn, callback: () => zoomAtCenter(ZOOM_STEP) },
+    {
+      hotkey: SHORTCUTS.zoomInAlternative,
+      callback: () => zoomAtCenter(ZOOM_STEP),
+    },
     { hotkey: SHORTCUTS.zoomOut, callback: () => zoomAtCenter(1 / ZOOM_STEP) },
     {
       hotkey: SHORTCUTS.fit,

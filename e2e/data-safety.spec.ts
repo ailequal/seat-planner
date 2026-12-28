@@ -531,6 +531,57 @@ test.describe("stored data that cannot be opened", () => {
     expect(await readStoredProject(page, projectId)).toEqual(newer);
   });
 
+  test("a project with unsaved work from a newer version says so in the list", async ({
+    page,
+  }) => {
+    await openProjectList(page);
+    const projectId = await createProject(page, "Garden party");
+    await expectSaved(page);
+    const stored = await readStoredProject(page, projectId);
+    await page.getByRole("link", { name: "Seat planner" }).click();
+    await createProject(page, "Second plan");
+    await expectSaved(page);
+    await page.getByRole("link", { name: "Seat planner" }).click();
+    await expect(projectCard(page, "Garden party")).toBeVisible();
+    // A tab with a newer version wrote to the journal and was closed
+    // before it saved.
+    const unsaved = JSON.stringify({
+      ...stored,
+      schemaVersion: 99,
+      revision: Number(stored?.revision) + 1,
+      name: "Garden wedding",
+    });
+    await page.evaluate(([key, value]) => localStorage.setItem(key, value), [
+      `seat-planner:journal:${projectId}`,
+      unsaved,
+    ] as const);
+
+    await page.reload();
+
+    // The stored copy can be read, but the project is not shown as one
+    // that opens.
+    const card = page.getByTestId("unreadable-card");
+    await expect(card).toContainText("newer version of Seat planner");
+    await expect(projectCard(page, "Garden party")).toHaveCount(0);
+    await expect(projectCard(page, "Second plan")).toBeVisible();
+
+    // A backup of all projects says that one is not in the file.
+    await page.getByRole("button", { name: "Back up all projects" }).click();
+    await expect(
+      page.getByText("1 project that cannot be read is not in the file."),
+    ).toBeVisible();
+
+    // Nothing was touched: the stored copy and the unsaved work are as
+    // they were.
+    expect(await readStoredProject(page, projectId)).toEqual(stored);
+    expect(
+      await page.evaluate(
+        (key) => localStorage.getItem(key),
+        `seat-planner:journal:${projectId}`,
+      ),
+    ).toBe(unsaved);
+  });
+
   test("an address of a project that does not exist says so", async ({
     page,
   }) => {

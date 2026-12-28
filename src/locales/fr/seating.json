@@ -118,8 +118,8 @@
   "rules": {
     "manage": "Règles ({{count}})",
     "should": {
-      "together": "Devrait être à la même table que {{name}}.",
-      "apart": "Ne devrait pas être à la même table que {{name}}."
+      "together": "Devrait partager sa table avec {{name}}.",
+      "apart": "Ne devrait pas partager sa table avec {{name}}."
     },
     "sentence": {
       "together": "{{first}} et {{second}} devraient être à la même table.",

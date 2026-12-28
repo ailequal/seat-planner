@@ -18,7 +18,12 @@ export const SHORTCUTS = {
   rotateBack: "Shift+R",
   selectAll: "Mod+A",
   deselect: "Escape",
-  zoomIn: "=",
+  // The plus sign is a key of its own on many keyboards, such as the
+  // Italian and the German one, where the equals sign needs Shift. On a US
+  // keyboard it is the other way around, so the key next to the minus sign
+  // zooms in as well, with and without Shift.
+  zoomIn: "+",
+  zoomInAlternative: "=",
   zoomOut: "-",
   fit: "0",
   // The key that types a question mark, whatever the keyboard layout.

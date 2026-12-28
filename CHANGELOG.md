@@ -6,6 +6,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [Unreleased]
 
+### Added
+
+- The `+` key zooms in on the Venue and the Seating step, also on the number block. Before, only `=` did, which needs Shift on an Italian or a German keyboard.
+
+### Changed
+
+- A project with unsaved work from a newer version of the application is shown in the project list as one that cannot be opened. Before, it looked like any other project, its actions failed with unrelated messages, and a backup of all projects left it out without saying so.
+- "Download the stored data" downloads that unsaved work for such a project. Before, it downloaded the older stored copy.
+- The help answers whether a PDF can hold a name in Chinese or Arabic. Before, it explained why such a name was missing.
+- The zoom level has a space before the percent sign in German.
+
+### Fixed
+
+- A name in a script that the font of the PDF files lacks, such as Chinese, Arabic, Hebrew or Japanese, is printed in the guest list, the tables list, the catering sheet, the seating chart, the place cards and the table cards. Before, its place was empty.
+- A name with an emoji, or with an accent typed after its letter, is printed whole in those files.
+- The French rules of a guest no longer put "que" before a name that starts with a vowel.
+- The Spanish guest list says "Niño: Ana" for a child. Before, it said "Ana es un niño".
+- Two Spanish messages no longer bend with the name of a table or of a group: the one for a full table and the one for a group that got its seats.
+- The Spanish warning for tight seats reads correctly in US units.
+- Three German messages name the table apart from the sentence, so a name such as "Brauttisch" no longer stands without its article.
+
 ## [0.11.0] - 2026-12-26
 
 ### Added

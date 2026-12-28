@@ -42,7 +42,7 @@
     "reducedMobility": "Movilidad reducida",
     "notes": "Notas",
     "mealOf": "Menú de {{name}}",
-    "childOf": "{{name}} es un niño",
+    "childOf": "Niño: {{name}}",
     "reducedMobilityOf": "{{name}} tiene movilidad reducida",
     "notesOf": "Notas sobre {{name}}",
     "replyOf": "Respuesta de {{name}}"

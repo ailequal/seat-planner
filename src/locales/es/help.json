@@ -122,8 +122,8 @@
       "answer": "Elige el tamaño de papel en el paso Exportar antes de descargar el PDF del plano. Con A3 y Tabloide obtienes un plano en tamaño póster. La página se orienta sola para adaptarse a un lugar ancho o profundo. El dibujo del PDF está hecho de formas y textos, así que una imprenta puede ampliarlo a cualquier tamaño y se sigue viendo nítido. Lo mismo ocurre con el dibujo SVG. La imagen es para una aplicación de fotos."
     },
     "pdfLetters": {
-      "question": "¿Por qué faltan algunas letras en un PDF?",
-      "answer": "Los archivos PDF usan una fuente que contiene letras latinas, griegas y cirílicas. Un nombre en otra escritura, como el chino o el árabe, no se puede imprimir con ella: en las listas, en las tarjetas y en el cartel de mesas su hueco queda vacío. El plano del lugar muestra todas las letras: en ese caso su PDF contiene el dibujo como imagen, que es menos nítida al ampliarla, y la imagen y el dibujo SVG no se ven afectados."
+      "question": "¿Puede un PDF contener un nombre en chino o en árabe?",
+      "answer": "Sí. Los archivos PDF usan una fuente que contiene letras latinas, griegas y cirílicas. Un nombre en otra escritura, como el chino o el árabe, entra en el archivo como una pequeña imagen, dibujada con una fuente de tu dispositivo. Se imprime como los nombres de al lado, pero no se puede buscar ni copiar, y es menos nítido al ampliar la página. En el PDF del plano del lugar, en ese caso, todo el dibujo es una imagen. La imagen y el dibujo SVG no se ven afectados."
     },
     "spreadsheet": {
       "question": "¿Puedo abrir la asignación de asientos en una hoja de cálculo?",

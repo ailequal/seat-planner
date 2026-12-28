@@ -767,6 +767,54 @@ test.describe("the view", () => {
     );
   });
 
+  test("the plus, equals and minus keys change the zoom on any keyboard", async ({
+    page,
+  }) => {
+    await addArea(page, "Indoor");
+    const zoom = page.getByTestId("zoom-level");
+    const percent = async () => parseInt((await zoom.textContent()) ?? "", 10);
+    /** Presses a key as a keyboard layout reports it. */
+    const press = (key: string, code: string, shiftKey = false) =>
+      page.evaluate(
+        (event) => {
+          document.dispatchEvent(
+            new KeyboardEvent("keydown", { ...event, bubbles: true }),
+          );
+          document.dispatchEvent(
+            new KeyboardEvent("keyup", { ...event, bubbles: true }),
+          );
+        },
+        { key, code, shiftKey },
+      );
+
+    for (const [key, code, shiftKey, grows] of [
+      // The plus key of an Italian or a German keyboard, without Shift.
+      ["+", "BracketRight", false, true],
+      // The plus sign of a US keyboard, with Shift.
+      ["+", "Equal", true, true],
+      // The same key of a US keyboard without Shift.
+      ["=", "Equal", false, true],
+      // The plus key of the number block.
+      ["+", "NumpadAdd", false, true],
+      ["-", "Minus", false, false],
+      // The minus key of an Italian keyboard, next to the right Shift.
+      ["-", "Slash", false, false],
+    ] as const) {
+      const before = await percent();
+      await press(key, code, shiftKey);
+      await expect
+        .poll(async () => Math.sign((await percent()) - before), {
+          message: `${shiftKey ? "Shift and " : ""}${key} on ${code}`,
+        })
+        .toBe(grows ? 1 : -1);
+      // A step back, so the zoom never reaches its limit.
+      await page
+        .getByRole("button", { name: grows ? "Zoom out" : "Zoom in" })
+        .click();
+      await expect.poll(percent).toBe(before);
+    }
+  });
+
   test("the wheel zooms at the pointer", async ({ page }) => {
     await addArea(page, "Indoor");
     const canvas = page.getByTestId("venue-canvas");

@@ -127,6 +127,10 @@ export function SeatingStep({ projectId }: { projectId: string }) {
 
   useShortcuts([
     { hotkey: SHORTCUTS.zoomIn, callback: () => zoomAtCenter(ZOOM_STEP) },
+    {
+      hotkey: SHORTCUTS.zoomInAlternative,
+      callback: () => zoomAtCenter(ZOOM_STEP),
+    },
     { hotkey: SHORTCUTS.zoomOut, callback: () => zoomAtCenter(1 / ZOOM_STEP) },
     {
       hotkey: SHORTCUTS.fit,

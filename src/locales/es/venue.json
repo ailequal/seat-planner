@@ -104,7 +104,7 @@
   "warnings": {
     "overlap": "Se superpone a otra mesa o a un objeto.",
     "outside": "Está fuera de todas las zonas.",
-    "tight": "Los asientos están apretados. Cada invitado necesita unos {{limit}} de borde de mesa.",
+    "tight": "Los asientos están apretados. Cada invitado necesita aproximadamente {{limit}} de borde de mesa.",
     "summaryOverlap_one": "{{count}} elemento se superpone",
     "summaryOverlap_many": "{{count}} elementos se superponen",
     "summaryOverlap_other": "{{count}} elementos se superponen",
