@@ -6,7 +6,9 @@
  * Every text arrives here already translated, so this module knows nothing
  * about languages. The text is set in Noto Sans, which is bundled with the
  * application: the standard fonts of a PDF hold basic Latin letters only and
- * would print "Zoë" or "Łukasz" wrong.
+ * would print "Zoë" or "Łukasz" wrong. A text that Noto Sans cannot print
+ * either, such as a name in Chinese, goes in as a picture: see
+ * `pdfPictures.ts`.
  *
  * The libraries and the font are large, so they are loaded on the first
  * export and not when the application starts.
@@ -16,6 +18,8 @@ import boldFontUrl from "@expo-google-fonts/noto-sans/700Bold/NotoSans_700Bold.t
 import type { jsPDF } from "jspdf";
 
 import type { PaperSize } from "@/domain/units.ts";
+
+import { printEveryText, withoutLastCharacter } from "./pdfPictures.ts";
 
 const FONT = "NotoSans";
 /** The name of the font of the PDF files, for a drawing that goes into one. */
@@ -106,7 +110,11 @@ export function loadPdfFontIntoPage(): Promise<void> {
   return pageFont;
 }
 
-/** A new document with Noto Sans registered, and the table function. */
+/**
+ * A new document with Noto Sans registered, the table function, and the
+ * test that says whether Noto Sans can print a text. The document draws a
+ * text that fails the test as a picture.
+ */
 async function newDocument(
   paper: PaperSize,
   orientation: "portrait" | "landscape",
@@ -115,6 +123,10 @@ async function newDocument(
     import("jspdf"),
     import("jspdf-autotable"),
     loadFonts(),
+    // A picture of a text is drawn by the page, which needs the font for
+    // the Latin letters next to the others. Without it they are drawn in
+    // another font, and the file is made all the same.
+    loadPdfFontIntoPage().catch(() => undefined),
   ]);
   const doc = new JsPdf({ orientation, unit: "mm", format: paper });
   doc.addFileToVFS("NotoSans-Regular.ttf", font.regular.base64);
@@ -122,7 +134,7 @@ async function newDocument(
   doc.addFileToVFS("NotoSans-Bold.ttf", font.bold.base64);
   doc.addFont("NotoSans-Bold.ttf", FONT, "bold");
   doc.setFont(FONT, "normal");
-  return { doc, autoTable };
+  return { doc, autoTable, covers: printEveryText(doc, FONT) };
 }
 
 function pageSize(doc: jsPDF) {
@@ -143,12 +155,11 @@ function fitted(doc: jsPDF, text: string, width: number): string {
   }
   let cut = text;
   while (cut.length > 1 && doc.getTextWidth(`${cut}…`) > width) {
-    cut = cut.slice(0, -1);
+    cut = withoutLastCharacter(cut);
   }
   return `${cut.trimEnd()}…`;
 }
 
-/** Writes the header and returns where the content starts. */
 /**
  * A line that holds a name, with the name cut until the line has the width
  * at the current font. `line` writes the line for a name. What stands around
@@ -166,11 +177,12 @@ function fittedAround(
   }
   let cut = name;
   while (cut.length > 1 && doc.getTextWidth(line(`${cut}…`)) > width) {
-    cut = cut.slice(0, -1);
+    cut = withoutLastCharacter(cut);
   }
   return line(`${cut.trimEnd()}…`);
 }
 
+/** Writes the header and returns where the content starts. */
 function drawHeader(doc: jsPDF, header: PdfHeader): number {
   const width = pageSize(doc).width - MARGIN * 2;
   doc.setFont(FONT, "bold");
@@ -214,32 +226,6 @@ export interface PdfDrawing {
   svg: string;
   width: number;
   height: number;
-}
-
-/**
- * True when the font of the PDF files has a glyph for every character of
- * the texts. A character without one would be printed as nothing, and a
- * mark that joins the letter before it, as in a name typed as "e" and then
- * an accent, would be printed next to that letter.
- */
-function fontCovers(doc: jsPDF, texts: string[]): boolean {
-  doc.setFont(FONT, "normal");
-  const { metadata } = doc.getFont() as unknown as {
-    metadata?: { characterToGlyph?: (code: number) => number };
-  };
-  if (typeof metadata?.characterToGlyph !== "function") {
-    return false;
-  }
-  for (const text of texts) {
-    for (let index = 0; index < text.length; index += 1) {
-      const code = text.charCodeAt(index);
-      const joins = code >= 0x0300 && code <= 0x036f;
-      if (joins || !metadata.characterToGlyph(code)) {
-        return false;
-      }
-    }
-  }
-  return true;
 }
 
 /**
@@ -300,7 +286,8 @@ interface LayoutPdfInput {
  * The drawing goes in as a picture, in which the browser has drawn every
  * character with a font of the computer, in two cases: a text of the
  * drawing has a character that the font of the PDF does not have, or the
- * converter did not load or failed. The user gets a file either way.
+ * converter did not load or failed. The user gets a file either way. A text
+ * around the drawing that the font cannot print is a picture of its own.
  */
 export async function layoutPdf(input: LayoutPdfInput): Promise<Blob> {
   const element = input.drawing
@@ -324,7 +311,7 @@ async function layoutPage(
   input: LayoutPdfInput,
   svg: Element | null,
 ): Promise<Blob> {
-  const { doc } = await newDocument(input.paper, input.orientation);
+  const { doc, covers } = await newDocument(input.paper, input.orientation);
   const { width, height } = pageSize(doc);
   const top = drawHeader(doc, input.header);
   const legendY = height - FOOTER_ROOM - 2;
@@ -345,10 +332,7 @@ async function layoutPage(
   if (
     svg &&
     input.drawing &&
-    fontCovers(
-      doc,
-      [...svg.querySelectorAll("text")].map((text) => text.textContent),
-    )
+    [...svg.querySelectorAll("text")].every((text) => covers(text.textContent))
   ) {
     const { svg2pdf } = await import("svg2pdf.js");
     const box = placed(input.drawing.width / input.drawing.height);

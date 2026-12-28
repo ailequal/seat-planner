@@ -8,7 +8,7 @@
     "zoomIn": "Vergrößern",
     "zoomOut": "Verkleinern",
     "fit": "Alles anzeigen",
-    "zoomLevel": "{{percent}}%",
+    "zoomLevel": "{{percent}} %",
     "shortcuts": "Tastenkürzel"
   },
   "areaKinds": {

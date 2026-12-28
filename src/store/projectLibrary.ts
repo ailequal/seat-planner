@@ -74,7 +74,11 @@ export type ProjectSummary =
       guestCount: number;
       tableCount: number;
     }
-  /** A stored record that cannot be opened. It is listed so it is not forgotten. */
+  /**
+   * A project that cannot be opened: its stored record is damaged or comes
+   * from a newer version of the application, or a newer version left unsaved
+   * work for it. It is listed so it is not forgotten.
+   */
   | { id: string; status: "unreadable" | "newer-version" };
 
 export type LibraryResult =
@@ -94,6 +98,12 @@ export type LibraryResult =
  * refuses to take that work, the list shows the journal copy all the same:
  * it is what opens, and what a backup holds.
  *
+ * A project whose journal comes from a newer version of the application is
+ * listed as one that cannot be opened, although its stored copy can be read.
+ * It does not open, it cannot be changed and it is in no backup file until
+ * the application is updated, and a row that looked like any other would
+ * hide all of that.
+ *
  * With `recover: false` nothing is recovered and nothing is written: the
  * list is only read, journal copies included. A list that is shown reads
  * itself again this way whenever another tab may have changed something,
@@ -110,6 +120,10 @@ export async function listProjects(
   const summaries: ProjectSummary[] = [];
   for (const [id, raw] of await readAllRawProjects()) {
     const newest = newestCopy(id, raw);
+    if (!newest.ok && newest.reason === "newer-version") {
+      summaries.push({ id, status: "newer-version" });
+      continue;
+    }
     // Without a readable newest copy, the stored record says why.
     const result = newest.ok ? newest : migrateProject(raw);
     if (result.ok) {
@@ -396,9 +410,20 @@ export async function backupProjects(
   return projects.length;
 }
 
-/** Downloads a stored record exactly as it is. For records that cannot be opened. */
+/**
+ * Downloads the copy of a project that cannot be opened, exactly as it is.
+ * That is the stored record, or the journal copy when a newer version of
+ * the application left unsaved work there: the journal then holds the latest
+ * work, and it is the copy this version cannot read.
+ */
 export async function downloadRawProject(projectId: string): Promise<boolean> {
-  const raw = await readRawProject(projectId);
+  const stored = await readRawProject(projectId);
+  const journal = readJournal(projectId);
+  const raw =
+    journal !== undefined &&
+    decideJournal(stored, journal).action === "keep-journal"
+      ? journal
+      : stored;
   if (raw === undefined) {
     return false;
   }

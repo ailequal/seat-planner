@@ -122,8 +122,8 @@
       "answer": "Choose the paper size on the Export step before you download the layout PDF. A3 and Tabloid give a poster of the room. The page turns by itself to fit a wide or a deep venue. The drawing in the PDF is made of shapes and texts, so a print shop can enlarge it to any size and it stays sharp. The SVG drawing does the same. The image is for a photo application."
     },
     "pdfLetters": {
-      "question": "Why are some letters missing in a PDF?",
-      "answer": "The PDF files use a font that holds Latin, Greek and Cyrillic letters. A name in another script, such as Chinese or Arabic, cannot be printed with it: in the lists, on the cards and on the seating chart its place stays empty. The layout shows every letter: its PDF then holds the drawing as a picture, which is less sharp when it is enlarged, and the image and the SVG drawing are not affected."
+      "question": "Can a PDF hold a name in Chinese or Arabic?",
+      "answer": "Yes. The PDF files use a font that holds Latin, Greek and Cyrillic letters. A name in another script, such as Chinese or Arabic, goes into the file as a small picture, drawn with a font of your computer. It prints like the names around it, but it cannot be searched or copied, and it is less sharp when the page is enlarged. In the layout PDF the whole drawing is then a picture. The image and the SVG drawing are not affected."
     },
     "spreadsheet": {
       "question": "Can I open the seating in a spreadsheet?",

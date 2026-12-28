@@ -122,8 +122,8 @@
       "answer": "Scegli il formato carta nel passaggio Esporta prima di scaricare il PDF della disposizione. A3 e Tabloid danno un poster della sala. La pagina si orienta da sola per una location larga o profonda. Il disegno nel PDF è fatto di forme e testi, quindi una tipografia può ingrandirlo a qualsiasi dimensione e resta nitido. Lo stesso vale per il disegno SVG. L'immagine serve per un'applicazione per le foto."
     },
     "pdfLetters": {
-      "question": "Perché in un PDF mancano alcune lettere?",
-      "answer": "I file PDF usano un carattere che contiene lettere latine, greche e cirilliche. Un nome in un'altra scrittura, come il cinese o l'arabo, non può essere stampato con questo carattere: negli elenchi, sui cartoncini e sul tableau il suo posto resta vuoto. La disposizione mostra ogni lettera: il suo PDF contiene allora il disegno come immagine, meno nitida quando viene ingrandita, mentre l'immagine e il disegno SVG non hanno questo limite."
+      "question": "Un PDF può contenere un nome in cinese o in arabo?",
+      "answer": "Sì. I file PDF usano un carattere che contiene lettere latine, greche e cirilliche. Un nome in un'altra scrittura, come il cinese o l'arabo, entra nel file come una piccola immagine, disegnata con un carattere del tuo computer. Viene stampato come i nomi vicini, ma non si può cercare né copiare, ed è meno nitido quando la pagina viene ingrandita. Nel PDF della disposizione, in quel caso, l'intero disegno è un'immagine. L'immagine e il disegno SVG non hanno questo limite."
     },
     "spreadsheet": {
       "question": "Posso aprire i posti in un foglio di calcolo?",

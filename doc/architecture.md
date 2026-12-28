@@ -120,7 +120,7 @@ Such a field can go away without being left, when the page is reloaded or closed
 
 Before a project is opened or listed, recovery compares the journal copy of each project with the stored copy. The copy with the higher `revision` wins. A journal copy that is not newer is removed.
 
-A journal copy that cannot be read is never deleted, whether it is a project that breaks the format or a text that is not JSON at all. It is moved to a key of its own, exactly as it was, and the project opens as it was last saved with a notice that offers the copy as a download. A journal copy from a newer version of the application stays where it is and blocks editing.
+A journal copy that cannot be read is never deleted, whether it is a project that breaks the format or a text that is not JSON at all. It is moved to a key of its own, exactly as it was, and the project opens as it was last saved with a notice that offers the copy as a download. A journal copy from a newer version of the application stays where it is and blocks editing. The project list shows such a project as one that cannot be opened, although its stored copy can be read: it does not open, it is in no backup file, and its download holds the journal copy.
 
 ### When the browser refuses to save
 
@@ -216,6 +216,8 @@ The layout is also offered as an SVG file, for a drawing program. The canvas can
 The reasons are in [ADR 11](adr/0011-svg-layout-written-from-the-venue-data.md).
 
 The PDF files are built with jsPDF and set in Noto Sans, which ships inside the application. The library and the font are fetched on the first export. The reasons are in [ADR 10](adr/0010-pdf-files-built-in-the-browser-with-a-bundled-font.md).
+
+Noto Sans holds Latin, Greek and Cyrillic letters. A text with any other character, such as a Chinese name, goes into the page as a picture that the browser draws with a font of the computer. `pdfPictures.ts` teaches this to each new document, in the three jsPDF functions that write, measure and break a text, so the code that lays out a page and the tables of jsPDF-AutoTable follow without knowing. `e2e/export-edge.spec.ts` counts the pictures of every PDF file. The reasons are in [ADR 14](adr/0014-text-the-pdf-font-cannot-print-as-pictures.md).
 
 The layout PDF holds the drawing as shapes and texts. `layoutSvg.ts` writes the SVG file once more, set in Noto Sans and with its lines broken for that font, and svg2pdf.js converts it into the page. The browser measures those lines, so `pdf.ts` first makes the font known to the page. A layout with a character that Noto Sans does not have gets the image of the canvas, as every layout did before, and so does any layout when the converter cannot be fetched. `e2e/layout-pdf.spec.ts` checks that each text of the PDF stands where the SVG file has it, and that such a layout gets the image. The reasons are in [ADR 12](adr/0012-layout-pdf-converted-from-the-svg-drawing.md).
 

@@ -24,6 +24,7 @@ import {
   createNewProject,
   createSample,
   deleteProject,
+  downloadRawProject,
   duplicateProject,
   listProjects,
   renameProject,
@@ -274,17 +275,26 @@ describe("listing", () => {
     expect(readJournal(project.id)).toEqual(typed);
   });
 
-  test("shows the stored project when its journal comes from a newer version", async () => {
+  test("lists a project as one from a newer version when its journal comes from one", async () => {
     const project = createProject({ name: "Garden party", units: "metric" });
     await writeProject(project);
+    const fromLater = { ...project, schemaVersion: 99, name: "From later" };
     localStorage.setItem(
       `seat-planner:journal:${project.id}`,
-      JSON.stringify({ ...project, schemaVersion: 99, name: "From later" }),
+      JSON.stringify(fromLater),
     );
 
-    const [summary] = await listProjects();
+    // The stored copy can be read, but the project does not open, cannot be
+    // changed and is in no backup. A row like any other would hide that.
+    expect(await listProjects()).toEqual([
+      { id: project.id, status: "newer-version" },
+    ]);
+    expect(await listProjects({ recover: false })).toEqual([
+      { id: project.id, status: "newer-version" },
+    ]);
 
-    expect(summary).toMatchObject({ status: "ok", name: "Garden party" });
+    expect(await readRawProject(project.id)).toEqual(project);
+    expect(readJournal(project.id)).toEqual(fromLater);
   });
 });
 
@@ -442,6 +452,38 @@ describe("work that a crashed tab left in the journal", () => {
 
     expect(await readRawProject(stored.id)).toEqual(stored);
     expect(readJournal(stored.id)).toEqual(fromTheFuture);
+  });
+
+  test("from a newer version is what the download of the project holds", async () => {
+    const stored = createProject({ name: "Garden party", units: "metric" });
+    await writeProject(stored);
+    const fromTheFuture = {
+      ...reviseProject(stored, { name: "Newer" }),
+      schemaVersion: 99,
+    };
+    localStorage.setItem(
+      `seat-planner:journal:${stored.id}`,
+      JSON.stringify(fromTheFuture),
+    );
+
+    expect(await downloadRawProject(stored.id)).toBe(true);
+
+    // The latest work, which this version cannot read, and not the older
+    // stored copy.
+    expect(downloads).toHaveLength(1);
+    expect(JSON.parse(downloads[0]?.text ?? "null")).toEqual(fromTheFuture);
+    expect(await readRawProject(stored.id)).toEqual(stored);
+    expect(readJournal(stored.id)).toEqual(fromTheFuture);
+  });
+
+  test("is not needed for the download of a damaged record", async () => {
+    const damaged = { id: "broken", schemaVersion: 3, name: 7 };
+    await repository.writeProject(damaged as unknown as Project);
+
+    expect(await downloadRawProject("broken")).toBe(true);
+
+    expect(JSON.parse(downloads[0]?.text ?? "null")).toEqual(damaged);
+    expect(await downloadRawProject("missing")).toBe(false);
   });
 
   test("is in the backup file", async () => {

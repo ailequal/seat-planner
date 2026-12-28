@@ -122,8 +122,8 @@
       "answer": "Choisissez le format de papier à l'étape Export avant de télécharger le PDF du plan de salle. A3 et Tabloid donnent une affiche de la salle. La page s'oriente d'elle-même selon que le lieu est large ou profond. Le dessin du PDF est fait de formes et de textes : un imprimeur peut l'agrandir à n'importe quelle taille et il reste net. Il en va de même pour le dessin SVG. L'image est destinée aux applications de photos."
     },
     "pdfLetters": {
-      "question": "Pourquoi manque-t-il des lettres dans un PDF ?",
-      "answer": "Les fichiers PDF utilisent une police qui contient les lettres latines, grecques et cyrilliques. Un nom dans une autre écriture, comme le chinois ou l'arabe, ne peut pas être imprimé avec elle : dans les listes, sur les marque-places, les marque-tables et le plan de table, son emplacement reste vide. Le plan de salle, lui, affiche toutes les lettres : son PDF contient alors le dessin sous forme d'image, moins nette quand on l'agrandit, tandis que l'image et le dessin SVG ne sont pas concernés."
+      "question": "Un PDF peut-il contenir un nom en chinois ou en arabe ?",
+      "answer": "Oui. Les fichiers PDF utilisent une police qui contient les lettres latines, grecques et cyrilliques. Un nom dans une autre écriture, comme le chinois ou l'arabe, est placé dans le fichier sous forme de petite image, dessinée avec une police de votre ordinateur. Il s'imprime comme les noms voisins, mais il ne peut être ni recherché ni copié, et il est moins net quand la page est agrandie. Dans le PDF du plan de salle, c'est alors tout le dessin qui devient une image. L'image et le dessin SVG ne sont pas concernés."
     },
     "spreadsheet": {
       "question": "Puis-je ouvrir le placement dans un tableur ?",

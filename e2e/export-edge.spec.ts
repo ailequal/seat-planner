@@ -254,6 +254,91 @@ test.describe("the place cards", () => {
   });
 });
 
+test.describe("a name the font of the PDF files cannot print", () => {
+  /**
+   * The lists, the cards and the chart, each with the number of different
+   * pictures it holds for the plan below: one for each different text with
+   * the name of the guest or of the table, at each size and weight.
+   */
+  const FILES = [
+    // The first name, and the table in its column.
+    ["Download the guest list (PDF)", 2],
+    // The heading of the table, and the guest under it.
+    ["Download the tables (PDF)", 2],
+    ["Download the seating chart (PDF)", 2],
+    // The name, and the line with the table on the card of each guest.
+    ["Download the place cards (PDF)", 3],
+    // The two halves of the card: one is upside down.
+    ["Download the table cards (PDF)", 2],
+    ["Download the catering sheet (PDF)", 2],
+  ] as const;
+
+  test("is in every list, card and chart as a picture", async ({ page }) => {
+    await open(
+      page,
+      hallPlan({
+        tables: 2,
+        guestsPerTable: 2,
+        tableLabel: (index) => (index === 0 ? "主桌" : "Table 2"),
+        guestName: (index) =>
+          index === 0
+            ? { firstName: "王小明", lastName: "" }
+            : { firstName: `Guest ${index + 1}`, lastName: "Sample" },
+      }),
+    );
+
+    for (const [button, pictures] of FILES) {
+      const file = await download(page, button);
+
+      expect(pdfImageCount(file.bytes), button).toBe(pictures);
+      // What the font can print is still text.
+      expect(pdfText(file.bytes).join(" "), button).toMatch(
+        /Guest 2 Sample|Table 2/,
+      );
+    }
+  });
+
+  test("leaves the files without a picture when every name can be printed", async ({
+    page,
+  }) => {
+    await open(
+      page,
+      hallPlan({
+        tables: 2,
+        guestsPerTable: 2,
+        tableLabel: (index) => (index === 0 ? "Тисо" : "Table 2"),
+        guestName: (index) =>
+          index === 0
+            ? { firstName: "Łukasz", lastName: "Żółć" }
+            : { firstName: "Ζωή", lastName: "Иванов" },
+      }),
+    );
+
+    for (const [button] of FILES) {
+      const file = await download(page, button);
+
+      expect(pdfImageCount(file.bytes), button).toBe(0);
+    }
+  });
+
+  test("goes on several lines when it is longer than its place", async ({
+    page,
+  }) => {
+    const plan = hallPlan({ tables: 1, guestsPerTable: 2 });
+    // A note in a script that is written without spaces.
+    Object.assign(plan.guests[0] ?? {}, {
+      notes: "不吃花生也不吃海鲜请安排在靠近出口的位置谢谢您的帮助和理解",
+    });
+    await open(page, plan);
+
+    const file = await download(page, "Download the catering sheet (PDF)");
+
+    // One picture for each line of the note, and one page as before.
+    expect(pdfImageCount(file.bytes)).toBe(2);
+    expect(pdfPageCount(file.bytes)).toBe(1);
+  });
+});
+
 test.describe("a plan where every guest said no", () => {
   test("the lists say that nobody is coming, and not that there are no guests", async ({
     page,

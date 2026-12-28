@@ -177,6 +177,8 @@ The Export step downloads these files. They are made in the browser from the ope
 | Catering PDF      | `<project>-catering.pdf`      | The totals of meals, children and guests with reduced mobility, then each table with the seat, the meal and the notes of its guests. Unseated guests are last. Guests who are not coming are not counted |
 | Seating CSV       | `<project>-seating.csv`       | One row per guest, in the order of the guest list, also for a guest who is not coming                                                                                                                    |
 
+The PDF files are set in a font that holds Latin, Greek and Cyrillic letters. A text with any other character, such as a name in Chinese or Arabic, is in the file as a picture of that text, which cannot be searched or copied.
+
 `<project>` is the name of the project in lowercase letters, digits and hyphens, without accents. It is cut at 60 characters, and it is `project` when the name holds no letter or digit.
 
 The seating CSV has the columns `first_name`, `last_name`, `group`, `meal`, `child`, `reduced_mobility`, `notes`, `reply`, `area`, `table` and `seat`, whatever the language of the interface. `child` and `reduced_mobility` hold `yes` or nothing. `reply` holds `yes`, `no` or nothing. Seats are counted from 1. The text is UTF-8 with a byte order mark and lines end with a carriage return and a line feed, which is what spreadsheets expect. A cell that starts with `=`, `+`, `-` or `@` gets a leading apostrophe, so a spreadsheet shows it as text and does not run it as a formula.

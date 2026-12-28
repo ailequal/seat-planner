@@ -122,8 +122,8 @@
       "answer": "Wähle im Schritt Export das Papierformat, bevor du das PDF des Raumplans herunterlädst. A3 und Tabloid ergeben ein Plakat des Raums. Die Seite dreht sich von selbst ins Quer- oder Hochformat, je nachdem, ob die Location breit oder tief ist. Die Zeichnung im PDF besteht aus Formen und Texten, deshalb kann eine Druckerei sie beliebig vergrößern, und sie bleibt scharf. Dasselbe gilt für die SVG-Zeichnung. Das Bild ist für eine Foto-App gedacht."
     },
     "pdfLetters": {
-      "question": "Warum fehlen in einem PDF manche Buchstaben?",
-      "answer": "Die PDF-Dateien verwenden eine Schrift mit lateinischen, griechischen und kyrillischen Buchstaben. Ein Name in einer anderen Schrift, etwa Chinesisch oder Arabisch, lässt sich damit nicht drucken: In den Listen, auf den Karten und auf dem Sitzplan bleibt seine Stelle leer. Der Raumplan zeigt jeden Buchstaben: Sein PDF enthält die Zeichnung dann als Bild, das beim Vergrößern weniger scharf ist. Das Bild und die SVG-Zeichnung sind nicht betroffen."
+      "question": "Kann ein PDF einen Namen auf Chinesisch oder Arabisch enthalten?",
+      "answer": "Ja. Die PDF-Dateien verwenden eine Schriftart mit lateinischen, griechischen und kyrillischen Buchstaben. Ein Name in einer anderen Schrift, etwa der chinesischen oder der arabischen, kommt als kleines Bild in die Datei, gezeichnet mit einer Schriftart deines Computers. Er wird wie die Namen daneben gedruckt, lässt sich aber weder suchen noch kopieren und ist weniger scharf, wenn die Seite vergrößert wird. Im PDF des Raumplans ist dann die ganze Zeichnung ein Bild. Das Bild und die SVG-Zeichnung sind nicht betroffen."
     },
     "spreadsheet": {
       "question": "Kann ich die Sitzordnung in einem Tabellenprogramm öffnen?",
