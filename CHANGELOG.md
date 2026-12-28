@@ -6,9 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [Unreleased]
 
-### Added
-
-- The `+` key zooms in on the Venue and the Seating step, also on the number block. Before, only `=` did, which needs Shift on an Italian or a German keyboard.
+## [0.11.1] - 2026-12-28
 
 ### Changed
 
@@ -19,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ### Fixed
 
+- The `+` key zooms in on the Venue and the Seating step, also on the number block. Before, only `=` did, which needs Shift on an Italian or a German keyboard.
 - A name in a script that the font of the PDF files lacks, such as Chinese, Arabic, Hebrew or Japanese, is printed in the guest list, the tables list, the catering sheet, the seating chart, the place cards and the table cards. Before, its place was empty.
 - A name with an emoji, or with an accent typed after its letter, is printed whole in those files.
 - The French rules of a guest no longer put "que" before a name that starts with a vowel.
@@ -367,7 +366,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 - Help page with a guide, a section about your data and answers to common questions.
 - Docker setup to run the application on your own computer.
 
-[Unreleased]: https://github.com/ailequal/seat-planner/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/ailequal/seat-planner/compare/v0.11.1...HEAD
+[0.11.1]: https://github.com/ailequal/seat-planner/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/ailequal/seat-planner/compare/v0.10.1...v0.11.0
 [0.10.1]: https://github.com/ailequal/seat-planner/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/ailequal/seat-planner/compare/v0.9.1...v0.10.0
